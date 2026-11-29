@@ -2861,7 +2861,7 @@ table.cmptbl tr.dif th{border-left:3px solid var(--gold)}
 :root[data-theme="dark"]{--rt:#38bdf8;--rt-soft:#0c2f44;--ct:#818cf8;--ct-soft:#1e1f4d;--mri:#a78bfa;--mri-soft:#2a1d4d;--nm:#a3e635;--nm-soft:#22300d;--ir:#2dd4bf;--ir-soft:#0d332f}
 .lvl-rt{--c:var(--rt);--cs:var(--rt-soft)}.lvl-ct{--c:var(--ct);--cs:var(--ct-soft)}.lvl-mri{--c:var(--mri);--cs:var(--mri-soft)}.lvl-nm{--c:var(--nm);--cs:var(--nm-soft)}.lvl-ir{--c:var(--ir);--cs:var(--ir-soft)}
 .route.wide{grid-column:1/-1;min-height:200px}.route.wide p{max-width:60ch}
-.route.im{background:linear-gradient(135deg,#0f3d5e 0%,#0e7490 100%)}.route.ah{background:linear-gradient(135deg,#6d28d9 0%,#0f766e 100%);color:#fff}
+.route.rx{background:linear-gradient(135deg,#6d28d9 0%,#0f766e 100%);color:#fff}.route.im{background:linear-gradient(135deg,#0f3d5e 0%,#0e7490 100%)}.route.ah{background:linear-gradient(135deg,#6d28d9 0%,#0f766e 100%);color:#fff}
 .route .bugrow .lvbug:nth-child(5) svg{width:100px;height:100px}
 .route.im .bugrow svg{width:62px!important;height:62px!important}
 .plain-im{font-size:17px;border-left:4px solid var(--c,var(--line));padding:4px 0 4px 12px}
@@ -3686,16 +3686,22 @@ button.tierchip:hover{filter:brightness(1.08)}
 window.__bootFail=function(){var b=document.getElementById("boot");if(!b)return;var miss=[];["DB","DRUGBUG_CONFIG"].forEach(function(k){if(typeof window[k]==="undefined")miss.push(k);});
 b.innerHTML='<div class="bootlogo">Drug<span>Bug</span></div><p class="bootnote" style="max-width:300px;margin:12px auto;text-align:center">DrugBug didn\'t finish loading.'+(miss.length?' Part of the app is missing ('+miss.join(", ")+').':'')+'</p><button type="button" onclick="location.reload()" style="font:700 16px system-ui;padding:10px 22px;border-radius:12px;border:0;background:#14b8a6;color:#fff">Try again</button>';};
 /* a slow signal is not a failure (Nov 13 2026): only give up when every file has arrived and the app still
-   hasn't started, when a file failed, or when nothing has arrived for 60 seconds */
+   hasn't started, when a file failed, or when nothing has arrived for far longer than the connection needs.
+   Sprint 2 (Nov 29 2026): the old fixed 60 seconds called a slow first load "failed" while it was still downloading (the first data
+   file is about 9 MB, which takes longer than that on a weak 3G signal). The wait now follows the connection's own speed
+   (navigator.connection.downlink, megabits a second): twice the time the biggest file needs, at least 60 s and at most 15 minutes.
+   Offline, it says so and starts again by itself when the signal returns. */
+window.__stallMs=function(){var c=navigator.connection||{},mbps=c.downlink>0?c.downlink:1,secs=9*8/Math.max(0.1,mbps)*2;return Math.min(900000,Math.max(60000,secs*1000));};
 (function(){var t0=Date.now(),iv=setInterval(function(){if(!document.getElementById("boot")){clearInterval(iv);return;}
 var n=window.__blN||0,last=window.__blT||t0,now=Date.now();
-if(window.__blErr||(n>=11&&now-last>12000)||now-last>60000){clearInterval(iv);window.__bootFail();}},3000);})();</script>
+if(navigator.onLine===false&&n<11&&!window.__blOff){window.__blOff=1;var nt=document.querySelector("#boot .bootnote");if(nt)nt.textContent="You are offline. DrugBug loads as soon as you are back online.";window.addEventListener("online",function(){location.reload();});}
+if(window.__blErr||(n>=11&&now-last>12000)||(navigator.onLine!==false&&now-last>window.__stallMs())){clearInterval(iv);window.__bootFail();}},3000);})();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <script>/* The Hive look (Nov 20 2026). Settings > Display > Look switches back to Classic. */try{if(localStorage.getItem("drugbug:look")!=='"classic"')document.documentElement.classList.add("hive");}catch(e){document.documentElement.classList.add("hive");}</script>
-<style id="hiveskin">html.hive:root{--bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#EEF2F8;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--hv-lip:#C9D3E2;--hv-br:#1D4ED8;--hv-brd:#1E40AF;--hv-tint:#DCE7FF;--hv-hn:#D97706;--hv-hnd:#B45309;--hv-hnt:#FFF4DC;--hv-ink:#3D2700;
+<style id="hiveskin">html.hive:root{--bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#EEF2F8;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--hv-lip:#C9D3E2;--hv-br:#1D4ED8;--hv-brd:#1E40AF;--hv-tint:#DCE7FF;--hv-hnx:#92400E;--hv-hn:#D97706;--hv-hnd:#B45309;--hv-hnt:#FFF4DC;--hv-ink:#3D2700;
  --hv-grad:linear-gradient(90deg,#2563EB,#1D4ED8 55%,#1E3A8A);--aemt:#2563EB;--aemt-soft:#DCE7FF;--anes:#2563EB;--anes-soft:#DCE7FF;--cna:#2563EB;--cna-soft:#DCE7FF;--cp:#2563EB;--cp-soft:#DCE7FF;--ct:#2563EB;--ct-soft:#DCE7FF;--dent:#2563EB;--dent-soft:#DCE7FF;--diet:#2563EB;--diet-soft:#DCE7FF;--ekg:#2563EB;--ekg-soft:#DCE7FF;--emt:#2563EB;--emt-soft:#DCE7FF;--flight:#2563EB;--flight-soft:#DCE7FF;--gen:#2563EB;--gen-soft:#DCE7FF;--intern:#2563EB;--intern-soft:#DCE7FF;--ir:#2563EB;--ir-soft:#DCE7FF;--lvn:#2563EB;--lvn-soft:#DCE7FF;--medic:#2563EB;--medic-soft:#DCE7FF;--mh:#2563EB;--mh-soft:#DCE7FF;--mri:#2563EB;--mri-soft:#DCE7FF;--ms1:#2563EB;--ms1-soft:#DCE7FF;--ms3:#2563EB;--ms3-soft:#DCE7FF;--nm:#2563EB;--nm-soft:#DCE7FF;--phleb:#2563EB;--phleb-soft:#DCE7FF;--plum:#2563EB;--plum-soft:#DCE7FF;--pt:#2563EB;--pt-soft:#DCE7FF;--rn:#2563EB;--rn-soft:#DCE7FF;--rrt:#2563EB;--rrt-soft:#DCE7FF;--rt:#2563EB;--rt-soft:#DCE7FF;--slp:#2563EB;--slp-soft:#DCE7FF;--surg:#2563EB;--surg-soft:#DCE7FF;--tccc:#2563EB;--tccc-soft:#DCE7FF;--gold:#D97706;--lg1:#2563EB;--lg2:#1D4ED8;--lg3:#1E3A8A;--ok:#16A34A;--bad:#DC2626;--warn:#B8740A;
  --btn:#2563EB; --link:#1D4ED8; --okbg:#DCFCE7; --okb:#16A34A; --oktx:#14532D; --okink:#FFFFFF; --badbg:#FEE2E2; --badb:#DC2626; --badtx:#7F1D1D; --bugbg:#DCE7FB; --bugline:brightness(1); --shadow:none;--f-display:Poppins,"Baloo 2","Trebuchet MS",system-ui,sans-serif;--f-body:Inter,"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
-html.hive:root[data-theme="dark"]{--bg:#0A0F1E;--surface:#131C31;--surface-2:#182340;--ink:#F1F5F9;--muted:#9AA6C6;--line:#26324F;--hv-grad:linear-gradient(90deg,#0EA5A4,#3B6CF6 55%,#5B4BDB);--hv-hn:#F59E0B;--gold:#F59E0B;--lg1:#0EA5A4;--lg2:#3B6CF6;--lg3:#5B4BDB;--btn:#3B6CF6; --link:#7FA4FF; --okbg:#06372A; --okb:#10B981; --oktx:#D1FAE5; --okink:#04281E; --badbg:#3A0F1C; --badb:#F43F5E; --badtx:#FFE4E6; --bugbg:#24345C; --bugline:drop-shadow(0 0 .5px rgba(226,236,255,.95)) drop-shadow(0 0 .5px rgba(226,236,255,.95));--hv-lip:#080C17;--hv-br:#7FA4FF;--hv-brd:#2A46A8;--hv-tint:#22315E;--hv-hnd:#A86A06;--hv-hnt:#33270F;--aemt:#7FA4FF;--aemt-soft:#22315E;--anes:#7FA4FF;--anes-soft:#22315E;--cna:#7FA4FF;--cna-soft:#22315E;--cp:#7FA4FF;--cp-soft:#22315E;--ct:#7FA4FF;--ct-soft:#22315E;--dent:#7FA4FF;--dent-soft:#22315E;--diet:#7FA4FF;--diet-soft:#22315E;--ekg:#7FA4FF;--ekg-soft:#22315E;--emt:#7FA4FF;--emt-soft:#22315E;--flight:#7FA4FF;--flight-soft:#22315E;--gen:#7FA4FF;--gen-soft:#22315E;--intern:#7FA4FF;--intern-soft:#22315E;--ir:#7FA4FF;--ir-soft:#22315E;--lvn:#7FA4FF;--lvn-soft:#22315E;--medic:#7FA4FF;--medic-soft:#22315E;--mh:#7FA4FF;--mh-soft:#22315E;--mri:#7FA4FF;--mri-soft:#22315E;--ms1:#7FA4FF;--ms1-soft:#22315E;--ms3:#7FA4FF;--ms3-soft:#22315E;--nm:#7FA4FF;--nm-soft:#22315E;--phleb:#7FA4FF;--phleb-soft:#22315E;--plum:#7FA4FF;--plum-soft:#22315E;--pt:#7FA4FF;--pt-soft:#22315E;--rn:#7FA4FF;--rn-soft:#22315E;--rrt:#7FA4FF;--rrt-soft:#22315E;--rt:#7FA4FF;--rt-soft:#22315E;--slp:#7FA4FF;--slp-soft:#22315E;--surg:#7FA4FF;--surg-soft:#22315E;--tccc:#7FA4FF;--tccc-soft:#22315E;--ok:#10B981;--bad:#F43F5E;--warn:#F59E0B}
+html.hive:root[data-theme="dark"]{--bg:#0A0F1E;--surface:#131C31;--surface-2:#182340;--ink:#F1F5F9;--muted:#9AA6C6;--line:#26324F;--hv-grad:linear-gradient(90deg,#0EA5A4,#3B6CF6 55%,#5B4BDB);--hv-hnx:#F59E0B;--hv-hn:#F59E0B;--gold:#F59E0B;--lg1:#0EA5A4;--lg2:#3B6CF6;--lg3:#5B4BDB;--btn:#3B6CF6; --link:#7FA4FF; --okbg:#06372A; --okb:#10B981; --oktx:#D1FAE5; --okink:#04281E; --badbg:#3A0F1C; --badb:#F43F5E; --badtx:#FFE4E6; --bugbg:#24345C; --bugline:drop-shadow(0 0 .5px rgba(226,236,255,.95)) drop-shadow(0 0 .5px rgba(226,236,255,.95));--hv-lip:#080C17;--hv-br:#7FA4FF;--hv-brd:#2A46A8;--hv-tint:#22315E;--hv-hnd:#A86A06;--hv-hnt:#33270F;--aemt:#7FA4FF;--aemt-soft:#22315E;--anes:#7FA4FF;--anes-soft:#22315E;--cna:#7FA4FF;--cna-soft:#22315E;--cp:#7FA4FF;--cp-soft:#22315E;--ct:#7FA4FF;--ct-soft:#22315E;--dent:#7FA4FF;--dent-soft:#22315E;--diet:#7FA4FF;--diet-soft:#22315E;--ekg:#7FA4FF;--ekg-soft:#22315E;--emt:#7FA4FF;--emt-soft:#22315E;--flight:#7FA4FF;--flight-soft:#22315E;--gen:#7FA4FF;--gen-soft:#22315E;--intern:#7FA4FF;--intern-soft:#22315E;--ir:#7FA4FF;--ir-soft:#22315E;--lvn:#7FA4FF;--lvn-soft:#22315E;--medic:#7FA4FF;--medic-soft:#22315E;--mh:#7FA4FF;--mh-soft:#22315E;--mri:#7FA4FF;--mri-soft:#22315E;--ms1:#7FA4FF;--ms1-soft:#22315E;--ms3:#7FA4FF;--ms3-soft:#22315E;--nm:#7FA4FF;--nm-soft:#22315E;--phleb:#7FA4FF;--phleb-soft:#22315E;--plum:#7FA4FF;--plum-soft:#22315E;--pt:#7FA4FF;--pt-soft:#22315E;--rn:#7FA4FF;--rn-soft:#22315E;--rrt:#7FA4FF;--rrt-soft:#22315E;--rt:#7FA4FF;--rt-soft:#22315E;--slp:#7FA4FF;--slp-soft:#22315E;--surg:#7FA4FF;--surg-soft:#22315E;--tccc:#7FA4FF;--tccc-soft:#22315E;--ok:#10B981;--bad:#F43F5E;--warn:#F59E0B}
 html.hive body{letter-spacing:0}
 html.hive h1,html.hive h2,html.hive h3{letter-spacing:-.01em;font-weight:700}
 /* buttons: pills with a lip */
@@ -3813,9 +3819,9 @@ html.hive:root:not([data-theme="dark"]) .hvdot{outline:1.500px solid var(--hv-li
 /* tab bar: honey */
 @media (max-width:899px){
  html.hive #hvnav button{color:var(--hv-navi)}
- html.hive #hvnav [aria-current]{color:var(--hv-hn)}
+ html.hive #hvnav [aria-current]{color:var(--hv-hnx)}
  html.hive #hvnav [aria-current] svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--hv-hn) 55%,transparent))}
- html.hive #hvnav .hvmenu{color:var(--hv-hn)}
+ html.hive #hvnav .hvmenu{color:var(--hv-hnx)}
  html.hive #hvnav .hvhex{background:linear-gradient(160deg,#FFD166,#F5A524 55%,#DD8508);color:#3D2700}
  html.hive #hvnav .hvmenu[aria-current] .hvhex{box-shadow:none;filter:drop-shadow(0 0 0 #000)}
  html.hive #hvnav{border-top-color:color-mix(in srgb,var(--hv-hn) 35%,var(--line))}
@@ -3894,7 +3900,7 @@ html.hive .hvtn{font:600 12px var(--f-display);opacity:.95}
 html.hive .hvtgo{font:700 30px/1 var(--f-display);opacity:.9}
 /* Scoreboard page */
 html.hive .hvboard{background:var(--surface);border:2px solid var(--line);border-bottom:5px solid var(--hv-lip);border-radius:18px;padding:14px 14px 10px;margin:0 0 18px}
-html.hive .hvboard .eh{margin-top:0;color:var(--hv-hn)}
+html.hive .hvboard .eh{margin-top:0;color:var(--hv-hnx)}
 html.hive .hvboard .lb li.me{background:var(--hv-hnt);border-radius:12px}
 html.hive .hvsth{font:800 20px var(--f-display);margin:0 0 8px;display:inline-block;border-bottom:4px solid var(--hv-hn);padding-bottom:3px}
 html.hive #hvnav button{font:600 9.500px Inter,system-ui,sans-serif;letter-spacing:-.01em;padding:4px 0;flex:1;min-width:0}
@@ -3924,7 +3930,7 @@ html.hive .hvteam{display:flex;align-items:center;gap:12px;width:100%;text-align
 html.hive .hvteam:active{transform:translateY(3px)}
 html.hive .hvthex{flex:none;width:40px;height:45px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(180deg,#FFD46B,#F5A524)}
 html.hive .hvttx2{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}html.hive .hvttx2 b{font:800 18px var(--f-display)}html.hive .hvttx2 span{font-size:13px;line-height:1.35;color:var(--muted)}
-html.hive .hvtgo2{font:700 26px/1 var(--f-display);color:var(--hv-hn)}
+html.hive .hvtgo2{font:700 26px/1 var(--f-display);color:var(--hv-hnx)}
 /* v9 (owner, Nov 20 2026): topic cards on Blood products, Hemodynamics, Contrast and Flight prep join the same family:
    cut-corner slabs with the honey spine and lip. Blood products is blood red running into honey. */
 html.hive .ctst{--pc:#2A52C9;border-radius:0!important;box-shadow:none!important;border:0;border-left:6px solid var(--hv-hn);border-bottom:5px solid var(--hv-hnd);color:#fff;
@@ -3994,7 +4000,7 @@ html.hive .route.rmini{--pc:var(--hv-br);color:var(--ink);background:linear-grad
 html.hive .route.rmini::before{display:none!important}
 html.hive .route.rmini h2{color:var(--ink)}
 html.hive .route.rmini p,html.hive .route.rmini .rmore{color:var(--muted);opacity:1}
-html.hive .route.rmini .eyebrow{color:var(--hv-hn)}
+html.hive .route.rmini .eyebrow{color:var(--hv-hnx)}
 html.hive .route.rmini .rchips span,html.hive .route.rmini.md .rchips span{background:color-mix(in srgb,var(--pc) 18%,var(--surface-2));color:var(--ink)}
 html.hive .route.rmini .count{color:var(--muted)}
 
@@ -4242,6 +4248,22 @@ body:has(.settabs.settop) .topbar{position:static}
   .topbar .tbacts:has(#lookbtn) .tbsticks{font-size:14px!important;padding:3px 6px 3px 5px!important}
   .topbar .tbacts:has(#lookbtn) #lookbtn{padding-left:5px!important;padding-right:5px!important}
 }
+
+/* contrast, Day shift and dark Classic (Nov 29 2026): dark ink on the bright teal BugDex band and the green button */
+:root[data-theme="dark"] .lvl-gen .band,:root[data-theme="dark"] .lvl-gen .band *{color:#04201f}
+:root[data-theme="dark"] .btn.ok{color:#04210f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lvl-gen .band,:root:not([data-theme="light"]) .lvl-gen .band *{color:#04201f}:root:not([data-theme="light"]) .btn.ok{color:#04210f}}
+/* quiz, Bug Rush and onboarding screens: nothing floats over the answers (Nov 29 2026) */
+body:has(.quiz) #buddy,body:has(.rushcall) #buddy,body:has(.mega) #buddy,body:has(.sess) #buddy,body:has(.gate) #buddy{display:none!important}
+.sesscompact .sesshead{margin-bottom:4px}.sesscompact .qtop{margin-top:2px}
+.obquick .qslist{display:grid;gap:10px;margin:12px 0}
+.obquick .qsbtn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:13px 16px;min-height:56px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.obquick .qsbtn strong{font-size:16px}.obquick .qsbtn span{font-size:13px;color:var(--muted)}
+.obquick .qsbtn:active{transform:scale(.99)}
+/* one-tap specialty pill on Learn and Practice (Nov 29 2026) */
+.specpill{display:inline-flex;margin:6px 0 12px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.specpill .sp{border:0;background:none;color:var(--muted);font:600 14px/1 inherit;padding:10px 16px;min-height:40px;border-radius:999px;cursor:pointer}
+.specpill .sp.on{background:var(--accent,#a78bfa);color:#0e0b17}
 </style>
 <style id="palette">
 /* ===== Night Shift Gold (dark) and Daylight Clinical (light): the component rules that read the tokens (owner, Nov 28 2026) =====
@@ -4361,7 +4383,7 @@ html.hive:root .hv2st b{font:800 24px/1.1 var(--f-display)}
 html.hive:root .hv2st span{font-size:12px;font-weight:600;color:var(--muted)}
 html.hive:root .hv2st em{font-style:normal;font-size:10.5px;line-height:1.2;color:var(--muted)}
 html.hive:root .hv2st.ready{border-color:var(--hv-hn)}
-html.hive:root .hv2st.ready em{color:var(--hv-hn);font-weight:700}
+html.hive:root .hv2st.ready em{color:var(--hv-hnx);font-weight:700}
 html.hive:root .hv2today{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--surface)}
 html.hive:root .hv2tx{flex:1;min-width:0;display:grid;gap:2px}
 html.hive:root .hv2tx strong{font:700 17px/1.2 var(--f-display)}
@@ -4388,7 +4410,7 @@ html.hive:root #hvnav[hidden]{display:none}
 html.hive:root #hvnav button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 4px;border:0;border-radius:12px;background:none;color:var(--muted);font:700 11px/1.1 var(--f-body);letter-spacing:0;box-shadow:none}
 html.hive:root #hvnav button svg{width:26px;height:26px;fill:currentColor}
 html.hive:root #hvnav button[aria-current]{color:var(--ink)}
-html.hive:root #hvnav button[aria-current] svg{color:var(--hv-hn);filter:none}
+html.hive:root #hvnav button[aria-current] svg{color:var(--hv-hnx);filter:none}
 html.hive:root #hvnav button[aria-current]::before{content:"";position:absolute;top:-6px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 4px 4px;background:var(--hv-hn)}
 /* ===== Sleek gradient cards: lower Home cards and Scoreboard (owner, Nov 28 2026) =====
    Navy fading to a jewel tone on the right, a 4px gold bar on the left, small pills, a crisp bug on the right.
@@ -4408,7 +4430,7 @@ html.hive:root .route.rmini h2{color:var(--ink);font-size:18px;line-height:1.2}
 html.hive:root .route.rmini h2::after{width:28px;height:3px;margin-top:4px}
 html.hive:root .route.rmini p{color:var(--muted);font-size:13px;line-height:1.35;margin-top:4px;-webkit-line-clamp:2}
 html.hive:root .route.rmini .rmore{display:none}
-html.hive:root .route.rmini .eyebrow{display:inline-block;margin:0 0 4px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--hv-hn) 20%,transparent);color:var(--hv-hn);font:800 10.5px/1.4 var(--f-body);letter-spacing:.1em;text-transform:uppercase}
+html.hive:root .route.rmini .eyebrow{display:inline-block;margin:0 0 4px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--hv-hn) 20%,transparent);color:var(--hv-hnx);font:800 10.5px/1.4 var(--f-body);letter-spacing:.1em;text-transform:uppercase}
 html.hive:root .route.rmini .rchips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0}
 html.hive:root .route.rmini .rchips span{padding:3px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--cend) 45%,var(--line));background:color-mix(in srgb,var(--cend) 22%,transparent);color:var(--ink);font:700 11px/1.3 var(--f-body)}
 html.hive:root .route.rmini .count{margin:6px 0 0;padding:0;font:600 12px var(--f-body);color:var(--muted);opacity:1}
@@ -4422,14 +4444,14 @@ html.hive:root .clboard li{grid-template-columns:34px 44px 1fr auto;padding:9px 
 html.hive:root .clboard.hvnpl li,html.hive:root .clboard.hvtlb li{grid-template-columns:34px 44px 1fr auto}
 html.hive:root .clboard li.me{border-color:var(--hv-hn);border-left-color:var(--hv-hn);box-shadow:0 0 0 1px var(--hv-hn) inset}
 html.hive:root .clboard li.axclick{grid-template-columns:34px 44px 1fr auto 14px}html.hive:root .clboard li.axclick::after{margin:0;text-align:right}
-html.hive:root .clboard .clrk,html.hive:root .clboard .rk{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--hv-hn) 22%,transparent);color:var(--hv-hn);font:800 12px/1 var(--f-body)}
+html.hive:root .clboard .clrk,html.hive:root .clboard .rk{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--hv-hn) 22%,transparent);color:var(--hv-hnx);font:800 12px/1 var(--f-body)}
 html.hive:root .clboard .clal{color:var(--ink);font-weight:700;min-width:0}
 html.hive:root .clboard .clal em{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--hv-hn);color:#3D2700;margin-left:4px}
 html.hive:root .clboard .axsub,html.hive:root .clboard .clsc small{color:var(--muted)}
 html.hive:root .clboard .clsc b{color:var(--ink);font-family:var(--f-display)}
 html.hive:root .clboard .lbav svg,html.hive:root .clboard li svg{filter:none}
 html.hive:root .hvsolo,html.hive:root .hvteamcard,html.hive:root .hvprize,html.hive:root .hvyou,html.hive:root .bpteam{padding:14px 14px 14px 16px}
-html.hive:root .hvseye{display:inline-block;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--hv-hn) 20%,transparent);color:var(--hv-hn);font:800 11px/1.5 var(--f-body);letter-spacing:.1em;text-transform:uppercase}
+html.hive:root .hvseye{display:inline-block;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--hv-hn) 20%,transparent);color:var(--hv-hnx);font:800 11px/1.5 var(--f-body);letter-spacing:.1em;text-transform:uppercase}
 /* the Top Players / Agencies / My Team switcher: one compact segmented pill */
 html.hive:root .hvntabs{display:flex;gap:0;padding:4px;margin:6px 0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface)}
 html.hive:root .hvntabs button{flex:1 1 0;min-width:0;padding:8px 6px;border:0;border-radius:999px;background:none;color:var(--muted);font:700 14px var(--f-body);white-space:nowrap}
