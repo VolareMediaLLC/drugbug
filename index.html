@@ -105,12 +105,21 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
 .hacc.wide{grid-column:1/-1}.hacc .tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
 .hacgo{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:780px){.hacgrid{grid-template-columns:1fr}.hacchev{display:none}#have-a-code>summary{padding:16px}.hacbody{padding:4px 14px 18px}.hacc{padding:16px}}
+.forprog{margin:14px 0 0;font-weight:700}.forprog a{color:var(--gold);display:inline-block;padding:10px 0}
+.pgcards{padding:8px 0 4px}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pgc{display:block;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0b6b6a,#27489c);border:1px solid #3d5db8;border-radius:18px;padding:22px 24px}
+.pgc b{display:block;font-size:20px;margin-bottom:6px}.pgc span{display:block;color:#e8eefc;font-size:15.5px}.pgc em{display:inline-block;margin-top:12px;font-style:normal;font-weight:800;color:#fff;text-decoration:underline;padding:6px 0}
+.pgc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.pgrid{grid-template-columns:1fr}}
+.ptabs button{min-height:44px;min-width:44px}footer a{display:inline-block;padding:11px 3px;min-height:24px}
+.faqs details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--card)}.faqs summary{cursor:pointer;font-weight:700;min-height:24px}.faqs p{color:var(--muted);margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.phone .scr img{transition:none}}
 </style>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "DrugBug", "legalName": "Volare Media LLC", "url": "https://drugbugapp.com/", "logo": "https://drugbugapp.com/icon-180.png", "email": "sales@drugbugapp.com"}, {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "DrugBug", "applicationCategory": "EducationalApplication", "operatingSystem": "iOS, Web", "description": "Medication study app for nursing and EMS students and the programs that train them. 2,000+ medications in plain language.", "url": "https://drugbugapp.com/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do students need to give their name to join a class?", "acceptedAnswer": {"@type": "Answer", "text": "No. Students enter a class key. DrugBug does not ask for names or emails, and shows class results to the instructor under a label such as Student 07."}}, {"@type": "Question", "name": "What does DrugBug cost for schools and agencies?", "acceptedAnswer": {"@type": "Answer", "text": "Organization packages start at $10 per person per month (Analytics or Protocols) or $15 per person per month for the Combined Suite, with 20% off when paid yearly. Class quotes are sent by email."}}, {"@type": "Question", "name": "Is DrugBug free for individual students?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every tool in the app works on every plan, with about 40 core medications free forever. Plus and Pro add more medications."}}, {"@type": "Question", "name": "Can DrugBug be used for patient care?", "acceptedAnswer": {"@type": "Answer", "text": "No. DrugBug is for adult education and study only. It is not a clinical reference and does not replace your protocols, medical direction or local policy."}}]}]</script>
 </head>
 <body>
 <header class="nav"><div class="w">
-  <a class="brand" href="./"><img src="icon.png" alt="" width="34" height="34">DrugBug</a>
+  <a class="brand" href="./" aria-label="DrugBug home"><img src="icon.png" alt="" width="34" height="34">DrugBug</a>
   <nav aria-label="Main"><a class="hide-s" href="#tracks">Tracks</a><a class="hide-s" href="#features">Features</a><a href="#pricing">Pricing</a><a class="hide-s" href="#have-a-code" data-hac="1">Have a code?</a><a class="hide-s" href="instructor/">Instructors</a><button class="tog" id="tog" type="button" aria-pressed="false" aria-label="Switch between Night Shift Gold and Daylight Clinical">Daylight</button><a class="btn pri" style="padding:9px 16px;font-size:14px" href="app/">Web app</a></nav>
 </div></header>
 
@@ -118,13 +127,14 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
 <section class="hero"><div class="w">
   <div>
     <span class="eyebrow">EMS · Nursing · Medical School · Pharmacy</span>
-    <h1 style="margin-top:12px">Master Pharmacology <em>Without the Burnout</em></h1>
+    <h1 style="margin-top:12px">Medication mastery for nursing and EMS <em>for students, and the programs that train them</em></h1>
     <p class="sub">DrugBug turns 2,000+ medications into plain-language cards, exam-grade questions and a bug you raise as you learn. Built for EMS, Nursing, Medical School and Pharmacy.</p>
     <div class="ctas" id="heroctas">
       <a class="btn store" href="https://apps.apple.com/us/app/drugbug/id6820225080?pt=129571413&amp;ct=site" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.6.8-.7 0-1.9-.8-3.1-.8-1.6 0-3.1.9-3.900 2.400-1.700 2.900-.4 7.200 1.200 9.500.8 1.100 1.700 2.400 2.900 2.400 1.200 0 1.600-.8 3-.8s1.800.8 3.100.7c1.300 0 2.100-1.100 2.800-2.300.9-1.300 1.300-2.600 1.300-2.600s-2.300-.9-2.300-4zM14.2 5.900c.6-.8 1.100-1.900 1-3-1 0-2.100.7-2.800 1.400-.6.700-1.100 1.800-1 2.900 1.100.1 2.200-.6 2.800-1.300z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
       <a class="btn pri" href="app/">Launch the web app</a>
       <a class="btn ghost" href="#have-a-code" data-hac="1">Have a code?</a>
     </div>
+    <p class="forprog"><a href="instructor/">For programs: see the demo dashboard &rarr;</a></p>
     <p class="hnote">Free forever for the core tools. No account needed to start. Eligible new accounts get 7 days of DrugBug Pro, no card.</p>
     <div class="chips"><span>2,000+ medications</span><span>Plain language first</span><span>Exam-grade questions</span><span>Built by a Paramedic, FP-C</span></div>
   </div>
@@ -142,6 +152,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
     <div class="ptabs" role="tablist" aria-label="App preview tabs"><button class="on" role="tab" data-t="home">Home</button><button role="tab" data-t="learn">Learn</button><button role="tab" data-t="practice">Practice</button><button role="tab" data-t="terrarium">Terrarium</button><button role="tab" data-t="ranks">Ranks</button></div>
   </div>
 </div></section>
+
+<section class="pgcards" aria-label="For programs"><div class="w"><div class="pgrid">
+  <a class="pgc" href="instructor/?demo=nursing"><b>Nursing Deans &amp; Faculty</b><span>See which medication questions your cohort misses, with NCLEX-aligned content and class keys that need no student names or emails.</span><em>Open the nursing demo &rarr;</em></a>
+  <a class="pgc" href="instructor/#demo"><b>EMS Program Directors</b><span>A live class dashboard for EMT, AEMT and Paramedic programs, organized to the National EMS Education Standards.</span><em>Open the EMS demo &rarr;</em></a>
+</div></div></section>
 
 <section class="hac" aria-label="Have a code?"><div class="w">
 <details id="have-a-code">
@@ -225,6 +240,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
   <p class="fine">Plus and Pro can be bought on the website or in the iPhone app. Cancel any time; your plan runs to the end of the period you paid for. Schools and agencies: <a href="instructor/">see class packages</a> or <a href="protocols.html">protocols &amp; packages</a>.</p>
 </div></section>
 
+<section id="faq" class="faqs"><div class="w"><div class="head"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>
+<details><summary>Do students need to give their name to join a class?</summary><p>No. Students enter a class key. DrugBug does not ask for names or emails, and shows class results to the instructor under a label such as Student 07.</p></details>
+<details><summary>What does DrugBug cost for schools and agencies?</summary><p>Organization packages start at $10 per person per month (Analytics or Protocols) or $15 per person per month for the Combined Suite, with 20% off when paid yearly. Class quotes are sent by email.</p></details>
+<details><summary>Is DrugBug free for individual students?</summary><p>Yes. Every tool in the app works on every plan, with about 40 core medications free forever. Plus and Pro add more medications.</p></details>
+<details><summary>Can DrugBug be used for patient care?</summary><p>No. DrugBug is for adult education and study only. It is not a clinical reference and does not replace your protocols, medical direction or local policy.</p></details>
+<p class="fine">Schools: see the <a href="trust.html">Trust, privacy &amp; procurement</a> page.</p></div></section>
 <section class="alt"><div class="w"><div class="cta"><h2>Ready to make meds stick?</h2><p>Start on your iPhone or right in your browser. Your bug, sticks and progress follow you everywhere once you make a free account.</p>
   <div class="ctas"><a class="btn store" href="https://apps.apple.com/us/app/drugbug/id6820225080?pt=129571413&amp;ct=site" target="_blank" rel="noopener"><span><small>Download on the</small><b>App Store</b></span></a><a class="btn" style="background:#fff;color:#0A0F1E" href="app/">Launch the web app</a></div></div></div></section>
 </main>
@@ -233,7 +254,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
   <p>For adult study only. Do not use DrugBug for patient care or clinical decisions. No medical advice.</p>
   <p>DrugBug is not affiliated with or endorsed by any examination, certification or professional organization named in DrugBug.</p>
   <p>Built by a Paramedic, FP-C. &copy; Volare Media LLC &middot; <a href="mailto:VolareMediaLLC@gmail.com">VolareMediaLLC@gmail.com</a></p>
-  <p><a href="about.html">About</a> &middot; <a href="protocols.html">Protocols &amp; packages</a> &middot; <a href="questions.html">Our questions</a> &middot; <a href="support.html">Support</a> &middot; <a href="#have-a-code" data-hac="1">Have a code?</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="disclaimers.html">Disclaimers</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="instructor/signin/">Instructor login</a></p>
+  <p><a href="about.html">About</a> &middot; <a href="instructor/">Instructors</a> &middot; <a href="trust.html">Trust &amp; procurement</a> &middot; <a href="protocols.html">Protocols &amp; packages</a> &middot; <a href="questions.html">Our questions</a> &middot; <a href="support.html">Support</a> &middot; <a href="#have-a-code" data-hac="1">Have a code?</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="disclaimers.html">Disclaimers</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="instructor/signin/">Instructor login</a></p>
 </div></footer>
 
 <script>
