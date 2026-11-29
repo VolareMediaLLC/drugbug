@@ -191,14 +191,29 @@ textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);borde
       if(r.rules&&r.rules.discNeedsOk&&!r.me.owner)$("dcMsg").textContent="Right now Adam approves every discount, so a discount goes to him as a request.";
       if(r.me.owner)loadDcAdm();
     }).catch(function(e){$("dcNotes").innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})}
+  /* Student program codes (Nov 29 2026): make one, and see who holds each seat (name, school, email, time) */
+  function stuHtml(r){var d=function(t){return t?new Date(t).toLocaleString():""};
+    var form='<h3>Student codes</h3><p class="small muted" style="margin:0 0 8px">A fixed amount off <b>Pro monthly</b> for the first 4 months of their subscription, then the normal price, with a seat limit and an end date. Students must give their full name and school to use it. Running this again for the same code updates its limits.</p>'+
+      '<div class="row"><input id="scCode" value="BLINNEMT26" placeholder="Code (letters and numbers)" style="text-transform:uppercase"><input id="scLabel" value="Blinn College EMT" placeholder="Label"></div>'+
+      '<div class="row" style="margin-top:6px"><label class="row small" style="gap:6px;flex:0 0 auto">$ off per month <input id="scOff" type="number" step="0.5" min="0.5" max="9" value="4" style="flex:0 0 80px"></label><label class="row small" style="gap:6px;flex:0 0 auto">Seats <input id="scMax" type="number" min="1" value="25" style="flex:0 0 80px"></label><label class="row small" style="gap:6px;flex:0 0 auto">Ends (end of day, Central) <input id="scEnd" type="date" value="2026-12-31" style="flex:0 0 150px"></label><button class="btn" id="scMake">Make / update</button></div><p class="msg" id="scMsg"></p>';
+    var rows=r.codes.map(function(c){var paid=c.claims.filter(function(x){return x.status==="paid"}).length,hold=c.claims.filter(function(x){return x.status==="pending"}).length;
+      return '<div class="sum"><b>'+esc(c.code)+'</b> · '+esc(c.label)+' · $'+(c.centsOff/100).toFixed(2)+' off/mo · <b>'+paid+' of '+c.max+' seats claimed</b>'+(hold?' ('+hold+' at checkout)':'')+' · ends '+esc(d(c.expires))+(c.revoked?' · <b>OFF</b>':'')+
+        (c.claims.length?'<table style="margin-top:6px"><tr><th>Full name</th><th>School / program</th><th>Email</th><th>When</th><th>Status</th></tr>'+c.claims.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.school)+'</td><td>'+esc(x.email)+'</td><td>'+esc(d(x.paidAt||x.at))+'</td><td>'+(x.status==="paid"?"Paid":"At checkout")+'</td></tr>'}).join("")+'</table>':'<p class="muted small" style="margin:6px 0 0">Nobody has used it yet.</p>')+'</div>'}).join("");
+    return form+(rows||'<p class="muted small">No student codes yet.</p>')}
+  function loadStu(){DASH.call("studentCodesAdmin").then(function(r){$("stuBox").innerHTML=stuHtml(r);
+      $("scMake").onclick=function(){var b=this;b.disabled=true;$("scMsg").className="msg";$("scMsg").textContent="Saving…";
+        DASH.call("studentCodeMake",{code:$("scCode").value,label:$("scLabel").value,centsOff:Math.round(Number($("scOff").value)*100),max:Number($("scMax").value),expires:$("scEnd").value+"T23:59:59-06:00"}).then(function(x){b.disabled=false;loadStu()})
+        .catch(function(e){b.disabled=false;$("scMsg").className="msg err";$("scMsg").textContent=e.message})};
+    }).catch(function(e){$("stuBox").innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})}
   function loadDcAdm(){$("dcAdm").hidden=false;$("dcAdm").innerHTML='<p class="muted small">Loading your approvals…</p>';DASH.call("salesCodesAdmin").then(function(a){
       var pend=a.requests.filter(function(q){return q.status==="pending"});
       $("dcAdm").innerHTML='<h2>Your approvals'+(pend.length?' <span class="chip" style="background:var(--warn);color:#000">'+pend.length+' waiting</span>':'')+'</h2>'+
         (pend.length?'<ul class="log">'+pend.map(function(q){return reqRow(q,true)}).join("")+'</ul>':'<p class="muted small">Nothing waiting on you.</p>')+
-        '<h3>Rule</h3><label class="row small" style="gap:8px"><input type="checkbox" id="dcRule" style="flex:0 0 auto"'+(a.rules.discNeedsOk?' checked':'')+'> Every discount needs my OK (off: the team makes one-person discounts themselves; influencer codes always need my OK)</label>'+
+        '<div id="stuBox"><p class="muted small">Loading student codes…</p></div>'+'<h3>Rule</h3><label class="row small" style="gap:8px"><input type="checkbox" id="dcRule" style="flex:0 0 auto"'+(a.rules.discNeedsOk?' checked':'')+'> Every discount needs my OK (off: the team makes one-person discounts themselves; influencer codes always need my OK)</label>'+
         '<h3>Notes to the sales team</h3><div id="dcAN">'+a.notes.map(function(n){return '<div class="sum" style="white-space:pre-wrap">'+esc(n.text)+'<div class="small muted">'+esc(when(n.at))+(n.unsaved?' · default note, shown until you add your own':' · <button class="linkish" data-ndel="'+esc(n.id)+'">delete</button>')+'</div></div>'}).join("")+'</div><textarea id="dcNote" placeholder="Write a note for Joseph and the sales team"></textarea><div class="row" style="margin-top:6px"><button class="btn" id="dcNoteAdd">Post note</button></div>'+
         '<h3>Every code the sales team made ('+a.codes.length+')</h3>'+(a.codes.length?'<table>'+a.codes.map(function(c){return codeRow(c,true)}).join("")+'</table>':'<p class="muted small">None yet.</p>')+
         (a.requests.length>pend.length?'<h3>Decided requests</h3><ul class="log">'+a.requests.filter(function(q){return q.status!=="pending"}).map(function(q){return reqRow(q,true)}).join("")+'</ul>':'');
+      loadStu();
     }).catch(function(e){$("dcAdm").innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})}
   $("dcKind").onchange=function(){$("dcPctL").hidden=this.value!=="disc"};
   $("dcMake").onclick=function(){var b=this;b.disabled=true;$("dcMsg").className="msg";$("dcMsg").textContent="Making…";
