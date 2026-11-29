@@ -3757,6 +3757,11 @@ html.hive #hvnav{display:none}
  html.hive #hvnav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;font:600 11px var(--f-display);color:var(--muted);padding:4px 8px;border-radius:12px}
  html.hive #hvnav svg{width:24px;height:24px;fill:currentColor}
  html.hive #hvnav [aria-current]{color:var(--hv-br)}
+ /* Sprint 1 (Nov 29 2026): onboarding screens (.gate: disclaimer, Terms, path picker, "Which RN are you?") never sit under the
+    tab bar or the floating buddy, and keep room above the home indicator, so every button can be tapped on a 390 px phone */
+ body:has(.gate) #hvnav,body:has(.gate) #buddy{display:none!important}
+ body:has(.gate) .gate{margin-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+ html.hive body:has(.gate){padding-bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
  html.hive body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  html.hive #buddy{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
  html.hive .toast,html.hive .pktoast,html.hive .protoast,html.hive .shksay{bottom:calc(86px + env(safe-area-inset-bottom,0px))}

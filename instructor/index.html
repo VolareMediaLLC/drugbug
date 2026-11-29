@@ -285,11 +285,12 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 
 <section id="vPilot" class="card pilot hide">
   <h2 id="pilot">Request a quote</h2>
-  <p class="muted small">Tell us about your program and we will send you a quote, usually within a day. This sends your request to the DrugBug team and opens an email with your details filled in. We use your contact details only to follow up on this request.</p>
+  <p class="muted small">Tell us about your program and we will send you a quote, usually within a day. This sends your request to the DrugBug team. We use your contact details only to follow up on this request.</p>
+  <form id="pForm" novalidate>
   <div class="row">
-    <label>Program or school<input id="pProg" placeholder="e.g. Lone Star College Paramedic Program"></label>
-    <label>Your name and role<input id="pName" placeholder="e.g. Program director"></label>
-    <label>Work email<input id="pMail" type="email"></label>
+    <label>Program or school<input id="pProg" name="org" required minlength="2" maxlength="120" autocomplete="organization" placeholder="e.g. Lone Star College Paramedic Program"></label>
+    <label>Your name and role<input id="pName" name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="e.g. Program director"></label>
+    <label>Work email<input id="pMail" name="email" type="email" required maxlength="120" autocomplete="email"></label>
     <label>Phone (optional)<input id="pPhone" type="tel" autocomplete="tel"></label>
   </div>
   <div class="row" style="margin-top:10px">
@@ -298,9 +299,11 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
     <label>Start date<input id="pStart" type="date"></label>
   </div>
   <label style="margin-top:10px">Anything else<input id="pNote" placeholder="Optional"></label>
-  <label class="muted small" style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="pAuth" style="width:auto;margin-top:3px"> <span>I am authorized to request or administer this class for my school or agency. I agree to the <a href="../terms.html">Terms of Use</a>. I will distribute class keys only to adults 18 and older and keep any key-to-student list out of DrugBug. The <a href="../privacy.html">Privacy Policy</a> explains how DrugBug handles class and account data.</span></label>
+  <label class="muted small" style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="pAuth" required style="width:24px;height:24px;margin-top:0;flex:none"> <span>I am authorized to request or administer this class for my school or agency. I agree to the <a href="../terms.html">Terms of Use</a>. I will distribute class keys only to adults 18 and older and keep any key-to-student list out of DrugBug. The <a href="../privacy.html">Privacy Policy</a> explains how DrugBug handles class and account data.</span></label>
   <p class="muted small" style="margin-top:6px">Institutional approval and any data agreement your school or agency requires are confirmed separately before a class starts. Before students join, they are told who can see their results. Leaving a class stops new results from being shared with the class; to delete class data, a student or instructor sends a deletion request as described in the Privacy Policy.</p>
-  <div class="row" style="margin-top:12px"><button id="bPilot2">Send quote request</button><span class="muted small">Or email <a href="mailto:VolareMediaLLC@gmail.com">VolareMediaLLC@gmail.com</a></span></div>
+  <div class="row" style="margin-top:12px"><button id="bPilot2" type="submit">Send quote request</button><span class="muted small">Or email <a href="mailto:VolareMediaLLC@gmail.com">VolareMediaLLC@gmail.com</a></span></div>
+  </form>
+  <p id="pMsg" class="msg hide" role="status" aria-live="polite"></p>
   <p class="muted small" style="margin-top:8px">Classes run under the <a href="../terms.html">Terms of Use</a> (sections 6 and 7) and the <a href="../privacy.html">Privacy Policy</a>. Class keys are for students 18 and older.</p>
 </section>
 
@@ -922,16 +925,35 @@ body.embed .mxhead .adm{display:none}
     var mk = $("bMake"); if (mk) mk.onclick = function () { say("keyMsg", DEMO_MSG, true); };
     refresh().then(function () { demoTips(); var pc = $("vPilot"); if (pc && pc.parentNode) pc.parentNode.appendChild(pc); });
   }
-  $("bPilot2").onclick = function () {
-    var v = function (id) { return ($(id).value || "").trim(); };
-    if (!v("pProg") || !v("pMail")) { alert("Please add your program and work email."); return; }
-    if (!$("pAuth").checked) { alert("Please check the authorization and Terms box first."); return; }
-    /* the request also lands on the sales team's Leads list (owner, Nov 23 2026) */
-    try { fetch("https://us-central1-drugbug-69d42.cloudfunctions.net/leadSubmit", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
-      body: JSON.stringify({ data: { org: v("pProg"), name: v("pName") || v("pMail"), email: v("pMail"), phone: v("pPhone"), students: v("pN"), level: v("pLv"), start: v("pStart"), note: v("pNote") } }) }).catch(function () {}); } catch (x) {}
-    var body = "Hello DrugBug team,\n\nWe'd like a quote for DrugBug.\n\nProgram: " + v("pProg") + "\nName and role: " + v("pName") + "\nWork email: " + v("pMail") + (v("pPhone") ? "\nPhone: " + v("pPhone") : "") + "\nStudents: " + v("pN") + "\nLevel: " + v("pLv") + "\nStart date: " + v("pStart") + "\nNotes: " + v("pNote") + "\n";
-    location.href = "mailto:VolareMediaLLC@gmail.com?subject=" + encodeURIComponent("DrugBug quote request: " + v("pProg")) + "&body=" + encodeURIComponent(body);
-  };
+  /* Quote request (Sprint 1, Nov 29 2026): a real form that waits for the server. It used to fire the request without waiting and
+     always open an email app, so on a Chromebook or webmail a lead could vanish with no confirmation. Now the email app opens
+     only when the server cannot be reached. */
+  $("pForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = function (id) { return ($(id).value || "").trim(); }, bad = function (id, t) { say("pMsg", t, true); try { $(id).focus(); } catch (x) {} };
+    if (v("pProg").length < 2) return bad("pProg", "Please add your program or school.");
+    if (v("pName").length < 2) return bad("pName", "Please add your name and role.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v("pMail"))) return bad("pMail", "Please add a valid work email, like name@school.edu.");
+    if (!$("pAuth").checked) return bad("pAuth", "Please check the authorization and Terms box first.");
+    var btn = $("bPilot2"); btn.disabled = true; btn.textContent = "Sending\u2026"; say("pMsg", "");
+    var data = { org: v("pProg"), name: v("pName"), email: v("pMail"), phone: v("pPhone"), students: v("pN"), level: v("pLv"), start: v("pStart"), note: v("pNote") };
+    var done = function (t) { $("pForm").classList.add("hide"); say("pMsg", t); };
+    var mailFallback = function () {
+      var body = "Hello DrugBug team,\n\nWe'd like a quote for DrugBug.\n\nProgram: " + data.org + "\nName and role: " + data.name + "\nWork email: " + data.email + (data.phone ? "\nPhone: " + data.phone : "") + "\nStudents: " + data.students + "\nLevel: " + data.level + "\nStart date: " + data.start + "\nNotes: " + data.note + "\n";
+      btn.disabled = false; btn.textContent = "Send quote request";
+      say("pMsg", "We couldn't reach our server, so your email app is opening with your details filled in. If it doesn't open, email VolareMediaLLC@gmail.com.", true);
+      location.href = "mailto:VolareMediaLLC@gmail.com?subject=" + encodeURIComponent("DrugBug quote request: " + data.org) + "&body=" + encodeURIComponent(body);
+    };
+    fetch("https://us-central1-drugbug-69d42.cloudfunctions.net/leadSubmit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: data }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.result && j.result.ok) return done("Thanks, we'll email your quote within one business day.");
+        var e = (j && j.error) || {};
+        if (e.status === "RESOURCE_EXHAUSTED") return done(e.message || "Thanks, we already have your request. We'll be in touch soon.");
+        if (e.status === "INVALID_ARGUMENT") { btn.disabled = false; btn.textContent = "Send quote request"; return say("pMsg", e.message || "Please check the form.", true); }
+        mailFallback();
+      }, mailFallback);
+  });
 
   /* ---------- sign in ---------- */
   function authErr(e) {
@@ -2054,7 +2076,9 @@ body.embed .mxhead .adm{display:none}
   /* ---------- the question bank, for question text (loaded once, only when needed) ---------- */
   var QB = null, QBP = null;
   function hashStr(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  function qbank() { if (QB) return Promise.resolve(QB); if (!QBP) QBP = fetch("qbank.json").then(function (r) { return r.json(); }).then(function (j) { QB = j; return j; }).catch(function () { QB = {}; return QB; }); return QBP; }
+  /* question text: signed-in instructors and the owner get the bank from the server (it is no longer a public file, Sprint 1);
+     the signed-out demo reads only the 20 sample questions it shows (demo-qbank.json) */
+  function qbank() { if (QB) return Promise.resolve(QB); if (!QBP) { var u = auth.currentUser; QBP = (u && !u.isAnonymous ? call("bankGet", { name: "qbank" }).then(function (r) { return (r && r.data) || {}; }) : fetch("demo-qbank.json").then(function (r) { return r.json(); })).then(function (j) { QB = j; return j; }).catch(function () { QB = {}; return QB; }); } return QBP; }
   function wrongText(q, w) {   /* w = { h } from the server or { idx } in the demo */
     if (!q) return null; if (w.idx != null) return q[2][w.idx] || null;
     for (var i = 0; i < q[2].length; i++) if (hashStr(q[2][i]).slice(0, 6) === w.h) return q[2][i];
