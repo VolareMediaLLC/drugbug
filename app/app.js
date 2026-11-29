@@ -1116,12 +1116,23 @@ function srRun(q) {
   SR.drugN = dn.length;
   return all.slice(0, 40).map(function (x) { return x.it; });
 }
+/* brand names for a medicine in search results, shown small right under the name (Nov 29 2026): up to three, none that repeat the generic name */
+function srBrand(id) {
+  try {
+    var d = DB.drugs[id], gn = normName(nameOf(id)), seen = {}, out = [];
+    String(get(d, 0, 1) || "").replace(/\(.*?\)/g, "").split(/[,;\/]/).forEach(function (x) {
+      x = x.replace(/®|™/g, "").trim(); var k = normName(x);
+      if (!x || x === "-" || x.length < 2 || x.length > 28 || /generic|kits?$|various|none/i.test(x) || k === gn || seen[k]) return; seen[k] = 1; out.push(x);
+    });
+    return out.slice(0, 3).join(", ");
+  } catch (e) { return ""; }
+}
 function srList() {
   var q = S.hsq || "", H = SR.hits = srRun(q);
   if (srNorm(q).length < 2) return '';
   if (!H.length) return '<div class="srnone">Nothing found for “' + esc(q) + '”. Try a drug, brand, condition, lab or topic.</div>';
   return '<ul class="srlist" role="listbox" aria-label="Search results">' + H.map(function (h, i) {
-    return '<li><button class="srhit" role="option" data-sr="' + i + '"><span class="srn">' + esc(h.n) + '</span><span class="srk">' + esc(h.k) + (h.s && h.s !== h.k ? ' · ' + esc(h.s) : '') + '</span></button></li>';
+    return '<li><button class="srhit" role="option" data-sr="' + i + '"><span class="srn">' + esc(h.n) + '</span>' + (h.k === "Medicine" && h.id && srBrand(h.id) ? '<span class="srb">' + esc(srBrand(h.id)) + '</span>' : '') + '<span class="srk">' + esc(h.k) + (h.s && h.s !== h.k ? ' · ' + esc(h.s) : '') + '</span></button></li>';
   }).join("") + '</ul>' + (SR.drugN > 8 ? '<button class="linkish srall" data-srall="1">See all ' + SR.drugN + ' medicines for “' + esc(q) + '”</button>' : '');
 }
 function homeSearch() {
