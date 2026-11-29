@@ -600,12 +600,20 @@ var LIFE = (function () {
   return L;
 })();
 window.DrugBugLifecycle = function (state) {
+  /* "inactive" (Control Center, Face ID, a call banner, a purchase sheet) and "background" stop the usage clock after banking the time so far;
+     "active" and "foreground" start it again from now, so the gap is never counted (owner, Nov 29 2026) */
+  try {
+    if (state === "inactive" || state === "background") { if (typeof usgActCredit === "function") usgActCredit(); if (typeof USG !== "undefined") USG.paused = true; }
+    else if (state === "active" || state === "foreground") { if (typeof USG !== "undefined") { USG.paused = false; USG.lastAct = Date.now(); } }
+    if (state === "inactive" || state === "active") return;   /* brief interruptions: animations carry on, only the usage clock stops */
+  } catch (e) {}
   try {
     if (state === "background") {
       if (LIFE.bg) return; LIFE.bg = true;
       /* the Bug Rush patient monitor's numbers tick on a timer, not a frame */
       if (typeof PV !== "undefined" && PV.timer) { clearInterval(PV.timer); PV.timer = 0; }
       if (typeof flushProg === "function") flushProg();   /* iOS may not wake us again before it reclaims the app */
+      try { if (typeof usgFlush === "function") usgFlush(true); } catch (e1) {}
     } else if (state === "foreground") {
       if (!LIFE.bg) return; LIFE.bg = false;
       if (typeof MONS !== "undefined") MONS.prev = -1;   /* no catch-up burst of monitor beeps */
@@ -1089,11 +1097,11 @@ function viewHome() {
    '</section>';
   if (hvOn()) {
     /* the new Home (owner, Nov 28 2026): Continue card, three numbers, today's 5-min DrugBug, then what was here before */
-    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + loginCard() + homeTip() +
+    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + loginCard() + xAskCard() + homeTip() +
       (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + homeSearch() + lookup + homeRoutes(mini) +
       (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
   }
-  return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + homeTip() +
+  return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + xAskCard() + homeTip() +
    heroHTML() + loginCard() +
    homeStart() + homeProgress() + (typeof trialBanner === "function" ? trialBanner() : '') +
    lookup + homeRoutes(mini) + (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
@@ -2144,6 +2152,7 @@ function nrStart(qs) {
   var st = nrState();
   var dupK = {}; qs = qs.filter(function (q) { var k = q && q.q ? qkey(q) : null; if (!k) return true; if (dupK[k]) return false; dupK[k] = 1; return true; });   /* never the same question twice in one quiz */
   st.qs = qs.map(mixItem);
+  try { usgX("qz", "s_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {}
   st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
 }
 function nrScore(st) { var c = 0; st.qs.forEach(function (x, i) { if (nrRight(x, st.ans[i])) c++; }); return c; }
@@ -2511,7 +2520,7 @@ function trialMoment(st, total, pct) {
 document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-trialno]"); if (!t) return; store("trialSnooze", Date.now() + TRIAL_SNOOZE); var box = t.closest(".trialmo"); if (box) box.remove(); });
 function nrDone(st) {
   var total = st.qs.length, correct = nrScore(st), pct = Math.round(100 * correct / total), secs = Math.round((st.end - st.start) / 1000);
-  if (!st.saved) { st.saved = true; addScore({ id: "t" + st.start, ts: st.end, route: curRoute(), lvl: st.filter === "all" ? (S.view === "gen" ? "all" : S.level) : st.filter, n: total, correct: correct, pct: pct, mode: st.mode, secs: secs }); }
+  if (!st.saved) { try { usgX("qz", "c_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {} st.saved = true; addScore({ id: "t" + st.start, ts: st.end, route: curRoute(), lvl: st.filter === "all" ? (S.view === "gen" ? "all" : S.level) : st.filter, n: total, correct: correct, pct: pct, mode: st.mode, secs: secs }); }
   var by = {};
   st.qs.forEach(function (x, i) { var k = x.q.reg && RQ_DOM[x.q.cat] ? "d:" + x.q.cat : x.q.lv; by[k] = by[k] || [0, 0]; by[k][1]++; if (nrRight(x, st.ans[i])) by[k][0]++; });
   var missed = st.qs.map(function (x, i) { return { x: x, a: st.ans[i] }; }).filter(function (m) { return !nrRight(m.x, m.a); });
@@ -2683,7 +2692,7 @@ function fullView(d, tier) {
 function openSheet(id, list) {
   if (typeof drugLocked === "function" && drugLocked(id)) return openPaywall(nameOf(id), drugTier(id));
   S.sheet = { id: id, list: list || S.sheet && S.sheet.list || [id] };
-  try { usgFeat("drug_page"); } catch (e) {}
+  try { usgFeat("drug_page"); usgXDrug(id); } catch (e) {}
   if (sheet.hidden) S.sheetFrom = document.activeElement;
   S.full = SET().fullDefault; drawSheet(); sheet.hidden = false; document.body.style.overflow = "hidden"; app.setAttribute("aria-hidden", "true");
   var p = $(".panel", sheet); if (p) { p.scrollTop = 0; p.focus(); }
@@ -8276,6 +8285,7 @@ function rushScore(save, ok, n) {
 function rushStart(R) {
   var p = rushPick(); if (!p) return false;
   R.n++; R.cur = { k: p.k, id: p.id }; S.mega = null; S.scen = null; R.call = null;
+  if (R.n === 1) { try { usgXRush(0); } catch (e0) {} }
   if (p.k === "mega") { if (!megaNew(p.id)) return false; }
   else if (p.k === "scen") S.scen = { id: p.id };
   else R.call = { id: p.id, i: 0, ans: null, right: 0 };
@@ -11300,11 +11310,13 @@ printv.addEventListener("click", function (e) {
   if (act.indexOf("d:") === 0) { PR.detail = act.slice(2); PR.msg = ""; setSet("printDetail", PR.detail); return drawPrint(); }
   if (act === "es") return;
   if (act === "print") {
+    usgX("ax", "print");
     var ph = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.print;
     if (ph) { try { ph.postMessage({ title: prTitle(), html: '<!doctype html><html><head><meta charset="utf-8"><style>' + PRINT_CSS + '</style></head><body>' + printDoc() + '</body></html>' }); } catch (err) { PR.msg = "Could not open printing."; drawPrint(); } return; }
     try { window.print(); } catch (err) { PR.msg = "Printing is blocked here. Use Download as HTML, then print that file."; drawPrint(); } return; }
-  if (act === "dl") return downloadPrint();
+  if (act === "dl") { usgX("ax", "export"); return downloadPrint(); }
   if (act === "pdf") {
+    usgX("ax", "export");
     var pdfh = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pdf;
     var full = '<!doctype html><html><head><meta charset="utf-8"><style>' + PRINT_CSS + '</style></head><body>' + printDoc() + '</body></html>';
     var fname = "DrugBug-" + PR.mode + "-" + prDetail() + "-" + new Date().toISOString().slice(0, 10) + ".pdf";
@@ -11324,7 +11336,7 @@ var APP_VERSION = "1.2.4", APP_DATE = "2026-11-20"; try { window.__dbVer = (wind
    correct, L.E.A.R.N cards, plan, route, level, version and platform. Described in the Privacy
    Policy (effective 2026-11-05) and agreed to on the welcome screen. Settings > Account & privacy
    > Share usage statistics turns it off and deletes this device's record (functions/usage.js). */
-var USG = { inc: null, tab: "", lastAct: Date.now(), sentAt: 0, busy: false, sessSent: false };
+var USG = { inc: null, tab: "", lastAct: Date.now(), sentAt: 0, busy: false, sessSent: false, paused: false };   /* paused: the iPhone says the app is inactive or in the background (DrugBugLifecycle), so no time is credited (owner, Nov 29 2026) */
 function usgNew() { return { q: 0, c: 0, learn: 0, sec: 0, tabs: {}, feats: {}, dr: {}, qa: {} }; }
 USG.inc = usgNew();
 /* the owner's own devices never count in the metrics (owner, Nov 5 2026): once the owner account signs
@@ -11350,7 +11362,7 @@ function usgOwner() {
    OB/women's health and cancer). Never a medicine, a question, a section, an age, a location or anything about the person's
    own health (Washington My Health My Data Act). It is described in the Terms and Privacy Policy, on by default once the
    new Terms are accepted, and can be turned off in Settings. Someone who chose "Do not share" before keeps that choice. */
-var STATS_V = 3;
+var STATS_V = 4;   /* 4 = the expanded study analytics choice (xstats, below). Basic statistics stay part of the Terms. */
 function statsRec() { var r = store("statsOpt"); return r && (r.v === STATS_V || (r.v === 2 && !r.on)) ? r : null; }
 /* no on/off choice (owner, Nov 17 2026: "we can remove the option. Lets just include it in our new terms and conditions"):
    basic study statistics are part of the Terms, so they are on for everyone who has accepted the 2026-11-17 Terms. */
@@ -11488,6 +11500,116 @@ function assentLog(rec) {
   } catch (e) { assentLog.busy = false; }
 }
 setTimeout(function () { try { if ((store("assentPend") || []).length) assentLog(); } catch (e) {} }, 6000);
+/* ---------- EXPANDED STUDY ANALYTICS (owner, Nov 29 2026) ----------
+   A second, separate choice (store "xstats" = { on, v: STATS_V, ts, src }), asked once on Home with equal Share / Don't share buttons and
+   changeable any time in Settings > Account > Your analytics. Nothing here is queued or sent unless usgOn() (the Terms and the basic
+   statistics gate) AND the person chose Share. Only fixed keys and numbers ever leave the device: no text typed by the person, no medicine
+   names (drug sheets are grouped into the same broad body systems as "weakest subject", which leave out behavioral health, toxicology,
+   OB and cancer), no question text. Turning it off drops what is waiting to be sent. Counted: seconds on each screen (paused while the app is
+   inactive, in the background or hidden), drug sheets opened by body system, quizzes started and finished, Bug Rush runs and calls finished,
+   print, share and export taps, and sign-in and network problems by kind. A copy of every counter is kept on this device for the
+   "Your analytics" screen (store "myX"). */
+function usgXNew() { return { dw: {}, ds: {}, ax: {}, qz: {}, rs: [0, 0], er: {} }; }
+USG.x = usgXNew(); USG.dwMs = {};
+function xRec() { var r = store("xstats"); return r && r.v === STATS_V ? r : null; }
+function usgXOn() { try { var r = xRec(); return !!(r && r.on === true) && usgOn(); } catch (e) { return false; } }
+function myX() { var m = store("myX"); return m && typeof m === "object" ? m : { dw: {}, ds: {}, ax: {}, qz: {}, rs: [0, 0], er: {}, since: Date.now() }; }
+function xSet(on, src) {
+  store("xstats", { on: !!on, v: STATS_V, ts: Date.now(), src: src || "settings" });
+  if (!on) {
+    USG.x = usgXNew(); USG.dwMs = {};
+    try { var P = store("usgPend"); if (P && P.data) { delete P.data.x; if (P.data.optin) P.data.optin.x = 0; store("usgPend", P); } } catch (e) {}
+  } else { try { USG.sessSent = false; } catch (e2) {} }
+}
+/* seconds on the screen being used: the same screen key as the section counter, never anything typed */
+function usgScreenKey() {
+  var k = S.view === "level" || S.view === "gen" ? (S.tab && S.tab !== "hub" ? S.tab : S.view + "_hub") : S.view;
+  return usgKey(k);
+}
+function usgDwell(add) {
+  if (!usgXOn() || USG.paused) return;
+  var k = usgScreenKey(); if (!k || k === "admin" || k === "legal") return;
+  USG.dwMs[k] = (USG.dwMs[k] || 0) + add;
+}
+function usgX(g, k, n) {
+  try {
+    if (!usgXOn()) return;
+    k = usgKey(k); if (!k || !USG.x[g]) return; n = n || 1;
+    USG.x[g][k] = (USG.x[g][k] || 0) + n;
+    var m = myX(); m[g] = m[g] || {}; m[g][k] = (m[g][k] || 0) + n; store("myX", m);
+  } catch (e) {}
+}
+function usgXRush(i) {
+  try { if (!usgXOn()) return; USG.x.rs[i] = (USG.x.rs[i] || 0) + 1; var m = myX(); m.rs = m.rs || [0, 0]; m.rs[i] = (m.rs[i] || 0) + 1; store("myX", m); } catch (e) {}
+}
+function usgXDrug(id) {
+  try { if (!usgXOn() || typeof sysOfDrug !== "function") return; var k = (sysOfDrug(id) || [])[0]; usgX("ds", USG_WEAK_OK[k] ? k : "other", 1); } catch (e) {}
+}
+function usgXSignin(e) {
+  var c = String((e && (e.code || e.message)) || "");
+  if (/cancel|closed-by-user|popup-closed|user-cancelled/i.test(c)) return;   /* choosing not to sign in is not a problem */
+  usgX("er", /network|timeout|unavailable|offline/i.test(c) ? "signin_net" : "signin_fail", 1);
+}
+function usgXNet(e) {
+  var c = String((e && (e.status || e.message || e.name)) || "");
+  if (/^offline$/i.test(c)) return;   /* not signed in: nothing went wrong */
+  if (/DEADLINE|timeout|timed out|AbortError/i.test(c)) usgX("er", "net_timeout", 1);
+  else if (/UNAVAILABLE|Failed to fetch|NetworkError|Load failed|network/i.test(c)) usgX("er", "net_fail", 1);
+}
+function usgXHas() {
+  try { if (!usgXOn()) return false; var X = USG.x; return !!(Object.keys(USG.dwMs).some(function (k) { return USG.dwMs[k] >= 1000; }) || Object.keys(X.ds).length || Object.keys(X.ax).length || Object.keys(X.qz).length || X.rs[0] || X.rs[1] || Object.keys(X.er).length); } catch (e) { return false; }
+}
+/* take what is waiting (and no more than the server accepts) out of the counters; dwell seconds keep their leftover milliseconds */
+function usgXTake() {
+  var X = USG.x, out = { dw: {}, ds: X.ds, ax: X.ax, qz: X.qz, rs: X.rs, er: X.er }, any = false, m = null;
+  Object.keys(USG.dwMs).slice(0, 40).forEach(function (k) {
+    var sec = Math.min(Math.floor(USG.dwMs[k] / 1000), 1800); if (sec < 1) return;
+    USG.dwMs[k] -= sec * 1000; out.dw[k] = sec; any = true;
+    try { m = m || myX(); m.dw = m.dw || {}; m.dw[k] = (m.dw[k] || 0) + sec; } catch (e) {}
+  });
+  if (m) store("myX", m);
+  ["ds", "ax", "qz", "er"].forEach(function (g) { if (Object.keys(out[g]).length) any = true; else delete out[g]; });
+  if (out.rs[0] || out.rs[1]) any = true; else delete out.rs;
+  if (!Object.keys(out.dw).length) delete out.dw;
+  USG.x = usgXNew();
+  return any ? out : null;
+}
+/* the one-time choice, on Home after the tour (owner, Nov 29 2026) */
+function xAskCard() {
+  if (!usgOn() || xRec() || (typeof tourDone === "function" && !tourDone())) return "";
+  return '<div class="xask" role="region" aria-label="Study analytics choice"><h3>Help improve DrugBug</h3>' +
+    '<p>Optional. Would you like DrugBug to count a few more things about how you study? It is off until you choose, and you can change your mind any time in Settings, Account, Your analytics.</p>' +
+    '<ul><li>How long you spend on each screen</li><li>Which body systems your drug sheets are in (never the medicine’s name)</li><li>Quizzes you start and finish, and Bug Rush runs</li><li>How often you print, share or export</li><li>Sign-in and connection problems</li></ul>' +
+    '<p class="small">Never your name, anything you type, a medicine’s name, or anything about your own health.</p>' +
+    '<div class="xbtns"><button class="btn" data-xs="yes">Share</button><button class="btn" data-xs="no">Don’t share</button></div>' +
+    '<button class="linkish small" data-xs="see">See exactly what is counted</button></div>';
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-xs]"); if (!t) return;
+  var v = t.getAttribute("data-xs");
+  if (v === "see") { S.setTab = "privacy"; go("settings"); return; }
+  xSet(v === "yes", "prompt"); render();
+});
+document.addEventListener("change", function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute("data-xtog")) { xSet(t.checked, "settings"); render(); } });
+function xLabel(k) { var L = { home: "Main menu", registry: "Medications", tools: "Study tools", diseases: "Disease Lab", calls: "Critical Calls", scene: "On Scene", rush: "Bug Rush", scenarios: "Scenarios", prep: "Exam prep", session: "Study sessions", anatomy: "Anatomy", cards: "Cards", terrarium: "Terrarium", stats: "Scoreboard", settings: "Settings", level_hub: "Level menu", gen_hub: "BugDex menu", gen: "BugDex", level: "Level", learn: "Learn", practice: "Practice", easy: "Easy Learn", beginner: "Beginner", everyday: "Everyday Health", classes: "Classes" }; return L[k] || String(k).replace(/_/g, " ").replace(/^./, function (c) { return c.toUpperCase(); }); }
+var XSYS = { airway: "Airway & RSI", resp: "Breathing & lungs", cardio: "Cardiology", shock: "Shock & pressors", blood: "Blood & clotting", neuro: "Neuro & seizures", pain: "Pain & sedation", endo: "Diabetes & endocrine", bone: "Bones & joints", gi: "GI & nausea", renal: "Fluids, electrolytes & kidneys", infect: "Infection", immune: "Allergy & immune", skin: "Skin", other: "Other" };
+function xAnalyticsView() {
+  var r = xRec(), on = !!(r && r.on), m = myX(), n0 = function (o) { return Object.keys(o || {}).reduce(function (t, k) { return t + (o[k] || 0); }, 0); };
+  var c = '<div class="anX"><h4>Expanded study analytics</h4>' +
+    '<label class="xtog"><input type="checkbox" data-xtog="1"' + (on ? ' checked' : '') + '> <span>Share expanded study analytics' + (r ? ' <small>(you chose ' + (on ? 'Share' : 'Don’t share') + ' on ' + new Date(r.ts).toLocaleDateString() + ')</small>' : ' <small>(not chosen yet)</small>') + '</span></label>' +
+    '<p class="small">When this is on, DrugBug also counts the items below. They are sent with the same random device code as the basic statistics, as numbers only. Turning it off stops them and drops anything waiting to be sent.</p>';
+  if (on) {
+    var dw = Object.keys(m.dw || {}).sort(function (a, b) { return m.dw[b] - m.dw[a]; }).slice(0, 6);
+    c += '<div class="anList">' +
+      '<div><span>Time on each screen</span><b>' + (dw.length ? dw.map(function (k) { return esc(xLabel(k)) + ' ' + Math.max(1, Math.round(m.dw[k] / 60)) + ' min'; }).join(' · ') : 'Nothing yet') + '</b></div>' +
+      '<div><span>Drug sheets by body system</span><b>' + (n0(m.ds) ? Object.keys(m.ds).sort(function (a, b) { return m.ds[b] - m.ds[a]; }).map(function (k) { return esc(XSYS[k] || k) + ' ' + m.ds[k]; }).join(' · ') : 'Nothing yet') + '</b></div>' +
+      '<div><span>Quizzes started / finished</span><b>' + (((m.qz.s_practice || 0) + (m.qz.s_exam || 0))) + ' / ' + (((m.qz.c_practice || 0) + (m.qz.c_exam || 0))) + '</b></div>' +
+      '<div><span>Bug Rush runs started / calls finished</span><b>' + ((m.rs || [0, 0])[0] || 0) + ' / ' + ((m.rs || [0, 0])[1] || 0) + '</b></div>' +
+      '<div><span>Print / share / export</span><b>' + ((m.ax || {}).print || 0) + ' / ' + ((m.ax || {}).share || 0) + ' / ' + ((m.ax || {}).export || 0) + '</b></div>' +
+      '<div><span>Sign-in and connection problems</span><b>' + n0(m.er) + '</b></div></div>';
+  } else c += '<ul class="small"><li>Seconds on each screen (not while the app is inactive or in the background)</li><li>Drug sheets opened, grouped by broad body system, never by medicine</li><li>Quizzes started and finished, and Bug Rush runs and calls finished</li><li>Print, share and export taps</li><li>Sign-in and connection problems, by kind</li></ul>';
+  return c + '<p class="muted small">Never recorded here: your name, anything you type, a medicine’s name, a question’s text, or anything about your own health.</p></div>';
+}
 function usgForget() {
   var d = store("did"); if (!d) return;
   try { fetch(usgUrl("usageForget"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { did: d } }) }).catch(function () {}); } catch (e) {}
@@ -11501,7 +11623,7 @@ function myStats() { var m = store("myStats"); if (!m || typeof m !== "object") 
 function myStatAdd(k, n) { try { var m = myStats(); m[k] = (m[k] || 0) + n; store("myStats", m); } catch (e) {} }
 setTimeout(function () { myStatAdd("sess", 1); }, 3000);
 setInterval(function () {
-  if (document.visibilityState !== "visible" || !usgOn()) return;
+  if (document.visibilityState !== "visible" || USG.paused || !usgOn()) return;
   if (Date.now() - USG.sentAt >= 60000) usgFlush(false);
 }, 15000);
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { usgActCredit(); USG.lastAct = Date.now(); usgFlush(true); } else { USG.lastAct = Date.now(); } });
@@ -11806,6 +11928,7 @@ function myAnalyticsView() {
   c += '<p class="small">' + (typeof evIsEval === "function" && evIsEval() ? '<b>You use an evaluator code</b>, so DrugBug records, with your name and evaluator code: your time in the app and on grading screens, the questions you view, and your ratings, comments and question changes. Volare Media LLC sees these records.' : '<b>Not tied to your name or email.</b> Only evaluators’ activity is recorded with their name and evaluator code.') + '</p>';
   c += '<p class="small">These numbers are sent with a random device code to help improve DrugBug, as described in the Terms. To have your statistics deleted, use <b>Delete all my data</b> in Settings, Account.</p>';
   c += '<p class="muted small">Counting since ' + new Date(m.since || Date.now()).toLocaleDateString() + ' on this device. See the <button class="linkish" data-legal="privacy">Privacy Policy</button> for details.</p>';
+  c += xAnalyticsView();
   return c;
 }
 function settingsView() {
@@ -15529,7 +15652,7 @@ function pwGate() {
   /* Only brand-new accounts see this screen, so signing out here cannot cost anyone an older account's status; progress is saved first. */
   el.querySelector("#pwgOut").onclick = function () { var bo = el.querySelector("#pwgOut"); bo.disabled = true; try { if (typeof flushProg === "function") flushProg(); } catch (x) {} setTimeout(function () { ACCT.api.signOut().then(function () { try { accClearLocal(); } catch (x) {} el.remove(); location.reload(); }, function () { bo.disabled = false; }); }, 800); };
 }
-function accFail(e) { ACCT.busy = false; ACCT.msg = ACCT.api ? ACCT.api.error(e) : "Something went wrong."; render(); }
+function accFail(e) { try { usgXSignin(e); } catch (e0) {} ACCT.busy = false; ACCT.msg = ACCT.api ? ACCT.api.error(e) : "Something went wrong."; render(); }
 /* ===== The quiet offer (owner, Nov 1 2026) =====
    Accounts are optional and the app never asks on arrival: someone looking up a drug mid-shift should
    get the drug, not a sign-up wall. But optional should not mean invisible. Without an account the
@@ -34760,7 +34883,7 @@ function fnCall(name, data) {
   if (/^group(Redeem|Report|SetName|PrizeClaim|Board|BoardOpt|Seat|Boost)$/.test(name)) { var sk = seatSecret(name === "groupRedeem" || name === "groupSeat"); if (sk) { data = Object.assign({}, data || {}, { seat: sk }); } }
   var base = (window.DRUGBUG_CONFIG || {}).functionsUrl;
   if (!base || typeof ACCT === "undefined" || !ACCT || !ACCT.api || typeof ACCT.api.token !== "function") return Promise.reject(new Error("offline"));
-  return ACCT.api.token().then(function (tok) {
+  var FP = ACCT.api.token().then(function (tok) {
     if (!tok) throw new Error("offline");
     return fetch(base.replace(/\/$/, "") + "/" + name, {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
@@ -34772,6 +34895,8 @@ function fnCall(name, data) {
     if (j && j.error) { var e = new Error(j.error.message || "error"); e.status = j.error.status; e.details = j.error.details || null; throw e; }
     return j ? j.result : null;
   });
+  FP.then(null, function (e) { try { usgXNet(e); } catch (e2) {} });   /* a side channel for the error counter; the caller still gets the same rejection */
+  return FP;
 }
 
 /* DB-TAMU-4X9-B7K, typed any old way */
@@ -35237,6 +35362,7 @@ agxPane.addEventListener("click", function (e) {
   if (a === "statson") { statsSet(true, "agency"); AGX.msg = ""; agxDraw(); try { render(); } catch (e5) {} return; }
   if (a === "chclose") { store("agxCh", null); AGX.ch = null; return agxDraw(); }
   if (a === "challenge") {
+    usgX("ax", "share");
     var D2 = AGX.data, link = "https://drugbugapp.com/app/?agxch=" + D2.agency.id + "." + D2.me.mid;
     var ctx = "I challenge you on DrugBug! I\u2019m studying for " + D2.agency.name + " with " + num0(D2.me.pts) + " points this week. Pick your agency or hospital and try to beat me: " + link;
     try { if (navigator.share) return navigator.share({ text: ctx }).catch(function () {}); } catch (e6) {}
@@ -35250,6 +35376,7 @@ agxPane.addEventListener("click", function (e) {
   if (a === "leave") { if (!AGX.leaveAsk) { AGX.leaveAsk = true; return agxDraw(); } AGX.leaveAsk = false;
     return fnCall("agencyLeave", {}).then(agxOk).then(function () { store("agxJoined", null); store("agxq", null); AGX.data = { member: false }; AGX.msg = "You left the Agency Challenge. Your nickname and points were removed."; AGX.err = false; agxDraw(true); }).catch(function (e2) { agxFail(e2, "leave"); }); }
   if (a === "recruit") {
+    usgX("ax", "share");
     var txt = "I’m studying for " + (AGX.data && AGX.data.agency ? AGX.data.agency.name : "our agency") + " in the DrugBug Agency Challenge. Join our team: https://drugbugapp.com";
     try { if (navigator.share) return navigator.share({ text: txt }).catch(function () {}); } catch (e3) {}
     try { navigator.clipboard.writeText(txt).then(function () { AGX.msg = "Invite copied. Paste it in a text or your group chat."; AGX.err = false; agxDraw(); }); } catch (e4) { AGX.msg = txt; agxDraw(); }
@@ -35502,7 +35629,7 @@ function evRemoved() {
    DrugBug is on screen and was touched in the last 2 minutes, the same rule the usage statistics use, and separately the
    ticks when a question's grading panel is on screen. Sent every 2 minutes and when the app goes to the background. */
 var EVT = { sec: 0, gsec: 0, sentAt: Date.now(), busy: false };
-function evTimed() { return evIsEval() && EVS && EVS.signed && EVS.v === EVAG_V && !EVS.removed; }
+function evTimed() { return !USG.paused && evIsEval() && EVS && EVS.signed && EVS.v === EVAG_V && !EVS.removed; }
 function evTimeFlush(force) {
   if (EVT.busy || !EVT.sec || typeof fnCall !== "function" || !Prog.d.reviewer) return;
   if (!force && Date.now() - EVT.sentAt < 120000) return;
@@ -40778,11 +40905,13 @@ function qpFetch() {
 var ACT = { ms: 0, seat: 0, lastSess: Date.now() };
 function usgActCredit() {
   try {
+    if (USG.paused) return;
     var now = Date.now(), gap = now - (USG.lastAct || now);
     if (document.visibilityState !== "visible" || gap <= 0) return;
     if (gap > 30 * 60000) USG.sessSent = false;   /* back after 30 minutes away: a new session */
     var add = Math.min(gap, 180000);
     ACT.ms += add; ACT.seat += add;
+    usgDwell(add);
     if (agreeRec()) { ACT.my = (ACT.my || 0) + add; if (ACT.my >= 15000) { var s = Math.floor(ACT.my / 1000); ACT.my -= s * 1000; myStatAdd("sec", s); } }
   } catch (e) {}
 }
@@ -40845,6 +40974,7 @@ function usgRid() { var a = "abcdefghijklmnopqrstuvwxyz0123456789", s = ""; try 
   rushScore = function (save, ok, n) {
     var R = S.rush, fresh = R && R.cur && !R.cur.scored;
     var r = rushScore0.apply(this, arguments);
+    try { if (fresh && n > 0) usgXRush(1); } catch (e1) {}
     try { if (fresh && usgOn() && n > 0) { var e = USG.inc.md.rush || (USG.inc.md.rush = [0, 0]); e[0] += n; e[1] += Math.min(ok, n); } } catch (e2) {}
     return r;
   };
@@ -40866,15 +40996,17 @@ usgFlush = function (leaving) {
   var P = store("usgPend");
   if (P && P.data) { if (leaving || Date.now() - USG.sentAt >= 16000) { USG.sentAt = Date.now(); send(P); } return; }
   var I = USG.inc, s = Math.floor(ACT.ms / 1000); ACT.ms -= s * 1000; I.sec = s;
-  var has = I.q || I.learn || I.sec >= 1 || Object.keys(I.md).length || (I.rr && I.rr[0]) || Object.keys(usgRates()).length;
+  var has = I.q || I.learn || I.sec >= 1 || Object.keys(I.md).length || (I.rr && I.rr[0]) || Object.keys(usgRates()).length || usgXHas();
   if (!has && USG.sessSent) { ACT.ms += s * 1000; return; }
   if (!leaving && Date.now() - USG.sentAt < 16000) { ACT.ms += s * 1000; return; }
   var rc = (typeof routeCtx === "function" && routeCtx()) || "", d = new Date(), why = usgInternal();
   var data = { did: usgDid(), bid: usgDid() + "-" + usgSeq(), sv: 2, plat: NATIVE ? "ios" : "web", tier: (function () { try { return tier(); } catch (e) { return "free"; } })(),
-    route: rc || "other", level: S.view === "level" ? usgKey(S.level) : "", ver: APP_VERSION, pid: usgPid(), pay: usgPay(), weak: usgWeak(), optin: { v: 3, ts: (store("agree") || {}).ts || Date.now(), basic: 1 },
+    route: rc || "other", level: S.view === "level" ? usgKey(S.level) : "", ver: APP_VERSION, pid: usgPid(), pay: usgPay(), weak: usgWeak(), optin: { v: 3, ts: (store("agree") || {}).ts || Date.now(), basic: 1, x: 0 },
     lh: d.getHours(), ldw: d.getDay(), inc: { q: I.q, c: I.c, sec: I.sec, sess: USG.sessSent ? 0 : 1, fq: I.fq, fc: I.fc, md: I.md, rr: I.rr || undefined }, rate: usgRates() };
   if (why) data.int = why;
   if (usgNoCount()) data.nocount = true;
+  /* expanded study analytics: only with the person's own Share choice (xstats), and never for internal devices */
+  try { var xo = !why && usgXOn() ? usgXTake() : null; if (xo) { data.x = xo; data.optin.x = STATS_V; } } catch (ex) {}
   if (!why) qtStash2(I.qa, I.qx);
   var pend = { data: data, rate: data.rate };
   store("usgPend", pend);
