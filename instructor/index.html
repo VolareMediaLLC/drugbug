@@ -136,7 +136,7 @@ header.ptitle h1{font-size:24px}
 footer.sitef{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
 @media (max-width:640px){header.site nav{margin-left:0;gap:10px;font-size:14px}}
 body.embed header.site,body.embed header.ptitle,body.embed footer.sitef{display:none!important}body.embed .wrap{padding-top:4px;max-width:none}
-body.emb-evaluators #vApp>.card:not(#coderCard),body.emb-evaluators #vApp>.grid2{display:none!important}body.emb-metrics #coderCard{display:none!important}body.emb-evaluators #vApp>.mx{display:none!important}
+body.emb-evaluators #vApp>.card:not(#coderCard),body.emb-evaluators #vApp>.grid2{display:none!important}body.emb-metrics #coderCard{display:none!important}body.emb-evaluators #vApp>.mx,body.emb-evaluators #toolsPage,body.emb-metrics #toolsPage,body.emb-tools #vApp>.mx,body.emb-tools #coderCard{display:none!important}
 body.embed a[href="../admin/"]{display:none!important}
 header.site nav.tabs2{margin-left:auto;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
 nav.tabs2 a.tab{padding:7px 16px;border-radius:9px;font-weight:700;font-size:15px;text-decoration:none;color:var(--muted)}
@@ -342,6 +342,25 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .seg button{background:none;color:var(--muted);font-weight:600;font-size:13px;padding:6px 11px;border-radius:7px}
 .seg button[aria-pressed=true]{background:var(--surface2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .mxctl .ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13px;padding:7px 12px}
+.sub1{margin:2px 0 14px;font-size:14px;color:var(--muted)}
+.ctlbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 16px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ctlbar .cl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:6px}
+.ctlbar .grow{margin-left:auto}
+.sk{display:block;border-radius:8px;background:linear-gradient(90deg,var(--surface2) 25%,var(--line) 50%,var(--surface2) 75%);background-size:200% 100%;animation:skm 1.2s linear infinite;min-height:14px;margin:6px 0}
+.sk.kp{min-height:92px;border-radius:14px;margin:0}.sk.ch{min-height:150px}
+@keyframes skm{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.empty{padding:18px 12px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:10px}
+details.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+details.tool>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.tool>summary::-webkit-details-marker{display:none}details.tool>summary:before{content:"\25B8"}details.tool[open]>summary:before{content:"\25BE"}
+details.tool>summary span{font-weight:400;font-size:13px;color:var(--muted)}
+details.tool .card{border:0;background:none;padding:0 16px 14px;margin:0}details.tool .card h2{display:none}details.tool .tsec{padding:0 16px 14px}details.tool .tsec+.tsec{border-top:1px solid var(--line);padding-top:14px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:13px;color:var(--muted)}
+.stuctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.stuctl input{max-width:240px}.stuctl select{max-width:200px}
+tr.pg-hide{display:none}@media print{tr.pg-hide{display:table-row}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media (max-width:900px){.grid3{grid-template-columns:1fr}}
+.insec+.insec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.insec h3{margin:0 0 4px;font-size:15px}
+details.ownerbox{margin-top:16px}details.ownerbox>summary{cursor:pointer}
 .mxdet{margin-top:26px}.mxdet>summary{cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 2px;list-style:none}.mxdet>summary::-webkit-details-marker{display:none}.mxdet>summary:before{content:"\25B8  "}.mxdet[open]>summary:before{content:"\25BE  "}
 .hm{border-collapse:separate;border-spacing:2px;font-size:11px;width:100%;min-width:560px}.hm th{font-weight:600;color:var(--muted);text-align:center;padding:0 1px}.hm th.rl{text-align:right;padding-right:6px;white-space:nowrap}.hm td{height:20px;border-radius:3px;background:var(--surface2);padding:0}
 .hm td.c1{background:var(--h1)}.hm td.c2{background:var(--h2)}.hm td.c3{background:var(--h3)}.hm td.c4{background:var(--h4)}.hm td.c5{background:var(--h5)}
@@ -405,14 +424,19 @@ body.embed .mxhead .adm{display:none}
 </style>
 <div class="mx">
   <div class="mxhead">
-    <div><h2>Usage</h2><div class="sub" id="apSub">Everyone using DrugBug, website and iPhone. One person counts once, even on several devices.</div></div>
-    <div class="mxctl">
-      <a class="adm" href="../admin/" style="font-weight:600;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none">Admin dashboard &rarr;</a>
-      <div class="seg" id="apSeg" role="group" aria-label="Date range"><button type="button" data-r="7">7 days</button><button type="button" data-r="14">14 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90">90 days</button></div>
-      <select id="apRange" hidden><option value="7">7</option><option value="14">14</option><option value="30" selected>30</option><option value="90">90</option></select>
-      <button class="ghost" id="bApRefresh" type="button">Refresh</button>
-    </div>
+    <div><h2>Pulse</h2><div class="sub" id="apSub">Everyone using DrugBug, website and iPhone. One person counts once, even on several devices.</div></div>
+    <div class="mxctl"><a class="adm" href="../admin/" style="font-weight:600;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none">Admin dashboard &rarr;</a><button class="ghost" id="bApRefresh" type="button">Refresh</button></div>
   </div>
+  <p class="sub1">Is DrugBug growing, where do students spend their time, and what should we fix or build next?</p>
+  <div class="ctlbar" id="apCtl">
+    <span class="cl">Period</span>
+    <div class="seg" id="apSeg" role="group" aria-label="Period"><button type="button" data-r="7">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90">90 days</button><button type="button" data-r="365">All time</button></div>
+    <select id="apRange" hidden><option value="7">7</option><option value="30" selected>30</option><option value="90">90</option><option value="365">365</option></select>
+    <span class="cl">Platform</span>
+    <div class="seg" id="apPlat" role="group" aria-label="Platform"><button type="button" data-p="all" aria-pressed="true">All</button><button type="button" data-p="ios">iOS</button><button type="button" data-p="web">Web</button></div>
+    <button class="ghost grow" id="bApCsv" type="button">Export CSV</button>
+  </div>
+  <p class="pznote" id="apFilterNote"></p>
   <div class="mxsec">1 · Executive pulse</div>
   <div class="kpis" id="pzKpis"></div>
   <div class="mxc" style="margin-top:14px"><h3>Study minutes vs quizzes finished</h3><p class="cs" id="pzTrendKey">Each line is scaled to its own busiest day (100%), so you can compare the shapes. Hover for the real numbers.</p><div class="ch" id="pzTrend"></div></div>
@@ -434,7 +458,7 @@ body.embed .mxhead .adm{display:none}
   <div class="mxc"><h3>Struggle matrix</h3><p class="cs" id="pzScatterNote">Each dot is a question with at least 20 answers: time to answer (across) against first-try miss rate (up). Top right = slow and often missed: check the wording or add an explanation.</p><div id="pzScatter"></div></div>
   <div class="mxc"><h3>Sign-in and network problems</h3><p class="cs">Which kind happens most, so you know what to fix first.</p><div class="rk" id="pzHealth"></div></div>
 
-  <details class="mxdet" id="apMore"><summary>More detail: audience, revenue, retention and website</summary>
+  <details class="mxdet" id="apMore"><summary>Detail: revenue, retention, website funnel and audience</summary>
   <div class="kpis" id="apKpis"></div>
 
   <div class="mxsec">Activity</div>
@@ -471,61 +495,54 @@ body.embed .mxhead .adm{display:none}
     <div class="mxc"><h3>Plans, devices and how they found it</h3><div id="apShares"></div><p class="cs" id="apSubs" style="margin:10px 0 0"></p></div>
     <div class="mxc"><h3>What time people study</h3><p class="cs">Minutes in DrugBug by hour of the day, US Central time, for the selected days. Everyone together.</p><div id="apHours"></div></div>
     <div class="mxc"><h3>How long a study day lasts</h3><p class="cs" id="apDayLenNote">Each day someone opened DrugBug in the last 30 days, by how long they stayed.</p><div id="apDayLen"></div></div>
-    <div class="mxc"><h3>Weakest study subject</h3><p class="cs">Each person counts once, under the broad body-system subject they score lowest in (10+ answers). Never a specific medicine.</p><div class="rk" id="apWeak"></div></div>
     <div class="mxc"><h3>Levels people study</h3><p class="cs">Each person counts once, under the level they spent the most time in.</p><div class="rk" id="apLevels"></div>
       <h3 style="margin-top:18px">App versions in use</h3><div class="chips" id="apVer" style="margin-top:8px"></div></div>
   </div>
 
-  <div class="mxsec">Ages, areas and time per day <span style="text-transform:none;letter-spacing:0;font-weight:500">· active in the last 30 days</span></div>
-  <p class="cs estkey" id="apProfKey" style="margin:0 0 10px"><span><i style="background:var(--s1)"></i>Counted: people who chose Share</span> <span><i style="background:var(--s2)"></i>ESTIMATED (≈): everyone, including people who chose Do not share (not an exact count)</span></p>
-  <div class="mxg">
-    <div class="mxc"><h3>Ages</h3><p class="cs" id="apAgeNote">The age range people chose in the app (optional).</p><div class="rk rk2" id="apAge"></div></div>
-    <div class="mxc"><h3>Where people use DrugBug</h3><p class="cs" id="apAreaNote">From the phone or computer's time zone setting, not GPS. A US time zone covers several states, so most show the time zone band.</p><div class="rk rk2" id="apArea"></div></div>
-  </div>
-  <div class="mxg">
-    <div class="mxc"><h3>Minutes per day, by path</h3><p class="cs">Average minutes a person studies on the days they open DrugBug, grouped by the path they use most.</p><div class="rk rk2" id="apMinRoute"></div></div>
-    <div class="mxc"><h3>Minutes per day, by level</h3><p class="cs">Grouped by the level each person spent the most time in.</p><div class="rk rk2" id="apMinLevel"></div></div>
-  </div>
-  <div class="mxc"><h3>Minutes per day, by nursing specialty</h3><p class="cs">Nurses who picked a specialty. Someone who picked two specialties counts in both.</p><div class="rk rk2" id="apMinNurse"></div></div>
-
   </details>
 
-  <div class="mxsec">Tools</div>
 </div>
 <div id="mxTip" role="status" aria-live="off"></div>
-<div class="card" id="agxCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Agency Challenge</h2><button class="btn ghost" id="agxRun" type="button">Load</button></div>
-  <p class="muted small">Cloud Claude checks new agency requests and nicknames every 15 minutes: appropriate ones are approved, inappropriate ones hidden, and anything it isn't sure about waits here for you. Three reports still hide a name until it's checked. You can undo any decision.</p>
-  <div id="agxOut" style="margin-top:10px"><p class="muted small">Tap Load.</p></div></div>
-<div class="card" id="cleanCard" style="display:none"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Remove test visits</h2><button class="btn ghost" id="cleanLook" type="button">Find them</button></div>
-  <p class="muted small">Test copies of the app, run while building features on Nov 13, 15 and 16, were counted as people. The server ignores them now. This finds website devices first seen during those test runs that never signed in and did almost nothing (under 5 minutes and 5 questions), removes them from every chart and sets their Terms acceptances aside.</p>
-  <div id="cleanOut" style="margin-top:10px"></div></div>
-<div class="card" id="apnsCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Phone notifications (Apple)</h2><span class="pill" id="apnsState">Not checked</span></div>
-  <p class="muted small">"Someone passed you" alerts in the Agency Challenge go through Apple. Make an APNs key once at developer.apple.com &gt; Certificates, Identifiers &amp; Profiles &gt; Keys &gt; + (tick Apple Push Notifications service), download the AuthKey .p8 file, then add it here. The key is stored on your DrugBug server only.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="apnsKeyId" type="text" placeholder="Key ID (10 characters)" autocomplete="off" style="flex:1;min-width:160px"><input id="apnsTeam" type="text" placeholder="Team ID (10 characters)" autocomplete="off" style="flex:1;min-width:160px"></div>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label class="small">AuthKey .p8 file <input id="apnsFile" type="file" accept=".p8,text/plain"></label></div>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="apnsSave" type="button">Save</button><button class="btn ghost" id="apnsTest" type="button">Send me a test</button><button class="btn ghost" id="apnsCheck" type="button">Check</button></div>
-  <p class="small" id="apnsMsg" style="margin-top:8px"></p></div>
-<div class="card" id="syncCard" style="display:none"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Sync check</h2><button class="btn ghost" id="syncRun" type="button">Scan now</button></div>
-  <p class="muted small">People who may be stuck getting their account onto another device: codes used as a guest (what it unlocked never reached an account or their phone), wrong link codes typed in the last 14 days, and link codes made but never used.</p>
-  <div id="syncOut" style="margin-top:10px"><p class="muted small">Tap Scan now.</p></div></div>
-<div class="card" id="mailCard" style="display:none"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Email reports from the server</h2><span class="pill" id="mailState">Loading…</span></div>
-  <p class="muted small">Your DrugBug server emails the daily report (7:13 am), the noon report (11:45 am) and the evening report (9:45 pm), Texas time, even when your computer is off. It sends through your Gmail with an app password: Google Account &gt; Security &gt; 2-Step Verification &gt; App passwords, make one called DrugBug, and paste its 16 letters here. The password is kept on the server and never shown again.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="mailUser" type="email" placeholder="Send from (your Gmail)" autocomplete="off" style="flex:1;min-width:200px"><input id="mailTo" type="text" placeholder="Send to (comma between addresses)" autocomplete="off" style="flex:1;min-width:200px"></div>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input id="mailPass" type="password" placeholder="Gmail app password (16 letters)" autocomplete="new-password" style="flex:1;min-width:200px">
-  <label class="small"><input type="checkbox" id="mailOnDaily" checked> Daily</label><label class="small"><input type="checkbox" id="mailOnNoon" checked> Noon</label><label class="small"><input type="checkbox" id="mailOnEve" checked> Evening</label></div>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="mailSave" type="button">Save</button><button class="btn ghost" id="mailTest" type="button">Send a test now</button></div>
-  <p class="small" id="mailMsg" style="margin:8px 0 0" aria-live="polite"></p></div>
-<div class="card" id="exCard"><h2>Accounts left out of the statistics</h2><p class="muted small">Type the email of a DrugBug account. Everything already counted for it is deleted, and nothing from that account, or from any phone or computer it has signed in on, is counted again. One account on several devices always counts as one person.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="exEmail" type="email" placeholder="name@example.com" autocomplete="off" style="flex:1;min-width:220px"><button class="btn" id="exAdd" type="button">Leave out</button></div>
-  <p class="small" id="exMsg" style="margin:8px 0 0" aria-live="polite"></p><div id="exList" style="margin-top:10px"></div></div>
 <div class="card" id="coderCard">
     <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Evaluator codes</h2><button class="ghost" id="bCoders">Refresh</button></div>
     <p class="muted small">Who holds each lifetime code (shown in the app as Evaluator, or Administrator for yours) and the reviewing they have done. Names are yours to fill in; only you see them. Their own studying stays anonymous.</p>
     <div class="tblwrap"><table id="coderTable"><tr><td class="muted">Loading…</td></tr></table></div>
     <div id="coderSugg"></div>
   </div>
-<div class="card"><details class="mxlog" id="apLogBox"><summary>Daily log</summary><p class="muted small">Each day's numbers from the morning digest, what changed in the app and on the website, and your notes. Also under Updates on your admin dashboard.</p>
-    <iframe src="about:blank" data-src="../admin/dailylog.html?embed=1&v=1" id="apLog" title="Daily log" loading="lazy" style="width:100%;height:720px;border:0;border-radius:12px;background:transparent"></iframe></details></div>
+<div class="tools" id="toolsPage">
+<div class="mxhead"><div><h2>Admin tools</h2><div class="sub">Rarely needed owner utilities. Each one loads only when you open it.</div></div></div>
+<p class="sub1">Moderate the Agency Challenge, keep devices out of the numbers, and set up phone alerts, sync checks and email reports.</p>
+<details class="tool" id="tl-agx"><summary>Agency Challenge <span>review nicknames and new agencies</span></summary><div class="card" id="agxCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Agency Challenge</h2><button class="btn ghost" id="agxRun" type="button">Load</button></div>
+  <p class="muted small">Cloud Claude checks new agency requests and nicknames every 15 minutes: appropriate ones are approved, inappropriate ones hidden, and anything it isn't sure about waits here for you. Three reports still hide a name until it's checked. You can undo any decision.</p>
+  <div id="agxOut" style="margin-top:10px"><p class="muted small">Tap Load.</p></div></div>
+</details>
+<details class="tool" id="tl-excl"><summary>Keep devices out of the statistics <span>by account email, or test visits from a time window</span></summary><div class="tsec" id="exCard"><h3>By account</h3><p class="muted small">Type the email of a DrugBug account. Everything already counted for it is deleted, and nothing from that account, or from any phone or computer it has signed in on, is counted again. One account on several devices always counts as one person.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="exEmail" type="email" placeholder="name@example.com" autocomplete="off" style="flex:1;min-width:220px"><button class="btn" id="exAdd" type="button">Leave out</button></div>
+  <p class="small" id="exMsg" style="margin:8px 0 0" aria-live="polite"></p><div id="exList" style="margin-top:10px"></div></div>
+<div class="tsec" id="cleanCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Test visits</h3><button class="btn ghost" id="cleanLook" type="button">Find them</button></div>
+  <p class="muted small">Test copies of the app, run while building features on Nov 13, 15 and 16, were counted as people. The server ignores them now. This finds website devices first seen during those test runs that never signed in and did almost nothing (under 5 minutes and 5 questions), removes them from every chart and sets their Terms acceptances aside.</p>
+  <div id="cleanOut" style="margin-top:10px"></div></div>
+</details>
+<details class="tool" id="tl-apns"><summary>Phone notifications (Apple) <span>APNs key for &ldquo;someone passed you&rdquo; alerts</span></summary><div class="card" id="apnsCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Phone notifications (Apple)</h2><span class="pill" id="apnsState">Not checked</span></div>
+  <p class="muted small">"Someone passed you" alerts in the Agency Challenge go through Apple. Make an APNs key once at developer.apple.com &gt; Certificates, Identifiers &amp; Profiles &gt; Keys &gt; + (tick Apple Push Notifications service), download the AuthKey .p8 file, then add it here. The key is stored on your DrugBug server only.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="apnsKeyId" type="text" placeholder="Key ID (10 characters)" autocomplete="off" style="flex:1;min-width:160px"><input id="apnsTeam" type="text" placeholder="Team ID (10 characters)" autocomplete="off" style="flex:1;min-width:160px"></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label class="small">AuthKey .p8 file <input id="apnsFile" type="file" accept=".p8,text/plain"></label></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="apnsSave" type="button">Save</button><button class="btn ghost" id="apnsTest" type="button">Send me a test</button><button class="btn ghost" id="apnsCheck" type="button">Check</button></div>
+  <p class="small" id="apnsMsg" style="margin-top:8px"></p></div>
+</details>
+<details class="tool" id="tl-sync"><summary>Sync check <span>people stuck moving an account to another device</span></summary><div class="card" id="syncCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Sync check</h2><button class="btn ghost" id="syncRun" type="button">Scan now</button></div>
+  <p class="muted small">People who may be stuck getting their account onto another device: codes used as a guest (what it unlocked never reached an account or their phone), wrong link codes typed in the last 14 days, and link codes made but never used.</p>
+  <div id="syncOut" style="margin-top:10px"><p class="muted small">Tap Scan now.</p></div></div>
+</details>
+<details class="tool" id="tl-mail"><summary>Email reports from the server <span>daily, noon and evening digests</span></summary><div class="card" id="mailCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Email reports from the server</h2><span class="pill" id="mailState">Loading…</span></div>
+  <p class="muted small">Your DrugBug server emails the daily report (7:13 am), the noon report (11:45 am) and the evening report (9:45 pm), Texas time, even when your computer is off. It sends through your Gmail with an app password: Google Account &gt; Security &gt; 2-Step Verification &gt; App passwords, make one called DrugBug, and paste its 16 letters here. The password is kept on the server and never shown again.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="mailUser" type="email" placeholder="Send from (your Gmail)" autocomplete="off" style="flex:1;min-width:200px"><input id="mailTo" type="text" placeholder="Send to (comma between addresses)" autocomplete="off" style="flex:1;min-width:200px"></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input id="mailPass" type="password" placeholder="Gmail app password (16 letters)" autocomplete="new-password" style="flex:1;min-width:200px">
+  <label class="small"><input type="checkbox" id="mailOnDaily" checked> Daily</label><label class="small"><input type="checkbox" id="mailOnNoon" checked> Noon</label><label class="small"><input type="checkbox" id="mailOnEve" checked> Evening</label></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="mailSave" type="button">Save</button><button class="btn ghost" id="mailTest" type="button">Send a test now</button></div>
+  <p class="small" id="mailMsg" style="margin:8px 0 0" aria-live="polite"></p></div>
+</details>
+</div>
 </section>
 
 <section id="vOverview" class="hide">
@@ -594,10 +611,10 @@ body.embed .mxhead .adm{display:none}
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
       <div><h2 id="cName" style="margin:0"></h2><div class="muted small" id="cSub"></div><div id="liveAt" class="muted small" title="Refreshes by itself every minute while this page is open"></div><div id="sampleNote" class="small hide" style="margin-top:4px;color:var(--warn)">Sample students shown for this demo. Real results replace them as soon as students join and start studying.</div></div>
-      <div class="row noprint"><button class="ghost" id="bBack">All classes</button><button class="ghost" id="bRefresh">Refresh</button><button class="ghost" id="bTour">Tour with Hickory</button><button class="ghost hide" id="bInstall">Put on my desktop</button><button class="ghost" id="bReport">Download report</button></div>
+      <div class="row noprint"><button class="ghost" id="bBack">All classes</button><button class="ghost" id="bRefresh">Refresh</button><button class="ghost" id="bTour">Tour with Hickory</button><button class="ghost hide" id="bInstall">Put on my desktop</button><button class="ghost" id="bSuggest">Suggest a chart</button><button class="ghost" id="bReport">Download report</button></div>
     </div>
     <div class="tiles" id="tiles"></div>
-    <nav class="ctabs noprint" id="cTabs" aria-label="Class sections"><button data-ctab="ov" class="on">Overview</button><button data-ctab="ins">Insights</button><button data-ctab="stu">Students <span id="stuBadge"></span></button><button data-ctab="board">Scoreboard</button><button data-ctab="req">Request a chart</button></nav>
+    <nav class="ctabs noprint" id="cTabs" aria-label="Class sections"><button data-ctab="ov" class="on">Overview</button><button data-ctab="ins">Insights</button><button data-ctab="stu">Students <span id="stuBadge"></span></button><button data-ctab="board">Scoreboard</button></nav>
   </div>
 
   <!-- the class's bug (owner, Nov 13 2026): students who join start at this level -->
@@ -608,89 +625,45 @@ body.embed .mxhead .adm{display:none}
     </details>
   </div>
 
-  <div class="card noprint" id="ownerTools">
-    <h2>Owner tools</h2>
-    <div class="row">
-      <button class="ghost" data-add="30">+30 days</button>
-      <button class="ghost" data-add="365">+1 year</button>
-      <label style="max-width:160px">Seats<input id="oSeats" type="number" min="1" max="500"></label>
-      <label style="max-width:240px">Level<select id="oLevel"></select></label>
-      <button class="ghost" id="bLevel">Save level</button>
-      <button class="ghost" id="bSeats">Save seats</button>
-      <button class="ghost" id="bDemo">Demo bots: off</button>
-      <button class="ghost" id="bEnd">End class now</button>
-      <button class="ghost" id="bReopen">Reopen</button>
-      <button class="ghost" id="bPaid">Mark as paid (annual)</button>
-      <button class="ghost" id="bPilot">Back to pilot</button>
-      <button class="danger" id="bDel">Delete class…</button>
-    </div>
-    <p class="muted small" id="oInfo"></p>
-    <p id="oMsg" class="msg hide"></p>
-    <div id="delBox" class="delbox hide"></div>
-  </div>
-
   <!-- INSIGHTS -->
+  <p class="sub1 noprint" id="subOv">How is the class doing this week compared with last week?</p>
   <div id="pOv" class="noprint"></div>
   <div id="pOvMine" class="noprint"><div id="vzPick"></div><div class="mxg" id="vzMine"></div></div>
-  <div id="pReq" class="card noprint hide"><h2>Request a chart</h2><p class="muted">Want to see something the dashboard doesn't show yet? Tell us and we'll look at adding it for every class.</p>
+  <div id="pReq" class="card noprint hide"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Suggest a chart</h2><button class="ghost" data-ctab="ov" type="button">Back to Overview</button></div><p class="muted">Want to see something the dashboard doesn't show yet? Tell us and we'll look at adding it for every class.</p>
     <label>What would you like to see?<input id="rqWhat" placeholder="For example: accuracy on dosage calculations by week"></label>
     <label>How would it help you teach?<textarea id="rqWhy" rows="3" placeholder="Optional"></textarea></label>
     <label>Best way to show it<select id="rqHow"><option>Any chart is fine</option><option>Bars</option><option>Line over time</option><option>Donut</option><option>Rings</option><option>Bubbles</option><option>Table</option></select></label>
     <div class="row"><button id="bReq">Send request</button><span class="muted small">Opens an email to DrugBug with your request filled in.</span></div><p id="rqMsg" class="msg hide"></p></div>
   <div id="pIns" class="noprint">
+    <h2 class="pgh">Insights</h2><p class="sub1">What should I reteach this week, and where is the class weakest?</p>
+    <div class="tiles" id="kIns"></div>
     <div class="card">
-      <h2>Reteach first</h2>
-      <p class="muted small">The clearest gaps in your class right now, worked out from every answer.</p>
+      <h2>What to reteach</h2>
+      <p class="muted small">The clearest gaps in your class right now, then the exact questions they miss most.</p>
       <ul class="focus" id="focus"></ul>
+      <div class="insec">
+        <div class="row" style="justify-content:space-between;align-items:center"><h3>Questions your class misses most</h3><input class="find" id="hqFind" placeholder="Filter by drug or word" type="search" style="max-width:240px;margin:0"></div>
+        <p class="muted small" id="hqNote">Lowest share correct first. A question needs <span class="qmin">3</span> answers to be listed. "Most picked wrong" shows the wrong answer students chose most often, which is usually the misconception to address.</p>
+        <div id="hardQ"></div>
+        <button class="ghost hide" id="hqMore" type="button">Show more</button>
+      </div>
     </div>
-
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <h2 style="margin:0">Questions your class misses most</h2>
-        <input class="find" id="hqFind" placeholder="Filter by drug or word" type="search" style="max-width:240px;margin:0">
-      </div>
-      <p class="muted small" id="hqNote">Lowest share correct first. A question needs <span class="qmin">3</span> answers to be listed. "Most picked wrong" shows the wrong answer students chose most often, which is usually the misconception to address.</p>
-      <div id="hardQ"></div>
-      <button class="ghost hide" id="hqMore" style="margin-top:8px">Show more</button>
-    </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>Medications they struggle with</h2>
-        <p class="muted small">Share correct on each drug's questions, weakest first (at least <span class="wmin2">5</span> answers).</p>
-        <div id="hardDrugs" class="chart"></div>
-      </div>
-      <div class="card">
-        <h2>Drug classes</h2>
-        <p class="muted small">The same answers grouped by drug class, weakest first.</p>
-        <div id="hardClasses" class="chart"></div>
+      <h2>Where they struggle</h2>
+      <p class="muted small">The same answers grouped three ways, weakest first. One question can count toward more than one system (epinephrine is cardiology and shock).</p>
+      <div class="grid3">
+        <div class="insec"><h3>Medications</h3><p class="muted small">At least <span class="wmin2">5</span> answers on a drug's questions.</p><div id="hardDrugs" class="chart"></div></div>
+        <div class="insec"><h3>Drug classes</h3><p class="muted small">Grouped by drug class.</p><div id="hardClasses" class="chart"></div></div>
+        <div class="insec"><h3>Body systems</h3><p class="muted small">Grouped by body system.</p><div id="hardSys" class="chart"></div></div>
       </div>
     </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>Question styles</h2>
-        <p class="muted small">How they do by the kind of question asked: assessment, when to hold, side effects, teaching and so on.</p>
-        <div id="qStyles" class="chart"></div>
-      </div>
-      <div class="card">
-        <h2>Ways they study</h2>
-        <p class="muted small">Practice tests, exam mode, the daily 5 minutes, drills and games. Exam-mode scores are usually the most realistic.</p>
-        <div id="qKinds" class="chart"></div>
-      </div>
-    </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>Body systems</h2>
-        <p class="muted small">One question can count toward more than one system (epinephrine is cardiology and shock).</p>
-        <div id="hardSys" class="chart"></div>
-      </div>
-      <div class="card">
-        <h2>Studying over time</h2>
-        <p class="muted small">Questions answered each week. Hover a week for its accuracy.</p>
-        <div class="trend" id="classTrend"></div><div class="colx" id="classTrendX"></div>
-        <p class="muted small" id="trendNote" style="margin-top:8px"></p>
+    <div class="card">
+      <h2>How they study</h2>
+      <p class="muted small">Which kinds of questions and which study modes they use, and how much they do each week. Exam-mode scores are usually the most realistic.</p>
+      <div class="grid3">
+        <div class="insec"><h3>Question styles</h3><p class="muted small">Assessment, when to hold, side effects, teaching and so on.</p><div id="qStyles" class="chart"></div></div>
+        <div class="insec"><h3>Ways they study</h3><p class="muted small">Practice tests, exam mode, daily 5 minutes, drills, games.</p><div id="qKinds" class="chart"></div></div>
+        <div class="insec"><h3>Studying over time</h3><p class="muted small">Questions answered each week. Hover a week for its accuracy.</p><div class="trend" id="classTrend"></div><div class="colx" id="classTrendX"></div><p class="muted small" id="trendNote"></p></div>
       </div>
     </div>
 
@@ -729,16 +702,21 @@ body.embed .mxhead .adm{display:none}
       <div class="trend" id="stuTrend"></div><div class="colx" id="stuTrendX"></div>
     </div>
 
-    <div class="card printme">
-      <div class="row noprint" style="justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 style="margin:0">Students</h2>
-        <div class="row">
-          <label class="qtybox">How many keys? <span class="muted small">(1 per person)</span><input id="qty" type="number" inputmode="numeric" min="1" max="200" value="10" placeholder="Type a number"></label>
-          <button id="bMake">Make keys</button>
-          <button class="ghost" id="bCsv">Key sheet (CSV)</button>
-          <button class="ghost" id="bPrint">Print key sheet</button>
-        </div>
+    <h2 class="pgh noprint">Students</h2><p class="sub1 noprint">Who has joined and who is behind, plus the keys you hand out.</p>
+    <div class="tiles noprint" id="kStu"></div>
+    <div class="card noprint" id="keysCard">
+      <h2>Make keys</h2>
+      <p class="muted small">One key per student. Print the key sheet and keep names on your own copy.</p>
+      <div class="row">
+        <label class="qtybox">How many keys? <span class="muted small">(1 per person)</span><input id="qty" type="number" inputmode="numeric" min="1" max="200" value="10" placeholder="Type a number"></label>
+        <button id="bMake">Make keys</button>
+        <button class="ghost" id="bCsv">Key sheet (CSV)</button>
+        <button class="ghost" id="bPrint">Print key sheet</button>
       </div>
+    </div>
+    <div class="card printme">
+      <div class="row noprint" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Roster</h2></div>
+      <div class="stuctl noprint"><input class="find" id="stuFind" type="search" placeholder="Search student, key or nickname"><select id="stuSort" aria-label="Sort students"><option value="alias">Student order</option><option value="low">Lowest accuracy first</option><option value="behind">Least complete first</option><option value="answered">Most answered</option><option value="recent">Studied most recently</option></select></div>
       <div class="seatline noprint" id="seatLine"></div>
       <div class="seatreq noprint hide" id="seatReq">
         <label>Total seats you need<input id="seatWant" type="number" inputmode="numeric" min="1" max="5000" placeholder="e.g. 60"></label>
@@ -748,6 +726,7 @@ body.embed .mxhead .adm{display:none}
       <p id="keyMsg" class="msg hide noprint"></p>
       <h2 class="hide" id="printTitle"></h2>
       <div class="tblwrap"><table id="stuTable"></table></div>
+      <div class="pager noprint" id="stuPager"></div>
       <p class="muted small noprint" style="margin-top:8px"><b>Click a student</b> for their scores and the questions they missed. Completion is questions answered against the class goal. <b>Reset</b> frees a key for a lost phone or a new student.</p>
       <p class="privacy">DrugBug knows these students only as <b>Student 01, Student 02…</b> No names, emails or student IDs are collected. Your printed key sheet is the only link between a key and a person, so keep it with your class records.</p>
     </div>
@@ -755,7 +734,9 @@ body.embed .mxhead .adm{display:none}
 
   <!-- SCOREBOARD -->
   <div id="pBoard" class="hide noprint">
-    <div class="card">
+    <h2 class="pgh">Scoreboard</h2><p class="sub1">Do you want students to compete, and who is leading?</p>
+    <div class="tiles" id="kBoard"></div>
+    <div class="card" id="classBoardCard">
       <h2>Class scoreboard</h2>
       <div class="boardsw"><label><input type="checkbox" id="boardSw"> <b>Show the scoreboard to students</b></label> <span class="muted small" id="boardSwMsg"></span></div>
       <p class="muted small" id="boardSwHelp">Off: each student sees only their own results, and no one else's name, rank or score. On: students who press Join scoreboard are ranked; everyone sees the top 10 and their own place on their home screen and Dashboard, and the weekly prize bugs start. Turn it on only if your school or agency allows students or staff to see each other's displayed scores. Students appear as their class label (Student 07) or a nickname you approved.</p>
@@ -777,6 +758,25 @@ body.embed .mxhead .adm{display:none}
       </details>
     </div>
   </div>
+  <details class="card noprint ownerbox" id="ownerTools"><summary><b>Owner controls</b> <span class="muted small">only you see these, not instructors</span></summary>
+    <div class="row">
+      <button class="ghost" data-add="30">+30 days</button>
+      <button class="ghost" data-add="365">+1 year</button>
+      <label style="max-width:160px">Seats<input id="oSeats" type="number" min="1" max="500"></label>
+      <label style="max-width:240px">Level<select id="oLevel"></select></label>
+      <button class="ghost" id="bLevel">Save level</button>
+      <button class="ghost" id="bSeats">Save seats</button>
+      <button class="ghost" id="bDemo">Demo bots: off</button>
+      <button class="ghost" id="bEnd">End class now</button>
+      <button class="ghost" id="bReopen">Reopen</button>
+      <button class="ghost" id="bPaid">Mark as paid (annual)</button>
+      <button class="ghost" id="bPilot">Back to pilot</button>
+      <button class="danger" id="bDel">Delete class…</button>
+    </div>
+    <p class="muted small" id="oInfo"></p>
+    <p id="oMsg" class="msg hide"></p>
+    <div id="delBox" class="delbox hide"></div>
+  </details>
 </section>
 </div>
 <footer class="sitef noprint"><p>For adult study only. Do not use DrugBug for patient care or clinical decisions. No medical advice.</p><p>DrugBug is not affiliated with or endorsed by any examination, certification or professional organization named in DrugBug.</p><p>&copy; Volare Media LLC &middot; <a href="mailto:VolareMediaLLC@gmail.com">VolareMediaLLC@gmail.com</a></p><p class="flinks"><a href="../about.html">About</a> &middot; <a href="../protocols.html">Protocols &amp; packages</a> &middot; <a href="../support.html">Support</a> &middot; <a href="../privacy.html">Privacy</a> &middot; <a href="../terms.html">Terms</a> &middot; <a href="../disclaimers.html">Disclaimers</a> &middot; <a href="../evaluate.html">Become an evaluator</a> &middot; <a href="../instructor/signin/">Instructor login</a></p></footer>
@@ -829,7 +829,7 @@ body.embed .mxhead .adm{display:none}
      /instructor/ is the showcase: pitch, a demo dashboard with a made-up class, and the pilot form.
      /instructor/signin/ (-> ?signin=1) is the real sign-in and dashboard. */
   /* embedded in the owner's Admin page (owner, Nov 7 2026): ?embed=metrics|evaluators|classes shows only that part */
-  var EMB = (/[?&]embed=(metrics|evaluators|classes)/.exec(location.search) || [])[1] || "";
+  var EMB = (/[?&]embed=(metrics|evaluators|classes|tools)/.exec(location.search) || [])[1] || "";
   if (EMB) document.body.classList.add("embed", "emb-" + EMB);
   var MODE = EMB || /[?&]signin=1/.test(location.search) ? "signin" : "show";
   /* a nursing version of the demo (owner, Nov 20 2026, for the Blinn nursing meeting): ?demo=nursing or the toggle */
@@ -975,7 +975,7 @@ body.embed .mxhead .adm{display:none}
       ST.owner = r.owner; ST.list = r.list; if (r.owner) try { localStorage.setItem("dbStaff", "owner"); } catch (x) {}
       /* Owner tools live on the Admin dashboard only (owner, Nov 7 2026). Signed in here without
          ?embed=, the owner sees the same instructor view as everyone else, plus a link to Admin. */
-      var ownerHere = r.owner && !!EMB, cls = !EMB || EMB === "classes", app = EMB === "metrics" || EMB === "evaluators";
+      var ownerHere = r.owner && !!EMB, cls = !EMB || EMB === "classes", app = EMB === "metrics" || EMB === "evaluators" || EMB === "tools";
       show("vOwner", ownerHere && cls); show("vList", cls); show("vClass", false); show("vOverview", ownerHere && cls); show("vApp", ownerHere && app);
       show("adminLink", r.owner && !EMB);
       if (ownerHere) { if (cls) loadOverview(); if (EMB === "evaluators") loadCoders(); else if (app) loadApp(); }
@@ -1163,13 +1163,23 @@ body.embed .mxhead .adm{display:none}
   $("syncOut").addEventListener("click", function (e) { var b = e.target.closest("[data-syncfix]"); if (!b) return; b.disabled = true;
     call("syncFix", { code: b.getAttribute("data-syncfix"), uid: b.getAttribute("data-uid"), ignore: !!b.getAttribute("data-ignore") }).then(syncLoad).catch(function (er) { b.disabled = false; $("syncOut").insertAdjacentHTML("afterbegin", '<p class="small" style="color:var(--bad,#c2410c)">' + esc(er.message) + '</p>'); }); });
   function loadApp() {
-    loadCoders();
-    exLoad(); syncLoad(); mailLoad();
-    $("apSub").textContent = "Loading…";
+    if (EMB === "tools") return;   /* the Admin tools load one by one, when opened */
+    skelApp();
+    $("apSub").textContent = "Loading\u2026";
     call("appMetrics").then(function (d) { AP = d; drawApp(d); }).catch(function (e) {
       $("apSub").textContent = /not.?found|internal|unavailable|fetch|network/i.test(e.message) ? "App metrics will appear once the new server functions are deployed (DEPLOY.cmd on your PC)." : e.message;
+      ["pzKpis", "pzTrend", "pzScreens", "pzHeat", "pzFunnel", "pzModes", "pzSystems", "pzActions", "pzScatter", "pzHealth"].forEach(function (id) { var b = $(id); if (b) b.innerHTML = '<p class="empty">Could not load. Press Refresh to try again.</p>'; });
     });
   }
+  /* loading skeletons: grey shapes where each chart will appear, so nothing is blank while the server answers */
+  function skelApp() {
+    $("pzKpis").innerHTML = [1, 2, 3, 4, 5].map(function () { return '<span class="sk kp"></span>'; }).join("");
+    ["pzTrend", "pzScreens", "pzHeat", "pzFunnel", "pzModes", "pzSystems", "pzActions", "pzScatter", "pzHealth"].forEach(function (id) { var b = $(id); if (b) b.innerHTML = '<span class="sk ch"></span>'; });
+  }
+  /* Admin tools: each one loads the first time it is opened */
+  [["tl-excl", function () { exLoad(); }], ["tl-sync", function () { syncLoad(); }], ["tl-mail", function () { mailLoad(); }]].forEach(function (t) {
+    var d0 = $(t[0]); if (!d0) return; var done = false; d0.addEventListener("toggle", function () { if (d0.open && !done) { done = true; t[1](); } });
+  });
   /* ---------- Usage charts (owner, Nov 14 2026 redesign) ----------
      Small SVG chart helpers drawn at the card's real width (redrawn on resize), with one shared tooltip. */
   var NS = "http://www.w3.org/2000/svg";
@@ -1245,36 +1255,10 @@ body.embed .mxhead .adm{display:none}
   var apMore = $("apMore"); if (apMore) apMore.addEventListener("toggle", function () { if (apMore.open && AP) drawApp(AP); });
   var RS_T = null; window.addEventListener("resize", function () { clearTimeout(RS_T); RS_T = setTimeout(function () { if (AP && !$("vApp").classList.contains("hide")) drawApp(AP); }, 200); });
   [].forEach.call(document.querySelectorAll("#apSeg button"), function (b) { b.onclick = function () { $("apRange").value = b.getAttribute("data-r"); [].forEach.call(document.querySelectorAll("#apSeg button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); if (AP) drawApp(AP); }; });
-  var lgBox = $("apLogBox"); if (lgBox) lgBox.addEventListener("toggle", function () { var lg = $("apLog"); if (!lgBox.open || lg.getAttribute("src") !== "about:blank") return; lg.setAttribute("src", lg.getAttribute("data-src"));
-    setInterval(function () { try { var dd = lg.contentDocument; if (dd && dd.body) { var hh = Math.min(2400, Math.max(400, dd.documentElement.scrollHeight)); if (Math.abs(lg.offsetHeight - hh) > 4) lg.style.height = hh + "px"; } } catch (e) {} }, 800); });
+  var PL = "all";
+  [].forEach.call(document.querySelectorAll("#apPlat button"), function (b) { b.onclick = function () { PL = b.getAttribute("data-p"); [].forEach.call(document.querySelectorAll("#apPlat button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); if (AP) drawApp(AP); }; });
+  $("bApCsv").onclick = function () { if (AP) pulseCsv(AP); };
 
-  /* ages, areas and minutes per day (owner, Nov 15 2026): "always use the count we know, then the estimation" */
-  var AGEN = { "18_24": "18\u201324", "25_34": "25\u201334", "35_44": "35\u201344", "45_54": "45\u201354", "55p": "55 or older" };
-  var NUN = { school: "Nursing student", medsurg: "Med-Surg", icu: "ICU / Critical Care", ed: "Emergency Department", cardiac: "Cardiac / Telemetry", ob: "Labor & Delivery / Mother-Baby", peds: "Pediatrics", psych: "Behavioral Health", onc: "Oncology / Infusion", periop: "Perioperative / PACU", renal: "Dialysis / Renal", flight: "Flight / Transport Nurse", nicu: "NICU", ltc: "Long-Term Care / Home Health" };
-  function profRows(id, rows, o) {
-    var box = $(id); if (!box) return; o = o || {};
-    if (!rows || !rows.length || !rows.some(function (r) { return r.n; })) { box.innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">' + esc(o.empty || "Nothing yet.") + '</p>'; return; }
-    var lim = RK_OPEN[id] ? rows.length : (o.top || 8), show = rows.slice(0, lim);
-    var max = Math.max.apply(null, rows.map(function (r) { return o.min ? r.min : r.est; }).concat([o.min ? 1 : 1]));
-    box.innerHTML = show.map(function (r) {
-      var nm = o.name ? o.name(r.key) : nice(r.key), bar, val;
-      if (o.min) { bar = '<i style="width:' + Math.max(1.5, 100 * r.min / max) + '%"></i>'; val = '<b>' + r.min + ' min</b><span>' + num(r.n) + ' counted</span><em>\u2248' + num(r.est) + ' est.</em>'; }
-      else { bar = '<i class="e" style="width:' + Math.max(1.5, 100 * r.est / max) + '%"></i><i style="width:' + (r.n ? Math.max(1.5, 100 * r.n / max) : 0) + '%"></i>'; val = '<b>' + num(r.n) + '</b><em>\u2248' + num(r.est) + '</em>'; }
-      return '<div class="l" title="' + esc(nm) + '">' + esc(nm) + '</div><div class="b">' + bar + '</div><div class="v">' + val + '</div>';
-    }).join("") + (rows.length > (o.top || 8) ? '<div style="grid-column:1/-1"><button class="more" type="button" data-rk="' + id + '">' + (RK_OPEN[id] ? "Show fewer" : "Show all " + rows.length) + '</button></div>' : '');
-  }
-  function drawProfile(P) {
-    if (!P) { ["apAge", "apArea", "apMinRoute", "apMinLevel", "apMinNurse"].forEach(function (id) { profRows(id, [], { empty: "Update the server to see this." }); }); return; }
-    var sr = P.shareRate ? P.shareRate + "% of people chose Share, so each counted person stands for about " + (Math.round(1000 / P.shareRate) / 10) + " people. " : "";
-    $("apProfKey").title = sr;
-    $("apAgeNote").textContent = "The age range people chose in the app (optional, new in 1.2.3). " + num(P.ageAnswered) + " of " + num(P.people) + " counted people answered" + (P.ageSkipped ? ", " + num(P.ageSkipped) + " chose Prefer not to say" : "") + ". " + sr;
-    $("apAreaNote").textContent = "From the phone or computer's time zone setting, not GPS (new in 1.2.3). A big US time zone covers several states, so it shows the time zone band. " + num(P.areaKnown) + " of " + num(P.people) + " counted people known so far.";
-    profRows("apAge", P.age, { name: function (k) { return AGEN[k] || k; }, top: 6, empty: "No age ranges yet. They start arriving with app 1.2.3." });
-    profRows("apArea", P.area, { name: function (k) { return k; }, top: 10, empty: "No areas yet. They start arriving with app 1.2.3." });
-    profRows("apMinRoute", P.route, { min: true });
-    profRows("apMinLevel", P.level, { min: true, top: 10, name: function (k) { return LEVEL[k] || String(k).toUpperCase(); } });
-    profRows("apMinNurse", P.nursing, { min: true, top: 10, name: function (k) { return NUN[k] || nice(k); }, empty: "No nursing specialties yet. They start arriving with app 1.2.3." });
-  }
   function drawApp(d) {
     var T = d.totals, R = +$("apRange").value, all = d.daily, rows = all.slice(-R), prev = all.length >= 2 * R ? all.slice(-2 * R, -R) : null;
     var sum = function (a, f) { return a.reduce(function (s, r) { return s + (f(r) || 0); }, 0); };
@@ -1419,10 +1403,7 @@ body.embed .mxhead .adm{display:none}
         else $("apDayLen").innerHTML = '<p class="muted small">Fills in from Nov 17 on, as people use DrugBug.</p>'; }
     })();
     /* weakest subject (owner, Nov 17 2026): broad subjects only, never a medicine */
-    var WEAKN = { airway: "Airway & RSI", resp: "Breathing & lungs", cardio: "Cardiology", shock: "Shock & pressors", blood: "Blood & clotting", neuro: "Neuro & seizures", pain: "Pain & sedation", endo: "Diabetes & endocrine", bone: "Bones & joints", gi: "GI & nausea", renal: "Fluids, electrolytes & kidneys", infect: "Infection", immune: "Allergy & immune", skin: "Skin, eyes & ears" };
-    if ($("apWeak")) { if ((sp.weak || []).length) ranked("apWeak", sp.weak.map(function (r) { return { key: r.key, n: r.n }; }), { name: function (k) { return WEAKN[k] || k; }, top: 8 }); else $("apWeak").innerHTML = '<p class="muted small">Starts filling in as people answer questions on app versions from Nov 17 on.</p>'; }
     $("apVer").innerHTML = (sp.version || []).length ? sp.version.map(function (v) { return '<span>' + esc(v.key) + ' · ' + num(v.n) + '</span>'; }).join("") : '<span class="muted">No app versions yet</span>';
-    drawProfile(d.profile);
     drawPulse(d);
   }
 
@@ -1435,8 +1416,22 @@ body.embed .mxhead .adm{display:none}
   function xg(r, k) { var o = r.xs; if (!o) return 0; k.split(".").forEach(function (p) { o = o && typeof o === "object" ? o[p] : 0; }); return typeof o === "number" ? o : 0; }
   function xsum(a, k) { return a.reduce(function (t, r) { return t + xg(r, k); }, 0); }
   function sumf(a, f) { return a.reduce(function (t, r) { return t + (f(r) || 0); }, 0); }
+  /* one day as the Platform filter sees it: all platforms as stored, or just iOS / web from the per-platform parts of the clean reports */
+  function pview(r) {
+    if (PL === "all") return r;
+    var p = (r.clPlat || {})[PL] || {}, o = Object.assign({}, r);
+    o.dau = p.dau || 0; o.minutes = Math.round((p.sec || 0) / 60); o.sessions = p.sess || 0; o.q = p.q || 0; o.c = p.c || 0; o.fq = p.fq || 0; o.fc = p.fc || 0; o.xs = (r.xsp || {})[PL] || null;
+    return o;
+  }
+  function pulseCsv(d) {
+    var R = +$("apRange").value, rows = d.daily.map(pview).slice(-R);
+    var out = [["day", "platform", "active_students", "minutes", "sessions", "questions_answered", "answered_correctly", "first_try_answered", "first_try_correct", "quizzes_started", "quizzes_finished"]];
+    rows.forEach(function (r) { out.push([r.day, PL, r.dau, r.minutes, r.sessions, r.q, r.c, r.fq, r.fc, xg(r, "study.quiz.started"), xg(r, "study.quiz.finished")]); });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.map(function (x) { return x.join(","); }).join("\n")], { type: "text/csv" })); a.download = "drugbug-pulse-" + PL + "-" + R + "d.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
   function drawPulse(d) {
-    var R = +$("apRange").value, all = d.daily, rows = all.slice(-R), prev = all.length >= 2 * R ? all.slice(-2 * R, -R) : null, unit = R + " days";
+    var R = +$("apRange").value, all = d.daily.map(pview), rows = all.slice(-R), prev = all.length >= 2 * R ? all.slice(-2 * R, -R) : null, unit = R >= 365 ? "period" : R + " days";
+    $("apFilterNote").textContent = PL === "all" ? (R >= 365 ? "All time = every day the server has kept (up to a year)." : "") : "Showing " + (PL === "ios" ? "iPhone" : "website") + " only. The weekly-active card, the weekday-by-hour grid, the answers-by-mode bars and the Detail section below always show all platforms.";
     var wait = "Starts filling once people accept the updated Terms (2026-11-28).";
     var avgDau = function (a) { return a && a.length ? sumf(a, function (r) { return r.dau; }) / a.length : null; };
     var perSess = function (a) { var s0 = sumf(a, function (r) { return r.sessions; }); return s0 ? sumf(a, function (r) { return r.minutes; }) / s0 : null; };
@@ -1446,14 +1441,13 @@ body.embed .mxhead .adm{display:none}
     var dl = function (cur, pv) { return cur == null || !prev ? "" : delta(cur, pv, unit); };
     var T = d.totals || {}, ad = avgDau(rows), ap = avgDau(prev), ps = perSess(rows), pp = prev ? perSess(prev) : null, cm = compl(rows), cp = prev ? compl(prev) : null, ft = ftry(rows), fp = prev ? ftry(prev) : null;
     $("pzKpis").innerHTML = [
-      kpi("Daily active students", r1(ad), "avg", dl(ad, ap) || "Average people opening DrugBug per day", spark(rows, function (r) { return r.dau; })),
-      kpi("Weekly active students", num(T.active7 || 0), "", "Opened DrugBug in the last 7 days · " + num(T.active30 || 0) + " in the last 30"),
+      kpi("Active students", r1(ad), "per day", (dl(ad, ap) ? dl(ad, ap) + " \u00b7 " : "") + num(T.active7 || 0) + " active this week, " + num(T.active30 || 0) + " this month" + (PL === "all" ? "" : " (all platforms)"), spark(rows, function (r) { return r.dau; })),
       kpi("Active time per session", r1(ps), "min", dl(ps, pp) || "Minutes per visit"),
       kpi("Quiz completion", cm == null ? "—" : r1(cm), cm == null ? "" : "%", cm == null ? wait : dl(cm, cp) || "Quizzes finished of those started"),
       kpi("First-try accuracy", ft == null ? "—" : r1(ft), ft == null ? "" : "%", ft == null ? "No first-try answers in this range yet." : dl(ft, fp) || "Right the first time a question was seen")
     ].join("");
     /* trend: 30 days (or the selected range if shorter): study minutes against quizzes finished, each as a share of its own busiest day */
-    var t = all.slice(-Math.min(30, Math.max(R, 7))), hasFin = xsum(t, "study.quiz.finished") > 0;
+    var t = all.slice(-Math.max(7, Math.min(R, 90))), hasFin = xsum(t, "study.quiz.finished") > 0;
     var qv = function (r) { return hasFin ? xg(r, "study.quiz.finished") : r.q; }, mx1 = Math.max.apply(null, t.map(function (r) { return r.minutes; }).concat([1])), mx2 = Math.max.apply(null, t.map(qv).concat([1]));
     $("pzTrendKey").innerHTML = '<span><i style="background:var(--s1)"></i>Study minutes</span> <span><i style="background:var(--s2)"></i>' + (hasFin ? "Quizzes finished" : "Questions answered (quiz finishes start counting with the 2026-11-28 Terms)") + '</span> · each line is scaled to its own busiest day (100%).';
     timeChart("pzTrend", t.map(function (r) { return Object.assign({}, r, { _a: 100 * r.minutes / mx1, _b: 100 * qv(r) / mx2, _qv: qv(r) }); }), "line",
@@ -1468,7 +1462,7 @@ body.embed .mxhead .adm{display:none}
     var H = d.heat && (R > 30 ? d.heat.d90 : d.heat.d30) || {}, hv = [], mxh = 0, DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     for (var wd = 0; wd < 7; wd++) { hv[wd] = []; for (var hr = 0; hr < 24; hr++) { var e0 = H[String(wd) + ("0" + hr).slice(-2)]; var mn = e0 ? Math.round(e0.sec / 60) : 0; hv[wd][hr] = mn; if (mn > mxh) mxh = mn; } }
     $("pzHeatNote").textContent = "Minutes by weekday and hour on the student's own clock (" + (R > 30 ? "last 90" : "last 30") + " days). Darker = busier.";
-    if (!mxh) $("pzHeat").innerHTML = '<p class="muted small">Nothing yet.</p>';
+    if (!mxh) $("pzHeat").innerHTML = '<p class="empty">No weekday and hour data in this period yet.</p>';
     else {
       var cls = function (v) { return !v ? "" : v < mxh * .15 ? "c1" : v < mxh * .35 ? "c2" : v < mxh * .6 ? "c3" : v < mxh * .85 ? "c4" : "c5"; };
       $("pzHeat").innerHTML = '<table class="hm" role="img" aria-label="Study minutes by weekday and hour"><thead><tr><th></th>' + [0, 3, 6, 9, 12, 15, 18, 21].map(function (h0) { return '<th colspan="3" style="text-align:left">' + (h0 === 0 ? "12a" : h0 < 12 ? h0 + "a" : h0 === 12 ? "12p" : (h0 - 12) + "p") + '</th>'; }).join("") + '</tr></thead><tbody>' +
@@ -1498,13 +1492,13 @@ body.embed .mxhead .adm{display:none}
     var HN = { "signin.password": "Sign-in: wrong password or email", "signin.network": "Sign-in: no connection", "signin.toomany": "Sign-in: too many tries", "signin.cancelled": "Sign-in: cancelled", "signin.other": "Sign-in: other", "net.timeout": "Network: timed out", "net.offline": "Network: offline" };
     var he = Object.keys(HN).map(function (k) { return { key: k, n: xsum(rows, "health." + k) }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
     ranked("pzHealth", he, { name: function (k) { return HN[k] || k; }, top: 8, c: "--s2" });
-    if (!he.length) $("pzHealth").innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">' + (d.xstatsOn === false ? "Switched off on the server." : wait) + '</p>';
+    if (!he.length) $("pzHealth").innerHTML = '<p class="empty" style="grid-column:1/-1">' + (d.xstatsOn === false ? "Switched off on the server." : "No sign-in or network problems recorded in this period.") + '</p>';
     drawScatter(d.struggle || []);
   }
   /* Struggle matrix: x = average seconds to answer, y = first-try miss %; quadrant lines at the middle of what is plotted (median dwell, 50% miss) */
   function drawScatter(rows) {
     var box = $("pzScatter"); if (!box) return; box.innerHTML = "";
-    if (!rows.length) { box.innerHTML = '<p class="muted small">No question has 20 timed answers yet. Answer times start counting with app 1.2.4 and later.</p>'; return; }
+    if (!rows.length) { box.innerHTML = '<p class="empty">No question has 20 timed answers yet. Answer times start counting with app 1.2.4 and later.</p>'; return; }
     var W = Math.max(300, box.clientWidth || 600), H = 340, L = 44, Rm = 12, T = 12, B = 38, iw = W - L - Rm, ih = H - T - B;
     var xs = rows.map(function (r) { return r.dwell; }).sort(function (a, b) { return a - b; }), xmax = Math.max(30, Math.ceil(Math.max.apply(null, xs) / 10) * 10), xmid = xs[Math.floor(xs.length / 2)];
     var X = function (v) { return L + iw * v / xmax; }, Y = function (v) { return T + ih - ih * v / 100; };
@@ -1850,6 +1844,42 @@ body.embed .mxhead .adm{display:none}
     $("rqMsg").textContent = "Your email app should open with the request filled in. Press Send there. Thank you!"; $("rqMsg").classList.remove("hide");
   });
 
+  var STU_PAGE = 25;
+  function stuKey(s, k) { return k === "low" ? (s.answered >= 5 ? s.accuracy : 999) : k === "behind" ? s.completion : k === "answered" ? -s.answered : k === "recent" ? -(s.lastAt || 0) : 0; }
+  function drawStuTable() {
+    var d = ST.dash, fresh = {}; if (!d) return; (ST.newKeys || []).forEach(function (k) { fresh[k.alias] = 1; });
+    var q = String(($("stuFind") || {}).value || "").trim().toLowerCase(), key = ($("stuSort") || {}).value || "alias";
+    var list = d.students.filter(function (s) { return !q || (s.alias + " " + s.token + " " + (s.nickname || s.nick || "")).toLowerCase().indexOf(q) >= 0; });
+    if (key !== "alias") list = list.slice().sort(function (a, b) { return stuKey(a, key) - stuKey(b, key); });
+    var pages = Math.max(1, Math.ceil(list.length / STU_PAGE)); ST.stuPage = Math.min(ST.stuPage || 0, pages - 1);
+    var from = ST.stuPage * STU_PAGE;
+    $("stuTable").innerHTML = '<tr><th>Student</th><th>Key</th><th class="noprint">Status</th><th class="noprint">Nickname</th>' + (teamsOf().length ? '<th class="noprint">Team</th>' : '') + '<th class="noprint">Answered</th><th class="noprint">Correct</th><th class="noprint">Completion</th><th class="noprint">Weakest systems</th><th class="noprint">Last studied</th><th class="noprint"></th><th class="printonly hide">Name (write in, keep private)</th></tr>' +
+      (list.length ? list.map(function (s, ix) {
+        var hid = ix < from || ix >= from + STU_PAGE ? " pg-hide" : "";
+        return '<tr class="clk' + hid + (fresh[s.alias] ? ' fresh' : '') + '" data-stu="' + esc(s.keyId) + '"><td><b>' + esc(s.alias) + '</b></td><td class="mono">' + esc(s.token) + '</td>' +
+          '<td class="noprint"><span class="pill' + (s.activated ? " on" : "") + '">' + (s.activated ? "joined" : "not used yet") + '</span></td>' +
+          '<td class="noprint">' + nickCell(s) + '</td>' + (teamsOf().length ? '<td class="noprint">' + teamSel(s) + '</td>' : '') +
+          '<td class="num noprint">' + s.answered.toLocaleString() + '</td><td class="num noprint">' + pctTxt(s.accuracy) + '</td>' +
+          '<td class="noprint"><span class="mini"><i style="width:' + s.completion + '%"></i></span>' + s.completion + '%</td>' +
+          '<td class="noprint">' + (s.weakest.length ? s.weakest.map(function (w) { return esc(w.name) + ' <span class="muted">' + pctTxt(w.pct) + '</span>'; }).join(", ") : '<span class="muted">not enough yet</span>') + '</td>' +
+          '<td class="noprint">' + ago(s.lastAt) + '</td>' +
+          '<td class="noprint">' + (s.activated ? '<button class="ghost" data-reset="' + esc(s.keyId) + '" data-alias="' + esc(s.alias) + '">Reset</button>' : '') + '</td>' +
+          '<td class="printonly hide"></td></tr>';
+      }).join("") : '<tr><td colspan="10" class="muted">' + (d.students.length ? "No student matches that search." : "No keys yet. Choose how many and press Make keys.") + '</td></tr>');
+    var pg = $("stuPager"); if (pg) pg.innerHTML = list.length > STU_PAGE ? '<span>' + (from + 1) + '\u2013' + Math.min(from + STU_PAGE, list.length) + ' of ' + list.length + '</span><button class="ghost" data-stupg="-1"' + (ST.stuPage ? "" : " disabled") + '>Previous</button><button class="ghost" data-stupg="1"' + (ST.stuPage >= pages - 1 ? " disabled" : "") + '>Next</button>' : (list.length ? '<span>' + list.length + ' student' + (list.length === 1 ? "" : "s") + '</span>' : "");
+  }
+  $("stuFind").addEventListener("input", function () { ST.stuPage = 0; drawStuTable(); });
+  $("stuSort").addEventListener("change", function () { ST.stuPage = 0; drawStuTable(); });
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-stupg]"); if (!b) return; ST.stuPage = (ST.stuPage || 0) + (+b.getAttribute("data-stupg")); drawStuTable(); });
+  /* one row of 4 numbers at the top of Insights, Students and Scoreboard */
+  function drawKpis(d, o, t) {
+    var tl = function (id, a) { var b = $(id); if (b) b.innerHTML = a.map(function (x) { return '<div class="tile"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join(""); };
+    var act = d.students.filter(function (s) { return s.activated; }), low = act.filter(function (s) { return s.answered >= 10 && s.accuracy != null && s.accuracy < 60; }).length;
+    var avgc = act.length ? Math.round(act.reduce(function (a, s) { return a + (s.completion || 0); }, 0) / act.length) : 0;
+    tl("kIns", [[pctTxt(t.accuracy), "answered correctly"], [t.answered.toLocaleString(), "questions answered"], [String(low), "students under 60%"], [String(act.length ? Math.round(100 * t.active7 / act.length) : 0) + "%", "studied this week"]]);
+    tl("kStu", [[t.activated + " of " + o.seats, "students joined"], [String(Math.max(0, d.students.length - act.length)), "keys not used yet"], [String(t.active7), "studied this week"], [avgc + "%", "average completion"]]);
+    tl("kBoard", [[t.activated + " of " + o.seats, "students joined"], [String(t.active7), "studied this week"], [t.answered.toLocaleString(), "questions answered"], [$("boardSw") && $("boardSw").checked ? "On" : "Off", "scoreboard shown to students"]]);
+  }
   function drawClass() {
     var d = ST.dash, o = d.org, t = d.totals;
     var left = Math.ceil((o.expiresAt - Date.now()) / 864e5);
@@ -1872,20 +1902,8 @@ body.embed .mxhead .adm{display:none}
     show("ownerTools", !!ST.owner && !!EMB);
     if (ST.owner) { if (!$("oLevel").options.length && $("nLevel")) $("oLevel").innerHTML = $("nLevel").innerHTML; $("bPaid").classList.toggle("hide", o.kind === "annual"); $("bPilot").classList.toggle("hide", o.kind !== "annual"); $("oSeats").value = o.seats; $("oLevel").value = o.level || ""; $("oInfo").innerHTML = 'Instructor code: <span class="mono">' + esc(o.invite) + '</span>' + (o.contact ? ' · contact: ' + esc(o.contact) : ''); }
 
-    /* students table */
-    var fresh = {}; (ST.newKeys || []).forEach(function (k) { fresh[k.alias] = 1; });
-    $("stuTable").innerHTML = '<tr><th>Student</th><th>Key</th><th class="noprint">Status</th><th class="noprint">Nickname</th>' + (teamsOf().length ? '<th class="noprint">Team</th>' : '') + '<th class="noprint">Answered</th><th class="noprint">Correct</th><th class="noprint">Completion</th><th class="noprint">Weakest systems</th><th class="noprint">Last studied</th><th class="noprint"></th><th class="printonly hide">Name (write in, keep private)</th></tr>' +
-      (d.students.length ? d.students.map(function (s) {
-        return '<tr class="clk' + (fresh[s.alias] ? ' fresh' : '') + '" data-stu="' + esc(s.keyId) + '"><td><b>' + esc(s.alias) + '</b></td><td class="mono">' + esc(s.token) + '</td>' +
-          '<td class="noprint"><span class="pill' + (s.activated ? " on" : "") + '">' + (s.activated ? "joined" : "not used yet") + '</span></td>' +
-          '<td class="noprint">' + nickCell(s) + '</td>' + (teamsOf().length ? '<td class="noprint">' + teamSel(s) + '</td>' : '') +
-          '<td class="num noprint">' + s.answered.toLocaleString() + '</td><td class="num noprint">' + pctTxt(s.accuracy) + '</td>' +
-          '<td class="noprint"><span class="mini"><i style="width:' + s.completion + '%"></i></span>' + s.completion + '%</td>' +
-          '<td class="noprint">' + (s.weakest.length ? s.weakest.map(function (w) { return esc(w.name) + ' <span class="muted">' + pctTxt(w.pct) + '</span>'; }).join(", ") : '<span class="muted">not enough yet</span>') + '</td>' +
-          '<td class="noprint">' + ago(s.lastAt) + '</td>' +
-          '<td class="noprint">' + (s.activated ? '<button class="ghost" data-reset="' + esc(s.keyId) + '" data-alias="' + esc(s.alias) + '">Reset</button>' : '') + '</td>' +
-          '<td class="printonly hide"></td></tr>';
-      }).join("") : '<tr><td colspan="10" class="muted">No keys yet. Choose how many and press Make keys.</td></tr>');
+    /* students table (search, sort, pages) and the small KPI strips on each tab */
+    ST.stuPage = 0; drawStuTable(); drawKpis(d, o, t);
     drawDetail();
     drawNicks();
     drawComp();
@@ -1901,7 +1919,7 @@ body.embed .mxhead .adm{display:none}
   var IT_STEPS = [
     { t: "Howdy, I'm Hickory", x: "I'm the bug that runs things round here, and your students already know me from the app. Give me two minutes and I'll show ya how to read your class. Skip any time; I won't take it personal." },
     { sel: "#tiles", tab: "ov", t: "Your class at a glance", x: "Up top: how many students joined, who studied this week, how many questions they've answered and how many they got right. Students show up under class labels like Student 07, never their names." },
-    { sel: "#cTabs", t: "Five tabs", x: "Overview for the big picture, Insights for what to reteach, Students for keys and each student, Scoreboard for the weekly race, and Request a chart if ya want somethin' we don't show yet." },
+    { sel: "#cTabs", t: "Four tabs", x: "Overview for the big picture, Insights for what to reteach, Students for keys and each student, Scoreboard for the weekly race, and Suggest a chart up top if ya want somethin' we don't show yet." },
     { sel: "#pOv .kpis", tab: "ov", t: "This week, against last week", x: "Studied this week, questions, percent right and questions per student. The little arrows tell ya if it's goin' up or down since last week." },
     { sel: "#pOv .mxg", tab: "ov", t: "The trend lines", x: "Every answer from your class, week by week, and how many they got right. That dashed line is the 70% goal. Hover any point for the details." },
     { sel: "#pOv .ovrk", tab: "ov", pick: 0, t: "Where they're strugglin'", x: "Medications, drug classes, body systems and question styles, least to greatest. Hit See all for the whole list, sort it how ya like, and Print hands ya a clean page for class." },
@@ -1977,11 +1995,12 @@ body.embed .mxhead .adm{display:none}
   function setTab(k) {
     ST.ctab = k;
     [].forEach.call(document.querySelectorAll("[data-ctab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-ctab") === k); });
-    show("pOv", k === "ov"); show("pOvMine", k === "ov"); show("pReq", k === "req"); show("pIns", k === "ins"); show("pStu", k === "stu"); show("pBoard", k === "board");
+    show("pOv", k === "ov"); show("subOv", k === "ov"); show("pOvMine", k === "ov"); show("pReq", k === "req"); show("pIns", k === "ins"); show("pStu", k === "stu"); show("pBoard", k === "board");
     if (k === "board") { try { drawBoard2(); } catch (e) { console.warn(e); } }
     if (k === "ov") { try { drawViz(); $("vzPick").innerHTML = vzPicker(); drawCustom(); } catch (e) { console.warn(e); } }
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ctab]"); if (b) setTab(b.getAttribute("data-ctab")); });
+  $("bSuggest").onclick = function () { setTab("req"); window.scrollTo(0, 0); };
 
   /* ---------- scores by every dimension ---------- */
   var PKGNAME = { analytics: "Analytics package", protocols: "Protocols package", combined: "Combined Suite", premium: "Premium package" };

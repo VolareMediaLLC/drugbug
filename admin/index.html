@@ -155,11 +155,11 @@ svg.sp{width:100%;display:block;margin-top:6px}.sp.none{font-size:12px;color:var
 <div class="msg depmsg hide" id="depMsg"></div>
 <nav class="tabs" role="tablist" id="tabs">
   <button role="tab" data-tab="overview">Home</button>
-  <button role="tab" data-tab="metrics">Usage</button>
+  <button role="tab" data-tab="metrics">Pulse</button>
   <button role="tab" data-tab="questions">Questions</button>
-  <button role="tab" data-tab="people">Graders</button>
-  <button role="tab" data-tab="classes">Schools &amp; sales</button>
-  <button role="tab" data-tab="codes">Codes</button>
+  <button role="tab" data-tab="people">People</button>
+  <button role="tab" data-tab="classes">Schools &amp; classes</button>
+  <button role="tab" data-tab="tools">Admin tools</button>
   <button role="tab" data-tab="notes">Updates</button>
 </nav>
 <nav class="subtabs hide" id="subtabs" aria-label="Section pages"></nav>
@@ -249,6 +249,7 @@ svg.sp{width:100%;display:block;margin-top:6px}.sp.none{font-size:12px;color:var
     <div class="tblwrap" style="margin-top:10px"><table class="t" id="suTable"><tr><td class="muted">Loading…</td></tr></table></div>
   </div>
 </section>
+<section data-page="tools" class="hide"><iframe class="emb" data-src="../instructor/?embed=tools" title="Admin tools"></iframe></section>
 <section data-page="evaluators" class="hide"><iframe class="emb" data-src="../instructor/?embed=evaluators" title="Evaluators"></iframe></section>
 <section data-page="classes" class="hide"><iframe class="emb" data-src="../instructor/?embed=classes" title="Classes"></iframe></section>
 <section data-page="metrics" class="hide"><iframe class="emb" data-src="../instructor/?embed=metrics" title="App metrics"></iframe></section>
@@ -326,10 +327,10 @@ svg.sp{width:100%;display:block;margin-top:6px}.sp.none{font-size:12px;color:var
   var TAB = "", LOADED = {};
   /* sections in working order (owner, Nov 24 2026: "organize the dashboard, the tabs are random"; the question graders
      and the Question Editor, Med Brief and sales leads are now inside it instead of separate pages) */
-  var GROUPS = { overview: ["overview"], metrics: ["metrics"], questions: ["qedit", "changes", "grading", "analytics", "brief"], people: ["evaluators", "signups"], classes: ["classes", "leads", "outreach", "helpers", "friends"], codes: ["codes", "salescodes"], notes: ["dailylog", "notes"] };
-  var SUBNAME = { qedit: "Question Editor & sign-off", brief: "Med Brief", leads: "Sales leads", outreach: "Agencies & schools", helpers: "Helpers & stats", friends: "Friends & family", signups: "Grader sign-ups", evaluators: "Graders (evaluators)", codes: "Codes", salescodes: "Sales codes & approvals", changes: "Grader flags", grading: "Grade questions", analytics: "How students score", dailylog: "Daily log", notes: "Update notes", classes: "Schools" };
+  var GROUPS = { overview: ["overview"], metrics: ["metrics"], questions: ["qedit", "changes", "grading", "analytics", "brief"], people: ["evaluators", "signups", "codes", "salescodes"], classes: ["classes", "leads", "outreach", "helpers", "friends"], tools: ["tools"], notes: ["dailylog", "notes"] };
+  var SUBNAME = { qedit: "Question Editor & sign-off", brief: "Med Brief", leads: "Sales leads", outreach: "Agencies & schools", helpers: "Helpers & stats", friends: "Friends & family", signups: "Grader sign-ups", evaluators: "Evaluators & their codes", codes: "Make codes", salescodes: "Sales codes & approvals", changes: "Grader flags", grading: "Grade questions", analytics: "How students score", dailylog: "Daily log", notes: "Update notes", classes: "Schools" };
   var SUBNOTE = { changes: "Everything evaluators flagged that you haven't decided yet: Bad or Not relevant votes, suggested fixes, weak wrong answers, pulled questions in the audit and held pilot questions. Mark each one Good (after editing it if needed), Bad or Not relevant and it leaves this list.", evaluators: "Everyone with an evaluator code: what they graded, and their suggestions.", grading: "Read, rate and fix questions. Pilot questions go live after 2 Good votes." };
-  var LASTSUB = { people: "evaluators", questions: "qedit", classes: "classes", notes: "dailylog", codes: "codes" };
+  var LASTSUB = { people: "evaluators", questions: "qedit", classes: "classes", notes: "dailylog" };
   function groupOf(t) { for (var g in GROUPS) if (GROUPS[g].indexOf(t) >= 0) return g; return null; }
   function go(t) {
     if (GROUPS[t] && GROUPS[t].length > 1) t = LASTSUB[t] || GROUPS[t][0];
