@@ -4204,6 +4204,7 @@ var QR_NR = [["here", "This level / where I saw it"], ["emt", "EMT / AEMT"], ["p
 function revHTML(q) {
   var k = qid(q), R = (Prog.d.qrev || {})[k] || {};
   QRATE_Q[k] = q;
+  if (EVS && EVS.unlinked) return '<div class="qrev" data-qrk="' + k + '"><div class="qrevh"><b>Reviewer</b><span>Not linked to this account</span></div><p class="qrevguide">' + esc(EVS.msg || EV_UNLINK_HELP) + '</p><button type="button" class="btn small" data-evrecheck="1">Check again</button></div>';
   if (evNeedSign()) return '<div class="qrev" data-qrk="' + k + '"><div class="qrevh"><b>Evaluator</b><span>Sign the evaluator agreement to start grading.</span></div><button type="button" class="btn small" data-evsign="1">Read and sign</button></div>';
   var c = '<div class="qrev" data-qrk="' + k + '"><div class="qrevh"><b>Reviewer</b><span>' + (R.sent ? "Saved" : R.err ? esc(R.err) : "Your feedback goes to the DrugBug team") + '</span></div>';
   c += '<div class="qrevrow"><span class="qrevl">Difficulty</span><span class="qrb" role="group" aria-label="Difficulty from 1 to 5">';
@@ -4316,7 +4317,7 @@ function revSave(k, el) {
   R.sent = false; R.err = ""; saveProg();
   fnCall("qrRate", { gift: Prog.d.reviewer.id, id: k, d: R.d || null, v: R.v || null, nr: null, more: R.v === "off" && R.more && R.more.length ? R.more : null, rel: R.v === "off" ? (R.rel || null) : null, weak: R.weak && R.weak.length ? R.weak : null, where: R.v === "off" ? (S.level || q.lv || "") : null, s: R.s || null, lv: q.lv || (S.level || "") })
     .then(function () { var first = !R.counted; R.sent = true; R.counted = true; R.err = ""; saveProg(); if (first && EVS && !EVS.exempt) { EVS.thisWeek = (EVS.thisWeek || 0) + 1; evSaveLocal(); } revRedraw(k); if (typeof ANA !== "undefined") { ANA.at = 0; ADM_T = 0; setTimeout(admStats, 1200); } if (/^qp/.test(k)) setTimeout(function () { pilFetch(true); }, 1500); })
-    .catch(function (e) { var m = (e && e.message) || ""; if (/agreement/i.test(m)) { EVS = Object.assign(EVS || {}, { signed: false }); evAgreeOpen(); } else if (/status ended/i.test(m)) { evStatusLoad(true); } R.err = m === "offline" ? "Not saved: no internet" : "Not saved: " + (m || "try again"); revRedraw(k); });
+    .catch(function (e) { var m = (e && e.message) || ""; if (EV_UNLINKED_RX.test(m)) { R.sSending = false; R.err = ""; evUnlink(m); return; } if (/agreement/i.test(m)) { EVS = Object.assign(EVS || {}, { signed: false }); evAgreeOpen(); } else if (/status ended/i.test(m)) { evStatusLoad(true); } R.err = m === "offline" ? "Not saved: no internet" : "Not saved: " + (m || "try again"); revRedraw(k); });
   revRedraw(k);
 }
 function revRedraw(k) {
@@ -31057,7 +31058,11 @@ function codeServer(raw, fail) {
     if (r.error) return fail(r.error);
     var g = r.grant || {}, d = { id: g.id, pro: g.pro || 0, sticks: g.sticks || 0, bug: g.bug || null, rev: !!g.rev };
     Prog.d.gifts = Prog.d.gifts || {};
-    if (Prog.d.gifts[d.id]) return fail("That code has already been used on this account.");
+    if (Prog.d.gifts[d.id]) {
+      /* an evaluator code this phone already knew about, entered again on the account the server just linked it to: switch the panel back on instead of refusing it */
+      if (d.rev) { Prog.d.reviewer = { id: d.id, at: Date.now() }; if (EVS) EVS.unlinked = false; saveProg(); GIFT.busy = false; GIFT.code = ""; GIFT.ok = "This account is now linked to your evaluator code."; giftDraw(); try { evStatusLoad(true); } catch (e) {} if (typeof render === "function") render(); return; }
+      return fail("That code has already been used on this account.");
+    }
     giftGive(d);
   }).catch(function (e) { fail(e && e.message === "offline" ? "This code needs an internet connection. Connect and try again in a moment." : "Could not check that code right now. Try again in a moment."); });
 }
@@ -31642,6 +31647,17 @@ var EVAG_EASE = "Grading is quick: rate each question 1 to 5, mark it Good or Ba
 var EVS = store("evStat") || null, EVSIGN = { acks: {}, name: "", msg: "", busy: false };
 function evIsEval() { return typeof codeRole === "function" && codeRole() === "eval"; }
 function evSaveLocal() { try { store("evStat", EVS); } catch (e) {} }
+/* The SERVER decides who may grade: it checks the account signed in right now against the evaluator code. This phone can still remember a code that was
+   entered under another account (or as a guest), so when the server says "not linked" the grading panel is switched off and says how to fix it, instead of
+   staying up with a Save that always fails (Nov 29 2026). The server's messages all contain one of these phrases. */
+var EV_UNLINKED_RX = /isn.t linked|not linked|not an evaluator|not a question (reviewer|evaluator)|belongs to another account|switched off|moved to another account/i;
+var EV_UNLINK_HELP = "This account isn't linked to your evaluator code, so your grades can't be saved. Sign in with the account you used when you entered the code (Settings \u203A Account), then tap Check again. If you no longer have that account, contact DrugBug and we will link the code to this one.";
+function evUnlink(msg) {
+  var m = String(msg || "");
+  EVS = Object.assign({}, EVS || {}, { unlinked: true, at: Date.now(), msg: /switched off/i.test(m) ? "This evaluator code has been switched off. Contact DrugBug if you think that is a mistake." : /another account/i.test(m) ? "This evaluator code belongs to another account. Sign in with the account you used when you entered it, or contact DrugBug." : EV_UNLINK_HELP });
+  evSaveLocal();
+  try { document.querySelectorAll(".qrev").forEach(function (el) { revRedraw(el.getAttribute("data-qrk")); }); } catch (x) {}
+}
 function evNeedSign() { return evIsEval() && EVS && !EVS.exempt && !EVS.removed && !(EVS.signed && EVS.v === EVAG_V); }
 function evWeekLine() {
   var n = EVS.thisWeek || 0, left = Math.max(0, EV_NEED - n), dl = EVS.weekEnds ? Math.max(0, Math.ceil((EVS.weekEnds - Date.now()) / 864e5)) : null;
@@ -31655,7 +31671,7 @@ function evStatusLoad(force) {
     if (r.removed) return evRemoved();
     if (evNeedSign() && EVW && !EVW.thenSign) evAgreeOpen();
     if (typeof render === "function" && document.querySelector(".qrev")) document.querySelectorAll(".qrev").forEach(function (el) { revRedraw(el.getAttribute("data-qrk")); });
-  }).catch(function () {});
+  }).catch(function (e) { var m = (e && e.message) || ""; if (EV_UNLINKED_RX.test(m)) evUnlink(m); });
 }
 /* status ended: no more grading, and the lifetime Pro that came with the evaluator code ends */
 function evRemoved() {
@@ -31696,6 +31712,7 @@ evagdlg.addEventListener("click", function (e) {
   }).catch(function (e2) { EVSIGN.busy = false; EVSIGN.msg = (e2 && e2.message === "offline") ? "No internet. Try again when you're online." : (e2 && e2.message) || "Couldn't sign. Try again."; evAgreeDraw(); });
 });
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-evsign]"); if (b) { e.preventDefault(); e.stopPropagation(); evAgreeOpen(); } }, true);
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-evrecheck]"); if (b) { e.preventDefault(); e.stopPropagation(); evStatusLoad(true); } }, true);   /* an answer from the server replaces EVS and redraws the panels; a "not linked" answer shows the notice again */
 /* restored by the owner after removal: evaluator access and its Pro come back on the next launch */
 function evRestoreCheck() {
   if (isReviewer() || !Prog.d.evGift || typeof fnCall !== "function") return;
