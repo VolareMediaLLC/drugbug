@@ -182,7 +182,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   function statusOf(it) { var s = ST[it.id]; if (s) { if (s.status === "retired") return "retired"; if (s.hidden) return "hidden"; if (s.status && s.status !== "live") return s.status; } return it.off === 2 ? "rule" : "live"; }
   function base(it) { return { id: it.id, bank: it.b, lv: it.lv, baseQ: String(it.q).slice(0, 300) }; }
   function flagsOf(it) { if (it._fl && it._flv === (ST[it.id] ? ST[it.id].rev : 0)) return it._fl; var L = lint(liveFields(it), metaOf(it), !!it.t); it._fl = L.block.concat(L.warn); it._flv = ST[it.id] ? ST[it.id].rev : 0; return it._fl; }
-  function loadCatalog() { return fetch("catalog.json?v=" + Math.floor(Date.now() / 3600000)).then(function (r) { return r.json(); }).then(function (c) { CAT = []; BY = {}; c.items.forEach(function (it) { if (BY[it.id]) return; BY[it.id] = it; CAT.push(it); }); }); }
+  function loadCatalog() { return call("bankGet", { name: "catalog" }).then(function (r) { return r.data; }).then(function (c) {   /* signed-in staff only (Sprint 1) */ CAT = []; BY = {}; c.items.forEach(function (it) { if (BY[it.id]) return; BY[it.id] = it; CAT.push(it); }); }); }
   function loadState() {
     if (ME.role !== "admin") return Promise.all([call("qeState"), call("qeLive")]).then(function (r) { MINE = {}; (r[0].mine || []).forEach(function (id) { MINE[id] = 1; }); URGENT_LEFT = r[0].urgentLeft; LIVE = { edit: r[1].edit || {}, hide: r[1].hide || [] }; });
     return call("qeState").then(function (r) {

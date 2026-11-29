@@ -80,7 +80,7 @@ async function boot(b,{agree=true,xs=null}={}){
  const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(/^https?:\/\/(?!127)/,r=>r.abort());
  await p.goto('file://'+TMP+'/instructor/index.html');await p.waitForTimeout(1500);
- const QBJ=JSON.parse(fs.readFileSync(''+TMP+'/instructor/qbank.json','utf8'));const r=await p.evaluate((QBJ)=>{
+ /* qbank.json is no longer on the public site (Sprint 1): two stand-in questions are enough for these charts */ const QBJ={qeepgl6:['A 58-year-old man has crushing chest pain. Which medication should the EMT give first?','Chewable aspirin',['a','b','c'],'','aspirin','emt'],qjg1txw:['The primary reason aspirin is given in suspected ACS is to:','Prevent platelets from clumping',['a','b','c'],'','aspirin','emt']};const r=await p.evaluate((QBJ)=>{
   document.getElementById('vApp').classList.remove('hide');['vSign','vNo'].forEach(i=>{const e=document.getElementById(i);if(e)e.classList.add('hide')});
   const rows=[];const sys=['cardio','airway','neuro','pain','resp','shock'];
   for(let i=0;i<30;i++){const heat={};for(let d=0;d<7;d++)for(let h=7;h<23;h++)heat[d+('0'+h).slice(-2)]=Math.round((h>=19&&h<=22?900:h>=12&&h<=14?500:150)*(d===0||d===6?0.6:1)*(1+Math.sin(i+h)/4));

@@ -3895,18 +3895,27 @@ function saveProg() {
   hapProg();
   if (typeof stageCheck === "function") stageCheck();
   store("progress", Prog.d); Prog.dirty = true;
-  if (!Prog.db || !Prog.uid || Prog.timer) return;
-  Prog.timer = setTimeout(flushProg, Prog.synced ? PROG_SYNC_MS : 1500);
+  if (!Prog.db || !Prog.uid || Prog.timer || Prog.permErr) return;   /* a write the server refuses for good is not retried until the app comes back or goes online */
+  /* after a failed write: 3 s, 6 s, 12 s ... up to 10 minutes, instead of every 1.5 s forever (Sprint 1, Nov 29 2026) */
+  Prog.timer = setTimeout(flushProg, Prog.fails ? Math.min(600000, 1500 * Math.pow(2, Prog.fails)) : Prog.synced ? PROG_SYNC_MS : 1500);
 }
 function flushProg() {
   clearTimeout(Prog.timer); Prog.timer = null;
   if (!Prog.db || !Prog.uid || !Prog.dirty || Prog.saving) return;
   Prog.saving = true; Prog.dirty = false;
   Prog.db.doc("data/users/" + Prog.uid + "/progress").set(JSON.parse(JSON.stringify(Prog.d)))
-    .then(function () { Prog.synced = true; if (typeof lbPush === "function") lbPush(); }).catch(function () { Prog.synced = false; Prog.dirty = true; })
+    .then(function () { Prog.synced = true; Prog.fails = 0; Prog.permErr = ""; if (typeof lbPush === "function") lbPush(); })
+    .catch(function (e) { Prog.synced = false; Prog.dirty = true; Prog.fails = Math.min(12, (Prog.fails || 0) + 1);
+      var c = String((e && (e.code || e.message)) || ""); if (/permission-denied|invalid-argument|unauthenticated/i.test(c)) Prog.permErr = c; })
     .then(function () { Prog.saving = false; if (Prog.dirty) saveProg(); });
 }
-document.addEventListener("visibilitychange", function () { if (document.hidden) flushProg(); });
+document.addEventListener("visibilitychange", function () { if (document.hidden) flushProg(); else progRetryNow(); });
+window.addEventListener("online", function () { progRetryNow(); });
+/* back online or back in the app: try again now (a refused write gets one more chance, then waits again) */
+function progRetryNow() {
+  if (!Prog.uid) { if (PROG_LINK.fail) { PROG_LINK.tries = 0; initProg(); } return; }
+  if (Prog.dirty && !Prog.saving) { Prog.permErr = ""; Prog.fails = Math.min(Prog.fails || 0, 1); clearTimeout(Prog.timer); Prog.timer = null; flushProg(); }
+}
 function mergeProg(remote) {
   if (!remote || !remote.drugs) return;
   var L = Prog.d, R = Object.assign(blankProg(), remote);
@@ -3975,18 +3984,27 @@ function mergeProg(remote) {
   }
   Object.keys(R).forEach(function (k) { if (L[k] === undefined) L[k] = R[k]; });
 }
+/* The account is linked (Prog.db / Prog.uid set, so saves go to the cloud) only AFTER its saved progress has been read and merged.
+   Before Sprint 1 (Nov 29 2026) it was linked first: when that read failed (no signal right after signing in on a new phone),
+   the error was swallowed and the next save replaced the account's whole progress with this device's copy. A failed read is
+   retried with backoff, and right away when the device comes back online or the app is opened again. */
+var PROG_LINK = { busy: false, fail: false, tries: 0, t: 0 };
 function initProg() {
   if (FRESH) return;          /* a fresh-every-open demo must not restore a saved profile */
   if (!window.claude || typeof window.claude.use !== "function") return;
+  if (Prog.uid || PROG_LINK.busy) return;
+  PROG_LINK.busy = true; clearTimeout(PROG_LINK.t);
   Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
     var db = r[0], user = r[1]; if (!db || !user || typeof user.id !== "function") return;
     return user.id().then(function (uid) {
-      if (!uid) return; Prog.db = db; Prog.uid = uid;
+      if (!uid) return;
       return db.doc("data/users/" + uid + "/progress").get().then(function (snap) {
-        if (snap.exists) { mergeProg(snap.data()); hapBase(); } if (typeof WALLET !== "undefined" && WALLET.loaded && typeof stickRepair === "function") stickRepair(); Prog.synced = true; saveProg(); if (!S.sheet && S.view !== "admin") render();
+        if (snap.exists) { mergeProg(snap.data()); hapBase(); }
+        Prog.db = db; Prog.uid = uid; PROG_LINK.fail = false; PROG_LINK.tries = 0; if (typeof WALLET !== "undefined" && WALLET.loaded && typeof stickRepair === "function") stickRepair(); Prog.synced = true; saveProg(); if (!S.sheet && S.view !== "admin") render();
       });
     });
-  }).catch(function () {});
+  }).catch(function () { PROG_LINK.fail = true; PROG_LINK.t = setTimeout(initProg, Math.min(300000, 5000 * Math.pow(2, PROG_LINK.tries++))); })
+    .then(function () { PROG_LINK.busy = false; });
 }
 
 /* mastery */
@@ -6894,6 +6912,8 @@ function unlockMet(b) {
 /* winning a secret bug: it is yours at once, and a pop-up says what you did to earn it */
 function secretWin(key) {
   try {
+    /* never over the disclaimer, Terms or path picker (Sprint 1: opening the app between 2 and 4 am put the 3 AM Moth over the Terms gate) */
+    if (document.querySelector(".gate") || (typeof agreeRec === "function" && !agreeRec())) { setTimeout(function () { secretWin(key); }, 20000); return; }
     if (!Prog || !Prog.d) return; var W = Prog.d.secrets || (Prog.d.secrets = {}); if (W[key]) return;
     var b = BUGS.filter(function (x) { return x.secret === key; })[0]; if (!b) return;
     W[key] = Date.now(); if (!owned(b.id)) Prog.d.owned = (Prog.d.owned || []).concat([b.id]); saveProg();
@@ -9938,11 +9958,23 @@ function deleteCloudData(cb) {
   }
   Promise.all(jobs.map(function (p) { return p.then(function () { return true; }, function () { return false; }); })).then(function (r) { cb(r.every(Boolean), !!(db && uid)); });
 }
+/* Delete-account / delete-my-data also remove on-device databases. akWipeAll/ANK (a deck importer) never shipped in this
+   code, so that call did nothing. What can be left behind is the Firestore offline cache that app versions before
+   Nov 25 2026 kept in IndexedDB (cached copies of this person's progress and class data). It is deleted here; the
+   sign-in database (firebaseLocalStorageDb) is left to Firebase, which clears it when the account is deleted. */
+function wipeLocalDbs() {
+  try {
+    if (!window.indexedDB) return;
+    var kill = function (n) { try { indexedDB.deleteDatabase(n); } catch (e) {} };
+    if (typeof indexedDB.databases === "function") indexedDB.databases().then(function (L) { (L || []).forEach(function (d) { if (d && d.name && /^firestore\//.test(d.name)) kill(d.name); }); }).catch(function () {});
+    kill("firestore/[DEFAULT]/drugbug-69d42/main");
+  } catch (e) {}
+}
 function deleteMyData() {
   try { usgForget(); } catch (e) {}
   S.delState = "busy"; render();
   deleteCloudData(function (ok, had) {
-    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("drugbug:") === 0) localStorage.removeItem(k); }); } catch (e) {} if (typeof akWipeAll === "function") { akWipeAll().catch(function () {}); ANK.decks = null; ANK.st = null; }
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("drugbug:") === 0) localStorage.removeItem(k); }); } catch (e) {} wipeLocalDbs();
     Prog.d = blankProg(); Scores.items = []; CL.loaded = false; CL.lb = null; CL.roster = null; CL.mine = null;
     S.delState = ok && had ? "done" : "partial"; render();
   });
@@ -15527,8 +15559,31 @@ function pwGate() {
     });
   });
   /* Only brand-new accounts see this screen, so signing out here cannot cost anyone an older account's status; progress is saved first. */
-  el.querySelector("#pwgOut").onclick = function () { var bo = el.querySelector("#pwgOut"); bo.disabled = true; try { if (typeof flushProg === "function") flushProg(); } catch (x) {} setTimeout(function () { ACCT.api.signOut().then(function () { try { accClearLocal(); } catch (x) {} el.remove(); location.reload(); }, function () { bo.disabled = false; }); }, 800); };
+  el.querySelector("#pwgOut").onclick = function () { var bo = el.querySelector("#pwgOut"); bo.disabled = true; signOutSafely(function () { el.remove(); location.reload(); }, function (e) { bo.disabled = false; var mm = el.querySelector(".pwgso") || bo.parentNode.appendChild(document.createElement("p")); mm.className = "small pwgso"; mm.setAttribute("role", "alert"); mm.textContent = e && e.offlineSave ? SIGNOUT_OFFLINE + " Tap again to sign out anyway and keep a copy on this device." : "Could not sign out. Try again."; }); };
 }
+/* Sign out without losing progress (Sprint 1, Nov 29 2026). Local data is deleted only when the cloud has confirmed the last
+   save. If it cannot be confirmed (offline, or the server refused it), nothing is deleted and the person is told why; a second
+   tap on Sign out within a minute signs out but KEEPS this device's copy, so nothing is lost either way. */
+var SIGNOUT_OFFLINE = "Offline \u2014 connect to the internet before signing out so your progress isn't lost.";
+function progSafe() { return !!(Prog.uid && Prog.synced && !Prog.dirty && !Prog.saving); }
+function signOutSafely(ok, fail) {
+  var forced = ACCT.soForce && Date.now() - ACCT.soForce < 60000, n = 0;
+  try { Prog.permErr = ""; flushProg(); } catch (e) {}
+  var go = function (clear) {
+    ACCT.api.signOut().then(function () { if (clear) accClearLocal(); ACCT.soForce = 0; ok(clear); }, function (e) {
+      /* signed out, but the guest sign-in after it failed: the saved account data is safe, so the local copy is still cleared */
+      try { var st = ACCT.api.state && ACCT.api.state(); if (clear && st && !st.signedIn) accClearLocal(); } catch (x) {}
+      fail(e);
+    });
+  };
+  (function wait() {
+    if (progSafe()) return go(true);
+    if (n++ < 40) { if (Prog.uid && Prog.dirty && !Prog.saving) flushProg(); return setTimeout(wait, 250); }
+    if (forced) return go(false);
+    ACCT.soForce = Date.now(); fail({ offlineSave: true });
+  })();
+}
+function signOutFail(e) { ACCT.busy = false; ACCT.msg = e && e.offlineSave ? SIGNOUT_OFFLINE + " (To sign out anyway and keep a copy of your progress on this device, tap Sign out again.)" : (ACCT.api ? ACCT.api.error(e) : "Something went wrong."); render(); }
 function accFail(e) { ACCT.busy = false; ACCT.msg = ACCT.api ? ACCT.api.error(e) : "Something went wrong."; render(); }
 /* ===== The quiet offer (owner, Nov 1 2026) =====
    Accounts are optional and the app never asks on arrival: someone looking up a drug mid-shift should
@@ -15653,14 +15708,14 @@ document.addEventListener("click", function (e) {
   if (a === "google") { ACCT.busy = true; render(); return ACCT.api.signInGoogle().then(function (r) { accDone(r.switched ? "Signed in. This device's progress was merged into your account." : "Account created. Your progress is now backed up.", !r.switched); }, function (er) { var mm = ACCT.api.error(er); if (!mm) { ACCT.busy = false; return render(); } accFail(er); }); }
   if (a === "apple") { ACCT.busy = true; render(); return ACCT.api.signInApple().then(function (r) { accDone(r.switched ? "Signed in. This phone's progress was merged into your account." : "Account created. Your progress is now backed up.", !r.switched); }, function (er) { if (/cancel/i.test(er && er.message || "")) { ACCT.busy = false; return render(); } accFail(er); }); }
   if (a === "linkapple") { ACCT.busy = true; render(); return ACCT.api.linkApple().then(function () { ACCT.busy = false; ACCT.msg = "Sign in with Apple added. Next time, tap Sign in with Apple to come straight back to this account."; render(); }, function (er) { if (/cancel/i.test(er && er.message || "")) { ACCT.busy = false; return render(); } accFail(er); }); }
-  if (a === "signout") { if (typeof flushProg === "function") flushProg(); ACCT.busy = true; var waitN = 0; return (function waitSave() { if (Prog.saving && waitN++ < 40) return setTimeout(waitSave, 250); if (Prog.dirty && Prog.db && waitN < 40 && typeof flushProg === "function") { flushProg(); waitN++; return setTimeout(waitSave, 250); } (function () { ACCT.api.signOut().then(function () { accClearLocal(); accDone("Signed out. Your progress is safe in your account."); }, accFail); })(); })(); }
+  if (a === "signout") { ACCT.busy = true; ACCT.msg = ""; render(); return signOutSafely(function (cleared) { accDone(cleared ? "Signed out. Your progress is safe in your account." : "Signed out. Your progress could not be confirmed in your account, so a copy stays on this device."); }, signOutFail); }
   if (a === "delask") { ACCT.del = true; return render(); }
   if (a === "delno") { ACCT.del = null; return render(); }
   if (a === "delyes") {
     var pw = (document.getElementById("accdelpw") || {}).value || ""; ACCT.busy = true; render(); clearTimeout(Prog.timer); Prog.timer = null;
     return ACCT.api.reauth(pw).then(function (r) {
       return new Promise(function (res) { deleteCloudData(res); }).then(function () { return ACCT.api.deleteUser(r && r.code); });
-    }).then(function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("drugbug:") === 0) localStorage.removeItem(k); }); } catch (x) {} if (typeof akWipeAll === "function") { akWipeAll().catch(function () {}); ANK.decks = null; ANK.st = null; } ACCT.del = null; accDone("Your account and its data were deleted."); }, accFail);
+    }).then(function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("drugbug:") === 0) localStorage.removeItem(k); }); } catch (x) {} wipeLocalDbs(); ACCT.del = null; accDone("Your account and its data were deleted."); }, accFail);
   }
 });
 document.addEventListener("submit", function (e) {
@@ -40911,7 +40966,7 @@ qtFlush = function () {
   QT.busy = true;
   try {
     fetch(usgUrl("qTally"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: B }), credentials: "omit" })
-      .then(function (r) { QT.busy = false; if (!r.ok) return; store("qtBatch", null); if (Object.keys(store("qtPend") || {}).length && !QT.t) QT.t = setTimeout(qtFlush, 30000 + Math.floor(Math.random() * 60000)); }, function () { QT.busy = false; });
+      .then(function (r) { QT.busy = false; if (!r.ok) { if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) store("qtBatch", null); return; } store("qtBatch", null); if (Object.keys(store("qtPend") || {}).length && !QT.t) QT.t = setTimeout(qtFlush, 30000 + Math.floor(Math.random() * 60000)); }, function () { QT.busy = false; });
   } catch (e) { QT.busy = false; }
 };
 /* class reports: the same, with active time, first tries by drug class and answers by attempt */
@@ -40944,12 +40999,20 @@ groupFlush = function () {
   SEAT.busy = true;
   var p = Object.assign({}, F.payload); delete p._ls;
   fnCall("groupReport", p).then(function (r) {
-    SEAT.busy = false; store("groupInflight", null);
+    SEAT.busy = false; SEAT.fails = 0; store("groupInflight", null);
     if (r && r.ok === false) { store("groupq", null); return; }
     if (F.payload._ls && r && r.ok) store("clLookSent", F.payload._ls);
     var Q2 = store("groupq"), left = Q2 && Q2.t && (Q2.t.n || GROUP_DIMS.some(function (f) { return Q2[f] && Object.keys(Q2[f]).length; }));
     if (left) { clearTimeout(SEAT.t); SEAT.t = setTimeout(groupFlush, 8000); }
-  }).catch(function () { SEAT.busy = false; clearTimeout(SEAT.t); SEAT.t = setTimeout(groupFlush, 90000); });
+  }).catch(function (e) {
+    SEAT.busy = false; clearTimeout(SEAT.t);
+    /* refused for good (bad data, no permission, class gone): set this batch aside so newer answers keep flowing (Sprint 1) */
+    if (e && /^(INVALID_ARGUMENT|PERMISSION_DENIED|NOT_FOUND|FAILED_PRECONDITION)$/.test(String(e.status || ""))) {
+      try { var dead = store("groupDead") || []; dead.push({ at: Date.now(), st: e.status, p: F.payload }); store("groupDead", dead.slice(-3)); } catch (x) {}
+      store("groupInflight", null); SEAT.fails = 0; SEAT.t = setTimeout(groupFlush, 8000); return;
+    }
+    SEAT.fails = Math.min(6, (SEAT.fails || 0) + 1); SEAT.t = setTimeout(groupFlush, 90000 * Math.pow(2, SEAT.fails - 1));   /* 1.5, 3, 6 ... 48 min */
+  });
 };
 /* leave the class (owner, Nov 21 2026): the seat is let go on the server; the instructor keeps its past results */
 document.addEventListener("click", function (e) {

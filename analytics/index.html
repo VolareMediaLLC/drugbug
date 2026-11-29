@@ -149,11 +149,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.n{
   var LV = { emt: "EMT", aemt: "AEMT", paramedic: "Paramedic", flight: "Flight Paramedic", cp: "Community Paramedic", cpp: "Critical Care Paramedic", cna: "CNA", lvn: "LVN / LPN", rn: "RN", rnschool: "Nursing school (RN)", rnbridge: "Paramedic to RN bridge", flightrn: "Flight Nurse", ms1: "Medical Student (Preclinical)", ms3: "Medical Student (Clinical)", intern: "Intern" };
   var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   
-  /* ---------- catalogue: question text, drug and drug class for question ids (public question bank) ---------- */
+  /* ---------- catalogue: question text, drug and drug class for question ids (from the server, signed-in staff only) ---------- */
   var CAT = null;
   function catalog() {
     if (CAT) return Promise.resolve(CAT);
-    return fetch("../qedit/catalog.json?v=" + Math.floor(Date.now() / 3600000)).then(function (r) { return r.json(); }).then(function (c) {
+    return call("bankGet", { name: "catalog" }).then(function (r) { return r.data; }).then(function (c) {   /* signed-in only now (Sprint 1) */
       var by = {}; c.items.forEach(function (it) { by[it.id] = it; by[String(it.id).toLowerCase()] = by[String(it.id).toLowerCase()] || it; });
       CAT = { by: by, classes: c.classes || {} }; return CAT;
     }).catch(function () { CAT = { by: {}, classes: {} }; return CAT; });

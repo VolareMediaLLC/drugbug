@@ -473,7 +473,9 @@ ol.opts{gap:5px}ol.opts li{padding:7px 10px;font-size:15px}
   /* questions sent back to the pilot pool by a drug-data update (owner, Nov 9 2026): the app's update
      file lists them; here the old copy is swapped for the re-check copy so evaluators and the owner
      grade the new "qp" id, which is what pilotStatus counts */
-  var qsP = Promise.all([fetch("questions.json").then(function (r) { return r.json(); }),
+  /* the review set comes from the server after sign-in; it is no longer a public file (Sprint 1, Nov 29 2026) */
+  var qsP = null;
+  function loadQs() { if (qsP) return qsP; qsP = Promise.all([call("bankGet", { name: "review" }).then(function (r) { return r.data; }),
     fetch("../app/content/manifest.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) { return m && /^updates-[0-9]+\.json$/.test(m.file) ? fetch("../app/content/" + m.file, { cache: "no-store" }).then(function (r) { return r.json(); }) : null; }).catch(function () { return null; }),
     fetch("../app/pilot.js", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { var a = t.indexOf("DB.PILOT="), b = t.lastIndexOf("];"); return a >= 0 && b > a ? JSON.parse(t.slice(a + 9, b + 1)) : []; }).catch(function () { return []; })
   ]).then(function (res) {
@@ -487,14 +489,14 @@ ol.opts{gap:5px}ol.opts li{padding:7px 10px;font-size:15px}
     j.qs = j.qs.filter(function (q) { return !old[q.id] && !old["q" + hs(q.lv + "|" + q.q)]; });
     rp.forEach(function (x) { var q = JSON.parse(JSON.stringify(x.q || {})); q.id = x.n; q.b = "pilot"; q.rp = { name: x.name, at: x.at }; j.qs.push(q); });
     return j;
-  });
+  }); qsP.catch(function () { qsP = null; }); return qsP; }
   auth.onAuthStateChanged(function (u) {
     var real = u && !u.isAnonymous;
     $("who").innerHTML = real ? esc(u.email || "Signed in") + ' <button id="bOut">Sign out</button>' : "";
     if (real) $("bOut").onclick = function () { auth.signOut(); };
     $("vIn").hidden = !!real; $("vMain").hidden = !real;
     if (!real) return;
-    Promise.all([qsP, call("qrLoad"), call("pilotStatus", { fresh: 1 }).catch(function () { return null; })]).then(function (res) {
+    Promise.all([loadQs(), call("qrLoad"), call("pilotStatus", { fresh: 1 }).catch(function () { return null; })]).then(function (res) {
       var j = res[0];
       /* questions pulled after a problem report: hide the old copy, grade the fixed copy (owner, Nov 13 2026) */
       var FX = res[2] && res[2].fix;
