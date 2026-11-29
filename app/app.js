@@ -13665,7 +13665,7 @@ function drawPaywall() {
   var webBuy = WEBSUBS && !NATIVE && !DEMO;
   if (webBuy) {
     var dsv = typeof discSaved === "function" ? discSaved() : null;
-    if (dsv) c += '<p class="pwdisc" style="margin:6px 0;font-weight:700;color:var(--good,#34d399)">Code ' + esc(dsv.code) + ': ' + dsv.pct + '% off your first payment, applied at checkout.</p>';
+    if (dsv) c += '<p class="pwdisc" style="margin:6px 0;font-weight:700;color:var(--good,#34d399)">Code ' + esc(dsv.code) + ': ' + (dsv.student ? esc(dsv.text || "student discount") + ', applied at checkout when you pick Pro monthly.' : dsv.pct + '% off your first payment, applied at checkout.') + '</p>';
     /* On the web the prices come from PLANS (and from Stripe at checkout), not from StoreKit, so
        there is nothing to wait for and the buttons can be drawn immediately. */
     /* separate affirmative authorization for recurring charges (counsel, Nov 11 2026) */
@@ -34341,7 +34341,7 @@ document.addEventListener("click", function (e) {
    code cannot be run again on a second device. There is no server check, so a code handed to the world
    can be used by the world; these are for handing out deliberately, not for public promotion. */
 
-var GIFT = { open: false, code: "", msg: "", ok: "", busy: false, name: "", role: "", org: "" };
+var GIFT = { open: false, code: "", msg: "", ok: "", busy: false, name: "", role: "", org: "", school: "", needSchool: false };
 /* evaluator codes also ask for the person's role and where they work (owner, Nov 16 2026: "when someone redeems a code
    they have to put their name and Role and Company IF its for evaluators. All other codes just needs names").
    Same role list as the evaluator sign-up form (codes.js CREDS). */
@@ -34815,6 +34815,34 @@ function codeOther(raw) {
   if (typeof groupKeyShape === "function" && groupKeyShape(raw)) return groupRedeemKey(raw, win, fail);
   if (typeof fireCodeMaybe === "function" && fireCodeMaybe(raw, win, fail)) return;   /* FireBugs (owner, Nov 12 2026) */
   if (/^SAVE[A-Z0-9]{6,10}$/.test(String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, ""))) return discTry(raw, win, fail);
+  if (studentCodeShape(raw) && !(typeof NATIVE !== "undefined" && NATIVE) && Prog.uid && typeof fnCall === "function") return studentTry(raw, win, fail, function () { codeOther2(raw); });
+  return codeOther2(raw);
+}
+/* Student program codes (owner, Nov 29 2026; functions/salescodes.js), e.g. BLINNEMT26: $4.00 a month off DrugBug Pro billed monthly, a seat limit, an end date.
+   The student must give their FULL NAME and SCHOOL / PROGRAM. They are checked here and again on the server before a seat is held or checkout opens. */
+function studentCodeShape(raw) { var c = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return /^[A-Z][A-Z0-9]{5,23}$/.test(c) && !/^(SAVE|PRO|EVAL|STK|BUG|SALES|DB)/.test(c); }
+function studentInfoMsg(name, school) {
+  if (String(name || "").trim().split(/\s+/).filter(function (w) { return w.length > 1; }).length < 2) return "Enter your full name (first and last) to use this code.";
+  if (String(school || "").trim().length < 2) return "Enter your school or program name (for example Blinn College) to use this code.";
+  return "";
+}
+function studentTry(raw, win, fail, rest) {
+  var nm = String(GIFT.name || "").trim(), sc = String(GIFT.school || "").trim();
+  if (GIFT.needSchool) { var bad = studentInfoMsg(nm, sc); if (bad) { var si = document.getElementById(nm.split(/\s+/).length < 2 ? "giftname" : "giftschool"); fail(bad); if (si) si.focus(); return; } }
+  GIFT.busy = true; giftDraw();
+  fnCall("studentCodeCheck", { code: raw, name: nm, school: sc }).then(function (r) {
+    if (!r || !r.found) return rest();   /* not a student code: carry on with the other kinds */
+    if (r.needInfo) { GIFT.needSchool = true; fail(r.error || studentInfoMsg(nm, sc)); var f = document.getElementById(String(GIFT.name || "").trim().split(/\s+/).length < 2 ? "giftname" : "giftschool"); if (f) f.focus(); return; }
+    if (!r.ok) return fail(r.error || "That student code can't be used right now.");
+    GIFT.needSchool = false;
+    store("disc", { code: r.code, student: { name: nm, school: sc }, text: r.text, at: Date.now() });
+    win("Student code saved: " + r.text + ". It comes off when you pick DrugBug Pro billed monthly on this website.");
+  }).catch(function (e) { var m = (e && e.message) || ""; fail(m === "offline" ? "This code needs an internet connection. Connect and try again in a moment." : /account|sign in|many/i.test(m) ? m : "Could not check that code right now. Try again in a moment."); });
+}
+function codeOther2(raw) {
+  var code = agpNorm(raw);
+  var fail = function (m) { GIFT.busy = false; GIFT.msg = m || "That code did not match anything. Check the spelling and try again."; giftDraw(); };
+  var win = function (m) { GIFT.busy = false; GIFT.code = ""; GIFT.ok = m; giftDraw(); if (typeof render === "function") render(); };
   if (/^(PRO|EVAL|STK|BUG)[A-Z0-9]{6,10}$/.test(String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, ""))) return codeServer(raw, fail);
   if (/^\d{6,}$/.test(code) && typeof agpTry === "function") {
     var ad = null; try { ad = agpTry(raw); } catch (e) {}
@@ -34852,6 +34880,7 @@ function giftBox() {
     (GIFT.ok ? '<p class="presult good" role="status">' + esc(GIFT.ok) + '</p>' : '') +
     (GIFT.msg ? '<p class="presult" role="status">' + esc(GIFT.msg) + '</p>' : '') + giftWebBox() +
     '<form class="pform inl" data-giftform="1"><label class="gl gname">Your full name<input class="pinput pname" id="giftname" type="text" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="First and last name" value="' + esc(GIFT.name || (Prog.d && Prog.d.fullName) || "") + '"></label>' +
+      '<label class="gl gschool" id="giftschoolwrap"' + (GIFT.needSchool ? '' : ' hidden') + '>School / program name (student codes)<input class="pinput" id="giftschool" type="text" autocomplete="organization" maxlength="100" placeholder="e.g. Blinn College" value="' + esc(GIFT.school || "") + '"></label>' +
       '<div class="giftev" id="giftev"' + (GIFT.needEval || giftIsEval(GIFT.code) ? '' : ' hidden') + '><label class="gl">Your role (evaluator codes)<select class="pinput" id="giftrole"><option value="">Pick your role</option>' + GIFT_ROLES.map(function (r) { return '<option' + (GIFT.role === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join("") + '</select></label>' +
       '<label class="gl">Company, agency or school<input class="pinput" id="giftorg" type="text" autocomplete="organization" maxlength="80" placeholder="Where you work or study" value="' + esc(GIFT.org || (Prog.d && Prog.d.evOrg) || "") + '"></label></div><label class="gl">Code<input class="pinput" id="giftin" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Enter your code" value="' + esc(GIFT.code) + '"></label>' +
     '<button class="btn small" type="submit"' + (GIFT.busy ? " disabled" : "") + '>' + (GIFT.busy ? "Checking..." : "Redeem") + '</button></form>' +
@@ -34864,6 +34893,7 @@ function giftDraw() {
   var nm = (document.getElementById("giftname") || {}).value; if (nm !== undefined) GIFT.name = nm;
   var gr = (document.getElementById("giftrole") || {}).value; if (gr !== undefined) GIFT.role = gr;
   var go = (document.getElementById("giftorg") || {}).value; if (go !== undefined) GIFT.org = go;
+  var gsc = (document.getElementById("giftschool") || {}).value; if (gsc !== undefined) GIFT.school = gsc;
   el.outerHTML = giftBox();
 }
 document.addEventListener("input", function (e) {
@@ -34874,7 +34904,7 @@ document.addEventListener("submit", function (e) {
   var f = e.target; if (!f.getAttribute || !f.getAttribute("data-giftform")) return;
   e.preventDefault();
   GIFT.name = ((document.getElementById("giftname") || {}).value || "").trim();
-  var gr0 = document.getElementById("giftrole"), go0 = document.getElementById("giftorg"); if (gr0) GIFT.role = gr0.value; if (go0) GIFT.org = go0.value.trim();
+  var gr0 = document.getElementById("giftrole"), go0 = document.getElementById("giftorg"), gs0 = document.getElementById("giftschool"); if (gr0) GIFT.role = gr0.value; if (go0) GIFT.org = go0.value.trim(); if (gs0) GIFT.school = gs0.value.trim();
   giftRedeem((document.getElementById("giftin") || {}).value || "");
 });
 
@@ -36634,7 +36664,7 @@ function subCall(name, data) {
 function affRef() { try { var r = String(window.endorsely_referral || ""); return /^[0-9a-f-]{20,40}$/i.test(r) ? r : ""; } catch (e) { return ""; } }
 /* Sales discount codes, SAVE-XXXXXX (owner, Nov 24 2026; functions/salescodes.js): a share off the FIRST payment of Plus or
    Pro, website (Stripe) only. The code is checked, kept on this browser, and sent with the next checkout. */
-function discSaved() { var d = store("disc"); return d && d.code && d.pct ? d : null; }
+function discSaved() { var d = store("disc"); return d && d.code && (d.pct || d.student) ? d : null; }
 function discTry(raw, win, fail) {
   if (typeof NATIVE !== "undefined" && NATIVE) return fail("Discount codes come off your first payment when you subscribe on drugbugapp.com. Open DrugBug in a web browser, sign in, and enter it there.");
   if (!Prog.uid || typeof fnCall !== "function") return fail("This code needs an internet connection. Connect and try again in a moment.");
@@ -36656,11 +36686,11 @@ function subBuy(plan) {
   clearTimeout(PRO.busyT);
   PRO.busyT = setTimeout(function () { if (PRO.busy) { PRO.busy = false; PRO.msg = "No answer yet. Try again in a moment."; drawPaywall(); } }, 30000);
   var dc = discSaved();
-  subCall("createSubCheckout", dc ? { plan: plan, ref: affRef(), disc: dc.code } : { plan: plan, ref: affRef() }).then(function (url) {
+  subCall("createSubCheckout", dc ? (dc.student ? { plan: plan, ref: affRef(), disc: dc.code, name: dc.student.name, school: dc.student.school } : { plan: plan, ref: affRef(), disc: dc.code }) : { plan: plan, ref: affRef() }).then(function (url) {
     location.href = url;
   }).catch(function (e) {
     PRO.busy = false; clearTimeout(PRO.busyT);
-    if (dc && /discount code/i.test((e && e.message) || "")) store("disc", 0);   /* a used-up or switched-off code: drop it so checkout works next time */
+    if (dc && /discount code/i.test((e && e.message) || "") && !/pick Pro monthly|full name|school or program/i.test((e && e.message) || "")) store("disc", 0);   /* a used-up or switched-off code: drop it so checkout works next time */
     PRO.msg = "Could not open checkout. " + ((e && e.message) || "Try again in a moment.");
     drawPaywall();
   });
