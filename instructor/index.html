@@ -1282,7 +1282,7 @@ body.embed .mxhead .adm{display:none}
   function supNickMatches(M) {
     if (!(M || []).length) return "";
     return '<h3 style="margin:12px 0 4px;font-size:15px">Leaderboard names matching</h3><div class="tblwrap"><table class="small"><tr><th>Name</th><th>Where</th><th>Status</th><th></th></tr>' + M.map(function (x) {
-      return '<tr><td>' + esc(x.nick) + '</td><td>' + esc(x.where) + '</td><td>' + (x.hidden ? '<b>Name under review</b>' : 'showing') + '</td><td>' + (x.hidden ? supBtn("Approve Display Name", { action: "approveName", uid: x.uid }) : '') + '</td></tr>'; }).join("") + '</table></div>';
+      return '<tr><td>' + (x.hidden ? '<input data-mnick="' + esc(x.uid) + '" data-was="' + esc(x.nick) + '" value="' + esc(x.nick) + '" maxlength="40" aria-label="Display name" style="min-width:120px">' : esc(x.nick)) + '</td><td>' + esc(x.where) + '</td><td>' + (x.hidden ? '<b>Name under review</b>' : 'showing') + '</td><td>' + (x.hidden ? '<button class="btn" type="button" data-mgo="' + esc(x.uid) + '">Approve Display Name</button>' : '') + '</td></tr>'; }).join("") + '</table></div>';
   }
   function supDraw(r) {
     var bad = "var(--bad,#c2410c)", good = "var(--good,#15803d)", em = $("supEmail").value.trim(), h = "", a = r.account, H = r.holdings;
@@ -1362,6 +1362,15 @@ body.embed .mxhead .adm{display:none}
       .catch(function (e) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = supErr(e); if (btn) btn.disabled = false; });
   }
   $("supLook").onclick = supLook;
+  $("supOut").addEventListener("click", function (e) {
+    var mb = e.target.closest("[data-mgo]"); if (!mb) return;
+    var uid = mb.getAttribute("data-mgo"), inp = document.querySelector('[data-mnick="' + uid + '"]'), nk = (inp.value || "").trim().replace(/\s+/g, " "), msg1 = $("supMsg");
+    if (nk.length < 2) { msg1.style.color = "var(--bad,#c2410c)"; msg1.textContent = "Type the display name."; return; }
+    var q1 = { action: "approveName", uid: uid }; if (nk !== inp.getAttribute("data-was")) q1.nick = nk;
+    mb.disabled = true; msg1.style.color = ""; msg1.textContent = "Saving…";
+    call("supportAction", q1).then(function (r) { return supLook().then(function () { msg1.style.color = "var(--good,#15803d)"; msg1.textContent = r.note || "Approved."; }); })
+      .catch(function (x) { msg1.style.color = "var(--bad,#c2410c)"; msg1.textContent = supErr(x); mb.disabled = false; });
+  });
   $("supOut").addEventListener("click", function (e) {
     var bb = e.target.closest("#supBdGo"); if (!bb) return;
     var nk = ($("supBdNick").value || "").trim().replace(/\s+/g, " "), was = $("supBdNick").getAttribute("data-was") || "", msg0 = $("supMsg");
