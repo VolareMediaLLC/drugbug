@@ -10554,7 +10554,10 @@ var OB_QUICK = [
   ["rn", "rn", "Registered nurse (RN)", "NCLEX-RN, or your unit: ICU, ED, oncology and more."],
   ["rn", "lvn", "LVN / LPN", "NCLEX-PN and the floor medication pass."],
   ["rn", "cna", "CNA", "The medications your residents take."],
-  ["md", "ms1", "Medical student or physician", "Step 1, Step 2 CK, Step 3 and the wards."]
+  ["md", "ms1", "Medical student or physician", "Step 1, Step 2 CK, Step 3 and the wards."],
+  ["rx", "pharmtech", "Pharmacy technician", "CPhT: drug names, sig codes, calculations and law."],
+  ["rx", "pharmschool", "Pharmacy school (PharmD student)", "Mechanisms, kinetics, interactions and therapy."],
+  ["rx", "pharmacist", "Pharmacist", "NAPLEX, therapy choices, dosing and counseling."]
 ];
 function quickOn() {
   try { return needRole() && !S.obRedo && !S.obClassic && !(S.obStep > 1) && !/[?&](path|key)=/.test(window.__DBQ || ""); } catch (e) { return false; }
@@ -10565,8 +10568,7 @@ function quickView() {
   return '<div class="gate obgate obquick"><h1>What do you do?</h1>' +
     '<p>Studying for an exam or working in the field, either way. Tap one and you are in. You can change it any time in Settings.</p>' +
     '<div class="qslist">' + rows.map(function (r) { return '<button class="qsbtn" data-obquick="' + r[0] + ':' + r[1] + '"><strong>' + esc(r[2]) + '</strong><span>' + esc(r[3]) + '</span></button>'; }).join("") + '</div>' +
-    '<div class="obfoot"><button class="btn ghost" data-obclassic="1">More choices: pharmacy, imaging, allied health, several paths</button>' +
-    '<button class="linkish" data-obskip="1">Skip for now</button></div>' +
+    '<div class="obfoot"><button class="linkish" data-obskip="1">Skip for now</button></div>' +
     '<div class="obkeybox"><button class="linkish" data-obkey="1">' + (S.obKey ? 'Hide' : 'Have a class key from your instructor?') + '</button></div></div>';
 }
 function obQuick(route, lv) {
@@ -11949,6 +11951,7 @@ function themeResolve(th) {
 function themeApply() {
   var r = document.documentElement, t = themeResolve(themePref());
   r.setAttribute("data-theme", t); r.style.colorScheme = t;
+  try { if (typeof db5Pal === "function" && typeof DB5_PALS !== "undefined") db5Pal(t === "light" ? "day" : "gold"); } catch (e) {}   /* the Hive colours follow it */
   /* the browser / status bar colour follows the choice, not just the phone's setting */
   try {
     var ms = document.querySelectorAll('meta[name="theme-color"]');
@@ -43260,12 +43263,7 @@ function db5Css() {
   if (document.getElementById("db5css")) return;
   var c = "";
   Object.keys(DB5_VARS).forEach(function (k) { c += 'html.hive:root[data-dbpal="' + k + '"],html.hive:root[data-dbpal="' + k + '"][data-theme]{' + db5Vars(DB5_VARS[k]) + '}'; });
-  c += '#db5bar{display:none}html.hive #db5bar{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding:6px max(8px,env(safe-area-inset-left,0px)) 6px max(8px,env(safe-area-inset-right,0px));background:var(--bg);border-bottom:1px solid var(--line)}' +
-    '#db5bar button{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:15px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}' +
-    '#db5bar button[aria-pressed="true"]{border-color:var(--hv-hn);box-shadow:0 0 0 2px color-mix(in srgb,var(--hv-hn) 30%,transparent)}' +
-    '#db5bar i{display:inline-flex}#db5bar i b{width:10px;height:10px;border-radius:5px;margin-left:-3px;box-shadow:0 0 0 1.5px var(--surface)}#db5bar i b:first-child{margin-left:0}' +
-    '#db5bar .db5s{display:none}@media (max-width:560px){#db5bar .db5n{display:none}#db5bar .db5s{display:inline}#db5bar button{padding:0 8px;font-size:11.5px}#db5bar{flex-wrap:nowrap}}' +
-    '#hvnav[data-db5] button{flex:1;min-width:0}html.hive #hvnav[data-db5] .hvmenu{color:var(--hv-navi)}html.hive #hvnav[data-db5] .hvmenu[aria-current]{color:var(--hv-hnx)}' +
+  c += '#hvnav[data-db5] button{flex:1;min-width:0}html.hive #hvnav[data-db5] .hvmenu{color:var(--hv-navi)}html.hive #hvnav[data-db5] .hvmenu[aria-current]{color:var(--hv-hnx)}' +
     'html[data-dbpal="ecg"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#22D3EE,#06B6D4 55%,#059669);color:#022C33}html[data-dbpal="bio"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#A78BFA,#7C3AED 55%,#0D9488);color:#fff}html[data-dbpal="day"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#3B82F6,#2563EB 55%,#1E40AF);color:#fff}' +
     'html[data-db5sec="learn"] .dstrip,html[data-db5sec="learn"] .dailymini,html[data-db5sec="practice"] .dstrip,html[data-db5sec="practice"] .dailymini{display:none}' +
     '.db5h{margin:4px 0 2px}.db5h h2{margin:0;font-size:24px}.db5h p{margin:2px 0 0;color:var(--muted);font-size:14px}' +
@@ -43306,19 +43304,7 @@ function db5Pal(id) {
   if (hvOn()) document.documentElement.setAttribute("data-theme", p[3]);
   try { localStorage.setItem("dbPal", p[0]); } catch (e) {}
   try { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", DB5_VARS[p[0]].bg); } catch (e) {}
-  var b = document.getElementById("db5bar");
-  if (b) Array.prototype.forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-db5pal") === p[0])); });
 }
-function db5Bar() {
-  if (document.getElementById("db5bar")) return;
-  var b = document.createElement("div"); b.id = "db5bar"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Color theme");
-  b.innerHTML = DB5_PALS.map(function (p) { return '<button type="button" data-db5pal="' + p[0] + '" aria-label="' + esc(p[1]) + ' colors"><i aria-hidden="true">' + p[2].map(function (c) { return '<b style="background:' + c + '"></b>'; }).join("") + '</i><span class="db5n">' + esc(p[1]) + '</span><span class="db5s">' + esc(p[4]) + '</span></button>'; }).join("");
-  document.body.insertBefore(b, document.body.firstChild);
-}
-document.addEventListener("click", function (e) {
-  var t = e.target.closest && e.target.closest("[data-db5pal]"); if (!t) return;
-  db5Pal(t.getAttribute("data-db5pal"));
-});
 function db5Lv() { return store("lastLevel") || (Prog.d && Prog.d.startLevel) || "paramedic"; }
 document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("[data-db5go]"); if (!t) return;
@@ -43415,7 +43401,7 @@ function db5Cur() {
 hvNav = function () {
   var n = document.getElementById("hvnav");
   if (!hvOn()) { if (n) n.hidden = true; document.documentElement.classList.remove("db5ui"); return; }
-  db5Css(); db5Bar(); document.documentElement.classList.add("db5ui"); try { db5Streak(); } catch (e) {}
+  db5Css(); document.documentElement.classList.add("db5ui"); try { db5Streak(); } catch (e) {}
   if (!n) { n = document.createElement("nav"); n.id = "hvnav"; n.setAttribute("aria-label", "Main"); document.body.appendChild(n); }
   if (!n.hasAttribute("data-db5")) {
     n.setAttribute("data-db5", "1");
@@ -43430,6 +43416,11 @@ hvNav = function () {
   Array.prototype.forEach.call(n.children, function (b) { if (b.getAttribute("data-db5go") === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   n.hidden = !agreeRec();
 };
-try { db5Css(); db5Pal((function () { try { return localStorage.getItem("dbPal"); } catch (e) { return null; } })() || "gold"); } catch (e) {}
+/* The colour scheme is chosen in Settings > Display > Theme only (Nov 29 2026; the little bar at the top is gone). A scheme picked with that old bar is carried over once. */
+try {
+  var oldPal = null; try { oldPal = localStorage.getItem("dbPal"); } catch (e) {}
+  if (!store("theme") && oldPal) store("theme", oldPal === "day" ? "light" : "dark");
+  db5Css(); db5Pal(themeResolve(themePref()) === "light" ? "day" : "gold");
+} catch (e) {}
 try { hvNav(); } catch (e) {}
 })();
