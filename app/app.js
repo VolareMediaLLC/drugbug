@@ -34836,7 +34836,8 @@ function studentTry(raw, win, fail, rest) {
     if (!r.ok) return fail(r.error || "That student code can't be used right now.");
     GIFT.needSchool = false;
     store("disc", { code: r.code, student: { name: nm, school: sc }, text: r.text, at: Date.now() });
-    win("Student code saved: " + r.text + ". It comes off when you pick DrugBug Pro billed monthly on this website.");
+    var mo = r.months || 4, rate = "$" + ((999 - (r.centsOff || 400)) / 100).toFixed(2);
+    win("Student code saved: your " + rate + "/month Pro rate is good for " + mo + " months, then Pro is the standard $9.99/month. It comes off when you pick DrugBug Pro billed monthly on this website. Heading to Paramedic school next? Have your program request a student code at sales@drugbugapp.com.");
   }).catch(function (e) { var m = (e && e.message) || ""; fail(m === "offline" ? "This code needs an internet connection. Connect and try again in a moment." : /account|sign in|many/i.test(m) ? m : "Could not check that code right now. Try again in a moment."); });
 }
 function codeOther2(raw) {
