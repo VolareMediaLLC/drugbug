@@ -797,7 +797,7 @@ svg.sp{width:100%;display:block;margin-top:6px}.sp.none{font-size:12px;color:var
   }
   function suMail(a) {
     var first = String(a.name || "").split(" ")[0];
-    var body = "Hi " + first + ",\n\nThank you for signing up. You have been chosen to be a DrugBug Evaluator!\n\nYour evaluator code: " + a.code + "\n\nHow to use it:\n1. Open drugbugapp.com/app on a computer or phone browser.\n2. Go to Settings > Account & privacy > Redeem a code.\n3. Enter your full name and the code above.\n\nYou get DrugBug Pro for life, and an Evaluator panel opens under every question you answer. Make an account in the app so it follows you to the iPhone app too.\n\nThank you for helping make DrugBug better,\nAdam\nDrugBug";
+    var body = "Hi " + first + ",\n\nThank you for signing up. You have been chosen to be a DrugBug Evaluator!\n\nYour evaluator code: " + a.code + "\n\nHow to use it:\n1. Open drugbugapp.com/app on a computer or phone browser.\n2. Tap \"Have a code or class key?\" on Home (or the Settings gear at the top), then Redeem a code.\n3. Enter your full name and the code above.\n\nYou get DrugBug Pro for life, and an Evaluator panel opens under every question you answer. Make an account in the app so it follows you to the iPhone app too.\n\nThank you for helping make DrugBug better,\nAdam\nDrugBug";
     return "mailto:" + String(a.email).replace(/[^A-Za-z0-9._%+@-]/g, "") + "?subject=" + encodeURIComponent("You're a DrugBug Evaluator") + "&body=" + encodeURIComponent(body);
   }
   function drawSignups() {

@@ -43,7 +43,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--muted);font-weight:600;font-size:12.5px;background:var(--surface2);position:sticky;top:0}
 tr:last-child td{border-bottom:0}
-#evlOut td,#evlOut th{white-space:normal;overflow-wrap:anywhere}   /* Link Evaluator Code results: long emails and organisations wrap instead of widening the page */
+#evlOut td,#evlOut th{white-space:normal;overflow-wrap:anywhere}
+#supOut td,#supOut th,#swpOut td,#swpOut th{white-space:normal;overflow-wrap:anywhere}#supOut .btn,#swpOut .btn{padding:4px 10px;font-size:13px;margin:2px 4px 2px 0}   /* Account & code support results wrap too */   /* Link Evaluator Code results: long emails and organisations wrap instead of widening the page */
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--surface2);color:var(--muted)}
@@ -533,6 +534,16 @@ body.embed .mxhead .adm{display:none}
   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="evlCode" type="text" placeholder="Evaluator code (EVAL-ABC123)" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Evaluator code" style="flex:1;min-width:200px"><input id="evlEmail" type="email" placeholder="Current email (name@example.com)" autocomplete="off" aria-label="Current email" style="flex:1;min-width:220px"></div>
   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ghost" id="evlPreview" type="button">Preview</button><button class="btn" id="evlLink" type="button">Link Account</button></div>
   <p class="small" id="evlMsg" style="margin:8px 0 0;overflow-wrap:anywhere" aria-live="polite"></p><div id="evlOut" style="margin-top:8px;overflow-wrap:anywhere"></div></div>
+</details>
+<details class="tool" id="tl-support"><summary>Account &amp; code support <span>someone deleted their account, their code "doesn't match" or "is already used", or they need Pro back</span></summary><div class="card" id="supCard"><h2 style="margin:0">Account &amp; code support</h2>
+  <p class="muted small">Type any of: the email they sign in with <b>now</b>, the code they're trying, or the full name they typed with a code. <b>Look up</b> changes nothing. It shows the account, what it holds, older accounts that gave the same name (how a deleted account is found), and what the code is, who holds it and what to do. The fix buttons are in the results: <b>Release</b> frees a code or class seat so it can be entered again, <b>Relink</b> ties it straight to the email above, and <b>Grant Pro</b> puts Pro on the email's account. Every fix is logged.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="supEmail" type="email" placeholder="Current email (name@example.com)" autocomplete="off" aria-label="Current email" style="flex:1;min-width:200px"><input id="supCode" type="text" placeholder="Code or class key" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code or class key" style="flex:1;min-width:160px"><input id="supName" type="text" placeholder="Full name (optional)" autocomplete="off" aria-label="Full name" style="flex:1;min-width:160px"></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn" id="supLook" type="button">Look up</button><span class="muted small" style="margin-left:6px">Grant Pro to the email:</span><input id="supDays" type="number" min="1" max="36500" value="365" aria-label="Days of Pro" style="width:90px"><span class="small">days</span><label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="supLife"> for life</label><button class="btn ghost" id="supGrant" type="button">Grant Pro</button></div>
+  <p class="small" id="supMsg" style="margin:8px 0 0;overflow-wrap:anywhere" aria-live="polite"></p><div id="supOut" style="margin-top:8px;overflow-wrap:anywhere"></div>
+  <h3 style="margin:16px 0 4px;font-size:16px">Held by deleted accounts</h3>
+  <p class="muted small">Codes, one-time app codes and class seats still held by accounts that no longer exist. The server releases these by itself every night at 4:20 am Texas time; this is the same check on demand.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" id="swpScan" type="button">Check now</button><button class="btn ghost" id="swpApply" type="button">Release them all</button></div>
+  <div id="swpOut" style="margin-top:8px;overflow-wrap:anywhere"></div></div>
 </details>
 <details class="tool" id="tl-mail"><summary>Email reports from the server <span>daily, noon and evening digests</span></summary><div class="card" id="mailCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Email reports from the server</h2><span class="pill" id="mailState">Loading…</span></div>
   <p class="muted small">Your DrugBug server emails the daily report (7:13 am), the noon report (11:45 am) and the evening report (9:45 pm), Texas time, even when your computer is off. It sends through your Gmail with an app password: Google Account &gt; Security &gt; 2-Step Verification &gt; App passwords, make one called DrugBug, and paste its 16 letters here. The password is kept on the server and never shown again.</p>
@@ -1214,6 +1225,110 @@ body.embed .mxhead .adm{display:none}
   $("evlPreview").onclick = function () { evlRun(false); };
   $("evlLink").onclick = function () { evlRun(true); };
   ["evlCode", "evlEmail"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); evlRun(false); } }); });
+  /* Account & code support (Nov 29 2026). Deleting an account left its codes, one-time gift claims and class seats behind under the old account id, so the person's new
+     account was told the code was used (or it "did not match" when the app no longer ships that gift). supportLookup (owner only) explains a person and a code and changes
+     nothing; supportAction does one fix (release / relink / grantPro); supportSweep lists or frees everything held by deleted accounts. Every server value is escaped. */
+  var SUP = { last: null };
+  function supWho(h) { return h.accountGone ? '<b style="color:var(--bad,#c2410c)">deleted account</b>' : h.email ? esc(h.email) : (h.uid && /^s[0-9a-f]{32}$/.test(h.uid) ? "a device (no sign-in)" : "guest (no sign-in)"); }
+  function supBtn(label, data, ghost) { return '<button class="btn' + (ghost ? ' ghost' : '') + '" type="button" data-sa="' + esc(JSON.stringify(data)) + '">' + esc(label) + '</button>'; }
+  function supRow(k, v) { return '<tr><td class="muted" style="width:120px;vertical-align:top">' + esc(k) + '</td><td>' + v + '</td></tr>'; }
+  function supDraw(r) {
+    var bad = "var(--bad,#c2410c)", good = "var(--good,#15803d)", em = $("supEmail").value.trim(), h = "", a = r.account, H = r.holdings;
+    if (r.query && r.query.email) {
+      h += '<h3 style="margin:8px 0 4px;font-size:15px">Account</h3>';
+      if (!a) h += '<p class="small" style="color:' + bad + '">' + esc(r.accountNote || "No account uses this email.") + '</p>';
+      else {
+        h += '<table class="small" style="width:100%;border-collapse:collapse;table-layout:fixed">' + supRow("Email", '<b>' + esc(a.email) + '</b>' + (a.disabled ? ' <b style="color:' + bad + '">· disabled</b>' : '')) +
+          supRow("Signs in with", esc((a.providers || []).map(function (p) { return p === "apple.com" ? "Apple" : p === "google.com" ? "Google" : p === "password" ? "email and password" : p; }).join(", ") || (a.guest ? "guest" : "?"))) +
+          supRow("Made", day(a.created)) + supRow("Last sign-in", day(a.lastSignIn));
+        if (H) {
+          var pro = [];
+          if (H.proGiftUntil) pro.push((H.proGiftUntil > Date.now() ? '<b style="color:' + good + '">Pro from a code</b> until ' : 'Pro from a code ended ') + day(H.proGiftUntil));
+          if (H.sub) pro.push(esc(H.sub.tier || "plan") + ' (' + esc(H.sub.status || "") + ') until ' + day(H.sub.until));
+          if (H.classSeat) pro.push('class seat' + (H.classSeat.org ? ' · ' + esc(H.classSeat.org) : '') + (H.classSeat.until ? ' until ' + day(H.classSeat.until) : ''));
+          h += supRow("Has", pro.join('<br>') || '<span class="muted">nothing paid or gifted</span>');
+          var cs = (H.codes || []).map(function (c) { return esc(c.code) + (c.released ? ' <span class="muted">(released)</span>' : c.movedTo ? ' <span class="muted">(moved away)</span>' : ''); })
+            .concat((H.licenses || []).map(function (l) { return esc(l.code) + ' <span class="muted">(licence)</span>'; }), (H.gifts || []).map(function (g) { return esc(g.id) + ' <span class="muted">(app code claim)</span>'; }));
+          h += supRow("Codes held", cs.join(', ') || '<span class="muted">none</span>');
+          if ((H.entered || []).length) h += supRow("Typed in", H.entered.map(function (e) { return esc(e.code || e.ref) + ' <span class="muted">' + esc(e.kind || "") + (e.name ? ' · ' + esc(e.name) : '') + ' · ' + day(e.at) + '</span>'; }).join('<br>'));
+        }
+        h += '</table>';
+      }
+    }
+    if ((r.sameName || []).length) {
+      h += '<h3 style="margin:12px 0 4px;font-size:15px">Other accounts with the same name</h3><div class="tblwrap"><table class="small"><tr><th>Account</th><th>Name</th><th>Codes</th></tr>' +
+        r.sameName.map(function (x) { return '<tr><td>' + supWho(x) + '</td><td>' + esc(x.name || "") + '</td><td>' + (x.codes || []).map(function (c) { return esc(c); }).join(', ') + '</td></tr>'; }).join("") + '</table></div>';
+    }
+    var C = r.code;
+    if (C) {
+      var kinds = { server: "Admin-page code", classkey: "Class key", license: "School / agency licence code", gift: "Code built into the app", none: "Not found" };
+      h += '<h3 style="margin:12px 0 4px;font-size:15px">Code ' + esc(C.code) + '</h3><table class="small" style="width:100%;border-collapse:collapse;table-layout:fixed">' + supRow("Kind", esc(kinds[C.kind] || C.kind) + (C.type ? ' · ' + esc(C.type) : '') + (C.label ? ' · ' + esc(C.label) : '') + (C.org ? ' · ' + esc(C.org) : '')) +
+        (C.kind === "server" ? supRow("Uses", esc(String(C.uses)) + (C.once ? ' of 1' : C.max ? ' of ' + esc(String(C.max)) : '') + (C.revoked ? ' <b style="color:' + bad + '">· switched off</b>' : '') + (C.expires ? ' · ends ' + day(C.expires) : '')) : '') +
+        supRow("What it means", '<b>' + esc(C.verdict || "") + '</b>') + '</table>';
+      if (C.kind === "server") {
+        var hs = C.holders || [];
+        if (!hs.length) h += '<p class="small">Nobody has entered this code.</p>';
+        else h += '<div class="tblwrap"><table class="small"><tr><th>Held by</th><th>Name given</th><th>Entered</th><th>Fix</th></tr>' + hs.map(function (x) {
+          var fx = x.released ? '<span class="muted">released</span>' : x.movedTo ? '<span class="muted">moved away</span>' : supBtn(x.accountGone ? "Release" : "Release anyway", { action: "release", code: C.code, uid: x.uid, force: !x.accountGone }, !x.accountGone);
+          return '<tr><td>' + supWho(x) + '</td><td>' + esc(x.name || "") + '</td><td>' + day(x.at) + '</td><td>' + fx + '</td></tr>';
+        }).join("") + '</table></div>';
+        if (em && !C.revoked) h += '<p>' + supBtn("Relink " + C.code + " to " + em, { action: "relink", code: C.code, email: em }) + '</p>';
+      }
+      if (C.kind === "gift") {
+        var gh = C.holders || [];
+        if (gh.length) h += '<div class="tblwrap"><table class="small"><tr><th>Claimed by</th><th>When</th><th>Fix</th></tr>' + gh.map(function (x) {
+          return '<tr><td>' + supWho(x) + (x.mine ? ' <span class="muted">(this account)</span>' : '') + '</td><td>' + day(x.at) + '</td><td>' + (x.mine ? '' : supBtn(x.accountGone ? "Release" : "Release anyway", { action: "release", giftId: x.id, force: !x.accountGone }, !x.accountGone)) + '</td></tr>';
+        }).join("") + '</table></div>';
+        if (em) h += '<p>' + (C.ids || []).map(function (id) { return supBtn("Relink to " + em, { action: "relink", giftId: id, email: em }); }).join("") + '</p>';
+      }
+      if (C.kind === "classkey" && C.holder) h += '<p class="small">Seat held by ' + (C.holderIsDevice ? 'a device (no sign-in)' : C.accountGone ? '<b style="color:' + bad + '">a deleted account</b>' : 'an account that still exists') + '. ' + supBtn(C.holderIsDevice || C.accountGone ? "Release seat" : "Release seat anyway", { action: "release", holder: C.holder, force: !(C.holderIsDevice || C.accountGone) }, !(C.holderIsDevice || C.accountGone)) + '</p>';
+    }
+    $("supOut").innerHTML = h || '<p class="small muted">Nothing to show.</p>';
+  }
+  function supErr(e) { var m = (e && e.message) || "Something went wrong."; return /Failed to fetch|Unexpected token|NetworkError|Load failed/i.test(m) ? "Couldn't reach the server tool. Check your connection; the server may not be updated yet." : m; }
+  function supLook() {
+    var q = { email: $("supEmail").value.trim(), code: $("supCode").value.trim(), name: $("supName").value.trim() }, msg = $("supMsg");
+    Object.keys(q).forEach(function (k) { if (!q[k]) delete q[k]; });
+    if (!q.email && !q.code && !q.name) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = "Type an email, a code or a full name."; return Promise.resolve(); }
+    $("supLook").disabled = true; msg.style.color = ""; msg.textContent = "Looking up…";
+    return call("supportLookup", q).then(function (r) { SUP.last = r; msg.textContent = ""; supDraw(r); })
+      .catch(function (e) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = supErr(e); $("supOut").innerHTML = ""; })
+      .then(function () { $("supLook").disabled = false; });
+  }
+  function supDo(d, btn) {
+    var what = d.action === "relink" ? "Tie " + (d.code || "this app code") + " to " + d.email + "?" : d.action === "grantPro" ? "Give " + d.email + " DrugBug Pro " + (d.life ? "for life" : "for " + d.days + " days") + "?" :
+      d.holder ? "Free this class seat so the key can be entered again?" : "Release " + (d.code || "this app code") + " so it can be entered again?";
+    if (d.force) what += "\n\nThe account that holds it still exists and will lose it.";
+    if (!confirm(what)) return;
+    var msg = $("supMsg"); if (btn) btn.disabled = true; msg.style.color = ""; msg.textContent = "Working…";
+    call("supportAction", d).then(function (r) { msg.style.color = "var(--good,#15803d)"; var note = r.note || "Done."; if (btn) btn.disabled = false; return (d.action === "grantPro" ? Promise.resolve() : supLook()).then(function () { msg.style.color = "var(--good,#15803d)"; msg.textContent = note; }); })
+      .catch(function (e) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = supErr(e); if (btn) btn.disabled = false; });
+  }
+  $("supLook").onclick = supLook;
+  ["supEmail", "supCode", "supName"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); supLook(); } }); });
+  $("supOut").addEventListener("click", function (e) { var b = e.target.closest("[data-sa]"); if (!b) return; var d; try { d = JSON.parse(b.getAttribute("data-sa")); } catch (x) { return; } supDo(d, b); });
+  $("supGrant").onclick = function () {
+    var em = $("supEmail").value.trim(), life = $("supLife").checked, days = Math.round(Number($("supDays").value)), msg = $("supMsg");
+    if (!em) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = "Type the email of the account that should get Pro."; return; }
+    if (!life && !(days >= 1 && days <= 36500)) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = "Days must be 1 to 36500 (or tick for life)."; return; }
+    supDo(life ? { action: "grantPro", email: em, life: true } : { action: "grantPro", email: em, days: days }, $("supGrant"));
+  };
+  function swpDraw(r) {
+    var n = (r.codes || []).length + (r.gifts || []).length + (r.seats || []).length;
+    if (!n) { $("swpOut").innerHTML = '<p class="small">Nothing is held by a deleted account.</p>'; return; }
+    var rows = (r.codes || []).map(function (x) { return ['Code ' + esc(x.code), esc(x.name || ""), day(x.at), x]; })
+      .concat((r.gifts || []).map(function (x) { return ['App code ' + esc(x.id), '', day(x.at), x]; }), (r.seats || []).map(function (x) { return ['Class seat' + (x.org ? ' · ' + esc(x.org) : ''), '', '', x]; }));
+    $("swpOut").innerHTML = '<p class="small">' + (r.applied ? 'Released ' : 'Found ') + n + ' held by deleted accounts.</p><div class="tblwrap"><table class="small"><tr><th>What</th><th>Name given</th><th>When</th><th>Status</th></tr>' +
+      rows.map(function (x) { var st = x[3].error ? '<span style="color:var(--bad,#c2410c)">' + esc(x[3].error) + '</span>' : r.applied ? (x[3].released ? '<b>released</b>' : '<span class="muted">already free</span>') : '<span class="muted">waiting</span>'; return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td><td>' + st + '</td></tr>'; }).join("") + '</table></div>';
+  }
+  function swpRun(apply) {
+    if (apply && !confirm("Release every code, app code and class seat still held by a deleted account?")) return;
+    $("swpScan").disabled = $("swpApply").disabled = true; $("swpOut").innerHTML = '<p class="small muted">' + (apply ? "Releasing…" : "Checking…") + '</p>';
+    call("supportSweep", apply ? { apply: true } : {}).then(swpDraw).catch(function (e) { $("swpOut").innerHTML = '<p class="small" style="color:var(--bad,#c2410c)">' + esc(supErr(e)) + '</p>'; })
+      .then(function () { $("swpScan").disabled = $("swpApply").disabled = false; });
+  }
+  $("swpScan").onclick = function () { swpRun(false); };
+  $("swpApply").onclick = function () { swpRun(true); };
   /* Admin tools: each one loads the first time it is opened (it used to scan Sync and Email on every Usage visit, Sprint 1) */
   [["tl-excl", function () { exLoad(); }], ["tl-sync", function () { syncLoad(); }], ["tl-mail", function () { mailLoad(); }]].forEach(function (t) {
     var d0 = $(t[0]); if (!d0) return; var done = false; d0.addEventListener("toggle", function () { if (d0.open && !done) { done = true; t[1](); } });
