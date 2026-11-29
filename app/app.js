@@ -775,7 +775,9 @@ function topbar() {
     var pill = fun ? '<button class="tbpill tbsticks' + (iap ? ' hasplus' : '') + '" data-goshop="1" data-shopf="sticks" aria-label="' + sn + ' sticks. Get more sticks" title="Get Sticks">' + stickIcon(18) + '<strong>' + sn.toLocaleString() + '</strong>' + (iap ? '<span class="tbplus" aria-hidden="true">+</span>' : '') + '</button>' : '';
     var avIn = fun ? myBugArt("tbavart", null, hol0 ? holWear(hol0) : null, myStage(), true) : '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"/></svg>';
     var av = '<button class="tbav' + (fun ? '' : ' plain') + (S.menu ? ' on' : '') + '" data-act="tbmenu" aria-haspopup="menu" aria-expanded="' + !!S.menu + '" aria-label="Your menu: search, music, settings and more' + (newAnn ? ' (updates waiting)' : '') + '"><span class="tbavin">' + avIn + '</span>' + (newAnn ? '<i class="tbdot" aria-hidden="true"></i>' : '') + '</button>';
-    c += '</nav><span class="spacer"></span><div class="tbacts">' + pill + av + '</div>' + (S.menu ? tbMenuHTML(extra) : '') + '</div>';
+    var gsvg = (gearBtn().match(/<svg[\s\S]*?<\/svg>/) || [""])[0];   /* Settings in plain sight (owner, Nov 29 2026: "I am not seeing settings without searching for it") */
+    var gear = '<button class="tbgear" data-go="settings" aria-label="Settings" title="Settings"' + (S.view === "settings" ? ' aria-current="page"' : '') + '>' + gsvg + '<span class="tbgl">Settings</span></button>';
+    c += '</nav><span class="spacer"></span><div class="tbacts">' + pill + gear + av + '</div>' + (S.menu ? tbMenuHTML(extra) : '') + '</div>';
   } else {
   c += '</nav><span class="spacer"></span><div class="tbacts">' + (stickChip() || tierChip()) + '<span class="tbx">' + extra + '</span><button class="theme-btn srch-btn" data-act="gsearch" aria-label="Search all drugs" title="Search all drugs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' + staffBtn() + '<button class="theme-btn menu-btn" data-act="tbmenu" aria-expanded="' + !!S.menu + '" aria-label="More">More</button>' + musicBtn() + gearBtn() + (typeof funOn === "function" && !funOn() ? '' : '<button class="tbsticks' + (typeof iapAvailable === "function" && iapAvailable() ? ' hasplus' : '') + '" data-goshop="1" data-shopf="sticks" aria-label="' + sticks() + ' sticks. Get more sticks" title="Get Sticks">' + stickIcon(18) + (typeof iapAvailable === "function" && iapAvailable() ? '<span class="tbplus" aria-hidden="true">+</span>' : '') + '<strong>' + sticks().toLocaleString() + '</strong></button>') + '</div>' + (S.menu ? '<div class="tbmenu" role="menu">' + extra + '' + (typeof stxBtn === "function" ? stxBtn() : '') + '<button class="theme-btn" data-idea="1">Send an idea</button></div>' : '') + '</div>';
   }
@@ -802,6 +804,13 @@ function hvHeroData() {
   try { idx = levelIdx(ll); tot = levelsOf(ll).length; } catch (e2) {}
   var full = ids.filter(function (id) { return mastery(id) === "mastered"; }).length;
   return { has: true, key: ll, kicker: HV_ROUTE_NAME[routeOfLevel(ll)] || "Your path", title: lo.name, sub: scopeTag(ll, idx, tot), pct: ids.length ? masteryPct(ids) : 0, cap: full + " of " + ids.length + " drugs mastered" };
+}
+/* "Have a code or class key?" right on Home (owner, Nov 29 2026: a student could only find where codes go by typing "settings" into the
+   search bar). One tap opens the code box in Settings (codesGo), which also explains the iPhone app and class keys. */
+function homeCodeCard() {
+  return '<div class="hcode"><span class="hcodei" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5zm6 1v2h2V8zm0 3v2h2v-2zm0 3v2h2v-2z"/></svg></span>' +
+    '<span class="hcodet"><b>Have a code or class key?</b><span>Gift, school, agency and evaluator codes, and class keys from your instructor.</span></span>' +
+    '<button class="btn small" data-act="codesgo">Enter it</button></div>';
 }
 /* the bold card at the top of Home: the track you are on, how far along it is, and one big way back in */
 function homeHero2(HOL) {
@@ -1097,12 +1106,12 @@ function viewHome() {
    '</section>';
   if (hvOn()) {
     /* the new Home (owner, Nov 28 2026): Continue card, three numbers, today's 5-min DrugBug, then what was here before */
-    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + loginCard() + xAskCard() + homeTip() +
+    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + homeCodeCard() + loginCard() + xAskCard() + homeTip() +
       (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + homeSearch() + lookup + homeRoutes(mini) +
       (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
   }
   return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + xAskCard() + homeTip() +
-   heroHTML() + loginCard() +
+   heroHTML() + homeCodeCard() + loginCard() +
    homeStart() + homeProgress() + (typeof trialBanner === "function" ? trialBanner() : '') +
    lookup + homeRoutes(mini) + (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
 }
@@ -11967,7 +11976,8 @@ function myAnalyticsView() {
 function settingsView() {
   var s = SET(), P = Prog.d, ag = agreeRec(), c = topbar() + '<div class="settings lvl-gen"><header class="pagehead"><h1>Settings</h1><p>' + (!HASDB ? 'Saved on this device.' : 'Saved on this device. Your progress, bugs and scores also sync to your account.') + '</p></header>' + '<!--SETTABS-->' + proCard();
   if (S.setMsg) { c += '<div class="presult good" role="status">' + esc(S.setMsg) + '</div>'; S.setMsg = ""; }
-  if (typeof acctUI === "function" && acctUI() && HASDB) c += '<div class="setquick">' + (NATIVE ? '' : '<button class="btn" data-act="codesgo">Redeem a code</button>') + '<button class="btn ' + (NATIVE ? '' : 'ghost') + '" data-act="linkgo">' + (NATIVE ? 'Sync with drugbugapp.com' : 'Sync with my iPhone') + '</button>' + (typeof stxAny === "function" && stxAny() ? '<button class="btn ghost" data-go="stats">Stats dashboard</button>' : '') + '</div>';
+  { var acctOn = typeof acctUI === "function" && acctUI() && HASDB;   /* the code button always shows at the top of Settings (owner, Nov 29 2026) */
+    c += '<div class="setquick"><button class="btn" data-act="codesgo">Have a code or class key?</button>' + (acctOn ? '<button class="btn ghost" data-act="linkgo">' + (NATIVE ? 'Sync with drugbugapp.com' : 'Sync with my iPhone') + '</button>' + (typeof stxAny === "function" && stxAny() ? '<button class="btn ghost" data-go="stats">Stats dashboard</button>' : '') : '') + '</div>'; }
   /* most used first (owner, Nov 24 2026: "make account the first and put the Study second things like printing can go last") */
   var tabs = [["privacy", "Account"], ["study", "Study"], ["display", "Display"], ["sound", "Sound"], ["protocols", "Protocols"], ["feedback", "Feedback"], ["analytics", "Analytics"], ["about", "About"]].concat(!canPrint() ? [] : [["print", "Printing"]]);
   if (!tabs.some(function (x) { return x[0] === S.setTab; })) S.setTab = "privacy";
@@ -13439,7 +13449,7 @@ function drawPaywall() {
     });
     if (PRO.busy) c += '<p class="muted small" role="status">Opening checkout…</p>';
     if (PRO.msg) c += '<div class="presult" role="alert">' + esc(PRO.msg) + '</div>';
-    c += '<div class="pwrow">' + (subActive() && !NATIVE ? '<button class="linkish" data-pw="wmanage">Manage or cancel your subscription</button>' : '') + '' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button>' : '<button class="linkish" data-act="codesgo">Have a code? Redeem it in Settings</button>') + '</div>';
+    c += '<div class="pwrow">' + (subActive() && !NATIVE ? '<button class="linkish" data-pw="wmanage">Manage or cancel your subscription</button>' : '') + '' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button><button class="linkish" data-act="codesgo">Have a class key or another code?</button>' : '<button class="linkish" data-act="codesgo">Have a code or class key?</button>') + '</div>';
     c += '<p class="muted small">DrugBug Free stays free forever: every tool in the app, over about 40 common medications.</p>';
     /* website checkout disclosure, counsel wording (Nov 11 2026), before Stripe collects billing details */
     c += '<p class="muted small pwfine">Each plan costs the price shown every month or year and renews automatically at the disclosed renewal price unless cancelled. To stop future renewals, cancel from Manage subscription before your renewal. If you cancel, access continues through the paid period unless separately suspended, terminated or discontinued under the Terms. Stripe processes payment. See our <button class="linkish" data-legal="terms">Terms of Use</button> for refunds and other purchase details. Choosing a plan below is your authorization of the recurring charge. For adult study only; not for patient care.' +
@@ -13461,7 +13471,7 @@ function drawPaywall() {
   if (PRO.msg) c += '<div class="presult" role="alert">' + esc(PRO.msg) + '</div>';
   c += '<p class="muted small">DrugBug Free stays free forever: about 40 common medications, flashcards for those drugs, the daily 5-minute DrugBug, the Small Sickness Guide, Normal Vitals &amp; Labs, and a free preview of the Wormhole and the Disease Lab.</p>';
   if (typeof iapBox === "function") c += iapBox();
-  c += '<div class="pwrow"><button class="linkish" data-pw="restore">Restore purchases</button>' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button>' : '<button class="linkish" data-act="codesgo">Have a code? Redeem it in Settings</button>') + '' + (NATIVE && PRO.store ? '<button class="linkish" data-pw="manage">Manage subscription</button>' : '') + '</div>';
+  c += '<div class="pwrow"><button class="linkish" data-pw="restore">Restore purchases</button>' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button><button class="linkish" data-act="codesgo">Have a class key or another code?</button>' : '<button class="linkish" data-act="codesgo">Have a code or class key?</button>') + '' + (NATIVE && PRO.store ? '<button class="linkish" data-pw="manage">Manage subscription</button>' : '') + '</div>';
   /* codes are redeemed in one place only, Settings > Account (owner, Nov 5 2026) */
   /* iPhone checkout disclosure, counsel wording (Nov 11 2026) */
   if (NATIVE && trialEligible()) c += '<p class="muted small pwfine"><strong>Free trial:</strong> Pro Yearly includes a 7-day free trial for eligible Apple Accounts (one per account). When the trial ends, your Apple Account is charged the yearly price shown unless you cancel at least 24 hours before the trial ends. Cancel in Settings, then your name, then Subscriptions.</p>';
@@ -34523,7 +34533,7 @@ function codeSteps() {
     (s.signedIn ? '' : '<li><b>Sign in here first</b>: Settings › Account. That is how your code reaches this phone.</li>') +
     '<li>On a computer or your phone\'s web browser, go to <b>drugbugapp.com</b>.</li>' +
     '<li>' + (s.signedIn ? 'Get on the same account: in this app tap <b>Sync with drugbugapp.com</b> above and type the link code there' + (how === "email" ? ', or sign in there with your email' + em : '') + '.' : 'Use the same account there: after you sign in here, Settings › Account shows a link code to type on the website.') + '</li>' +
-    '<li>On the website, tap <b>Redeem a code</b> at the top of Settings and enter it.</li>' +
+    '<li>On the website, tap <b>Have a code or class key?</b> on Home or at the top of Settings, and enter it.</li>' +
     '<li>Come back here. What it unlocks shows up within a minute.</li></ol>' +
     '<p class="muted small">Class keys are different: enter them right here in Settings under <b>Join a class</b>, or in your level\'s Dashboard under <b>In a class?</b></p>';
 }
@@ -34861,7 +34871,7 @@ function subClear() {
 }
 
 /* ---------- Class keys: anonymous seats for schools and agencies (owner, Nov 5 2026) ----------
-   An instructor hands a student a key like DB-TAMU-4X9-B7K. Entered in Settings > Redeem a code,
+   An instructor hands a student a key like DB-TAMU-4X9-B7K. Entered in Settings > Have a code or class key?,
    it goes to the groupRedeem Cloud Function (functions/groups.js), which writes
 
    files the key under a hash of this device's seat secret (see seatSecret), not the account, and
@@ -36930,6 +36940,8 @@ document.addEventListener("click", function (e) {
 })();
 
 var h = (location.hash || "").slice(1);
+/* drugbugapp.com/app/#codes opens straight to the code box (the website's "Have a code?" panel links here, Nov 29 2026) */
+var wantCodes = h === "codes";
 if (h !== "admin") { h = ""; try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 if (h === "admin") { S.view = "admin"; Admin.on = true; } else if (h === "classes" && SOCIAL) S.view = "classes"; else if (h === "settings") S.view = "settings"; else if (h === "terrarium") S.view = "terrarium"; else if (h === "prehospital") S.view = "levels"; else if (h === "nursing") S.view = "nlevels"; else if (h === "medschool") S.view = "mlevels"; else if (h === "imaging") S.view = "ilevels"; else if (h === "allied") S.view = "alevels"; else if (h === "pharmacy") S.view = "rxlevels"; else if (h === "general") S.view = "gen"; else if (h === "easy") S.view = "gen"; else if (levelObj(h)) { S.view = "level"; S.level = h; }
 if (!h) {
@@ -36941,6 +36953,7 @@ if (!h) {
   }
 }
 render();
+if (wantCodes) { try { codesGo(); } catch (e) {} }
 /* Control Center edits baked into the build (tools/bake_edits.py) so the iPhone app has them without a database */
 if (DB.BAKED) { try { (DB.BAKED.drugdex || []).forEach(applyRecord); CR_TYPES.forEach(function (t) { if (t[0] !== "drug") crItems(t[0]); }); (DB.BAKED.content || []).forEach(applyContent); } catch (e) { } }
 /* ---------- Bug turntable (owner, Nov 13 2026): "build an engine with a turntable with the bug you click on. Make it
