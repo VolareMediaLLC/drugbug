@@ -238,7 +238,7 @@ textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);borde
   });
   $("vDc").addEventListener("change",function(e){if(e.target.id==="dcRule")DASH.call("salesCodeRules",{discNeedsOk:e.target.checked}).then(loadDc)});
   if(/[?&]tab=dcodes/.test(location.search))setTimeout(function(){tab("dcodes")},0);
-  DASH.auth.onAuthStateChanged(function(u){if(u&&!u.isAnonymous)load();else{$("sub").textContent="Sign in first.";$("list").innerHTML=""}});
+  DASH.auth.onAuthStateChanged(function(u){if(u&&!u.isAnonymous){load();/* a tab opened straight from a link (?tab=dcodes) asked the server before sign-in finished: ask again now (Nov 29 2026) */if(!$("vDc").hidden)loadDc();if(!$("vLog").hidden)loadLog();if(!$("vCodes").hidden)loadCodes()}else{$("sub").textContent="Sign in first.";$("list").innerHTML=""}});
 })();
 </script>
 </body>
