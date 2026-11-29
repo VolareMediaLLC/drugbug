@@ -168,6 +168,7 @@ svg.sp{width:100%;display:block;margin-top:6px}.sp.none{font-size:12px;color:var
 <!-- OVERVIEW -->
 <section data-page="overview">
   <div class="row sp" style="align-items:flex-end"><div><h2 style="margin:0;font-size:22px">Cockpit</h2><div class="muted small" id="ovSub">Loading…</div></div><button class="ghost" id="bOvRefresh">Refresh</button></div>
+  <div class="card hide" id="needOk" style="margin:10px 0;padding:10px 14px"></div>
   <div class="lights" id="lights"><span class="light"><i></i>Checking…</span></div>
   <div class="cock" id="cock"></div>
 </section>
@@ -397,8 +398,26 @@ svg.sp{width:100%;display:block;margin-top:6px}.sp.none{font-size:12px;color:var
      numbers and what it measures. "Open" widens the panel and adds the detail and a plain-English
      reading. Every source loads on its own, so a slow or undeployed function only blanks its panel. */
   var AP = null, GS = null, PIL = null, PILN = null, PINGS = null, EQ = null, RV = null, PK = null, AS = null, OPEN = {}; var ADS = null, ADMSG = "";
+  /* "Needs your OK" (owner, Nov 29 2026): new agencies people asked for and leaderboard names stuck on "Name under review", one tap each, right on the Cockpit */
+  function needOk() {
+    var box = $("needOk"); if (!box) return;
+    call("supportNameQueue").then(function (q) {
+      var A = q.agencies || [], N = q.names || [], n = A.length + N.length;
+      if (!n) { box.classList.add("hide"); box.innerHTML = ""; return; }
+      box.classList.remove("hide");
+      box.innerHTML = '<div class="row sp" style="align-items:center"><b>Needs your OK <span class="chip" style="background:var(--warn,#f59e0b);color:#000">' + n + '</span></b><button class="ghost small" data-go="tools" title="Look someone up by email to edit their name">Look up a person</button></div>' +
+        (A.length ? '<h3 style="margin:8px 0 4px;font-size:14px">New agencies</h3>' + A.map(function (x) { return '<div class="row sp" style="gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span><b>' + esc(x.name) + '</b> <span class="muted small">' + esc([x.type, x.city, x.state].filter(Boolean).join(" · ")) + (x.ai ? ' · Claude: ' + esc(x.ai) : '') + '</span></span><button class="btn" data-ok-agency="' + esc(x.aid) + '">Approve</button></div>'; }).join("") : '') +
+        (N.length ? '<h3 style="margin:8px 0 4px;font-size:14px">Leaderboard names under review</h3>' + N.map(function (x) { return '<div class="row sp" style="gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span><b>' + esc(x.nick) + '</b> <span class="muted small">' + esc(x.where) + (x.reports ? ' · ' + x.reports + ' report' + (x.reports === 1 ? '' : 's') : '') + (x.ai === "no" ? ' · Claude hid it: ' + esc(x.aiWhy) : '') + '</span></span><button class="btn" data-ok-name="' + esc(x.uid) + '">Approve Display Name</button></div>'; }).join("") : '');
+    }).catch(function () { box.classList.add("hide"); });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && (e.target.closest("[data-ok-agency]") || e.target.closest("[data-ok-name]")); if (!b || !$("needOk").contains(b)) return;
+    var ag = b.getAttribute("data-ok-agency"); b.disabled = true; b.textContent = "Saving…";
+    (ag ? call("agencyAdmin", { action: "approve", aid: ag }) : call("supportAction", { action: "approveName", uid: b.getAttribute("data-ok-name") }))
+      .then(needOk).catch(function (x) { b.disabled = false; b.textContent = "Try again"; alert(errTxt(x)); });
+  });
   function loadOverview() {
-    $("ovSub").textContent = "Loading…";
+    $("ovSub").textContent = "Loading…"; needOk();
     call("adminOverview").then(function (o) { OV = o; OV_ERR = ""; }).catch(function (e) { OV_ERR = errTxt(e); }).then(cockpit);
     loadOverviewLists();
   }

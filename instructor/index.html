@@ -1267,6 +1267,23 @@ body.embed .mxhead .adm{display:none}
       '<div class="row" style="margin-top:8px"><button class="btn" id="supRnGo" type="button" data-email="' + esc(email) + '">Save Name / Agency</button></div>' +
       '<p class="muted small" style="margin:6px 0 0">Updates ' + (parts.length ? esc(parts.join(", ")) : "nothing saved yet for this person") + '. Written to the support log.</p></div>';
   }
+  /* Leaderboard display name (owner, Nov 29 2026): a name shows as "Name under review" when cloud Claude hid it, 3 people reported it or the owner hid it.
+     Top Players-only people had no approval queue before; this shows or renames it in one click (supportAction approveName). */
+  function supBoardForm(B, email) {
+    var rows = [B.member, B.player].filter(Boolean);
+    if (!rows.length) return '<div class="card" style="margin:10px 0;padding:10px 12px"><h3 style="margin:0 0 4px;font-size:15px">Leaderboard name</h3><p class="muted small" style="margin:0">Not on Top Players or a team yet, so there is no display name.</p></div>';
+    var cur = rows[0].nick || "", hid = rows.some(function (x) { return x.hidden; });
+    var info = rows.map(function (x) { return esc(x.where) + ': <b>' + esc(x.nick) + '</b> ' + (x.hidden ? '<b style="color:var(--bad,#c2410c)">· Name under review</b>' : '<span class="muted">· showing</span>') + (x.reports ? ' <span class="muted">· ' + x.reports + ' report' + (x.reports === 1 ? '' : 's') + '</span>' : '') + (x.ai === "no" ? ' <span class="muted">· Claude hid it: ' + esc(x.aiWhy || "") + '</span>' : ''); }).join('<br>');
+    return '<div class="card" style="margin:10px 0;padding:10px 12px"><h3 style="margin:0 0 6px;font-size:15px">Leaderboard name</h3><p class="small" style="margin:0 0 8px">' + info + '</p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><label class="small" style="flex:1 1 220px">Display name (change it to rename)<input id="supBdNick" maxlength="40" autocomplete="off" value="' + esc(cur) + '" data-was="' + esc(cur) + '"></label></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn" id="supBdGo" type="button" data-email="' + esc(email) + '">Approve Display Name</button></div>' +
+      '<p class="muted small" style="margin:6px 0 0">' + (hid ? 'Shows it on the board right away. ' : '') + 'Cloud Claude will not hide this exact name again. Written to the support log.</p></div>';
+  }
+  function supNickMatches(M) {
+    if (!(M || []).length) return "";
+    return '<h3 style="margin:12px 0 4px;font-size:15px">Leaderboard names matching</h3><div class="tblwrap"><table class="small"><tr><th>Name</th><th>Where</th><th>Status</th><th></th></tr>' + M.map(function (x) {
+      return '<tr><td>' + esc(x.nick) + '</td><td>' + esc(x.where) + '</td><td>' + (x.hidden ? '<b>Name under review</b>' : 'showing') + '</td><td>' + (x.hidden ? supBtn("Approve Display Name", { action: "approveName", uid: x.uid }) : '') + '</td></tr>'; }).join("") + '</table></div>';
+  }
   function supDraw(r) {
     var bad = "var(--bad,#c2410c)", good = "var(--good,#15803d)", em = $("supEmail").value.trim(), h = "", a = r.account, H = r.holdings;
     if (r.query && r.query.email) {
@@ -1290,12 +1307,14 @@ body.embed .mxhead .adm{display:none}
         }
         h += '</table>';
         if (r.profile) h += supRenameForm(r.profile, a.email);
+        if (r.board) h += supBoardForm(r.board, a.email);
       }
     }
     if ((r.sameName || []).length) {
       h += '<h3 style="margin:12px 0 4px;font-size:15px">Other accounts with the same name</h3><div class="tblwrap"><table class="small"><tr><th>Account</th><th>Name</th><th>Codes</th></tr>' +
         r.sameName.map(function (x) { return '<tr><td>' + supWho(x) + '</td><td>' + esc(x.name || "") + '</td><td>' + (x.codes || []).map(function (c) { return esc(c); }).join(', ') + '</td></tr>'; }).join("") + '</table></div>';
     }
+    h += supNickMatches(r.nickMatches);
     var C = r.code;
     if (C) {
       var kinds = { server: "Admin-page code", classkey: "Class key", license: "School / agency licence code", gift: "Code built into the app", none: "Not found" };
@@ -1343,6 +1362,15 @@ body.embed .mxhead .adm{display:none}
       .catch(function (e) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = supErr(e); if (btn) btn.disabled = false; });
   }
   $("supLook").onclick = supLook;
+  $("supOut").addEventListener("click", function (e) {
+    var bb = e.target.closest("#supBdGo"); if (!bb) return;
+    var nk = ($("supBdNick").value || "").trim().replace(/\s+/g, " "), was = $("supBdNick").getAttribute("data-was") || "", msg0 = $("supMsg");
+    if (nk.length < 2) { msg0.style.color = "var(--bad,#c2410c)"; msg0.textContent = "Type the display name."; return; }
+    bb.disabled = true; msg0.style.color = ""; msg0.textContent = "Saving…";
+    var q = { action: "approveName", email: bb.getAttribute("data-email") }; if (nk !== was) q.nick = nk;
+    call("supportAction", q).then(function (r) { return supLook().then(function () { msg0.style.color = "var(--good,#15803d)"; msg0.textContent = r.note || "Approved."; }); })
+      .catch(function (x) { msg0.style.color = "var(--bad,#c2410c)"; msg0.textContent = supErr(x); bb.disabled = false; });
+  });
   $("supOut").addEventListener("click", function (e) {
     var b = e.target.closest("#supRnGo"); if (!b) return;
     var name = ($("supRnName").value || "").trim().replace(/\s+/g, " "), org = ($("supRnOrg").value || "").trim().replace(/\s+/g, " "), msg = $("supMsg"), bad = "var(--bad,#c2410c)";
