@@ -82,8 +82,9 @@ footer .flinks{margin-top:10px}
 .pmsg{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600}.pmsg.ok{background:color-mix(in srgb,#16a34a 15%,transparent);color:#16a34a}.pmsg.err{background:color-mix(in srgb,#dc2626 12%,transparent);color:#dc2626}
 @media(max-width:640px){.steps,.pkgs{grid-template-columns:minmax(0,1fr)}}
 section.sec{margin-top:44px}section.sec h2{margin-top:0}
-</style><style id="hdrfix">@media(min-width:641px){header.top{gap:10px}header.top nav.tabs2{flex-wrap:nowrap;min-width:0}header.top nav.tabs2 a.tab{padding:7px 12px;white-space:nowrap}header.top a.trybtn,header.top a.loginbtn{white-space:nowrap;flex-shrink:0;line-height:1.2}header.top a.trybtn{margin-left:6px}header.top a.loginbtn{margin-left:0}}@media(min-width:641px) and (max-width:820px){header.top{flex-wrap:wrap;row-gap:12px}header.top nav.tabs2{margin-left:0;order:3;width:100%}header.top nav.tabs2 a.tab{flex:1;text-align:center}header.top a.trybtn{margin-left:auto}}</style></head>
-<body><div class="wrap"><header class="top"><a href="index.html"><img src="icon.png" alt=""></a><b>DrugBug</b><nav class="tabs2" aria-label="Main"><a class="tab" href="index.html">Home</a><a class="tab" href="instructor/">Instructors</a><a class="tab" href="protocols.html" aria-current="page">Protocols</a><a class="tab" href="questions.html">Our questions</a><a class="tab" href="about.html">About</a></nav><a class="trybtn" href="app/">Try it free</a></header><main>
+</style><style id="hdrfix">@media(min-width:641px){header.top{gap:10px}header.top nav.tabs2{flex-wrap:nowrap;min-width:0}header.top nav.tabs2 a.tab{padding:7px 12px;white-space:nowrap}header.top a.trybtn,header.top a.loginbtn{white-space:nowrap;flex-shrink:0;line-height:1.2}header.top a.trybtn{margin-left:6px}header.top a.loginbtn{margin-left:0}}@media(min-width:641px) and (max-width:820px){header.top{flex-wrap:wrap;row-gap:12px}header.top nav.tabs2{margin-left:0;order:3;width:100%}header.top nav.tabs2 a.tab{flex:1;text-align:center}header.top a.trybtn{margin-left:auto}}</style><style>footer a{display:inline-block;padding:11px 3px;min-height:24px}</style>
+</head>
+<body><div class="wrap"><header class="top"><a href="index.html" aria-label="DrugBug home"><img src="icon.png" alt=""></a><b>DrugBug</b><nav class="tabs2" aria-label="Main"><a class="tab" href="index.html">Home</a><a class="tab" href="instructor/">Instructors</a><a class="tab" href="protocols.html" aria-current="page">Protocols</a><a class="tab" href="questions.html">Our questions</a><a class="tab" href="about.html">About</a></nav><a class="trybtn" href="app/">Try it free</a></header><main>
 <section class="phero"><h1>Your protocols, in DrugBug</h1><p>For EMS agencies, fire departments, hospitals, schools and military units. We turn your protocols into study material and practice questions, give every member DrugBug Pro, and show managers exactly where their people are strong and where they need work.</p><a class="btn" href="#ask">Ask about a package</a></section>
 
 <section class="sec"><h2>How it works</h2><div class="steps">
@@ -100,7 +101,8 @@ section.sec{margin-top:44px}section.sec h2{margin-top:0}
 <section class="sec" id="ask"><h2>Ask about a package</h2><p class="plead">Tell us a little about your organization and we'll email you a quote. No obligation.</p>
 <form class="pform" id="pform" novalidate>
 <div class="row2"><label>Organization<input id="pf-org" maxlength="120" placeholder="e.g. Brazos County EMS" required></label>
-<label>Type<select id="pf-kind"><option>EMS agency</option><option>Fire department</option><option>Hospital or facility</option><option>School or program</option><option>Military unit</option><option>Other</option></select></label></div>
+<label>Type<select id="pf-kind"><option>EMS agency</option><option>Fire department</option><option>Hospital or facility</option><option>Nursing program (ADN/BSN)</option><option>LPN / LVN program</option><option>EMS academy (EMT/Paramedic)</option><option>Hospital / Agency</option><option>Military unit</option><option>Other</option></select></label></div>
+<div class="row2"><label>Your role<select id="pf-role"><option>Dean / Chair</option><option>Program Director</option><option>Faculty / Instructor</option><option>Training Officer</option><option>Other</option></select></label><label>Book a call<a href="mailto:sales@drugbugapp.com?subject=15-minute%20DrugBug%20demo" style="display:block;padding:12px 0">Book a 15-minute demo</a></label></div>
 <div class="row2"><label>Your full name<input id="pf-name" autocomplete="name" maxlength="80" placeholder="First and last name" required></label>
 <label>Work email<input id="pf-mail" type="email" autocomplete="email" maxlength="120" placeholder="you@agency.org" required></label></div>
 <div class="row2"><label>Phone (optional)<input id="pf-phone" type="tel" autocomplete="tel" maxlength="30"></label>
@@ -112,12 +114,12 @@ section.sec{margin-top:44px}section.sec h2{margin-top:0}
 <p class="fine">We use your information to respond to your request and prepare a quote, as described in the <a href="privacy.html">Privacy Policy</a>. Do not send patient information, restricted records or protocol files through this form or by ordinary email. We will arrange a suitable transfer method after confirming authorization. DrugBug packages provide study and simulation tools only. Do not use them for patient care.</p>
 <button type="submit" id="pf-go">Send</button><div class="pmsg" id="pf-msg" hidden></div>
 </form>
-<p class="plead small">Prefer email? <a href="mailto:VolareMediaLLC@gmail.com?subject=DrugBug%20packages">VolareMediaLLC@gmail.com</a></p></section>
+<p class="plead small">Prefer email? <a href="mailto:sales@drugbugapp.com?subject=DrugBug%20packages">sales@drugbugapp.com</a></p></section>
 </main>
 <footer><p>For adult study only. Do not use DrugBug for patient care or clinical decisions. No medical advice.</p>
 <p>DrugBug is not affiliated with or endorsed by any examination, certification or professional organization named in DrugBug.</p>
-<p>Built by a Paramedic, FP-C. &copy; Volare Media LLC &middot; <a href="mailto:VolareMediaLLC@gmail.com">VolareMediaLLC@gmail.com</a></p>
-<p class="flinks"><a href="about.html">About</a> &middot; <a href="protocols.html">Protocols &amp; packages</a> &middot; <a href="support.html">Support</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="disclaimers.html">Disclaimers</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="instructor/signin/">Instructor login</a></p></footer></div><script>
+<p>Built by a Paramedic, FP-C. &copy; Volare Media LLC &middot; <a href="mailto:sales@drugbugapp.com">sales@drugbugapp.com</a></p>
+<p class="flinks"><a href="about.html">About</a> &middot; <a href="protocols.html">Protocols &amp; packages</a> &middot; <a href="support.html">Support</a> &middot; <a href="trust.html">Trust &amp; procurement</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="disclaimers.html">Disclaimers</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="instructor/signin/">Instructor login</a></p></footer></div><script>
 (function () {
   var f = document.getElementById("pform"), m = document.getElementById("pf-msg"), b = document.getElementById("pf-go");
   var v = function (i) { return (document.getElementById(i).value || "").trim(); };
@@ -125,14 +127,14 @@ section.sec{margin-top:44px}section.sec h2{margin-top:0}
   document.querySelectorAll("[data-pkg]").forEach(function (x) { x.onclick = function () { document.getElementById("pf-pkg").value = x.getAttribute("data-pkg"); document.getElementById("ask").scrollIntoView({ behavior: "smooth" }); setTimeout(function () { document.getElementById("pf-org").focus(); }, 500); }; });
   f.addEventListener("submit", function (e) {
     e.preventDefault();
-    var d = { org: v("pf-org"), kind: v("pf-kind"), name: v("pf-name"), email: v("pf-mail"), phone: v("pf-phone"), people: v("pf-people"), pkg: v("pf-pkg"), pages: v("pf-pages"), notes: v("pf-notes"), website: v("pf-web") };
+    var d = { org: v("pf-org"), kind: v("pf-kind"), name: v("pf-name"), email: v("pf-mail"), phone: v("pf-phone"), people: v("pf-people"), pkg: v("pf-pkg"), role: v("pf-role"), pages: v("pf-pages"), notes: v("pf-notes"), website: v("pf-web") };
     if (d.org.length < 2) return say("Please enter your organization's name.");
     if (d.name.split(/\s+/).filter(function (x) { return x.length > 1; }).length < 2) return say("Please enter your full name (first and last).");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return say("Please enter a valid email address.");
     b.disabled = true; b.textContent = "Sending…";
     var mail = function () {
-      var body = "Organization: " + d.org + " (" + d.kind + ")\nName: " + d.name + "\nEmail: " + d.email + "\nPhone: " + (d.phone || "-") + "\nPeople: " + (d.people || "-") + "\nPackage: " + d.pkg + "\nManual pages: " + (d.pages || "-") + "\n\n" + d.notes;
-      location.href = "mailto:VolareMediaLLC@gmail.com?subject=" + encodeURIComponent("DrugBug package: " + d.org) + "&body=" + encodeURIComponent(body);
+      var body = "Organization: " + d.org + " (" + d.kind + ")\nRole: " + d.role + "\nName: " + d.name + "\nEmail: " + d.email + "\nPhone: " + (d.phone || "-") + "\nPeople: " + (d.people || "-") + "\nPackage: " + d.pkg + "\nManual pages: " + (d.pages || "-") + "\n\n" + d.notes;
+      location.href = "mailto:sales@drugbugapp.com?subject=" + encodeURIComponent("DrugBug package: " + d.org) + "&body=" + encodeURIComponent(body);
       say("Your email app should open with this filled in. Send it and we'll reply with a quote.", true);
     };
     fetch("https://us-central1-drugbug-69d42.cloudfunctions.net/orgInquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: d }) })
