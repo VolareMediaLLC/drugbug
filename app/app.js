@@ -37202,7 +37202,16 @@ document.addEventListener("click", function (e) {
 
 var h = (location.hash || "").slice(1);
 /* drugbugapp.com/app/#codes opens straight to the code box (the website's "Have a code?" panel links here, Nov 29 2026) */
-var wantCodes = h === "codes";
+/* Also: drugbugapp.com/app/#codes?code=BLINNEMT26 or drugbugapp.com/app/?code=BLINNEMT26#codes opens the code box with the code typed in, ready for the
+   student to add their name (and school, for a student code) and redeem. The code is cleaned first: letters, numbers and hyphens only, upper case, 40 at most. */
+function deepCode(q) {
+  var m = /(?:^|[?&])code=([^&#]*)/.exec(String(q || "")); if (!m) return "";
+  var v = m[1].replace(/\+/g, " "); try { v = decodeURIComponent(v); } catch (e) {}
+  return v.replace(/[^A-Za-z0-9-]/g, "").toUpperCase().slice(0, 40);
+}
+var hq = h.indexOf("?") >= 0 ? h.slice(h.indexOf("?") + 1) : "", hname = h.split("?")[0];
+var wantCodes = hname === "codes", wantCodeVal = wantCodes ? (deepCode(hq) || deepCode(window.__DBQ)) : "";
+h = hname;
 if (h !== "admin") { h = ""; try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 if (h === "admin") { S.view = "admin"; Admin.on = true; } else if (h === "classes" && SOCIAL) S.view = "classes"; else if (h === "settings") S.view = "settings"; else if (h === "terrarium") S.view = "terrarium"; else if (h === "prehospital") S.view = "levels"; else if (h === "nursing") S.view = "nlevels"; else if (h === "medschool") S.view = "mlevels"; else if (h === "imaging") S.view = "ilevels"; else if (h === "allied") S.view = "alevels"; else if (h === "pharmacy") S.view = "rxlevels"; else if (h === "general") S.view = "gen"; else if (h === "easy") S.view = "gen"; else if (levelObj(h)) { S.view = "level"; S.level = h; }
 if (!h) {
@@ -37214,7 +37223,18 @@ if (!h) {
   }
 }
 render();
-if (wantCodes) { try { codesGo(); } catch (e) {} }
+if (wantCodes && !wantCodeVal) { try { codesGo(); } catch (e) {} }
+else if (wantCodes) {
+  /* a new visitor accepts the Terms and picks their path first; open the code box as soon as that is done (checked for up to 5 minutes) */
+  var dcTries = 0, dcOpen = function () {
+    try {
+      if ((!agreeRec() || (typeof needOnboard === "function" && needOnboard())) && dcTries++ < 300) return setTimeout(dcOpen, 1000);
+      GIFT.code = wantCodeVal; GIFT.web = ""; GIFT.msg = ""; GIFT.ok = ""; codesGo();
+      setTimeout(function () { var i = document.getElementById("giftin"); if (i) i.value = wantCodeVal; var n = document.getElementById("giftname"); if (n && !n.value) n.focus(); }, 250);
+    } catch (e) {}
+  };
+  dcOpen();
+}
 /* Control Center edits baked into the build (tools/bake_edits.py) so the iPhone app has them without a database */
 if (DB.BAKED) { try { (DB.BAKED.drugdex || []).forEach(applyRecord); CR_TYPES.forEach(function (t) { if (t[0] !== "drug") crItems(t[0]); }); (DB.BAKED.content || []).forEach(applyContent); } catch (e) { } }
 /* ---------- Bug turntable (owner, Nov 13 2026): "build an engine with a turntable with the bug you click on. Make it
