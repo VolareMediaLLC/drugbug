@@ -560,9 +560,10 @@ body.embed .mxhead .adm{display:none}
   <p class="small" id="evlMsg" style="margin:8px 0 0;overflow-wrap:anywhere" aria-live="polite"></p><div id="evlOut" style="margin-top:8px;overflow-wrap:anywhere"></div></div>
 </details>
 <details class="tool" id="tl-support"><summary>Account &amp; code support <span>someone deleted their account, their code "doesn't match" or "is already used", or they need Pro back</span></summary><div class="card" id="supCard"><h2 style="margin:0">Account &amp; code support</h2>
-  <p class="muted small">Type any of: the email they sign in with <b>now</b>, the code they're trying, or the full name they typed with a code. <b>Look up</b> changes nothing. It shows the account, what it holds, older accounts that gave the same name (how a deleted account is found), and what the code is, who holds it and what to do. The fix buttons are in the results: <b>Release</b> frees a code or class seat so it can be entered again, <b>Relink</b> ties it straight to the email above, and <b>Grant Pro</b> puts Pro on the email's account. Every fix is logged.</p>
+  <p class="muted small">Type any of: the email they sign in with <b>now</b>, the code they're trying, or the full name they typed with a code. <b>Look up</b> changes nothing. It shows the account, what it holds, older accounts that gave the same name (how a deleted account is found), and what the code is, who holds it and what to do. The fix buttons are in the results: <b>Release</b> frees a code or class seat so it can be entered again, <b>Relink</b> ties it straight to the email above, <b>Grant Pro</b> puts Pro on the email's account, and <b>Grant Evaluator</b> makes the email's account a question evaluator (with Pro for life) without them typing a code. Every fix is logged.</p>
   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="supEmail" type="email" placeholder="Current email (name@example.com)" autocomplete="off" aria-label="Current email" style="flex:1;min-width:200px"><input id="supCode" type="text" placeholder="Code or class key" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code or class key" style="flex:1;min-width:160px"><input id="supName" type="text" placeholder="Full name (optional)" autocomplete="off" aria-label="Full name" style="flex:1;min-width:160px"></div>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn" id="supLook" type="button">Look up</button><span class="muted small" style="margin-left:6px">Grant Pro to the email:</span><input id="supDays" type="number" min="1" max="36500" value="365" aria-label="Days of Pro" style="width:90px"><span class="small">days</span><label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="supLife"> for life</label><button class="btn ghost" id="supGrant" type="button">Grant Pro</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn" id="supLook" type="button">Look up</button><span class="muted small" style="margin-left:6px">Grant Pro to the email:</span><input id="supDays" type="number" min="1" max="36500" value="365" aria-label="Days of Pro" style="width:90px"><span class="small">days</span><label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="supLife"> for life</label><button class="btn ghost" id="supGrant" type="button">Grant Pro</button><button class="btn ghost" id="supEval" type="button">Grant Evaluator</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center"><span class="muted small">For Grant Evaluator (optional, shown on the Evaluators list): the full name above, plus</span><select id="supRole" aria-label="Evaluator role" style="flex:1;min-width:150px;width:auto"><option value="">Role</option></select><input id="supOrg" type="text" placeholder="Company, agency or school" autocomplete="off" aria-label="Workplace" maxlength="80" style="flex:1;min-width:180px;width:auto"></div>
   <p class="small" id="supMsg" style="margin:8px 0 0;overflow-wrap:anywhere" aria-live="polite"></p><div id="supOut" style="margin-top:8px;overflow-wrap:anywhere"></div>
   <h3 style="margin:16px 0 4px;font-size:16px">Held by deleted accounts</h3>
   <p class="muted small">Codes, one-time app codes and class seats still held by accounts that no longer exist. The server releases these by itself every night at 4:20 am Texas time; this is the same check on demand.</p>
@@ -1279,6 +1280,7 @@ body.embed .mxhead .adm{display:none}
           var pro = [];
           if (H.proGiftUntil) pro.push((H.proGiftUntil > Date.now() ? '<b style="color:' + good + '">Pro from a code</b> until ' : 'Pro from a code ended ') + day(H.proGiftUntil));
           if (H.sub) pro.push(esc(H.sub.tier || "plan") + ' (' + esc(H.sub.status || "") + ') until ' + day(H.sub.until));
+          if (H.reviewerId) pro.push('<b style="color:' + good + '">Evaluator</b> · ' + esc(String(H.reviewerId).replace(/^c-/, "")));
           if (H.classSeat) pro.push('class seat' + (H.classSeat.org ? ' · ' + esc(H.classSeat.org) : '') + (H.classSeat.until ? ' until ' + day(H.classSeat.until) : ''));
           h += supRow("Has", pro.join('<br>') || '<span class="muted">nothing paid or gifted</span>');
           var cs = (H.codes || []).map(function (c) { return esc(c.code) + (c.released ? ' <span class="muted">(released)</span>' : c.movedTo ? ' <span class="muted">(moved away)</span>' : ''); })
@@ -1332,6 +1334,7 @@ body.embed .mxhead .adm{display:none}
   }
   function supDo(d, btn) {
     var what = d.action === "relink" ? "Tie " + (d.code || "this app code") + " to " + d.email + "?" : d.action === "grantPro" ? "Give " + d.email + " DrugBug Pro " + (d.life ? "for life" : "for " + d.days + " days") + "?" :
+      d.action === "grantEval" ? "Make " + d.email + " a DrugBug question evaluator?\n\nThey get the evaluator panel and Pro for life the next time they open DrugBug, after signing the evaluator agreement. You can switch it off later on the Evaluators list." :
       d.holder ? "Free this class seat so the key can be entered again?" : "Release " + (d.code || "this app code") + " so it can be entered again?";
     if (d.force) what += "\n\nThe account that holds it still exists and will lose it.";
     if (!confirm(what)) return;
@@ -1358,6 +1361,16 @@ body.embed .mxhead .adm{display:none}
     if (!em) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = "Type the email of the account that should get Pro."; return; }
     if (!life && !(days >= 1 && days <= 36500)) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = "Days must be 1 to 36500 (or tick for life)."; return; }
     supDo(life ? { action: "grantPro", email: em, life: true } : { action: "grantPro", email: em, days: days }, $("supGrant"));
+  };
+  /* Grant Evaluator (Nov 29 2026): supportAction grantEval links an EVAL- code to the account and writes it into their synced progress */
+  ["EMT", "AEMT", "Paramedic", "Flight Paramedic", "CNA", "LVN/LPN", "RN", "Flight or critical care RN", "Nurse practitioner", "Physician (MD/DO)", "Physician assistant", "Pharmacist", "Resident or fellow", "Medical student", "Nursing student", "EMS student", "Radiologic or imaging technologist", "Respiratory therapist", "Educator or instructor", "Other"]
+    .forEach(function (r) { var o = document.createElement("option"); o.value = o.textContent = r; $("supRole").appendChild(o); });   /* same list as the app's evaluator form (codes.js CREDS) */
+  $("supEval").onclick = function () {
+    var em = $("supEmail").value.trim(), msg = $("supMsg");
+    if (!em) { msg.style.color = "var(--bad,#c2410c)"; msg.textContent = "Type the email of the account that should become an evaluator."; return; }
+    var d = { action: "grantEval", email: em }, nm = $("supName").value.trim(), rl = $("supRole").value, og = $("supOrg").value.trim();
+    if (nm) d.name = nm; if (rl) d.role = rl; if (og) d.org = og;
+    supDo(d, $("supEval"));
   };
   function swpDraw(r) {
     var n = (r.codes || []).length + (r.gifts || []).length + (r.seats || []).length;
