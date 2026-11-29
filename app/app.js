@@ -372,6 +372,17 @@ function star(cx, cy, r, fill) {
   s += '<path d="M' + (cx - r * 0.18) + ' ' + (cy - r * 0.35) + ' q' + (r * 0.36) + ' ' + (r * 0.15) + ' 0 ' + (r * 0.3) + ' q-' + (r * 0.36) + ' ' + (r * 0.15) + ' 0 ' + (r * 0.3) + '" stroke="#fff" stroke-width="' + (r * 0.09) + '" fill="none" stroke-linecap="round"/>';
   return s;
 }
+/* Dark legs, antennae and mandibles used to melt into the dark background. A dark limb now carries two hooks for the stylesheet: the limb
+   itself (class bl, or blf for a filled shape) and a light copy underneath (class lgrim) that is only shown in Night Shift Gold, where the limb
+   is also lifted to charcoal-slate #3B4963. In Daylight Clinical the limb keeps its own colour and the copy stays hidden. */
+var LIMB_RIM = "#E2E8F0";
+function limbDark(c) { return typeof c === "string" && c.charAt(0) === "#" && hexLum(c) < .3; }
+function limbRim(str, c) {
+  if (!limbDark(c)) return str;
+  var rim = str.replace(/<circle ([^>]*)>/g, function (m, a) { return '<circle class="lgrim" ' + a.replace(/fill="[^"]*"/, 'fill="' + LIMB_RIM + '"').replace(/ r="([\d.]+)"/, function (_, r) { return ' r="' + (+r + 1.4).toFixed(1) + '"'; }) + '>'; })
+    .replace(/<path ([^>]*)>/g, function (m, a) { return '<path class="lgrim" ' + a.replace(/stroke="[^"]*"/, 'stroke="' + LIMB_RIM + '"').replace(/stroke-width="([\d.]+)"/, function (_, w) { return 'stroke-width="' + (+w + 2.8).toFixed(1) + '"'; }) + '>'; });
+  return rim + str.replace(/<(path|circle) /g, '<$1 class="bl" ');
+}
 function legs(c, w) {
   var L = ["M72 118 Q46 104 34 86", "M66 136 Q40 136 24 128", "M72 154 Q52 168 42 184"], s = "";
   L.forEach(function (p) {
@@ -379,7 +390,7 @@ function legs(c, w) {
     var m = p.replace(/(\d+)(?= |$)/g, function () { return arguments[0]; });
     s += '<path d="' + p.replace(/([MQ ])(\d+)( )(\d+)/g, function (_, a, x, sp, y) { return a + (200 - +x) + sp + y; }) + '" stroke="' + c + '" stroke-width="' + w + '" fill="none" stroke-linecap="round"/>';
   });
-  return s;
+  return limbRim(s, c);
 }
 function eyes(y, big) {
   var r = big || 9;
@@ -388,8 +399,8 @@ function eyes(y, big) {
     '<circle cx="92" cy="' + (y - 2) + '" r="' + (r * 0.17) + '" fill="#fff"/><circle cx="116" cy="' + (y - 2) + '" r="' + (r * 0.17) + '" fill="#fff"/></g>';
 }
 function antennae(c, curl) {
-  if (curl) return '<path d="M90 48 Q78 20 64 26 Q56 32 64 36" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M110 48 Q122 20 136 26 Q144 32 136 36" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  return '<path d="M90 48 Q80 24 68 20" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M110 48 Q120 24 132 20" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="68" cy="20" r="6" fill="' + c + '"/><circle cx="132" cy="20" r="6" fill="' + c + '"/>';
+  if (curl) return limbRim('<path d="M90 48 Q78 20 64 26 Q56 32 64 36" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M110 48 Q122 20 136 26 Q144 32 136 36" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/>', c);
+  return limbRim('<path d="M90 48 Q80 24 68 20" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M110 48 Q120 24 132 20" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="68" cy="20" r="6" fill="' + c + '"/><circle cx="132" cy="20" r="6" fill="' + c + '"/>', c);
 }
 var BOOTED = 0, LAST_ERR = "";   /* the boot splash is replaced by the first real render (owner, Oct 30 2026) */
 var IMBUG = { pharmtech: { name: "Mortar Mantis", body: "mantis", c: ["#99f6e4", "#0d9488", "#f0fdfa"], acc: ["goggles"] }, pharmschool: { name: "Capsule Cricket", body: "cricket", c: ["#fda4af", "#e11d48", "#fff1f2"], acc: ["cap"] }, pharmacist: { name: "Apothecary Scarab", body: "scarab", c: ["#6ee7b7", "#047857", "#ecfdf5"], acc: ["bowtie"] }, pt: { name: "Gym Beetle", body: "beetle", c: ["#fdba74", "#ea580c", "#fff7ed"], acc: ["bandana"] }, slp: { name: "Echo Cricket", body: "cricket", c: ["#f9a8d4", "#db2777", "#fdf2f8"], acc: ["headset"] }, surg: { name: "Scalpel Scorpion", body: "scorpion", c: ["#99f6e4", "#0d9488", "#f0fdfa"], acc: ["mask", "cap"] }, anes: { name: "Ether Earwig", body: "stag", c: ["#a5b4fc", "#4338ca", "#eef2ff"], acc: ["mask", "goggles"] }, dent: { name: "Enamel Ant", body: "ant", c: ["#e0f2fe", "#0ea5e9", "#ffffff"], acc: ["mask", "goggles"] }, phleb: { name: "Vessel Vine-Borer", body: "caterpillar", c: ["#fca5a5", "#b91c1c", "#fef2f2"], acc: ["stetho"] }, ekg: { name: "Pulse Beetle", body: "firefly", c: ["#86efac", "#15803d", "#f0fdf4"], acc: ["stetho", "bolt"] }, cp: { name: "Armor Beetle", body: "beetle", c: ["#93c5fd", "#1d4ed8", "#eff6ff"], acc: ["stetho"] }, tccc: { name: "Hazmat Hornet", body: "wasp", c: ["#bef264", "#3f6212", "#f7fee7"], acc: ["tachelmet", "mask"] }, mh: { name: "Calm Cicada", body: "cicada", c: ["#c4b5fd", "#7c3aed", "#f5f3ff"], acc: ["headset"] }, diet: { name: "Garden Grasshopper", body: "grasshopper", c: ["#bef264", "#65a30d", "#f7fee7"], acc: ["leaf"] }, rrt: { name: "Breathing Bee", body: "bee", c: ["#7dd3fc", "#0284c7", "#f0f9ff"], acc: ["mask"] }, flightrn: { name: "Night Monarch", body: "butterfly", c: ["#f59e0b", "#7c2d12", "#fff7ed"], head: "#fb923c", ink: "#1c1917", wingC: "#fdba74", eyes: "fierce", acc: ["jethelmet", "aviscarf", "stetho"] }, rt: { name: "X-Ray Firefly", body: "firefly", c: ["#7dd3fc", "#0369a1", "#e0f2fe"], acc: ["goggles"] }, ct: { name: "Spiral Scarab", body: "scarab", c: ["#a5b4fc", "#4338ca", "#ffffff"], acc: ["headset"] }, mri: { name: "Magnet Moth", body: "moth", c: ["#c4b5fd", "#6d28d9", "#f5f3ff"], acc: ["bolt"] }, nm: { name: "Glow Worm", body: "caterpillar", c: ["#bef264", "#4d7c0f", "#ffffff"], acc: ["stars"] }, ir: { name: "Cath Cricket", body: "grasshopper", c: ["#5eead4", "#0f766e", "#ffffff"], acc: ["mask"] } };
@@ -528,6 +539,166 @@ function bugSVG(kind) {
 
 /* ---------- state ---------- */
 var NATIVE = !!window.DRUGBUG_NATIVE, HASDB = !!(window.claude && typeof window.claude.use === "function");
+/* ---------- Native iPhone haptics (owner, Nov 27 2026) ----------
+   The iOS app injects window.DrugBugHaptic(kind), kind one of light, medium, selection, success, warning, error.
+   On the web it is not defined, so every call below is a no-op there. Plain ES5 on purpose (no ?.), so older
+   browsers can still parse this file. It never throws and never waits on the native side. Two hooks landing on
+   the same moment (an answer sound and the save that follows it) give one tap, not two. */
+var HAP = { at: 0, lv: null, own: null, crit: false };
+function hap(kind) {
+  try {
+    var f = window.DrugBugHaptic; if (typeof f !== "function") return;
+    var now = Date.now(); if (now - HAP.at < 60) return; HAP.at = now;
+    var r = f(kind); if (r && typeof r.catch === "function") r.catch(function () {});
+  } catch (e) {}
+}
+/* level-ups and new bugs: saveProg runs after every XP gain and every bug added to the collection, so it compares
+   the level and the number of owned bugs with the last save. hapBase() takes a fresh baseline without a tap
+   (on load and after the cloud copy is merged in), so syncing another device's progress never buzzes. */
+function hapBase() { try { var P = Prog.d; HAP.lv = P ? xpLevel(P.xp || 0).lv : null; HAP.own = P ? (P.owned || []).length : null; } catch (e) { HAP.lv = null; } }
+function hapProg() {
+  try {
+    var P = Prog.d; if (!P) return;
+    var lv = xpLevel(P.xp || 0).lv, own = (P.owned || []).length;
+    if (HAP.lv != null && (lv > HAP.lv || own > HAP.own)) hap("success");
+    HAP.lv = lv; HAP.own = own;
+  } catch (e) {}
+}
+/* Bug Rush: one warning tap as the patient goes critical (VF, torsades, asystole or no pulse), not on every redraw */
+function hapCrit(on) { if (on && !HAP.crit) hap("warning"); HAP.crit = !!on; }
+/* ---------- iPhone app lifecycle (owner, Nov 27 2026) ----------
+   The iOS app calls three hooks defined here. Plain ES5, and each one is safe to call any number of times.
+   window.DrugBugLifecycle("background" | "foreground")
+     Every requestAnimationFrame loop in the app (3D bug and molecule viewers, Bug Rush monitor, holiday
+     effects, the dancing bugs, eyes that follow the cursor ...) goes through the wrapper below. In the
+     background a frame that comes due is held instead of drawn; in the foreground the held frames are
+     handed back to the browser, so each loop carries on from where it stopped. No loop has to know about
+     it, and cancelAnimationFrame still works on a held frame. Every loop already caps its time step or
+     skips a long gap, so nothing jumps on resume.
+   window.DrugBugMemoryWarning()
+     Lets go of things that are rebuilt on demand: decoded sound effects and songs not playing right now,
+     sprite and lookup caches, and the holiday canvas when nothing is animating on it.
+   window.DrugBugAudioRoute(reason)
+     "unplugged" (headphones out): pause the study music so it does not carry on out of the speaker. It
+     stays paused until the player turns it back on from the music controls; nothing else restarts it. */
+var LIFE = (function () {
+  var L = { bg: false, held: [], live: {}, next: 1e6, resume: function () {} };
+  try {
+    var nr = window.requestAnimationFrame, nc = window.cancelAnimationFrame;
+    if (typeof nr !== "function" || typeof nc !== "function") return L;
+    var arm = function (id, cb) {
+      L.live[id] = nr.call(window, function (t) { delete L.live[id]; if (L.bg) { L.held.push([id, cb]); return; } cb(t); });
+    };
+    window.requestAnimationFrame = function (cb) { var id = L.next++; if (L.bg) L.held.push([id, cb]); else arm(id, cb); return id; };
+    window.cancelAnimationFrame = function (id) {
+      if (L.live[id] != null) { nc.call(window, L.live[id]); delete L.live[id]; return; }
+      for (var i = 0; i < L.held.length; i++) if (L.held[i][0] === id) { L.held.splice(i, 1); return; }
+      if (id < 1e6) nc.call(window, id);   /* a frame asked for before this wrapper was installed */
+    };
+    L.resume = function () { var h = L.held; L.held = []; for (var i = 0; i < h.length; i++) arm(h[i][0], h[i][1]); };
+  } catch (e) {}
+  return L;
+})();
+window.DrugBugLifecycle = function (state) {
+  try {
+    if (state === "background") {
+      if (LIFE.bg) return; LIFE.bg = true;
+      /* the Bug Rush patient monitor's numbers tick on a timer, not a frame */
+      if (typeof PV !== "undefined" && PV.timer) { clearInterval(PV.timer); PV.timer = 0; }
+      if (typeof flushProg === "function") flushProg();   /* iOS may not wake us again before it reclaims the app */
+    } else if (state === "foreground") {
+      if (!LIFE.bg) return; LIFE.bg = false;
+      if (typeof MONS !== "undefined") MONS.prev = -1;   /* no catch-up burst of monitor beeps */
+      if (typeof B3 !== "undefined") B3.last = 0;
+      if (typeof PV !== "undefined" && PV.cur && !PV.timer && document.querySelector(".pvmon")) PV.timer = setInterval(pvTick, 250);
+      LIFE.resume();
+    }
+  } catch (e) {}
+};
+window.DrugBugMemoryWarning = function () {
+  /* decoded sound effects: keep the heart-monitor set while a monitor is on screen */
+  try {
+    var mon = !!document.querySelector(".monitor[data-beats],.pvmon"), keep = { monbeep: mon, heartbeat: mon, defcharge: mon, defthud: mon };
+    Object.keys(SFXBUF).forEach(function (k) { if (!keep[k.replace(/:buf$/, "")]) delete SFXBUF[k]; });
+  } catch (e) {}
+  /* decoded songs: keep only the one playing */
+  try { var cur = MU.file && MU.file.id; Object.keys(MU.fbufs || {}).forEach(function (k) { if (k !== cur) delete MU.fbufs[k]; }); MU.nextId = null; clearTimeout(MU.preT); } catch (e) {}
+  /* off-screen graphics */
+  try { TGL_SPR = {}; } catch (e) {}
+  try { if (!HFX.run && HFX.cv) { if (HFX.cv.parentNode) HFX.cv.parentNode.removeChild(HFX.cv); HFX.cv = null; HFX.g = null; } } catch (e) {}
+  try { if (!B3.open) B3.geo = {}; } catch (e) {}
+  /* lookup caches, all rebuilt the next time they are read */
+  try { DB._ncache = {}; DB._mcache = null; DB._acache = {}; } catch (e) {}
+  try { ALT_CACHE = {}; SYS_CACHE = {}; } catch (e) {}
+};
+window.DrugBugAudioRoute = function (reason) {
+  if (reason !== "unplugged") return;
+  try {
+    if (!MU.playing && !MU.preview) return;
+    MU.routeHold = true; clearTimeout(MU.pvT); MU.preview = null; MU.forced = false;
+    muStop();
+    if (S.mupop && typeof render === "function") render();
+  } catch (e) {}
+};
+
+/* ---------- Wormhole text on demand (owner, Nov 28 2026) ----------
+   DB.DEEP, about 9 MB of Wormhole text, is no longer part of start-up. It lives only in deep.js (it used to sit inside
+   data3.js, data4.js and data5.js) and is fetched the first time something needs it: a drug's Wormhole tab or the
+   Control Center review list. One loader serves everyone. The website asks for "deep.js" next to the page; the iPhone
+   app asks for the same relative name and its scheme handler answers from the bundled www folder (drugbug://app/deep.js),
+   the same way backend.js loads the Firebase files. It is never fetched twice: a script either runs once or fails, and
+   only the Try again button starts a second request. Plain ES5; callbacks, no promises needed.
+   st: 0 not asked yet, 1 downloading, 2 ready, 3 failed (waiting for Try again) */
+var DEEPL = { st: 0, slow: false, slowT: 0, waiters: [] };
+function deepHas() { try { var o = DB.DEEP; if (o) for (var k in o) return true; } catch (e) {} return false; }
+/* ready when it has loaded, or when this page still has the text from the old start-up files (a cached older copy) */
+function deepReady() { return DEEPL.st === 2 || deepHas(); }
+function deepLoad(cb) {
+  if (cb) DEEPL.waiters.push(cb);
+  if (deepReady()) { DEEPL.st = 2; return deepFlush(true); }
+  if (DEEPL.st === 1) return;                         /* already on its way */
+  if (DEEPL.st === 3) return deepFlush(false);        /* failed: wait for the Try again button, never loop */
+  DEEPL.st = 1; DEEPL.slow = false;
+  clearTimeout(DEEPL.slowT); DEEPL.slowT = setTimeout(function () { if (DEEPL.st === 1) { DEEPL.slow = true; deepPaint(); } }, 10000);
+  var sc = document.createElement("script"); sc.src = "deep.js"; sc.async = true;
+  sc.onload = function () { sc.onload = sc.onerror = null; deepFlush(deepHas()); };
+  sc.onerror = function () { sc.onload = sc.onerror = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (e) {} deepFlush(false); };
+  document.head.appendChild(sc);
+}
+function deepFlush(ok) {
+  clearTimeout(DEEPL.slowT); DEEPL.slow = false;
+  var first = DEEPL.st === 1;
+  DEEPL.st = ok ? 2 : 3;
+  if (ok && first) deepReapply();
+  var w = DEEPL.waiters; DEEPL.waiters = [];
+  for (var i = 0; i < w.length; i++) { try { w[i](ok); } catch (e) {} }
+  if (first || !ok) deepPaint();
+}
+function deepRetry() { if (DEEPL.st === 3) DEEPL.st = 0; deepLoad(); deepPaint(); }
+/* Wormhole wording that reviewers saved (Control Center > AI content review) is applied onto the entries themselves. At
+   start-up there was nothing to apply it to, so it is applied now, from the saved copies kept in CR.docs. */
+function deepReapply() {
+  try {
+    if (typeof CR === "undefined" || !CR.docs) return;
+    delete CR._items_deep;
+    Object.keys(CR.docs).forEach(function (k) { var d = CR.docs[k]; if (d && d.type === "deep") applyContent(d); });
+  } catch (e) {}
+}
+/* redraw whatever is waiting on the text: an open Wormhole tab (keeping its scroll place) or the review screens */
+function deepPaint() {
+  try {
+    if (S.sheet && S.dtab === "deep" && typeof drawSheet === "function") {
+      var pn = $(".panel", sheet), y = pn ? pn.scrollTop : 0; drawSheet(); pn = $(".panel", sheet); if (pn) pn.scrollTop = y;
+    } else if (S.view === "admin" && typeof render === "function") render();
+  } catch (e) {}
+}
+/* what the Wormhole tab (and the review list) show while the text is on its way, or if it could not come */
+function deepWait(admin) {
+  deepLoad();
+  var back = admin ? '<div class="arowtop"><button class="linkish" data-crback="home">&larr; All AI content</button></div>' : '';
+  if (DEEPL.st === 3) return back + '<div class="deep"><div class="deepwait err" role="alert"><p><strong>Could not load the Wormhole.</strong> Check your connection, then try again.</p><button class="btn" data-act="deepretry">Try again</button></div></div>';
+  return back + '<div class="deep"><div class="deepwait" role="status" aria-live="polite"><span class="deepspin" aria-hidden="true"></span><span>' + (DEEPL.slow ? "Still loading the Wormhole. This is a big download on a slow signal." : "Loading the Wormhole…") + '</span></div></div>';
+}
 /* Classes and the public leaderboard are parked (student-record / FERPA review pending). Turn back on with DRUGBUG_CONFIG.social = true. */
 var SOCIAL = HASDB && !!(window.DRUGBUG_CONFIG && window.DRUGBUG_CONFIG.social === true); if (NATIVE) document.documentElement.setAttribute("data-native", "1");
 var S = { view: "home", level: null, tab: "hub", q: "", tags: {}, group: "all", scen: null, fc: null, sheet: null, full: false };
@@ -555,6 +726,7 @@ function fixTab() {
   if (S.tab === "ixn" || S.tab === "medlist") S.tab = "hub";
 }
 function go(view, opts) {
+  if (opts && opts.level && lvAlias(opts.level) !== opts.level) opts = Object.assign({}, opts, { level: lvAlias(opts.level) });   /* a saved link to AEMT or MS1-MS4 */
   /* Oct 28 2026 (owner): Field Medic is Tier 4 only, medications only. The tier chooser and lower tiers send to Tier 4; back from Tier 4 goes home. */
   if (view === "flevels" || view === "field") { if (S.view === "level" && isF(S.level)) view = "home"; else { view = "level"; opts = Object.assign({}, opts || {}, { level: "cpp" }); } }
   if (view === "level" && opts && opts.level && isF(opts.level) && opts.level !== "cpp") opts = Object.assign({}, opts, { level: "cpp" });
@@ -564,7 +736,7 @@ function go(view, opts) {
   if ((S.view === "flevels" || S.view === "field" || (S.view === "level" && isF(S.level))) && typeof fmUnlocked === "function" && !fmUnlocked()) { S.view = "home"; view = "home"; } /* Field Medic is hidden until a code is redeemed */
   fixTab();
   Admin.on = view === "admin"; if (view === "level") { store("lastLevel", S.level); S.lvWheelFor = null; S.obI = null; }   /* the level wheel reopens on the bug you just picked (owner, Nov 19 2026) */
-  var h = view === "home" ? "" : view === "admin" ? "admin" : view === "classes" ? "classes" : view === "settings" ? "settings" : view === "stats" ? "stats" : view === "terrarium" ? "terrarium" : view === "levels" ? "prehospital" : view === "flevels" ? "fieldmedic" : view === "nlevels" ? "nursing" : view === "mlevels" ? "medschool" : view === "ilevels" ? "imaging" : view === "alevels" ? "allied" : view === "rxlevels" ? "pharmacy" : view === "everyday" ? "everyday" : view === "beginner" ? "beginner" : view === "field" ? "field" : view === "gen" ? "general" : view === "easy" ? "easy" : S.level;
+  var h = view === "home" || view === "learn" || view === "practice" ? "" : view === "admin" ? "admin" : view === "classes" ? "classes" : view === "settings" ? "settings" : view === "stats" ? "stats" : view === "terrarium" ? "terrarium" : view === "levels" ? "prehospital" : view === "flevels" ? "fieldmedic" : view === "nlevels" ? "nursing" : view === "mlevels" ? "medschool" : view === "ilevels" ? "imaging" : view === "alevels" ? "allied" : view === "rxlevels" ? "pharmacy" : view === "everyday" ? "everyday" : view === "beginner" ? "beginner" : view === "field" ? "field" : view === "gen" ? "general" : view === "easy" ? "easy" : S.level;
   try { history.replaceState(null, "", h ? "#" + h : location.pathname); } catch (e) {}
   render(); window.scrollTo(0, 0);
 }
@@ -587,9 +759,147 @@ function topbar() {
   if (S.view === "beginner") c += '<span>/</span><span>' + bgTrackName() + '</span>';
   if (S.view === "everyday") c += '<span>/</span>' + (S.evTab ? '<button data-evtab="">Everyday Health</button>' : '<span>Everyday Health</span>');
   var extra = (!SOCIAL ? '' : '<button class="theme-btn" data-go="classes"' + (S.view === "classes" ? ' aria-current="page"' : '') + '>Classes</button>') + (Admin.can ? '<button class="theme-btn admin-btn" data-go="admin"' + (S.view === "admin" ? ' aria-current="page"' : '') + '><span class="lg">Control Center</span><span class="sm">Control Center</span></button>' : '');
+  if (hvOn()) {
+    /* Hive look: wordmark, stick balance and your bug. Search, music, settings, your plan and the rest are in the menu behind your bug. */
+    var sn = sticks(), iap = typeof iapAvailable === "function" && iapAvailable(), hol0 = null, newAnn = false;
+    try { hol0 = S.view === "home" && typeof holToday === "function" ? holToday() : null; } catch (e0) {}
+    try { newAnn = typeof ANN !== "undefined" && ANN.items && ANN.items.length > 0 && ANN.latest > (store("annSeen") || 0); } catch (e1) {}
+    var pill = fun ? '<button class="tbpill tbsticks' + (iap ? ' hasplus' : '') + '" data-goshop="1" data-shopf="sticks" aria-label="' + sn + ' sticks. Get more sticks" title="Get Sticks">' + stickIcon(18) + '<strong>' + sn.toLocaleString() + '</strong>' + (iap ? '<span class="tbplus" aria-hidden="true">+</span>' : '') + '</button>' : '';
+    var avIn = fun ? myBugArt("tbavart", null, hol0 ? holWear(hol0) : null, myStage(), true) : '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"/></svg>';
+    var av = '<button class="tbav' + (fun ? '' : ' plain') + (S.menu ? ' on' : '') + '" data-act="tbmenu" aria-haspopup="menu" aria-expanded="' + !!S.menu + '" aria-label="Your menu: search, music, settings and more' + (newAnn ? ' (updates waiting)' : '') + '"><span class="tbavin">' + avIn + '</span>' + (newAnn ? '<i class="tbdot" aria-hidden="true"></i>' : '') + '</button>';
+    c += '</nav><span class="spacer"></span><div class="tbacts">' + pill + av + '</div>' + (S.menu ? tbMenuHTML(extra) : '') + '</div>';
+  } else {
   c += '</nav><span class="spacer"></span><div class="tbacts">' + (stickChip() || tierChip()) + '<span class="tbx">' + extra + '</span><button class="theme-btn srch-btn" data-act="gsearch" aria-label="Search all drugs" title="Search all drugs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' + staffBtn() + '<button class="theme-btn menu-btn" data-act="tbmenu" aria-expanded="' + !!S.menu + '" aria-label="More">More</button>' + musicBtn() + gearBtn() + (typeof funOn === "function" && !funOn() ? '' : '<button class="tbsticks' + (typeof iapAvailable === "function" && iapAvailable() ? ' hasplus' : '') + '" data-goshop="1" data-shopf="sticks" aria-label="' + sticks() + ' sticks. Get more sticks" title="Get Sticks">' + stickIcon(18) + (typeof iapAvailable === "function" && iapAvailable() ? '<span class="tbplus" aria-hidden="true">+</span>' : '') + '<strong>' + sticks().toLocaleString() + '</strong></button>') + '</div>' + (S.menu ? '<div class="tbmenu" role="menu">' + extra + '' + (typeof stxBtn === "function" ? stxBtn() : '') + '<button class="theme-btn" data-idea="1">Send an idea</button></div>' : '') + '</div>';
+  }
   return c + (typeof muPop === "function" ? muPop() : "") + backRow();
 }
+/* ===== The new Home, header and tab bar (owner, Nov 28 2026) =====
+   A flagship-iPhone hierarchy for the Hive look: a compact header (wordmark, stick balance, your bug), one bold Continue card, three
+   at-a-glance numbers and today's 5-minute DrugBug, then everything that used to be on Home. The bottom bar is five tabs, Home, Learn,
+   Practice, Terrarium and Ranks, and Learn and Practice sort every existing tool (they are built from the same tool list the level
+   menu uses, so each one opens exactly as it always did). The Classic look keeps its old header and Home. Plain ES5. */
+var HV_ROUTE_NAME = { ph: "Prehospital", rn: "Nursing", md: "Medical School", im: "Imaging", ah: "Allied Health", rx: "Pharmacy", fm: "Field Medic" };
+var HV_START_VIEW = { ph: "levels", fm: "flevels", rn: "nlevels", md: "mlevels", im: "ilevels", ah: "alevels", rx: "rxlevels", ev: "beginner" };
+/* the level the tools on Learn and Practice belong to: the one you last opened, else the one you picked first */
+function hvLevelKey() {
+  var ll = store("lastLevel"); if (ll && levelObj(ll)) return ll;
+  var sl = Prog.d && Prog.d.startLevel; if (sl && levelObj(sl)) return sl;
+  return "paramedic";
+}
+function hvHeroData() {
+  var ll = store("lastLevel"), lo = ll && levelObj(ll);
+  if (!lo) return { has: false, kicker: "Get started", title: "Pick your path", sub: "Choose the level you study for and your bug starts to grow.", pct: 0, cap: "Nothing studied yet" };
+  var ids = [], idx = 0, tot = 1;
+  try { ids = visibleIds(scopeFor(ll).ids).filter(function (id) { return DB.drugs[id]; }); } catch (e) { ids = []; }
+  try { idx = levelIdx(ll); tot = levelsOf(ll).length; } catch (e2) {}
+  var full = ids.filter(function (id) { return mastery(id) === "mastered"; }).length;
+  return { has: true, key: ll, kicker: HV_ROUTE_NAME[routeOfLevel(ll)] || "Your path", title: lo.name, sub: scopeTag(ll, idx, tot), pct: ids.length ? masteryPct(ids) : 0, cap: full + " of " + ids.length + " drugs mastered" };
+}
+/* the bold card at the top of Home: the track you are on, how far along it is, and one big way back in */
+function homeHero2(HOL) {
+  var d = hvHeroData(), fun = typeof funOn !== "function" || funOn(), st = myStage(), b = myBug(), xl = xpLevel((Prog.d && Prog.d.xp) || 0);
+  var mas = fun ? '<button class="hv2mas" data-goshop="1" aria-label="Your bug, ' + esc(b.name) + ', ' + esc(stageName(st)) + '. Open the Terrarium.">' + myBugArt("herobug", null, HOL ? holWear(HOL) : null, st, true) +
+    (typeof pkSide === "function" ? pkSide("hero") : "") + '<span class="hv2stage st' + st + '">' + esc(stageName(st)) + '</span></button>' : '';
+  var cta = d.has ? '<button class="hv2go" data-level="' + esc(d.key) + '">Continue<span aria-hidden="true">&rsaquo;</span></button>'
+    : '<button class="hv2go" data-go="' + (HV_START_VIEW[Prog.d.role] || "gen") + '">Start studying<span aria-hidden="true">&rsaquo;</span></button>';
+  return '<section class="hv2hero' + (fun ? '' : ' nobug') + (HOL ? ' hol hol-' + HOL.id + (HOL.base ? ' hol-' + HOL.base : '') : '') + '" aria-label="Continue studying">' + (HOL ? holFx(HOL) : '') +
+    mas + '<div class="hv2body"><span class="hv2k">' + esc(d.kicker) + '</span><h1 class="hv2t">' + esc(d.title) + '</h1><span class="hv2s">' + esc(d.sub) + '</span>' +
+    '<div class="hv2bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + d.pct + '" aria-label="Drugs mastered"><i style="width:' + d.pct + '%"></i></div>' +
+    '<span class="hv2cap"><span>' + esc(d.cap) + '</span>' + (fun ? '<span>Level ' + xl.lv + '</span>' : '') + '</span>' + cta + '</div></section>' + (HOL ? holBanner(HOL) : '');
+}
+/* three numbers, right under the card */
+function homeStats2() {
+  var L = {}; try { L = dashLocal(); } catch (e) {}
+  var wk = 0; try { wk = (AGX.data && AGX.data.me && AGX.data.me.pts != null) ? AGX.data.me.pts : myWeekXp(); } catch (e2) {}
+  var str = 0, cd = 0, owed = 0, fun = typeof funOn !== "function" || funOn();
+  try { loginTick(); } catch (e5) {}
+  try { str = liveStreak(); } catch (e3) {}
+  try { cd = loginCycleDay(loginDays()); owed = loginOwed().length; } catch (e4) {}
+  var tile = function (v, lab, foot, cls, attr) { return '<' + (attr ? 'button' : 'div') + ' class="hv2st' + (cls ? ' ' + cls : '') + '"' + (attr || '') + '><b>' + esc(String(v)) + '</b><span>' + esc(lab) + '</span>' + (foot ? '<em>' + foot + '</em>' : '') + '</' + (attr ? 'button' : 'div') + '>'; };
+  return '<section class="hv2stats" aria-label="At a glance">' + tile(L.acc == null ? "—" : L.acc + "%", "Accuracy", "") + tile(num0(wk), "Weekly points", "") +
+    (fun ? tile(str, "Day streak", (owed ? 'Check-in ready' : 'Check-in ' + (cd || 1) + '/30'), owed ? 'ready' : '', ' data-act="logintoggle"') : tile(str, "Day streak", "")) + '</section>';
+}
+/* today's 5-minute DrugBug, one tap away */
+function homeToday2() {
+  var done = dailyDone(), gn = typeof growNudge === "function" ? growNudge(200) : null, str = 0; try { str = liveStreak(); } catch (e) {}
+  return '<section class="hv2today"><div class="hv2tx"><span class="eyebrow">Today</span><strong>Today\'s 5-min DrugBug</strong><span class="muted small">' +
+    (done ? 'Done for today. Do another one if you like.' : gn ? esc(gn.text) : '10 quick questions' + (str ? ' · keeps your ' + str + '-day streak' : '')) + '</span></div>' +
+    '<button class="btn' + (done ? ' ghost' : '') + '" data-sess="daily">' + (done ? 'Again' : 'Start') + '</button></section>';
+}
+/* ---------- Learn and Practice ---------- */
+var HV_PRACTICE = ["qs", "rush", "games", "cards", "vlab", "scene", "nbug", "progress"];
+function hvTools(lv) {
+  var v0 = S.view, l0 = S.level, L = [];
+  try { S.view = "level"; S.level = lv; L = tabList(); } catch (e) { L = []; } finally { S.view = v0; S.level = l0; }
+  return L;
+}
+function hvGroupOf(k) { for (var i = 0; i < HUB_GROUPS.length; i++) if (HUB_GROUPS[i][1].indexOf(k) >= 0) return HUB_GROUPS[i][0]; return "More tools"; }
+function hvFirstSentence(t) { t = String(t || ""); var i = t.search(/[.!?](\s|$)/); return i > 0 ? t.slice(0, i + 1) : t; }
+function hvCard(k, title, desc, attr, svg, cls) {
+  var lock = ""; try { if (k && typeof proLocked === "function" && proLocked(k)) lock = '<span class="lockpill">' + (tabTier(k) === "pro" ? "Pro" : "Plus") + '</span>'; } catch (e) {}
+  return '<button class="hv2card' + (lock ? ' locked' : '') + (cls ? ' ' + cls : '') + '" ' + attr + '><span class="hv2ic" aria-hidden="true">' + (svg || (k && ICO[k] ? icon(k) : icon_("qs"))) + '</span><span class="hv2ct"><b>' + esc(title) + lock + '</b><small>' + esc(desc) + '</small></span><span class="hv2chev" aria-hidden="true">&rsaquo;</span></button>';
+}
+function hvPageHead(title, sub) {
+  var lv = hvLevelKey(), lo = levelObj(lv), rc = routeOfLevel(lv), view = HV_START_VIEW[rc] || "levels";
+  return '<header class="hv2ph"><h1>' + esc(title) + '</h1><p class="muted">' + esc(sub) + '</p><div class="hv2for"><span>Tools for <b>' + esc(lo ? lo.name : "your level") + '</b></span><button class="linkish" data-go="' + view + '">Change level</button></div></header>';
+}
+var HV_ICO = {
+  gen: '<path d="M4 4.500A1.500 1.500 0 0 1 5.500 3H20v15H5.500A1.500 1.500 0 0 0 4 19.500z"/><path d="M4 19.500A1.500 1.500 0 0 0 5.500 21H20"/><path d="M9 8h7M9 11.500h5"/>',
+  hive: '<path d="M12 2.500 20 7v10l-8 4.500L4 17V7z"/><path d="M12 9v6M9 10.500 12 12l3-1.500"/>',
+  ev: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  qs: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700"/><path d="M12 17h.01"/>',
+  bg: '<path d="M12 3l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.400 6.800 19.100l1-5.800L3.500 9.200l5.900-.9z"/>'
+};
+function learnView() {
+  var lv = hvLevelKey(), T = hvTools(lv), pr = {}, sections = [], by = {}, fun = typeof funOn !== "function" || funOn();
+  HV_PRACTICE.forEach(function (k) { pr[k] = 1; });
+  var has = function (k) { return T.some(function (x) { return x[0] === k; }); };
+  var tab = function (k) { var x = T.filter(function (t) { return t[0] === k; })[0]; return x ? hvCard(k, x[1], HUB_SHORT[k] || hvFirstSentence(x[2]), 'data-hvtab="' + k + '"') : ""; };
+  var first = hvCard("", "BugDex", "Every medication in plain language: search, browse or A to Z.", S.pointGo === "gen" ? 'data-startlearn="gen"' : 'data-go="gen"', icon_("gen"), "feat") +
+    hvCard("", "The Hive", "Every drug in your level, one cell each. Right answers fill it with honey.", 'data-hvgo="hive"', icon_("hive"), "feat") +
+    (has("calls") ? tab("calls").replace('class="hv2card', 'class="hv2card feat') : "") + (has("anatomy") ? tab("anatomy").replace('class="hv2card', 'class="hv2card feat') : "");
+  T.forEach(function (x) {
+    var k = x[0]; if (pr[k] || k === "calls" || k === "anatomy") return;
+    var g = hvGroupOf(k); if (g === "Study and practice") return;
+    (by[g] = by[g] || []).push(hvCard(k, x[1], HUB_SHORT[k] || hvFirstSentence(x[2]), 'data-hvtab="' + k + '"'));
+  });
+  ["Look it up", "Your field", "Field care", "Plants, foods and supplements", "Yours", "More tools"].forEach(function (g) { if (by[g] && by[g].length) sections.push('<h2 class="hv2sec">' + esc(g) + '</h2><div class="hv2list">' + by[g].join("") + '</div>'); });
+  var paths = '<h2 class="hv2sec">Your track</h2><div class="hv2list">' +
+    HOME_ROUTES.map(function (r) { return hvCard("", r[2], hvFirstSentence(r[3]), S.pointGo === r[1] ? 'data-startlearn="' + r[1] + '"' : 'data-go="' + r[1] + '"', FPATH_ICO[r[0]] ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + FPATH_ICO[r[0]] + '</svg>' : ''); }).join("") + '</div>';
+  return topbar() + '<div class="hv2page" data-hvpage="learn">' + hvPageHead("Learn", "Look things up and see how they work.") + homeSearch() + '<h2 class="hv2sec">Start here</h2><div class="hv2list">' + first + '</div>' + sections.join("") + paths + '</div>';
+}
+function icon_(k) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + HV_ICO[k] + '</svg>'; }
+function practiceView() {
+  var lv = hvLevelKey(), T = hvTools(lv), items = [];
+  HV_PRACTICE.forEach(function (k) { var x = T.filter(function (t) { return t[0] === k; })[0]; if (x) items.push(hvCard(k, x[1], HUB_SHORT[k] || hvFirstSentence(x[2]), 'data-hvtab="' + k + '"')); });
+  return topbar() + '<div class="hv2page" data-hvpage="practice">' + hvPageHead("Practice", "Questions, calls and games that make it stick.") + homeToday2() +
+    '<h2 class="hv2sec">Train</h2><div class="hv2list">' + items.join("") + '</div>' +
+    '<h2 class="hv2sec">Compete</h2><div class="hv2list">' + hvCard("", "Scoreboard", "Top Players, National and your team this week.", 'data-hvgo="stats"', '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>') + '</div></div>';
+}
+/* a tool card opens that tool in your level, through the real tile so every lock, reset and screen works as it always did */
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-hvtab]"); if (!t) return;
+  e.preventDefault(); var k = t.getAttribute("data-hvtab"), lv = hvLevelKey();
+  go("level", { level: lv });
+  var b = document.querySelector('.hubtile[data-tab="' + k + '"]') || document.querySelector('[data-tab="' + k + '"]');
+  if (b) b.click(); else { S.tab = k === "qs" ? "prep" : k; render(); }
+  window.scrollTo(0, 0);
+});
+/* tap away from the menu to close it */
+document.addEventListener("click", function (e) {
+  if (!S.menu) return; var t = e.target; if (t.closest && (t.closest(".tbmenu") || t.closest(".tbav"))) return;
+  S.menu = false; try { render(); } catch (x) {}
+}, true);
+/* the menu behind your bug: everything that used to crowd the top bar */
+function tbMenuHTML(extra) {
+  var fun = typeof funOn !== "function" || funOn(), tc = ""; try { tc = tierChip(); } catch (e) {}
+  var g = ""; try { g = gearBtn().replace('class="theme-btn gear"', 'class="theme-btn tbmi gear"').replace("</svg></button>", "</svg><span>Settings</span></button>"); } catch (e2) {}
+  return '<div class="tbmenu" role="menu">' + (tc ? '<div class="tbmhead">' + tc + '</div>' : '') + (typeof vaPills === "function" ? vaPills() : '') +
+    '<button class="theme-btn tbmi" data-act="gsearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M16 16l4.500 4.500" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg><span>Search</span></button>' +
+    (fun ? '<button class="theme-btn tbmi musicbtn" data-act="music" aria-pressed="' + muOn() + '" aria-label="Background music"><span class="tbmic">' + muIcon() + '</span><span>Music</span></button>' : '') + g +
+    (typeof staffBtn === "function" ? staffBtn() : '') + extra + (typeof stxBtn === "function" ? stxBtn() : '') + '<button class="theme-btn tbmi" data-idea="1"><span>Send an idea</span></button></div>';
+}
+
 function backRow() {
   var v = S.view, lab = "", act = "";
   if (v === "levels" || v === "flevels" || v === "nlevels" || v === "mlevels" || v === "ilevels" || v === "alevels" || v === "rxlevels" || (v === "everyday" && !S.evTab) || (v === "beginner" && !S.bgRun)) { lab = "Main menu"; act = 'data-go="home"'; }
@@ -675,7 +985,7 @@ function srBuild() {
   add("Terrarium", "Your bug", function () { srGo("terrarium"); }, "bug shop wardrobe sticks dress up", "Your bug and shop");
   add("Get Sticks", "Your bug", function () { srGo("terrarium", { shopF: "sticks" }); }, "buy sticks packs", "Stick packs");
   add("Settings", "App", function () { srGo("settings"); }, "account sign in theme dark mode language reminders notifications delete data privacy statistics", "Account and preferences");
-  add("Music", "App", function () { srGo("home"); setTimeout(function () { var b = document.querySelector('[data-act="music"]'); if (b) b.click(); }, 60); }, "songs tracks playlist", "Play study music");
+  add("Music", "App", function () { srGo("home"); setTimeout(function () { var b = document.querySelector('[data-act="music"]'); if (b) b.click(); else { MU.armed = true; S.mupop = true; render(); } }, 60); }, "songs tracks playlist", "Play study music");
   safe(function () { BUGS.forEach(function (b) { if (b.admin || b.hidden) return; add(b.name, "Bug", function () { srGo("terrarium"); }, b.blurb, "Terrarium"); }); });
   safe(function () { TRACKS.forEach(function (t) { add(t.name, "Music track", function () { srGo("home"); setTimeout(function () { var b = document.querySelector('[data-act="music"]'); if (b) b.click(); }, 60); }, t.desc, "Music"); }); });
   add("Terms of Use", "Legal", function () { S.hsq = ""; openLegal("terms"); }, "terms eula", "");
@@ -718,6 +1028,7 @@ function homeSearch() {
 }
 function srOpen(i) {
   var h = SR.hits[i]; if (!h) return;
+  try { usgFeat("home_search"); } catch (e) {}
   if (h.id) { S.hsq = ""; var el = document.getElementById("hsq"); if (el) el.blur(); openSheet(h.id, SR.hits.filter(function (x) { return x.id; }).map(function (x) { return x.id; })); var r = document.getElementById("hsr"); if (r) r.innerHTML = ""; if (el) el.value = ""; return; }
   h.o();
 }
@@ -768,17 +1079,24 @@ function viewHome() {
     var hit = S.pointGo === go;
     return '<button class="route rmini ' + cls + pt(go) + '" ' + (hit ? 'data-startlearn="' + go + '"' : go.indexOf("level:") === 0 ? 'data-level="' + go.slice(6) + '"' : 'data-go="' + go + '"') + '>' + (hit ? PT : '') + '<span class="mtx"><h2>' + title + '</h2><p>' + line + '</p>' + (ROUTE_MORE[cls] ? '<ul class="rmore">' + ROUTE_MORE[cls].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') + (fun ? routeChips(cls) : '') + '</span><span class="mbug">' + art + '</span></button>';
   }
-  return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + homeTip() +
-   heroHTML() + loginCard() +
-   homeStart() + homeProgress() + (typeof trialBanner === "function" ? trialBanner() : '') +
-   '<h3 class="homegh">Look it up</h3><section class="routes"><div class="minis one">' +
+  var lookup = '<h3 class="homegh">Look it up</h3><section class="routes"><div class="minis one">' +
    (!fun ? mini("gen", "gen", "BugDex", "Every medication, explained in plain language. Search, browse or go A to Z through " + genN.toLocaleString() + " medications.", "") : '') +
    (!fun ? '' : '<button class="route rmini gen' + pt("gen") + '" ' + (S.pointGo === "gen" ? 'data-startlearn="gen"' : 'data-go="gen"') + '>' + (S.pointGo === "gen" ? PT : '') +
      '<span class="mtx">' + (fun ? '<span class="eyebrow">Start here</span>' : '') + '<h2>BugDex</h2><p>Every medication, explained in plain language. Search or browse.</p>' +
      (fun ? routeChips("gen") + '<span class="count">' + genN + ' medications</span>' : '') + '</span>' +
      '<span class="mbug">' + bugSVG("sage") + '</span></button>') + '</div>' +
-   '<div class="minis one evbox">' + mini("ev", "everyday", "Everyday Health", EV_LINE, "grub-everyday") + '</div>' + myListRoute() +   /* its own box under the BugDex, for everyone (owner, Nov 18 2026) */
-   '</section>' + homeRoutes(mini) + (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
+   myListRoute() +   /* its own box under the BugDex, for everyone (owner, Nov 18 2026) */
+   '</section>';
+  if (hvOn()) {
+    /* the new Home (owner, Nov 28 2026): Continue card, three numbers, today's 5-min DrugBug, then what was here before */
+    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + loginCard() + homeTip() +
+      (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + homeSearch() + lookup + homeRoutes(mini) +
+      (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
+  }
+  return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + homeTip() +
+   heroHTML() + loginCard() +
+   homeStart() + homeProgress() + (typeof trialBanner === "function" ? trialBanner() : '') +
+   lookup + homeRoutes(mini) + (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
 }
 /* The main menu shows the path picked on the first run, not all of them (owner, Nov 4 2026).
    "Show every path" is always one tap away and is remembered, so nothing is actually hidden. */
@@ -807,6 +1125,8 @@ var HOME_ROUTES = [
   ["rx", "rxlevels", "Pharmacy", "Pharmacy technicians, pharmacy students and pharmacists: names, calculations, law, mechanisms and therapy. New and still being built.", "grub-allied"]
 ];
 if (!(DB.Q || []).some(function (q) { return isRx(q.lv); })) HOME_ROUTES = HOME_ROUTES.filter(function (r) { return r[0] !== "rx"; });   /* Pharmacy appears once its questions (data9.js) are loaded */
+HOME_ROUTES = HOME_ROUTES.filter(function (r) { return r[0] === "ph" || r[0] === "rn" || r[0] === "md" || r[0] === "rx"; });   /* four tracks (Nov 28 2026) */
+HOME_ROUTES.forEach(function (r) { if (r[0] === "ph") r[3] = "EMT, Paramedic, Flight and Community Paramedic. Every level has its own drugs, protocols and question bank, written for the calls you actually run."; if (r[0] === "md") r[3] = "One track for Step 1, Step 2 CK and Step 3: mechanisms and drug classes first, then how it all plays out on the wards."; });
 var FPATH_ICO = {
   gen: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
   ev: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
@@ -820,7 +1140,7 @@ var FPATH_ICO = {
 /* what is inside each path, so the menu says more than one line (owner, Nov 5 2026) */
 var ROUTE_MORE = {
   rx: ["Pharmacy Technician: brand and generic names, sig codes, calculations, law and compounding", "Pharmacy School: mechanisms, pharmacokinetics, interactions and toxicology", "Pharmacist: therapy choices, monitoring, dose adjustment and counseling"],
-  ph: ["Study paths from EMT to Flight and Community Paramedic", "Critical Calls: stroke, STEMI, sepsis, trauma and ROSC", "NREMT-style questions and Bug Rush calls and codes"],
+  ph: ["Study paths from EMT to Paramedic, Flight and Community Paramedic", "Critical Calls: stroke, STEMI, sepsis, trauma and ROSC", "NREMT-style questions and Bug Rush calls and codes"],
   rn: ["Hold parameters, labs to watch and patient teaching", "Specialty units: ICU, ER, L&D, NICU and more", "NCLEX-style questions and Nursing Bug drills"],
   md: ["Mechanisms, pharmacokinetics and drug classes", "Step-style questions and advanced lab patterns", "Drug Class Comparisons and Body Systems for rounds"],
   im: ["Contrast agents and radiopharmaceuticals", "Reactions, premedication, eGFR and screening", "Exam-style questions"],
@@ -841,7 +1161,7 @@ function homeMine() {
 function homeRoutes(mini) {
   var all = homeAll(), mine = homeMine(), list = all || !mine.length ? HOME_ROUTES : mine;
   var picked = Prog.d.interests || [];
-  var showBg = all || picked.indexOf("ev") >= 0 || (!picked.length && Prog.d.role === "ev") || (!picked.length && !mine.length);
+  var showBg = false;   /* Beginner to Medicine and Everyday Health left the main menu (Nov 28 2026) */
   /* Beginner to Medicine takes the old Everyday Health spot; Everyday Health is on everyone's menu (owner, Nov 18 2026) */
   var cards = (showBg ? mini("bg", "beginner", bgTrackName(), BG_LINE, "grub-eager") : "") +
     list.map(function (x) { return mini(x[0], x[1], x[2], x[3], x[4]); }).join("");
@@ -882,7 +1202,7 @@ function homeProgress() {
 function homeTip() {
   if (typeof funOn === "function" && !funOn()) return "";   /* nothing to tap: serious mode has no Terrarium chip */
   if (store("tipBug") || (typeof tourDone === "function" && !tourDone())) return "";
-  return '<div class="tbtip" role="note"><span>Tap your bug up here to open your Terrarium.</span><button class="btn small ghost" data-tipbug="1">Got it</button></div>';
+  return '<div class="tbtip" role="note"><span>Tap your bug to open your Terrarium.</span><button class="btn small ghost" data-tipbug="1">Got it</button></div>';
 }
 function homeContinue() {
   var ll = store("lastLevel"), lo = ll && levelObj(ll); if (!lo) return '';
@@ -1093,6 +1413,7 @@ function tabList() {
   /* Study sits right after Medications (owner, Nov 5 2026) */
   var ti = -1, ri = -1; L.forEach(function (t, i) { if (t[0] === "qs") ti = i; if (t[0] === "registry") ri = i; });
   if (ti > 0 && ri >= 0 && ti !== ri + 1) { var st = L.splice(ti, 1)[0]; ri = L.map(function (t) { return t[0]; }).indexOf("registry"); L.splice(ri + 1, 0, st); }
+  lmTabs(L);
   return L;
 }
 function tabName(k) { if (k === "dash") return "Dashboard"; if (k === "prep") return "Questions"; var t = tabList().filter(function (x) { return x[0] === k; })[0]; return t ? t[1] : k === "session" ? "Study session" : ""; }
@@ -1623,6 +1944,7 @@ document.addEventListener("click", function (e) {
     var pk = (S.rnPick || []).slice(); if (!pk.length) return;
     store("nunits", pk); store("nunit", pk.filter(function (x) { return x !== "school"; })[0] || ""); store("nunitFocus", "all"); store("rnDeptAsked", 1);
     UNITC = {}; S.rnDept = false; S.rnPick = null; S.tab = "hub"; S.learn = null; S.nr = null; S.rush = null;
+    try { if (typeof usgFeat === "function") pk.forEach(function (x) { usgFeat("rn_dept_" + x); }); } catch (x) {}
     render(); window.scrollTo(0, 0); return;
   }
   if (t.hasAttribute("data-rdscroll")) { var tr = document.getElementById("rdtrack"); if (tr) tr.scrollBy({ left: (+t.getAttribute("data-rdscroll")) * tr.clientWidth * 0.8, behavior: "smooth" }); return; }
@@ -1730,7 +2052,8 @@ function nrLevelsFor(k) {
   if (k === "paramedic") return ["paramedic", "gen"];
   if (isF(k)) { var fl = DB.FLEVELS.map(function (l) { return l.key; }), out = fl.slice(0, fl.indexOf(k) + 1); return out.concat(k === "asm" || k === "cls" ? ["emt", "gen"] : k === "cmc" ? ["emt", "aemt", "paramedic"] : ["emt", "aemt", "paramedic", "flight"]); } /* Field Medic: its tier bank, plus EMS drug questions on the drugs in this tier's scope (nrPool filters by scope) */
   if (k === "flightrn") return ["flight"]; /* Flight Nurse gets exactly what Flight Paramedic gets (owner, Nov 25 2026: "The Flight Nurse should have the exact same as flight paramedic") */
-  if (["cna", "rn", "ms1", "ms3", "intern", "emt", "aemt", "flight"].indexOf(k) >= 0) return [k];
+  if (isM(k)) return MS_BANKS.slice();   /* one Medical School track: the Step 1, Step 2 CK and Step 3 banks together */
+  if (["cna", "rn", "emt", "aemt", "flight"].indexOf(k) >= 0) return [k];
   return ["flight"];
 }
 function nrPool(filter, noGen) {
@@ -1762,7 +2085,7 @@ function nrState() {
   if (!S.nr) { var ss0 = SET(); S.nr = { phase: "setup", n: ss0.nrN, mode: ss0.nrMode, filter: "", adaptive: ss0.adaptive }; }
   /* each time you open a test in a role, it starts on that role's own questions; "Everything" only if you pick it */
   var k0 = ctxKey(), lv0 = nrLevelsFor(k0);
-  if (S.nr.lv !== k0 && S.nr.phase === "setup") { S.nr.lv = k0; S.nr.filter = lv0.indexOf(k0) >= 0 && DB.Q.some(function (q) { return q.lv === k0; }) ? k0 : (isA(k0) || k0 === "cp" || k0 === "tccc") ? "all" : lv0.indexOf(k0) >= 0 ? k0 : lv0[0] || "all"; }
+  if (S.nr.lv !== k0 && S.nr.phase === "setup") { S.nr.lv = k0; S.nr.filter = lv0.indexOf(k0) >= 0 && DB.Q.some(function (q) { return q.lv === k0; }) ? k0 : (isA(k0) || isM(k0) || k0 === "cp" || k0 === "tccc") ? "all" : lv0.indexOf(k0) >= 0 ? k0 : lv0[0] || "all"; }
   if (!isPro()) { if (S.nr.n > 10) S.nr.n = 10; if (S.nr.mode === "exam") S.nr.mode = "practice"; }
   return S.nr;
 }
@@ -1777,7 +2100,7 @@ function caseItems(c) {
 }
 function nrWithCases(qs, allowed) {
   /* registry tests: roughly one whole call for every 10 questions, each kept in order as one block */
-  var cases = shuffle((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }));
+  var cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }), qs);
   /* nursing: case studies from your own department first (Nov 14 2026) */
   try { var cu = nurseCtx() && typeof myUnit === "function" ? myUnit(S.level) : null; if (cu) cases.sort(function (a, b) { return (b.unit === cu) - (a.unit === cu); }); } catch (e) {}
   var want = qs.length >= 8 ? Math.max(1, Math.round(qs.length / (nurseCtx() ? 25 : 10))) : 0, blocks = [], used = 0;
@@ -1794,9 +2117,9 @@ var CJ_SHARE = 0.45, SATA_SHARE = 0.25;
 var QSCEN_RX = /\b\d{1,3}[- ](year|month|week|day)[- ]old\b|\b(patient|client|man|woman|child|infant|toddler|teen|resident|crew|partner)\b|\bBP\b|\bHR\b|\bSpO2\b|you arrive|on scene|is found|presents|complains/i;
 function qScen(q) { return q.cj || q.cs || QSCEN_RX.test(q.q); }
 function nrCompose(pool, n, allowed, adaptive) {
-  var pick = function (L, k) { return k <= 0 ? [] : adaptive ? adaptivePick(L, k) : shuffle(L.slice()).slice(0, k); };
+  var anyF = (pool || []).filter(qFront).length >= n, pick = function (L, k) { if (k <= 0) return []; var r = adaptive ? adaptivePick(L, k) : qPick(L, k); return anyF ? r.filter(qFront) : r; }   /* a slice of the quiz with no fresh question left lends its place to another slice, never to a repeat */;
   var target = Math.round(n * CJ_SHARE);
-  var blocks = [], used = 0, cases = shuffle((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }));
+  var blocks = [], used = 0, cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }), pool);
   var wantCalls = n >= 8 ? Math.max(1, Math.round(n / 20)) : 0;
   for (var i = 0; i < cases.length && blocks.length < wantCalls; i++) { var it = caseItems(cases[i]); if (used + it.length > target) continue; blocks.push(it); used += it.length; }
   var cjPool = pool.filter(function (q) { return q.cj; }), other = pool.filter(function (q) { return !q.cj; });
@@ -1811,6 +2134,7 @@ function nrCompose(pool, n, allowed, adaptive) {
   var nScen = Math.min(scen.length, Math.round(left * 0.7)), rest = sa.concat(pick(scen, nScen), pick(recall, left - nScen));
   if (used + cj.length + rest.length < n) rest = rest.concat(pick(plain.filter(function (q) { return rest.indexOf(q) < 0; }), n - used - cj.length - rest.length));
   if (used + cj.length + rest.length < n) rest = rest.concat(pick(cjPool.filter(function (q) { return cj.indexOf(q) < 0; }), n - used - cj.length - rest.length));
+  if (used + cj.length + rest.length < n) { var have = {}; cj.concat(rest).forEach(function (q) { have[qkey(q)] = 1; }); rest = rest.concat(pick(pool.filter(function (q) { return !have[qkey(q)]; }), n - used - cj.length - rest.length)); }
   var singles = shuffle(cj.concat(rest)), out = [];
   var slots = blocks.map(function () { return Math.floor(Math.random() * (singles.length + 1)); }).sort(function (a, b) { return a - b; }), b = 0;
   for (var j = 0; j <= singles.length; j++) { while (b < blocks.length && slots[b] === j) { out = out.concat(blocks[b]); b++; } if (j < singles.length) out.push(singles[j]); }
@@ -1818,6 +2142,7 @@ function nrCompose(pool, n, allowed, adaptive) {
 }
 function nrStart(qs) {
   var st = nrState();
+  var dupK = {}; qs = qs.filter(function (q) { var k = q && q.q ? qkey(q) : null; if (!k) return true; if (dupK[k]) return false; dupK[k] = 1; return true; });   /* never the same question twice in one quiz */
   st.qs = qs.map(mixItem);
   st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
 }
@@ -1911,7 +2236,9 @@ function deptMix(pool, n, pick) {
   var seen = seenMap(), miss = (Prog.d && Prog.d.miss) || {}, dc = {};
   pool.forEach(function (q) { if (q.d) dc[q.d] = (dc[q.d] || 0) + 1; });
   function base(q) {
-    var k = qid(q), w = seen[k] ? DEPT_MIX.seen : 1, m = miss[k] || 0;
+    var k = qid(q), m = miss[k] || 0, qx = Prog.d && Prog.d.qx && Prog.d.qx[k], ago = qx ? Math.max(0, Date.now() - qxMs(qx)) : 1e12;
+    /* unseen and missed (after a short cool-down) first; anything answered before goes behind them, the longest ago first (Nov 28 2026) */
+    var w = !seen[k] ? 1 : (m && ago >= QCOOL) ? 1 : 1e-4 * (1 + Math.min(ago / 864e5, 60));
     w *= 1 + Math.min(m, 3) * 0.5;
     if (q.d && dc[q.d] > 1) w /= Math.sqrt(dc[q.d]);
     if (u && q.unit === u) w *= 1.25;
@@ -1955,7 +2282,7 @@ function deptHas(u, q) { if (!q || !q.d) return false; var P = DEPT_PROF[u]; if 
 function deptTopCases(u) { var P = DEPT_PROF[u]; return P ? P.cases.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).map(function (c) { return c[0]; }) : []; }
 
 function regCompose(pool, n, adaptive) {
-  var pick = function (L, k) { return k <= 0 ? [] : adaptive ? adaptivePick(L, k) : shuffle(L.slice()).slice(0, k); }, out = [];
+  var anyF = (pool || []).filter(qFront).length >= n, pick = function (L, k) { if (k <= 0) return []; var r = adaptive ? adaptivePick(L, k) : qPick(L, k); return anyF ? r.filter(qFront) : r; }   /* a slice of the quiz with no fresh question left lends its place to another slice, never to a repeat */, out = [];
   var MX = rqMix(); Object.keys(MX).forEach(function (d) { out = out.concat(pick(pool.filter(function (q) { return q.cat === d; }), Math.round(n * MX[d]))); });
   if (out.length < n) out = out.concat(pick(pool.filter(function (q) { return out.indexOf(q) < 0; }), n - out.length));
   return shuffle(out.slice(0, n));
@@ -1990,13 +2317,13 @@ function nrPrep() {
   /* one simple screen: pick a deck, a length and a mode, then go. Everything else sits under More options. */
   var c = freeSample() ? freeNote("questions", (function () { var cap = freeQsCap(); return regN && !isF(ctxKey()) ? Math.min(cap, drugCount()) + Math.min(cap, regN) : Math.min(FREE_QS, pool.length); })(), fullCount(function () { return (regN && !isF(ctxKey()) ? drugCount() + regCount() : nrPool(st.filter).length); })) : '';
   var drugAll = freeSample() ? fullCount(drugCount) : 0, regAll = freeSample() ? fullCount(regCount) : 0;
-  c += '<section class="nrsetup nrfun"><div class="nrtop">' + myBugArt("nrbug", null, null, myStage()) + '<p class="nrtag"><strong>' + (exam ? esc(exam) + '-style practice.' : 'Adaptive practice.') + '</strong> <span class="muted">' + (isF(ctxKey()) ? 'Pick a length, go.' : 'Pick a deck, pick a length, go.') + '</span></p></div>' + examPill(pool) + creatorNote();
+  c += '<section class="nrsetup nrfun"><div class="nrtop">' + myBugArt("nrbug", null, null, myStage()) + '<p class="nrtag"><strong>' + (exam && lmStudent() ? esc(exam) + '-style practice.' : lmStudent() ? 'Adaptive practice.' : 'Practice for the job.') + '</strong> <span class="muted">' + (isF(ctxKey()) ? 'Pick a length, go.' : 'Pick a deck, pick a length, go.') + '</span></p></div>' + examPill(pool) + creatorNote();
   c += adpNote();
   if (typeof ngnPrepNote === "function" && reg) c += ngnPrepNote();
   if (regN && isF(ctxKey())) c += '<p class="muted small">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + ' questions on medications, blood, trauma, prolonged care, ventilators, labs, CBRN, K9, dive and evacuation.</p>';
   else if (regN) c += '<div class="nrdecks" role="group" aria-label="Question type">' +
     '<button class="nrdeck" data-nrkind="drug" aria-pressed="' + !reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("pillq") + '</span><strong>Drug questions</strong><span class="nrdk-n">' + drugCount() + '</span>' + proMore(drugCount(), drugAll, "questions") + '<span class="nrdk-sub">' + (nurse ? "Medicines: what to check, report and teach on your unit" : "Doses, actions, uses and side effects") + '</span></button>' +
-    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + (nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, communication and your role" : nclexName() ? "Priority, delegation, safety, care and the whole test plan" : "Priority, delegation, safety and whole-patient care") : "Airway, cardiology, trauma, medical and operations") + '</span></button></div>' +
+    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, communication and your role" : nclexName() ? "Priority, delegation, safety, care and the whole test plan" : "Priority, delegation, safety and whole-patient care") : "Airway, cardiology, trauma, medical and operations") + '</span></button></div>' +
     (function () { if (!nurse || (S.level !== "rn" && S.level !== "lvn") || typeof myUnit !== "function") return ""; var us0 = myUnits(S.level), u0 = us0[0], uo0 = u0 && typeof unitObj === "function" ? unitObj(u0) : null; return (S.level === "rn" ? nFocusRow(false) : "") + (uo0 && !reg ? '<p class="muted small nrdept">About 3 of every 4 drug questions come from ' + (us0.length > 1 ? 'your departments' : 'your department') + ': <strong>' + esc(us0.map(function (x) { var o = unitObj(x); return o ? o.name : x; }).join(", ")) + '</strong>, weighted to its most-used medicines and most common cases' + (deptTopCases(u0).length ? ' (' + esc(deptTopCases(u0).join(', ')) + ')' : '') + '. The rest cover other medicines.</p>' : ""); })();
   (function () {
     var st2 = seenStats();
@@ -2010,7 +2337,7 @@ function nrPrep() {
   })();
   (function () { var ks = starsFor(ctxKey()); c += '<div class="starbar">' + ks.map(function (n) { return starHTML(n) + '<b>' + starLabel(n) + '</b>'; }).join('<span class="sep">and</span>') + '<p class="muted small">Questions here are written at ' + (ks.length > 1 ? 'these difficulty levels' : 'this difficulty level') + '. Each role studies its own.</p></div>'; })();
   c += '<div class="nrrow"><span class="nrlbl">How many?</span><div class="nrseg" role="group" aria-label="Number of questions">' + [10, 25, 50, 100].map(function (k) { return '<button data-nrlen="' + k + '" aria-pressed="' + (st.n === k) + '"' + (k > pool.length ? " disabled" : "") + '>' + k + (k > 10 && !isPro() ? '<i class="nrlock" aria-label="Pro">&#9733;</i>' : '') + '</button>'; }).join("") + '</div></div>';
-  c += '<div class="nrmodes" role="group" aria-label="Mode"><button class="nrmode" data-nrmode="practice" aria-pressed="' + (st.mode === "practice") + '"><strong>Practice</strong><span>See each answer as you go</span></button><button class="nrmode" data-nrmode="exam" aria-pressed="' + (st.mode === "exam") + '"><strong>Exam' + (!isPro() ? ' ' + proBadge() : '') + '</strong><span>Answers at the end, like test day</span></button></div>';
+  c += '<div class="nrmodes" role="group" aria-label="Mode"><button class="nrmode" data-nrmode="practice" aria-pressed="' + (st.mode === "practice") + '"><strong>Practice</strong><span>See each answer as you go</span></button><button class="nrmode" data-nrmode="exam" aria-pressed="' + (st.mode === "exam") + '"><strong>' + (lmStudent() ? 'Exam' : 'Timed check') + (!isPro() ? ' ' + proBadge() : '') + '</strong><span>' + (lmStudent() ? 'Answers at the end, like test day' : 'Answers at the end, then review') + '</span></button></div>';
   c += '<button class="btn nrgo" data-act="nrstart"' + (pool.length ? "" : " disabled") + '>Start ' + n + ' question' + (n === 1 ? '' : 's') + ' <span aria-hidden="true">&rarr;</span></button>';
   var wn = weakPool().length;
   if (wn) c += '<button class="nrweak" data-act="weakgo"><span class="nrweak-n">' + wn + '</span><span><strong>Weak spots</strong><span class="muted small">Questions you missed and drugs under 70%. Drill ' + Math.min(wn, 20) + ' now.</span></span><span aria-hidden="true">&rsaquo;</span></button>';
@@ -2019,15 +2346,16 @@ function nrPrep() {
   if (S.nrMore || S.exEdit) {
     c += '<div class="nrmore">';
     if (!reg) c += qNamesChips();
-if (filters.length > 2 && !reg) c += '<div class="lbl">Question set</div><div class="chips">' + filters.map(function (f) { return '<button class="chip" data-nrfilter="' + f + '" aria-pressed="' + (st.filter === f) + '">' + (f === "all" ? "Everything" : NRLV[f]) + ' (' + nrPool(f).length + ')</button>'; }).join("") + '</div>';
+if (filters.length > 2 && !reg && !isM(ctxKey())) c += '<div class="lbl">Question set</div><div class="chips">' + filters.map(function (f) { return '<button class="chip" data-nrfilter="' + f + '" aria-pressed="' + (st.filter === f) + '">' + (f === "all" ? "Everything" : NRLV[f]) + ' (' + nrPool(f).length + ')</button>'; }).join("") + '</div>';
     c += '<div class="lbl">Question choice</div><div class="chips"><button class="chip" data-nradapt="1" aria-pressed="' + (st.adaptive !== false) + '">Adaptive: more of what I miss</button><button class="chip" data-nradapt="0" aria-pressed="' + (st.adaptive === false) + '">Random</button></div>';
-    c += examCard(pool) + '</div>';
+    c += (lmStudent() ? examCard(pool) : '') + '</div>';
   }
-  c += '<p class="muted small nrfine">Original practice questions' + (exam ? ', not official ' + esc(exam) + ' items' : '') + '. Your protocols and medical direction come first. ' + (S.level === "flight" && S.view === "level" ? 'Not affiliated with IBSC or BCEN. ' : '') + '<span class="nonaff">' + NONAFF + '</span></p></section>';
+  c += '<p class="muted small nrfine">Original practice questions' + (exam && lmStudent() ? ', not official ' + esc(exam) + ' items' : '') + '. Your protocols and medical direction come first. ' + (S.level === "flight" && S.view === "level" ? 'Not affiliated with IBSC or BCEN. ' : '') + '<span class="nonaff">' + NONAFF + '</span></p></section>';
   return c + scoreArea();
 }
 /* small countdown pill at the top of exam prep, once a test date is set */
 function examPill(pool) {
+  if (!lmStudent()) return "";   /* professionals do not see a test-date countdown */
   var E = (Prog.d.exam || {})[examKey()], t = today(); if (!E || S.exEdit) return "";
   var days = Math.round((new Date(E + "T00:00:00") - new Date(t + "T00:00:00")) / 864e5); if (days < 0) return "";
   var done = (Prog.d.days || {})[t] || 0, goal = days === 0 ? 0 : Math.max(10, Math.min(150, Math.ceil(pool.length * 1.5 / days)));
@@ -2173,7 +2501,7 @@ function trialMoment(st, total, pct) {
     var last = store("trialAskAt") || 0, snooze = store("trialSnooze") || 0, now = Date.now();
     if (st.trialAsked == null) st.trialAsked = now - last >= TRIAL_GAP && now >= snooze;
     if (!st.trialAsked) return "";
-    if (!st.trialSaved) { st.trialSaved = 1; store("trialAskAt", now); }
+    if (!st.trialSaved) { st.trialSaved = 1; store("trialAskAt", now); try { usgFeat("trial_ask"); } catch (e) {} }
     var y = typeof prodOf === "function" ? prodOf(PLANS.pro.annual) : null, price = y ? priceOf(PLANS.pro.annual, PLANS.pro.y) : "";
     return '<div class="trialmo" role="note"><span class="tmbug" aria-hidden="true">' + myBugArt("tmart", "star", null, myStage()) + '</span><div class="tmtx"><strong>' + (pct >= 90 ? "You crushed that." : "Nice work.") + ' Want every medication?</strong>' +
       '<span>Try DrugBug Pro free for 7 days: every medication and every Pro tool.' + (price ? ' Then ' + esc(price) + ' per year through the App Store.' : '') + ' Cancel at least 24 hours before the trial ends and you aren’t charged.</span>' +
@@ -2355,6 +2683,7 @@ function fullView(d, tier) {
 function openSheet(id, list) {
   if (typeof drugLocked === "function" && drugLocked(id)) return openPaywall(nameOf(id), drugTier(id));
   S.sheet = { id: id, list: list || S.sheet && S.sheet.list || [id] };
+  try { usgFeat("drug_page"); } catch (e) {}
   if (sheet.hidden) S.sheetFrom = document.activeElement;
   S.full = SET().fullDefault; drawSheet(); sheet.hidden = false; document.body.style.overflow = "hidden"; app.setAttribute("aria-hidden", "true");
   var p = $(".panel", sheet); if (p) { p.scrollTop = 0; p.focus(); }
@@ -2592,14 +2921,14 @@ function animKeep() {
 function render() {
   if ((S.view === "level" && (ALLIED_OFF ? isA(S.level) : alliedHidden(S.level))) || (ALLIED_OFF && S.view === "alevels")) { S.view = "home"; S.level = null; S.tab = "hub"; }
   try { fixTab(); } catch (e) {}
-  try { xsScreen(); } catch (e) {}
+  try { if (typeof usgTab === "function") usgTab(); } catch (e) {}
   var ok = agreeRec(); protoTab.hidden = true; if (typeof classTab !== "undefined" && classTab) classTab.hidden = true;   /* the class lives in its level's menu now (owner, Nov 6 2026) */ protoTab.textContent = lang() === "es" ? "Protocolos" : "Protocols"; document.documentElement.lang = lang();
   var html;
   /* A screen that fails to build used to leave the last one frozen on the page: the state had
      already moved on, so buttons did nothing and nothing explained why. Now it says so and offers
      a way out. (owner reported Flight Paramedic doing this, Oct 30 2026) */
   try {
-    html = ageBlocked() && S.view !== "legal" ? ageBlockView() : needDisc() ? discView() : !ok && S.view !== "legal" ? gateView() : S.view === "legal" ? legalView() : (typeof needFun === "function" && needFun()) ? funView() : (typeof needWelcome === "function" && needWelcome()) ? welcomeView() : needOnboard() ? obView() : S.view === "fire" && typeof fireView === "function" ? fireView() : S.view === "home" ? viewHome() : (S.view === "levels" || S.view === "flevels" || S.view === "nlevels" || S.view === "mlevels" || S.view === "ilevels" || S.view === "alevels" || S.view === "rxlevels") ? viewLevels() : S.view === "easy" ? viewEasy() : S.view === "admin" ? viewAdmin() : S.view === "classes" ? classesView() : S.view === "settings" ? settingsView() : S.view === "stats" && typeof statsView === "function" ? statsView() : S.view === "terrarium" ? ((typeof funOn === "function" && !funOn()) ? (S.view = "home", viewHome()) : terrariumView()) : S.view === "everyday" ? evView() : S.view === "beginner" ? bgView() : S.view === "field" && typeof fieldView === "function" ? fieldView() : viewLevel();
+    html = ageBlocked() && S.view !== "legal" ? ageBlockView() : needDisc() ? discView() : !ok && S.view !== "legal" ? gateView() : S.view === "legal" ? legalView() : (typeof needFun === "function" && needFun()) ? funView() : (typeof needWelcome === "function" && needWelcome()) ? welcomeView() : needOnboard() ? obView() : S.view === "fire" && typeof fireView === "function" ? fireView() : S.view === "home" ? viewHome() : (S.view === "levels" || S.view === "flevels" || S.view === "nlevels" || S.view === "mlevels" || S.view === "ilevels" || S.view === "alevels" || S.view === "rxlevels") ? viewLevels() : S.view === "easy" ? viewEasy() : S.view === "learn" ? learnView() : S.view === "practice" ? practiceView() : S.view === "admin" ? viewAdmin() : S.view === "classes" ? classesView() : S.view === "settings" ? settingsView() : S.view === "stats" && typeof statsView === "function" ? statsView() : S.view === "terrarium" ? ((typeof funOn === "function" && !funOn()) ? (S.view = "home", viewHome()) : terrariumView()) : S.view === "everyday" ? evView() : S.view === "beginner" ? bgView() : S.view === "field" && typeof fieldView === "function" ? fieldView() : viewLevel();
   } catch (err) {
     LAST_ERR = (err && (err.message || err)) + "";
     try { if (window.console) console.error("DrugBug render failed:", err); } catch (e) {}
@@ -2737,7 +3066,7 @@ document.addEventListener("click", function (e) {
   if (a.tab === "myclass") { S.tab = "dash"; render(); setTimeout(function () { var c = document.getElementById("dashclass"); if (c) c.scrollIntoView({ block: "start" }); }, 60); return; }
   if (a.tab && proLocked(a.tab)) { var tn = tabName(a.tab); return openPaywall(tn, tabTier(a.tab)); }
   if (a.fcpick) { S.fcPick = 1; render(); return window.scrollTo(0, 0); }
-  if (a.tab) { S.tab = a.tab; S.sysK = ""; S.scen = null; S.fc = null; S.fcPick = 0; S.group = "all"; fixTab(); render(); return window.scrollTo(0, 0); }
+  if (a.tab) { if (S.tab !== a.tab) hap("selection"); S.tab = a.tab; S.sysK = ""; S.scen = null; S.fc = null; S.fcPick = 0; S.group = "all"; fixTab(); render(); return window.scrollTo(0, 0); }
   if (a.tag) { S.tags[a.tag] = !S.tags[a.tag]; t.setAttribute("aria-pressed", !!S.tags[a.tag]); return refreshGrid(); }
   if (a.form && S.sheet && !sheet.hidden) { formGo(a.form); return; }
   /* My List opens the normal drug cards and you swipe through your list (owner, Nov 15 2026: "Bring back the normal
@@ -2792,7 +3121,7 @@ document.addEventListener("click", function (e) {
       try { if (!on) { S.mupop = false; MU.preview = null; muStop(); } else muSync(); } catch (e) {}   /* Focused has no music at all */
       render(); return;
     }
-    case "gsearch": S.menu = false; if (S.view !== "home") go("home"); setTimeout(function () { var hq = document.getElementById("hsq"); if (hq) { hq.focus(); try { hq.scrollIntoView({ block: "center" }); } catch (e) {} } }, 80); return;
+    case "gsearch": S.menu = false; if (S.view !== "home" && S.view !== "learn") go("home"); setTimeout(function () { var hq = document.getElementById("hsq"); if (hq) { hq.focus(); try { hq.scrollIntoView({ block: "center" }); } catch (e) {} } }, 80); return;
     case "gsearchold": S.menu = false; go("gen", { tab: "registry" }); setTimeout(function () { var q = document.getElementById("q"); if (q) { q.focus(); q.scrollIntoView({ block: "center" }); } }, 60); return;
     case "openproto": S.menu = false; render(); return openProto();
     case "openclass": S.menu = false; render(); return openClassPane();
@@ -2817,7 +3146,7 @@ document.addEventListener("click", function (e) {
     case "nrmore": S.nrMore = !(S.nrMore || S.exEdit); S.exEdit = false; return render();
     case "exclear": if (Prog.d.exam) delete Prog.d.exam[examKey()]; S.exEdit = false; saveProg(); return render();
     case "cnoteclose": store("cnote1", 1); return render();
-    case "nrstart": var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : shuffle(pl0).slice(0, st0.n); if (st0.kind !== "reg") { pk0 = diffBalance(pk0, pl0); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return shuffle(L.slice()).slice(0, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } nrStart(pk0); render(); return window.scrollTo(0, 0);
+    case "nrstart": var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : qPick(pl0, st0.n); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), st0.n); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } nrStart(pk0); render(); return window.scrollTo(0, 0);
     case "autostay": AUTO.stay = AUTO.key; autoCancel(); render(); return;
     case "nrnext": S.nr.i++; render(); return window.scrollTo(0, 0);
     case "nrprev": S.nr.i--; render(); return window.scrollTo(0, 0);
@@ -3031,21 +3360,48 @@ function heroHTML() {
   return '<section class="hero ha' + (hol ? ' hol hol-' + hol.id + (hol.base ? ' hol-' + hol.base : '') : '') + '">' + (hol ? holFx(hol) : '') + '<div class="hatx lr-' + rr + '">' + (rr === "legendary" ? '<svg class="lcrown" viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L8 12 L22 26 L32 4 L42 26 L56 12 L60 40Z" fill="#fbbf24" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="6" r="4" fill="#f43f5e"/><circle cx="8" cy="12" r="3.5" fill="#38bdf8"/><circle cx="56" cy="12" r="3.5" fill="#38bdf8"/><rect x="6" y="34" width="52" height="6" rx="2" fill="#f59e0b"/></svg>' : '') + '<h1 class="logo">Drug<span>Bug</span></h1>' + spk + '</div>' + (typeof funOn === "function" && !funOn() ? '' : '<button class="hbub" data-goshop="1" aria-label="' + lbl + '"><span class="orb">' + myBugArt("herobug", null, hol ? holWear(hol) : null, myStage()) + (typeof pkSide === "function" ? pkSide("hero") : "") + '</span>' + chip + '</button>') + tag + (hol ? holBanner(hol) : '') + '</section>';
 }
 function topLayerOpen() { return ["sbdlg", "accdlg", "rvdlg", "pwdlg", "wdwdlg", "evodlg", "pkdlg", "chemdlg", "tourdlg", "rdlg", "idlg"].some(function (i) { var el = document.getElementById(i); return el && !el.hidden; }); }
-/* Android back button: closes the top layer or goes back one step; returns true when it handled it */
-window.drugbugBack = function () {
+/* Back (Android back button, and the iPhone app's left-edge swipe through window.DrugBugBack, Nov 28 2026).
+   Closes the topmost thing that is open, highest layer first, or steps back one screen. Returns true when it
+   closed or went back, false when it is already on the home screen with nothing open, so the native side
+   knows whether to do anything itself. Each layer closes through its own close function, the same one its
+   close button and Escape key use. */
+function appBack() {
   try {
-    var layers = [["sbdlg", function () { sbIntroClose(); }], ["idlg", function () { if (typeof closeIdeas === "function") closeIdeas(); }], ["rdlg", function () { var el = document.getElementById("rdlg"); if (typeof closeReport === "function") closeReport(); else el.hidden = true; }], ["wdwdlg", function () { if (typeof wdwClose === "function") wdwClose(); }], ["evodlg", function () { if (typeof evoClose === "function") evoClose(); }], ["pkdlg", function () { if (typeof pkClose === "function") pkClose(); }], ["chemdlg", function () { if (typeof chem3Close === "function") chem3Close(); }], ["pwdlg", function () { if (typeof closePaywall === "function") closePaywall(); }], ["tourdlg", function () { if (typeof tourClose === "function") tourClose(); }]];
+    var shown = function (id) { var el = document.getElementById(id); return !!(el && !el.hidden); };
+    var wipe = function (id) { var el = document.getElementById(id); if (el) { el.hidden = true; el.innerHTML = ""; } };
+    /* the layers that sit above every dialog: secret-bug reveal, lore card, 3D bug, start-up notices, drug preview */
+    var sw = document.getElementById("secwin"); if (sw) { sw.click(); return true; }   /* a backdrop tap closes it without equipping */
+    if (shown("loredlg")) { wipe("loredlg"); return true; }
+    if (typeof B3 !== "undefined" && B3.open) { bug3dClose(); return true; }
+    var nb = document.querySelector(".otanews"); if (nb) { nb.click(); return true; }  /* what's-new and announcement boxes close on a backdrop tap */
+    if (shown("pvdlg")) { pvClose(); return true; }
+    if (typeof AGX !== "undefined" && AGX.roster) { agxRosterClose(); return true; }
+    if (S.mupop) { S.mupop = false; render(); return true; }
+    var layers = [["sbdlg", function () { sbIntroClose(); }], ["idlg", function () { if (typeof closeIdeas === "function") closeIdeas(); }], ["rdlg", function () { var el = document.getElementById("rdlg"); if (typeof closeReport === "function") closeReport(); else el.hidden = true; }], ["wdwdlg", function () { if (typeof wdwClose === "function") wdwClose(); }], ["evodlg", function () { if (typeof evoClose === "function") evoClose(); }], ["pkdlg", function () { if (typeof pkClose === "function") pkClose(); }], ["chemdlg", function () { if (typeof chem3Close === "function") chem3Close(); }], ["pwdlg", function () { if (typeof closePaywall === "function") closePaywall(); }], ["tourdlg", function () { if (typeof tourClose === "function") tourClose(); }],
+      ["plandlg", function () { planClose(); }], ["anadlg", function () { if (typeof ANA !== "undefined") ANA.open = false; wipe("anadlg"); }],
+      ["cidlg", function () { wipe("cidlg"); }], ["evwdlg", function () { wipe("evwdlg"); }], ["accdlg", function () { wipe("accdlg"); }], ["rvdlg", function () { wipe("rvdlg"); }]];
     for (var i = 0; i < layers.length; i++) { var el = document.getElementById(layers[i][0]); if (el && !el.hidden) { layers[i][1](); return true; } }
     if (document.body.classList.contains("printing") && typeof closePrint === "function") { closePrint(); return true; }
-    if (S.sheet) { closeSheet(); return true; }
+    /* side panes sit above the drug sheet */
+    if (typeof AGX !== "undefined" && AGX.open) { closeAgency(); return true; }
+    if (typeof CL !== "undefined" && CL.open) { closeClassPane(); return true; }
     if (P.open) { closeProto(); return true; }
+    /* the drug sheet: from the Wormhole, Chemistry or Allied tab back to the drug's main page first, then closed */
+    if (S.sheet && S.dtab && S.dtab !== "main") { S.dtab = "main"; drawSheet(); return true; }
+    if (S.sheet) { closeSheet(); return true; }
+    var cur = document.querySelectorAll(".curious .curbox"); if (cur.length) { for (var c = 0; c < cur.length; c++) cur[c].remove(); return true; }
+    /* inside a screen: press its own back control, so it goes wherever that screen's back goes */
+    var bk = document.querySelectorAll('#app .subback, #app .backbtn, #app [data-act$="back"]');
+    for (var b = 0; b < bk.length; b++) if (bk[b].offsetParent !== null && !bk[b].disabled) { bk[b].click(); return true; }
     if (S.view === "level" && S.tab && S.tab !== "hub") { S.tab = "hub"; S.scen = null; S.fc = null; render(); window.scrollTo(0, 0); return true; }
     if (S.view === "everyday" && S.evTab) { S.evTab = null; render(); window.scrollTo(0, 0); return true; }
     if (S.view === "field" && S.fmTab) { S.fmTab = null; render(); window.scrollTo(0, 0); return true; }
     if (S.view !== "home") { go("home"); return true; }
   } catch (x) {}
   return false;
-};
+}
+window.drugbugBack = appBack;
+window.DrugBugBack = function () { return appBack() === true; };
 
 /* ---------- DrugDex: named-field records, database sync, DrugDex view, sources ---------- */
 // Every monograph is a record of named fields. The 17-section grid the older views use (d.s) is derived from the record.
@@ -3483,6 +3839,7 @@ var MSCORE = { "new": 0, learning: 0.25, familiar: 0.5, proficient: 0.75, master
 var Prog = { d: blankProg(), db: null, uid: null, synced: false, saving: false, dirty: false };
 function blankProg() { return { earned: 0, spent: 0, owned: [], avatar: "starter", avatarTs: 0, drugs: {}, calc: {}, qcat: {}, xp: 0, days: {}, streak: 0, best: 0, lastDaily: "", dailyCount: 0, ach: {}, answered: 0, chal: {} }; }
 (function () { var l = store("progress"); if (l && l.drugs) Prog.d = Object.assign(blankProg(), l); })();
+hapBase();
 /* ---------- Daily login prizes (owner, Nov 5 2026) ----------
    Every different day you open DrugBug counts. Each day has a prize waiting: sticks that grow day by
    day, bonus sticks on milestone days, and rare, epic and legendary bugs that can only be earned this
@@ -3535,6 +3892,7 @@ function dayDiff(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date
    goes to the background) to keep database writes, and cost, low at scale. */
 var PROG_SYNC_MS = 20000;
 function saveProg() {
+  hapProg();
   if (typeof stageCheck === "function") stageCheck();
   store("progress", Prog.d); Prog.dirty = true;
   if (!Prog.db || !Prog.uid || Prog.timer || Prog.permErr) return;   /* a write the server refuses for good is not retried until the app comes back or goes online */
@@ -3641,7 +3999,7 @@ function initProg() {
     return user.id().then(function (uid) {
       if (!uid) return;
       return db.doc("data/users/" + uid + "/progress").get().then(function (snap) {
-        if (snap.exists) mergeProg(snap.data());
+        if (snap.exists) { mergeProg(snap.data()); hapBase(); }
         Prog.db = db; Prog.uid = uid; PROG_LINK.fail = false; PROG_LINK.tries = 0; if (typeof WALLET !== "undefined" && WALLET.loaded && typeof stickRepair === "function") stickRepair(); Prog.synced = true; saveProg(); if (!S.sheet && S.view !== "admin") render();
       });
     });
@@ -3667,7 +4025,7 @@ function xpLevel(xp) { var lv = 1, need = 100; while (xp >= need) { xp -= need; 
 function record(q, ok, kind, pick) { try { revFloatFor(q); } catch (e) {} try { secAnswer(!!ok); } catch (e) {} try { recordInner(q, ok, kind, pick); } catch (e) { /* never let progress bookkeeping block the quiz from moving on */ try { console.warn("record", e); } catch (x) { } } }
 function recordInner(q, ok, kind, pick) {
   try { myStatAdd("q", 1); if (ok) myStatAdd("c", 1); } catch (e) {}
-  if (typeof usgOn === "function" && usgOn()) { USG.inc.q++; if (ok) USG.inc.c++; try { var qk = q && typeof qid === "function" ? qid(q) : ""; if (qk && /^q[a-z0-9]{3,20}$/.test(qk) && USG.inc.qa && (USG.inc.qa[qk] || Object.keys(USG.inc.qa).length < 200)) { var uq = USG.inc.qa[qk] || (USG.inc.qa[qk] = [0, 0]); uq[0]++; if (ok) uq[1]++; } } catch (e) {} }
+  if (typeof usgOn === "function" && usgOn()) { USG.inc.q++; if (ok) USG.inc.c++; if (false) { var ud = USG.inc.dr[q.d] || (USG.inc.dr[q.d] = [0, 0]); ud[0]++; if (ok) ud[1]++; } try { var qk = q && typeof qid === "function" ? qid(q) : ""; if (qk && /^q[a-z0-9]{3,20}$/.test(qk) && USG.inc.qa && (USG.inc.qa[qk] || Object.keys(USG.inc.qa).length < 200)) { var uq = USG.inc.qa[qk] || (USG.inc.qa[qk] = [0, 0]); uq[0]++; if (ok) uq[1]++; } } catch (e) {} }
   var P = Prog.d, t = today();
   if (!P) return; P.days = P.days || {}; P.drugs = P.drugs || {}; P.xp = P.xp || 0;
   P.answered = (P.answered || 0) + 1; P.days[t] = (P.days[t] || 0) + 1; P.xp += ok ? 10 : 2;
@@ -3679,10 +4037,12 @@ function recordInner(q, ok, kind, pick) {
     s.last = Date.now(); s.due = s.last + BOX_DAYS[s.b] * DAY;
   }
   if (q && q.q && typeof qid === "function") {
-    var M = P.miss || (P.miss = {}), k = qid(q);
+    var M = P.miss || (P.miss = {}), k = qkey(q);
     if (!ok) M[k] = (M[k] || 0) + 1; else if (M[k]) { M[k]--; if (M[k] <= 0) delete M[k]; }
     /* every question answered is remembered, so "new to me" and the done/left counts work (owner, Oct 29 2026) */
     var SN = P.seen || (P.seen = {}); if (!SN[k]) SN[k] = 1; else if (SN[k] < 99) SN[k]++;
+    /* how many times it was right, and when it was last answered, so the question queue can push it to the back (Nov 28 2026) */
+    var QX = P.qx || (P.qx = {}), qx = QX[k] || (QX[k] = [0, 0, 0]); if (ok && qx[0] < 99) qx[0]++; qx[1] = qxSec(Date.now()); qx[2] = P.qseq = (P.qseq || 0) + 1;
   }
   if (q && q.cat) { P.qcat = P.qcat || {}; var cs = P.qcat[q.cat] || (P.qcat[q.cat] = { n: 0, c: 0 }); cs.n++; if (ok) cs.c++; }
   /* the last 30 answers drive the adaptive mix (owner, Nov 19 2026) */
@@ -3705,16 +4065,69 @@ function weightOf(q) {
   if (s) { if (Date.now() >= (s.due || 0)) w *= 1.6; var misses = (s.h || "").slice(-5).split("").filter(function (x) { return x === "0"; }).length; w += misses * 1.5; }
   return w * (typeof relW === "function" ? relW(q) : 1);
 }
+/* ---------- Unseen-first question queue (owner, Nov 28 2026) ----------
+   Students on the Prehospital tracks kept seeing the same questions even when they answered them right. Questions used to be drawn
+   at random (with relevance only nudging the odds), so a question you got right was as likely to come back as one you had never
+   seen, and the "only questions I have not seen" switch was off by default. Now every quiz, in every mode and on every track, is
+   drawn from a queue built from the pool the learner is allowed to see (so Free, Plus and Pro limits are unchanged):
+     1. questions never answered, and questions missed before (once a short cool-down has passed): front of the queue, missed ones
+        likelier to come first;
+     2. questions answered before: behind them, the longest ago first, so a question answered right goes to the back and nothing
+        repeats until the whole unseen pool is used up (and then the oldest comes round first, so nothing repeats back-to-back);
+   Each answer stores how many times it was right and when (Prog.d.qx[id] = [rightCount, secondsSince2020, answerNumber]). A question's id is
+   shared by every copy of it (brand and generic wording), and a draw never holds the same id twice. */
+var QCOOL = 20 * 60000;
+/* the step questions of a call share wording between calls ("What does this 12-lead show?"), so their ids collide; they are tracked by call and step instead */
+function qkey(q) { return q && q.cs ? "cs:" + q.cs + ":" + (q.part || 0) : qid(q); }
+/* whole calls come unseen-first too: calls never answered first, then the ones answered longest ago */
+function caseQueue(list, pool) {
+  var P = Prog.d || {}, SN = P.seen || {}, X = P.qx || {}, rows = (list || []).map(function (c) {
+    var seen = 0, ts = 0, i;   /* a call counts as worked through once any of its steps was answered */
+    for (i = 1; i <= c.steps.length; i++) { var k = "cs:" + c.id + ":" + i, x = X[k]; if (SN[k]) { seen = 1; if (x && x[1] > ts) ts = x[1]; } }
+    return { c: c, t: seen, k: seen ? ts + Math.random() : Math.random() };
+  });
+  rows.sort(function (a, b) { return a.t - b.t || a.k - b.k; });
+  /* a call already worked through waits while unanswered questions remain, so a small bank does not hand back the same call every quiz */
+  if (pool && pool.some(qFront)) rows = rows.filter(function (r) { return !r.t; });
+  return rows.map(function (r) { return r.c; });
+}
+function qxSec(ts) { return Math.floor((ts - 1577836800000) / 1000); }
+function qxMs(x) { return x ? x[1] * 1000 + 1577836800000 : 0; }
+function qQueue(pool, w) {
+  var now = Date.now(), P = Prog.d || {}, SN = P.seen || {}, M = P.miss || {}, X = P.qx || {}, seenId = {}, rows = [];
+  (pool || []).forEach(function (q) {
+    var k = qkey(q); if (seenId[k]) return; seenId[k] = 1;
+    var x = X[k], last = qxMs(x), miss = M[k] || 0, wt = w ? Math.max(w(q), 1e-6) : 1, tier, key;
+    if (!SN[k]) { tier = 0; key = Math.pow(Math.random(), 1 / wt); }
+    else if (miss && (!last || now - last >= QCOOL)) { tier = 0; key = Math.pow(Math.random(), 1 / (wt * (1 + Math.min(miss, 4) * 1.5))); }
+    else { tier = 1; key = (x ? x[1] : 0) * 1e6 + (x && x[2] ? x[2] % 1e6 : 0) + Math.random(); }
+    rows.push({ q: q, t: tier, k: key });
+  });
+  rows.sort(function (a, b) { return a.t - b.t || (a.t === 0 ? b.k - a.k : a.k - b.k); });
+  return rows.map(function (r) { return r.q; });
+}
+/* the first k questions of the queue (the same as a random draw when nothing has been answered yet) */
+function qPick(pool, k, w) { return k <= 0 ? [] : qQueue(pool, w).slice(0, k); }
+/* in the front of the queue: never answered, or missed and past its cool-down */
+function qFront(q) {
+  var k = qkey(q), P = Prog.d || {}; if (!(P.seen || {})[k]) return true;
+  var m = (P.miss || {})[k] || 0, x = (P.qx || {})[k]; return !!m && (!x || Date.now() - qxMs(x) >= QCOOL);
+}
+/* the difficulty mix may swap questions only among ones not answered yet; once the front of the queue is used up (a quiz holding an answered question), it leaves the order alone */
+function qBalance(out, queue, n) {
+  if (out.some(function (q) { return !qFront(q); })) return out;
+  return diffBalance(out, queue.filter(qFront).slice(0, Math.max(n * 3, n + 40)));
+}
 function adaptivePick(pool, n) {
-  /* random by default (owner, Nov 13 2026: "make it random and not adaptive"); only relevance still
-     makes low-relevance questions rarer. Adaptive comes back when someone picks it for a test. */
+  /* Order: unseen and missed first, then what was answered longest ago (see qQueue). Inside that, relevance, and the learner's weak
+     areas when adaptive is on, decide who goes first. Adaptive used to be the only thing that looked at what you had answered. */
   var adapt = SET().adaptive === true || !!(S.nr && S.nr.adaptive === true);
-  var items = pool.map(function (q) { return { q: q, k: Math.pow(Math.random(), 1 / (adapt ? weightOf(q) : (typeof relW === "function" ? relW(q) : 1))) }; });
-  items.sort(function (a, b) { return b.k - a.k; });
-  var out = [], seenDrug = {};
-  items.forEach(function (it) { if (out.length < n && (!it.q.d || (seenDrug[it.q.d] || 0) < 2)) { out.push(it.q); seenDrug[it.q.d] = (seenDrug[it.q.d] || 0) + 1; } });
-  items.forEach(function (it) { if (out.length < n && out.indexOf(it.q) < 0) out.push(it.q); });
-  return diffBalance(out, pool);
+  var wf = function (q) { return adapt ? weightOf(q) : (typeof relW === "function" ? relW(q) : 1); };
+  var queue = qQueue(pool, wf), out = [], seenDrug = {};
+  queue.forEach(function (q) { if (out.length < n && (!q.d || (seenDrug[q.d] || 0) < 2)) { out.push(q); seenDrug[q.d] = (seenDrug[q.d] || 0) + 1; } });
+  queue.forEach(function (q) { if (out.length < n && out.indexOf(q) < 0) out.push(q); });
+  /* the difficulty balance may only swap in questions from the front of the queue, never a question already answered while fresh ones remain */
+  return qBalance(out, queue, n);
 }
 /* ---------- Difficulty mix (owner, Nov 7 2026) ----------
    Once a question is graded it has an average difficulty from 1 to 5 (players', evaluators' and the
@@ -3987,6 +4400,7 @@ function pickScenario(prefer) {
   return shuffle(fresh.length ? fresh : list)[0];
 }
 function startSession(kind, opt) {
+  try { usgFeat("quiz_" + kind); } catch (e) {}
   opt = opt || {};
   var pool = basePool(), qs = [], steps = ["quiz", "review", "done"], title = "", sub = "", sc = null, drug = opt.drug || null;
   if (kind === "daily") {
@@ -4182,8 +4596,7 @@ var QG = { cache: {}, pool: {}, near: {}, all: {} };
 function qgTier(k) {
   if (k === "gen" || k === "cna") return "easy";
   if (k === "emt" || k === "aemt" || k === "lvn") return "basic";
-  if (k === "ms1") return "med1";
-  if (k === "ms3" || k === "intern") return "med2";
+  if (isM(k)) return "med";
   return "clinical";
 }
 function qgBlank(v) { v = String(v || "").trim(); return !v || /^(-|n\/a|none\b.*|not applicable|not given by ems\.?|unknown|no\b.*(listed|known|contraindications?|antidote).*|not established.*|no data.*|not listed.*|see .*)$/i.test(v); }
@@ -4207,20 +4620,21 @@ function qgPublished() {
 function qgWrong(id, fieldFn, right, avoidText, n, strict) {
   n = n || 3;
   var d = DB.drugs[id], cls = qgCls(d), avoid = QG.all[id] || (QG.all[id] = qgExpand(d.s.map(function (l) { return l.join(" "); }).join(" "))), rn = qgNorm(right), rl = String(right || "").length, out = [], seen = {}, ids = qgPublished(), tries = 0;
-  var tags = (d.tags || []).filter(function (t) { return t !== "HM" || (d.tags || []).length === 1; });
-  if (!QG.byTag) { QG.byTag = {}; ids.forEach(function (o) { (DB.drugs[o].tags || []).forEach(function (t) { (QG.byTag[t] = QG.byTag[t] || []).push(o); }); }); }
-  var tk = tags.slice().sort().join(" "), near = QG.near[tk] || (QG.near[tk] = (function () { var m = {}; tags.forEach(function (t) { (QG.byTag[t] || []).forEach(function (o) { m[o] = 1; }); }); return Object.keys(m); })());
   var phr = [get(d, 0, 3), get(d, 0, 4)].join(";").split(/[;,()\/]/).map(qgNorm).filter(function (p) { return p.length >= 6 && !/^(drug|agent|class|other|combination|antihypertensive|analgesic)$/.test(p); });
   seen[rn] = 1;
+  var own = qgNorm(nameOf(id)).split(" ").filter(function (w) { return w.length >= 3 && !/^(and|the|for|oral|acid|sodium|hcl|vitamin)$/.test(w); });
   var peers = qgPeers(id);
-  while (out.length < n && tries < 500) {
+  while (out.length < n && tries < 600) {
     tries++;
     /* plausible wrong answers first: drugs from the same DrugBug groups (but a different class), then drugs with the same tags, then anything */
-    var src = tries < 300 && peers.length >= 6 ? peers : tries < 380 && near.length > 20 ? near : ids, oid = src[Math.floor(Math.random() * src.length)]; if (oid === id) continue;
+    /* only drugs from the same therapeutic group(s); with fewer than 5 such peers no question is built from this drug (qgMake drops it) */
+    if (peers.length < 5) break;
+    var oid = peers[Math.floor(Math.random() * peers.length)]; if (oid === id) continue;
     var od = DB.drugs[oid]; if (!od || qgCls(od) === cls || qgSameClass(d, od)) continue;
-    var v = fieldFn(od, oid); if (!v) continue;
+    var v = fieldFn(od, oid); if (!v || qgJunk(v)) continue;
+    if (own.length && (' ' + qgNorm(v) + ' ').match(new RegExp(' (' + own.join('|') + ') '))) continue;   /* a wrong answer that names this very drug could be true */
     var vn = qgNorm(v); if (!vn || seen[vn] || vn.length < 3) continue;
-    if (tries < 400 && rl > 25 && (v.length < rl * 0.45 || v.length > rl * 2.2)) continue;
+    if (tries < 420 && rl > 25 && (v.length < rl * 0.45 || v.length > rl * 2.2)) continue;
     if (phr.some(function (p) { return vn.indexOf(p) >= 0; })) continue;
     if (avoid && (avoid.indexOf(vn) >= 0 || vn.indexOf(rn) >= 0 || rn.indexOf(vn) >= 0)) continue;
     /* reject a wrong answer that is also true for this drug: if half or more of its key terms (including
@@ -4238,7 +4652,7 @@ function qgWrong(id, fieldFn, right, avoidText, n, strict) {
 }
 /* drugs that share this drug's smallest DrugBug groups (e.g. Electrolytes, Antidotes), used for believable wrong answers */
 var QG_STOP = { with: 1, from: 1, that: 1, this: 1, used: 1, uses: 1, when: 1, into: 1, more: 1, less: 1, than: 1, also: 1, adults: 1, adult: 1, patients: 1, patient: 1, treatment: 1, treat: 1, therapy: 1, including: 1, other: 1, such: 1, some: 1, only: 1, after: 1, before: 1, their: 1, which: 1, while: 1, risk: 1, history: 1 };
-var QG_SYN = { af: "atrial fibrillation", afib: "atrial fibrillation", hf: "heart failure", hfref: "heart failure", hfpef: "heart failure", chf: "heart failure", dvt: "deep vein thrombosis", pe: "pulmonary embolism", vte: "thromboembolism", acs: "coronary", mi: "myocardial infarction", htn: "hypertension", copd: "pulmonary", ckd: "kidney", esrd: "kidney", aki: "kidney", uti: "urinary", svt: "tachycardia", vt: "ventricular", vf: "ventricular", gi: "gastrointestinal", cns: "nervous", bp: "blood pressure", qt: "qt", mao: "mao", maoi: "mao", ssri: "serotonin" };
+var QG_SYN = { bruising: "bleeding", bruise: "bleeding", hematoma: "bleeding", hemorrhage: "bleeding", epistaxis: "bleeding", bleed: "bleeding", dyspnea: "shortness of breath", sob: "shortness of breath", af: "atrial fibrillation", afib: "atrial fibrillation", hf: "heart failure", hfref: "heart failure", hfpef: "heart failure", chf: "heart failure", dvt: "deep vein thrombosis", pe: "pulmonary embolism", vte: "thromboembolism", acs: "coronary", mi: "myocardial infarction", htn: "hypertension", copd: "pulmonary", ckd: "kidney", esrd: "kidney", aki: "kidney", uti: "urinary", svt: "tachycardia", vt: "ventricular", vf: "ventricular", gi: "gastrointestinal", cns: "nervous", bp: "blood pressure", qt: "qt", mao: "mao", maoi: "mao", ssri: "serotonin" };
 var QG_PHR = [[/high blood pressure/g, "hypertension"], [/low blood pressure/g, "hypotension"], [/blood clots?/g, "thrombosis"], [/heart attack/g, "myocardial infarction"], [/irregular heartbeat/g, "arrhythmia"]];
 var QG_EXC = {}, QG_EXN = 0;
 function qgExpand(t0) { var hit = QG_EXC[t0]; if (hit !== undefined) return hit; var r = qgExpand0(t0); if (QG_EXN++ > 20000) { QG_EXC = {}; QG_EXN = 0; } return (QG_EXC[t0] = r); }
@@ -4258,11 +4672,26 @@ function qgSameClass(a, b) {
   function k(d) { return qgNorm(get(d, 0, 3)).split(" ").filter(function (w) { return w.length > 3 && !/^(agent|drug|class|other|combination|dietary|supplement|approved)$/.test(w); })[0] || ""; }
   var x = k(a), y = k(b); return !!x && x === y;
 }
+/* Wrong answers must come from the same therapeutic area as the right one (owner, Nov 28 2026: "all 4 options belong to the exact same
+   clinical scenario"). A drug's peers are the other members of the one or two smallest therapeutic groups it belongs to (Antiarrhythmics,
+   Vasopressors / Inotropes, Anticoagulants / Antiplatelets, Antibiotics...), never the big umbrella lists (Prehospital, Rare & Specialty). */
+var QG_UMBRELLA = /^(Prehospital|Rare & Specialty|Critical Care \/ Flight|Nursing Essentials|Hospital Emergency)/;
 function qgPeers(id) {
   QG.peers = QG.peers || {}; if (QG.peers[id]) return QG.peers[id];
-  var gs = (DB.GROUPS || []).filter(function (g) { return g.ids && g.ids.indexOf(id) >= 0; }).sort(function (a, b) { return a.ids.length - b.ids.length; }), m = {}, n = 0;
-  for (var i = 0; i < gs.length && n < 25; i++) gs[i].ids.forEach(function (o) { if (o !== id && DB.drugs[o] && !m[o]) { m[o] = 1; n++; } });
+  var gs = (DB.GROUPS || []).filter(function (g) { return g.ids && g.ids.indexOf(id) >= 0 && !QG_UMBRELLA.test(g.name) && g.ids.length <= 120; }).sort(function (a, b) { return a.ids.length - b.ids.length; }), m = {}, n = 0;
+  for (var i = 0; i < gs.length && i < 2 && n < 12; i++) gs[i].ids.forEach(function (o) { if (o !== id && DB.drugs[o] && !m[o]) { m[o] = 1; n++; } });
   return (QG.peers[id] = Object.keys(m));
+}
+/* text that can never be a wrong answer: filler, a heading fragment, a cut-off phrase or something that is not about a patient or a drug effect */
+function qgJunk(v) {
+  v = String(v || "").trim(); if (v.length < 4) return true;
+  if (/^(few|rare|none|mild|varies|variable|generally|well[- ]tolerated|not (applicable|a |fda|established|given|for use|used|recommended)|no (known|specific|major|well|significant)|see |used (to|for) |marketed|label|n\/a|unknown|other|various|multiple|several|many)\b/i.test(v)) return true;
+  if (/\b(not a therapeutic|not fda|no fda|marketed for|research use|chemical|supplement label|dietary supplement|limited (human )?data|insufficient data|were reported|was reported|reported with|studies|study|trials?|drug facts|generally|reported|recognized|human use|withdrawn|discontinued)\b/i.test(v)) return true;
+  if (/^(which|that|why|because|when|where|who|how)\b/i.test(v)) return true;
+  var o = (v.match(/\(/g) || []).length, c = (v.match(/\)/g) || []).length; if (o !== c) return true;
+  if (/^[a-z]/.test(v) && !/^(an?|the|pat|pregnan|hepat|rena|card|neo|hypo|hyper|non|pre|post|anti|intra|extra|infan|child|elder)/i.test(v) && v.split(" ").length < 3) return true;
+  if (/[,;:]$/.test(v) || /\b(as assessed|by the|of the|and the|with the|in the)$/i.test(v)) return true;
+  return false;
 }
 function qgMake(lv, id, kind, q, a, w, x) { if (!a || !w) return null;
   /* no cut-off choices (report, Nov 25 2026: "Cannot see the rest of answer b, c, or d ... only shows conversion of ..."): a page-built
@@ -4347,6 +4776,7 @@ var QG_KINDS = {
   easy: ["use", "plain", "common", "brand", "contra"],
   basic: ["use", "cls", "common", "contra", "plain"],
   clinical: ["cls", "ind", "contra", "serious", "antidote", "common"],
+  med: ["moa", "target", "ind", "contra", "serious", "antidote", "pcls"],
   med1: ["moa", "target", "pcls", "serious", "contra"],
   med2: ["ind", "contra", "serious", "antidote", "pcls"]
 };
@@ -4426,6 +4856,34 @@ function rebuildIndex() {
   DB.order.forEach(function (id) { all[id] = 1; });
   DB.ALLIDS = Object.keys(all); DB.PHIDS = Object.keys(ph); DB._ncache = {}; DB._nskip = null; DB._mcache = null; DB._dn = null; DB._dnn = null; DB._mldl = null; DB._dsi = null; DB._mix = null; if (typeof COND_IDX !== "undefined") COND_IDX = {}; if (typeof ALT_CACHE !== "undefined") ALT_CACHE = {};
 }
+/* Owner-only "View as" (owner, Nov 28 2026): the owner or an editor can look at DrugBug as a Pro user or a Free user on their own
+   account. While it is on, the Control Center links go away and tier() answers with the chosen plan, so every Free lock, limit
+   and upgrade prompt is the real one. A small bar always shows what you are viewing and exits in one tap. Plain ES5. */
+function vaReal() { return !!(Admin.real && (Admin.real.can || Admin.real.owner)); }
+function vaMode() { if (!vaReal()) return ""; var m = store("viewAs"); return m === "pro" || m === "free" ? m : ""; }
+function vaApply() { var r = Admin.real; if (!r) return; var m = vaMode(); Admin.can = m ? false : r.can; Admin.owner = m ? false : r.owner; }
+function vaPills() {
+  if (!vaReal()) return "";
+  var m = vaMode();
+  return '<div class="vapills" role="group" aria-label="View as"><span class="vak">View as</span>' + [["", "Admin"], ["pro", "Pro"], ["free", "Free"]].map(function (x) {
+    return '<button type="button" class="vap' + (m === x[0] ? ' on' : '') + '" data-va="' + x[0] + '" aria-pressed="' + (m === x[0]) + '">' + x[1] + '</button>';
+  }).join("") + '</div>';
+}
+function vaBar() {
+  var m = vaMode(), el = document.getElementById("vabar");
+  if (!m) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "vabar"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  el.innerHTML = '<span>Viewing as: <b>' + (m === "pro" ? "Pro" : "Free") + '</b></span><button type="button" data-va="">Exit preview</button>';
+}
+function vaSet(m) {
+  store("viewAs", m || null); S.menu = false; vaApply(); vaBar();
+  if (S.view === "admin") S.view = "home";
+  try { render(); } catch (e) {}
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-va]"); if (!b || !vaReal()) return;
+  e.preventDefault(); e.stopPropagation(); vaSet(b.getAttribute("data-va"));
+}, true);
 function initAdmin() {
   if (!window.claude || typeof window.claude.use !== "function") return;
   /* The buyer's-eye copy is a demo build: even the owner sees it as a visitor does,
@@ -4433,7 +4891,7 @@ function initAdmin() {
   if (typeof CFG !== "undefined" && CFG.demo === true) return;
   window.claude.use("user").then(function (u) {
     if (!u) return;
-    return Promise.all([u.canEdit(), typeof u.id === "function" ? u.id() : null, typeof u.isOwner === "function" ? u.isOwner() : false]).then(function (v) { Admin.can = !!v[0]; Admin.uid = v[1]; var wasOwner = Admin.owner; Admin.owner = !!v[2]; if (Admin.owner && !wasOwner && S.view === "terrarium") render(); P.owner = P.owner || Admin.can; if (Admin.can && S.view !== "admin") { var tb = $(".topbar"); if (tb && !$("[data-go='admin']", tb)) render(); } });
+    return Promise.all([u.canEdit(), typeof u.id === "function" ? u.id() : null, typeof u.isOwner === "function" ? u.isOwner() : false]).then(function (v) { Admin.uid = v[1]; var wasOwner = Admin.owner; Admin.real = { can: !!v[0], owner: !!v[2] }; vaApply(); vaBar(); if (Admin.owner && !wasOwner && S.view === "terrarium") render(); P.owner = P.owner || Admin.can; if (Admin.can && S.view !== "admin") { var tb = $(".topbar"); if (tb && !$("[data-go='admin']", tb)) render(); } });
   }).catch(function () {});
 }
 function A() { if (!S.adm) S.adm = { tab: "ai", q: "", filter: "all", edit: null, form: null, hist: null, qf: { lv: "", q: "", st: "all" }, qedit: null, sedit: null, log: null }; return S.adm; }
@@ -4443,10 +4901,12 @@ function viewAdmin() {
   var a = A(), c = topbar() + '<div class="adminwrap">';
   if (!Admin.can) return c + '<header class="pagehead"><h1>Control Center</h1><p>Only the owner and editors of DrugBug can open the Control Center.</p></header></div>';
   c += '<header class="pagehead"><h1>DrugBug Control Center</h1><p>Edit the DrugDex database. Saved changes go live for every user right away, with no new app version. Every save is kept in the revision history.</p></header>';
+  /* the owner's Weekly Rewards / Trophies, one tap from the Control Center home (Nov 28 2026) */
+  if (Admin.owner && a.tab !== "rewards") c += '<button class="wrshort" data-atab="rewards"><span class="wrsic" aria-hidden="true">&#127942;</span><span class="wrstx"><strong>Weekly Rewards / Trophies</strong><span>Pick what 1st, 2nd and 3rd place win each week. Open it here.</span></span><span class="wrsgo" aria-hidden="true">&rsaquo;</span></button>';
   if (!Dex.db) c += '<div class="presult">The database is not connected in this view, so changes cannot be saved. Connect to the internet and sign in.</div>';
   if (Admin.msg) c += '<div class="presult good" role="status">' + esc(Admin.msg) + '</div>';
   if (Admin.owner && typeof HOLI !== "undefined") { var hs = SET(); c += '<div class="setrow"><div class="sl"><strong>Holiday preview (owner only)</strong><span class="muted small">Users always get the holiday theme for the date and cannot turn it off. Pick one to preview it on this device for 1 hour (then it goes back to the real date by itself). Reopen the app to see the opening show and sound.</span></div><div class="sc"><select class="pinput" data-setsel="holPreview" aria-label="Holiday preview"><option value="">Automatic (by date)</option>' + HOLI.map(function (h) { return '<option value="' + h.id + '"' + (hs.holPreview === h.id ? ' selected' : '') + '>' + esc(h.en) + '</option>'; }).join("") + '</select></div></div>'; }
-  c += '<div class="tabs">' + [["flags", "Flagged" + (flagCount() ? " (" + flagCount() + ")" : "")], ["ai", "AI content review"], ["drugs", "Medications"], ["review", "Review queue"], ["questions", "Questions"], ["scenarios", "Scenarios"], ["protocols", "Protocol sets"], ["reports", "Error reports"], ["history", "Revision history"], ["requests", "Protocol requests"], ["moderation", "Leaderboard"], ["compliance", "Compliance"]].concat(NATIVE ? [["licenses", "School licenses"]] : []).map(function (t) { return '<button class="tab" data-atab="' + t[0] + '" aria-selected="' + (a.tab === t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div><div class="admin">';
+  c += '<div class="tabs">' + [["flags", "Flagged" + (flagCount() ? " (" + flagCount() + ")" : "")], ["ai", "AI content review"], ["drugs", "Medications"], ["review", "Review queue"], ["questions", "Questions"], ["scenarios", "Scenarios"], ["protocols", "Protocol sets"], ["reports", "Error reports"], ["history", "Revision history"], ["requests", "Protocol requests"], ["moderation", "Leaderboard"], ["compliance", "Compliance"]].concat(NATIVE ? [["licenses", "School licenses"]] : [], Admin.owner ? [["rewards", "Weekly rewards"]] : []).map(function (t) { return '<button class="tab" data-atab="' + t[0] + '" aria-selected="' + (a.tab === t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div><div class="admin">';
   if (a.tab === "flags") c += flagsView();
   else if (a.tab === "ai") c += aiView();
   else if (a.tab === "drugs") c += a.form ? drugForm() : drugList();
@@ -4458,6 +4918,7 @@ function viewAdmin() {
   else if (a.tab === "moderation") c += modView();
   else if (a.tab === "compliance") c += complianceView();
   else if (a.tab === "licenses") c += licensesView();
+  else if (a.tab === "rewards") c += wrView();
   else if (a.tab === "protocols") c += a.psedit ? psForm() : psList();
   else c += reqView();
   return c + '</div></div>';
@@ -4849,7 +5310,7 @@ function revSave(k, el) {
   R.sent = false; R.err = ""; saveProg();
   fnCall("qrRate", { gift: Prog.d.reviewer.id, id: k, d: R.d || null, v: R.v || null, nr: null, more: R.v === "off" && R.more && R.more.length ? R.more : null, rel: R.v === "off" ? (R.rel || null) : null, weak: R.weak && R.weak.length ? R.weak : null, where: R.v === "off" ? (S.level || q.lv || "") : null, s: R.s || null, lv: q.lv || (S.level || "") })
     .then(function () { if (R.sSending) { R.sSending = false; R.sOk = true; R.sOkAt = Date.now(); try { var tz = document.createElement("div"); tz.className = "toast"; tz.setAttribute("role", "status"); tz.textContent = "Suggestion sent. Thank you!"; document.body.appendChild(tz); setTimeout(function () { tz.remove(); }, 3500); } catch (x) {} } var first = !R.counted; R.sent = true; R.counted = true; R.err = ""; saveProg(); if (first && EVS && !EVS.exempt) { EVS.thisWeek = (EVS.thisWeek || 0) + 1; evSaveLocal(); } revRedraw(k); if (typeof ANA !== "undefined") { ANA.at = 0; ADM_T = 0; setTimeout(admStats, 1200); } if (/^qp/.test(k)) setTimeout(function () { pilFetch(true); }, 1500); })
-    .catch(function (e) { var m = (e && e.message) || ""; if (R.sSending) { R.sSending = false; R.sOk = false; R.sErr = m === "offline" ? "Not sent: no internet." : "Not sent: " + (m || "something went wrong") + "."; } if (/agreement/i.test(m)) { EVS = Object.assign(EVS || {}, { signed: false }); evAgreeOpen(); } else if (/status ended/i.test(m)) { evStatusLoad(true); } R.err = m === "offline" ? "Not saved: no internet" : "Not saved: " + (m || "try again"); revRedraw(k); });
+    .catch(function (e) { var m = (e && e.message) || ""; if (R.sSending) { R.sSending = false; R.sOk = false; R.sErr = m === "offline" ? "Not sent: no internet." : "Not sent: " + (m || "something went wrong") + "."; } if (/agreement/i.test(m)) { EVS = Object.assign(EVS || {}, { signed: false }); evAgreeOpen(); } else if (/status ended/i.test(m)) { evStatusLoad(true); } if (/not a question reviewer|belongs to another account/i.test(m)) { /* stale reviewer flag on an account the server doesn't know as a reviewer: drop it so the panel stops showing */ Prog.d.reviewer = null; R.err = ""; saveProg(); try { if (typeof render === "function") render(); } catch (x) {} return; } R.err = m === "offline" ? "Not saved: no internet" : "Not saved: " + (m || "try again"); revRedraw(k); });
   revRedraw(k);
 }
 function revRedraw(k) {
@@ -5614,8 +6075,197 @@ function speciesMarks(b, t, id, ink, c1, c2, c3) {
   else if (feat === "lobes") [-1, 1].forEach(function (sd) { out += '<ellipse cx="' + (cx + sd * rx * .95).toFixed(1) + '" cy="' + (cy + ry * .35).toFixed(1) + '" rx="' + (fw * .16).toFixed(1) + '" ry="' + (fw * .26).toFixed(1) + '" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.5"/>'; });
   return out;
 }
+/* ---------- Upgraded bug silhouettes, preview only (owner, Nov 28 2026) ----------
+   BUGART_V2 switches on the new drawings for dragonflies and damselflies, mantises, grasshoppers and crickets, shield-winged beetles
+   (beetle, scarab, stag, rhino), fireflies, snails, caterpillars and millipedes. The head always stays where it was (100, hy) and the
+   torso and hand anchors in BODYFIT_V2 say where the body is, so every hat, face item, outfit, neck piece, back piece and held prop
+   still lands on it. Off by default until approved. */
+var BUGART_V2 = false;   /* switched on at the end of this block (owner approved, Nov 28 2026) */
+var BODYFIT_V1 = null;
+var BODYFIT_V2 = {
+  dragonfly: { r: 24, t: [100, 130, 16, 44], R: [120, 118], L: [80, 118] },
+  mantis: { r: 26, t: [100, 150, 26, 44], R: [122, 116], L: [78, 116] },
+  grasshopper: { r: 29, t: [100, 146, 30, 44], R: [128, 122], L: [72, 122] },
+  cricket: { r: 28, t: [100, 150, 28, 40], R: [128, 124], L: [72, 124] },
+  firefly: { r: 30, t: [100, 148, 30, 44], R: [134, 122], L: [66, 122] },
+  caterpillar: { r: 30, t: [96, 154, 52, 24], R: [158, 122], L: [40, 130] },
+  millipede: { r: 26, t: [104, 150, 40, 34], R: [164, 112], L: [44, 124] }
+};
+function artV2(on) {
+  if (!BODYFIT_V1) { BODYFIT_V1 = {}; for (var k in BODYFIT_V2) BODYFIT_V1[k] = BODYFIT[k]; }
+  BUGART_V2 = !!on;
+  for (var k2 in BODYFIT_V2) BODYFIT[k2] = on ? BODYFIT_V2[k2] : BODYFIT_V1[k2];
+}
+function v2Mir(svg) { return '<g transform="translate(200 0) scale(-1 1)">' + svg + '</g>'; }
+function v2Gloss(x, y, rx, ry, rot, op) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" opacity="' + (op || .6) + '" transform="rotate(' + (rot || 0) + ' ' + x + ' ' + y + ')"/>'; }
+function v2Hat(c) { return !!(c.wear && (c.wear.hat || c.wear.hair)) || (c.accs || []).some(function (a) { return ACC_SLOT[a] === "hat"; }); }
+/* dragonfly and damselfly: a long slender segmented abdomen, big wrap-around compound eyes, four wide translucent veined wings */
+function v2Dragon(c) {
+  var ink = c.ink, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = c.hy, dm = c.BV % 3 === 2, wide = c.BV % 3 === 1, s = "", k, i, wf = dm ? .62 : 1;
+  function wing(y, len, wid, rot) {
+    var x0 = 108, p = 'M' + x0 + ' ' + y + ' C' + (x0 + len * .25) + ' ' + (y - wid) + ' ' + (x0 + len * .8) + ' ' + (y - wid * .9) + ' ' + (x0 + len) + ' ' + (y - wid * .15) + ' C' + (x0 + len * .92) + ' ' + (y + wid * .7) + ' ' + (x0 + len * .4) + ' ' + (y + wid * .75) + ' ' + x0 + ' ' + (y + 5) + 'Z';
+    var vn = 'M' + x0 + ' ' + (y + 1) + ' L' + (x0 + len * .96) + ' ' + (y - wid * .15) + ' M' + (x0 + len * .2) + ' ' + (y - 1) + ' Q' + (x0 + len * .4) + ' ' + (y - wid * .7) + ' ' + (x0 + len * .66) + ' ' + (y - wid * .72) + ' M' + (x0 + len * .2) + ' ' + (y + 3) + ' Q' + (x0 + len * .45) + ' ' + (y + wid * .6) + ' ' + (x0 + len * .72) + ' ' + (y + wid * .45);
+    for (i = 1; i < 6; i++) vn += ' M' + (x0 + len * i * .15).toFixed(1) + ' ' + (y - wid * (.5 - i * .05)).toFixed(1) + ' L' + (x0 + len * i * .15 + 3).toFixed(1) + ' ' + (y + wid * (.35 - i * .02)).toFixed(1);
+    return '<g transform="rotate(' + rot + ' ' + x0 + ' ' + y + ')"><path d="' + p + '" fill="' + c3 + '" fill-opacity=".5" stroke="' + c1 + '" stroke-width="1.8"/><path d="' + vn + '" stroke="' + c1 + '" stroke-width=".9" fill="none" opacity=".75"/><ellipse cx="' + (x0 + len * .84).toFixed(1) + '" cy="' + (y - wid * .15).toFixed(1) + '" rx="5" ry="2" fill="' + ink + '" opacity=".8"/></g>';
+  }
+  var half = wing(100, 86 * wf + (dm ? 6 : 0), 17 * wf, dm ? -26 : -13) + wing(114, 78 * wf + (dm ? 6 : 0), 20 * wf, dm ? -16 : 11);
+  s += c.W(half + v2Mir(half), 100, 108);
+  var legs = 'M93 110 l-9 8 l-3 9 M94 116 l-12 5 l-5 9 M96 122 l-8 7 l-7 8';
+  s += limbRim('<path d="' + legs + '" stroke="' + ink + '" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(200 0) scale(-1 1)"><path d="' + legs + '" stroke="' + ink + '" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>', ink);
+  var n = 12, r0 = dm ? 4.4 : (wide ? 9 : 7.4);
+  for (k = 0; k < n; k++) { var yy = 118 + k * 6.6, rr = r0 * (1 - k * .04); s += '<ellipse cx="100" cy="' + yy.toFixed(1) + '" rx="' + rr.toFixed(1) + '" ry="5" fill="' + (k % 2 ? c2 : F) + '" stroke="' + ink + '" stroke-width="1.2"/>'; }
+  s += '<path d="M100 119 V192" stroke="' + c3 + '" stroke-width="1.6" opacity=".75"/><path d="M97 192 l-3 7 M103 192 l3 7" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/>';
+  s += '<ellipse cx="100" cy="106" rx="16" ry="14" fill="' + F + '" stroke="' + ink + '" stroke-width="1.6"/><path d="M89 99 l9 14 M111 99 l-9 14" stroke="' + c3 + '" stroke-width="3" opacity=".85"/>' + v2Gloss(93, 100, 4, 7, -25, .55);
+  var ec = mixHex(c1, "#0b2e45", .5), er = dm ? 14 : 18, ex = dm ? 83 : 81;
+  s += '<ellipse cx="100" cy="' + hy + '" rx="23" ry="20" fill="' + c1 + '" stroke="' + ink + '" stroke-width="1.6"/>';
+  [ex, 200 - ex].forEach(function (x, si) {
+    var sg = si ? -1 : 1;
+    s += '<ellipse cx="' + x + '" cy="' + (hy - 1) + '" rx="' + er + '" ry="' + (er + 2) + '" fill="' + ec + '" stroke="' + ink + '" stroke-width="2"/>' +
+      '<path d="M' + (x - sg * er * .7) + ' ' + (hy - er * .5) + ' L' + (x + sg * er * .5) + ' ' + (hy - er * .1) + ' M' + (x - sg * er * .8) + ' ' + (hy + er * .1) + ' L' + (x + sg * er * .55) + ' ' + (hy + er * .55) + ' M' + (x - sg * er * .4) + ' ' + (hy + er * .75) + ' L' + (x + sg * er * .2) + ' ' + (hy + er * 1) + '" stroke="' + c3 + '" stroke-width="1.2" opacity=".4"/>' +
+      v2Gloss(x - sg * er * .45, hy - er * .65, 3.6, 6, -sg * 28, .8);
+  });
+  s += '<ellipse cx="100" cy="' + (hy + 16) + '" rx="10" ry="6" fill="' + c2 + '" stroke="' + ink + '" stroke-width="1.2"/>' + limbRim('<path d="M95 ' + (hy - 20) + ' l-3 -8 M105 ' + (hy - 20) + ' l3 -8" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>', ink);
+  return s;
+}
+/* praying mantis: a triangular head with tall eyes, a long neck, leaf-like folded wings and folded raptorial arms in front (no six plain legs) */
+function v2Mantis(c) {
+  var ink = c.ink, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = 68, s = "", v = c.BV % 3, sd, i;
+  var legs = 'M91 134 Q64 138 56 170 L52 190 M93 150 Q72 168 70 192';
+  s += limbRim('<path d="' + legs + '" stroke="' + c2 + '" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(200 0) scale(-1 1)"><path d="' + legs + '" stroke="' + c2 + '" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>', c2) + limbRim('<circle cx="56" cy="170" r="3.5" fill="' + ink + '"/><circle cx="144" cy="170" r="3.5" fill="' + ink + '"/>', ink);
+  var ab = '<path d="M100 104 C134 116 138 166 100 198 C62 166 66 116 100 104Z" fill="' + F + '" stroke="' + ink + '" stroke-width="2.5"/><path d="M100 108 V194 M100 128 L82 146 M100 128 L118 146 M100 152 L86 170 M100 152 L114 170" stroke="' + c2 + '" stroke-width="2" fill="none"/><path d="M84 124 Q80 150 92 178" stroke="#fff" stroke-width="3.5" fill="none" opacity=".5" stroke-linecap="round"/>';
+  s += v === 1 ? '<g transform="translate(100 150) scale(1.12 1) translate(-100 -150)">' + ab + '</g>' : v === 2 ? '<g transform="translate(100 150) scale(.82 1.04) translate(-100 -150)">' + ab + '</g>' : ab;
+  s += '<path d="M93 96 H107 L109 124 Q100 130 91 124Z" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2"/>';
+  s += '<path d="M64 ' + (hy - 14) + ' Q100 ' + (hy - 34) + ' 136 ' + (hy - 14) + ' Q126 ' + (hy + 18) + ' 100 ' + (hy + 34) + ' Q74 ' + (hy + 18) + ' 64 ' + (hy - 14) + 'Z" fill="' + (c.b.head || c1) + '" stroke="' + ink + '" stroke-width="2.4"/>';
+  [84, 116].forEach(function (x, si) {
+    var sg = si ? 1 : -1;
+    s += '<ellipse cx="' + x + '" cy="' + (hy - 3) + '" rx="13" ry="17" fill="' + mixHex(c3, c1, .35) + '" stroke="' + ink + '" stroke-width="2.4"/>' + v2Gloss(x + sg * 4, hy - 13, 3.2, 6, sg * 20, .8) +
+      '<path d="M' + (x - 12) + ' ' + (hy - 14) + ' Q' + x + ' ' + (hy - 26) + ' ' + (x + 12) + ' ' + (hy - 14) + '" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  });
+  s += limbRim('<path d="M90 ' + (hy - 28) + ' Q84 ' + (hy - 52) + ' 66 ' + (hy - 58) + ' M110 ' + (hy - 28) + ' Q116 ' + (hy - 52) + ' 134 ' + (hy - 58) + '" stroke="' + ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="66" cy="' + (hy - 58) + '" r="3" fill="' + ink + '"/><circle cx="134" cy="' + (hy - 58) + '" r="3" fill="' + ink + '"/>', ink);
+  [-1, 1].forEach(function (sd2) {
+    var Sx = 100 + sd2 * 12, Sy = 110, Ex = 100 + sd2 * 36, Ey = 96, Wx = 100 + sd2 * 19, Wy = 124, sp = "";
+    for (i = 1; i <= 4; i++) { var tx = Sx + (Ex - Sx) * i / 5, ty = Sy + (Ey - Sy) * i / 5; sp += 'M' + tx.toFixed(1) + ' ' + (ty + 3).toFixed(1) + ' l' + (-sd2 * 2) + ' 7 l' + (sd2 * 5) + ' -4Z '; }
+    s += '<path d="M' + Sx + ' ' + Sy + ' L' + Ex + ' ' + Ey + ' L' + Wx + ' ' + Wy + '" stroke="' + ink + '" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M' + Sx + ' ' + Sy + ' L' + Ex + ' ' + Ey + '" stroke="' + c1 + '" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M' + Ex + ' ' + Ey + ' L' + Wx + ' ' + Wy + '" stroke="' + c1 + '" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + sp + '" fill="' + ink + '"/><circle cx="' + Ex + '" cy="' + Ey + '" r="4.2" fill="' + c2 + '" stroke="' + ink + '" stroke-width="1.5"/><path d="M' + Wx + ' ' + Wy + ' q' + (-sd2 * 3) + ' 8 ' + (-sd2 * 9) + ' 6" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M' + (Sx + (Ex - Sx) * .2) + ' ' + (Sy - 4 + (Ey - Sy) * .2) + ' L' + (Sx + (Ex - Sx) * .7) + ' ' + (Sy - 4 + (Ey - Sy) * .7) + '" stroke="#fff" stroke-width="2.4" opacity=".55" stroke-linecap="round"/>';
+  });
+  return s;
+}
+/* grasshopper and cricket: an angled posture and big muscular bent hind legs for jumping */
+function v2Hopper(c) {
+  var ink = c.ink, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = c.hy, cr = c.t === "cricket", s = "", dark = cr ? mixHex(c2, ink, .25) : c2;
+  var hind = '<path' + (limbDark(dark) ? ' class="blf"' : '') + ' d="M112 168 C126 152 142 134 156 120 C166 124 167 134 160 144 C150 160 134 176 120 184Z" fill="' + dark + '" stroke="' + ink + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M122 164 L140 140 M130 172 L150 148" stroke="' + c3 + '" stroke-width="2" opacity=".55"/><path d="M158 122 L172 192 M172 192 l-8 2 M172 192 l6 2" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M162 136 l7 -3 M165 150 l7 -3 M168 164 l7 -3 M170 178 l7 -3" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="158" cy="122" r="5" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2"/>' + v2Gloss(142, 142, 3, 14, 38, .5);
+  s += hind + v2Mir(hind);
+  var mid = 'M88 122 Q66 124 56 146 L52 162 M90 134 Q70 144 66 168';
+  s += limbRim('<path d="' + mid + '" stroke="' + ink + '" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(200 0) scale(-1 1)"><path d="' + mid + '" stroke="' + ink + '" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>', ink);
+  s += '<g transform="rotate(-13 100 150)"><ellipse cx="100" cy="154" rx="' + (cr ? 29 : 25) + '" ry="40" fill="' + F + '" stroke="' + ink + '" stroke-width="2.4"/>' +
+    '<path d="M100 114 L78 124 Q70 162 98 196 L102 196 Q130 162 122 124Z" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2"/><path d="M100 116 V194 M84 134 Q92 130 100 134 Q108 130 116 134 M82 152 Q91 147 100 152 Q109 147 118 152 M86 170 Q93 166 100 170 Q107 166 114 170" stroke="' + c3 + '" stroke-width="1.6" fill="none" opacity=".8"/>' +
+    (cr ? '<path d="M94 190 L88 199 M106 190 L112 199" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' : '') + v2Gloss(84, 140, 3.4, 12, 12, .45) + '</g>';
+  s += '<path d="M72 100 Q100 88 128 100 L124 120 Q100 128 76 120Z" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M82 104 Q100 98 118 104" stroke="' + c3 + '" stroke-width="2" fill="none" opacity=".7"/>';
+  s += (cr ? limbRim('<path d="M90 50 Q64 14 16 6 M110 50 Q136 14 184 6" stroke="' + ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>', ink) : antennae(ink, true));
+  s += '<ellipse cx="100" cy="' + hy + '" rx="' + (cr ? 28 : 27) + '" ry="' + (cr ? 29 : 30) + '" fill="' + (c.b.head || c1) + '" stroke="' + ink + '" stroke-width="2"/><path d="M78 ' + (hy + 18) + ' Q100 ' + (hy + 30) + ' 122 ' + (hy + 18) + '" stroke="' + ink + '" stroke-width="2" fill="none" opacity=".5"/>';
+  return s;
+}
+/* shield-shaped elytra (wing covers) with a glossy crisp highlight and an iridescent edge */
+function v2Elytra(c, W, top, bot, iri) {
+  var ink = c.ink, F = c.F, id = c.id, L = 100 - W, R = 100 + W, s = "";
+  var lp = 'M100 ' + top + ' C' + (100 - W * .5) + ' ' + (top - 8) + ' ' + L + ' ' + (top + 10) + ' ' + L + ' ' + (top + 44) + ' C' + L + ' ' + (top + 76) + ' ' + (100 - W * .45) + ' ' + (bot - 8) + ' 100 ' + bot + 'Z';
+  var rp = 'M100 ' + top + ' C' + (100 + W * .5) + ' ' + (top - 8) + ' ' + R + ' ' + (top + 10) + ' ' + R + ' ' + (top + 44) + ' C' + R + ' ' + (top + 76) + ' ' + (100 + W * .45) + ' ' + (bot - 8) + ' 100 ' + bot + 'Z';
+  s += '<defs><linearGradient id="' + id + 'iri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7df9ff"/><stop offset=".5" stop-color="#d28bff"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs>';
+  s += '<path d="' + lp + '" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="' + rp + '" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>';
+  if (iri !== false) s += '<path d="M' + (L + 5) + ' ' + (top + 56) + ' C' + (L + 8) + ' ' + (top + 80) + ' ' + (100 - W * .4) + ' ' + (bot - 12) + ' 98 ' + (bot - 6) + ' M' + (R - 5) + ' ' + (top + 56) + ' C' + (R - 8) + ' ' + (top + 80) + ' ' + (100 + W * .4) + ' ' + (bot - 12) + ' 102 ' + (bot - 6) + '" stroke="url(#' + id + 'iri)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>';
+  s += '<path d="M' + (L + 8) + ' ' + (top + 40) + ' Q' + (L + 9) + ' ' + (top + 14) + ' ' + (100 - W * .35) + ' ' + (top + 8) + '" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/><path d="M' + (R - 12) + ' ' + (top + 30) + ' Q' + (R - 12) + ' ' + (top + 20) + ' ' + (R - 18) + ' ' + (top + 14) + '" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".4"/>';
+  s += '<path d="M100 ' + top + ' V' + bot + '" stroke="' + ink + '" stroke-width="3.5"/>';
+  return s;
+}
+function v2Pronotum(c) { return '<path d="M70 101 Q100 88 130 101 Q128 117 100 121 Q72 117 70 101Z" fill="' + c.c2 + '" stroke="' + c.ink + '" stroke-width="2.4"/><path d="M80 103 Q100 96 112 101" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>'; }
+/* stag beetle: large toothed mandibles that sweep out beside the head (clear of a hat) */
+function v2Mandibles(c, hy) {
+  var ink = c.ink, c1 = c.c1, f = mixHex(c1, "#ffffff", .2), cl = limbDark(f) ? ' class="blf"' : '', m = '<path' + cl + ' d="M92 ' + (hy + 16) + ' C64 ' + (hy + 24) + ' 38 ' + (hy + 2) + ' 38 ' + (hy - 26) + ' C38 ' + (hy - 44) + ' 46 ' + (hy - 54) + ' 54 ' + (hy - 52) + ' C52 ' + (hy - 32) + ' 62 ' + (hy - 8) + ' 92 ' + (hy + 2) + 'Z" fill="' + f + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M54 ' + (hy - 52) + ' L44 ' + (hy - 64) + ' L60 ' + (hy - 56) + '" fill="' + f + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M52 ' + (hy - 30) + ' l-9 -3 l9 -7Z M58 ' + (hy - 12) + ' l-9 -1 l8 -7Z M70 ' + (hy + 0) + ' l-9 1 l7 -8Z" fill="' + ink + '"/><path d="M48 ' + (hy - 34) + ' Q44 ' + (hy - 8) + ' 66 ' + (hy + 10) + '" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>';
+  return m + v2Mir(m);
+}
+/* rhinoceros beetle: one big curved horn that rises from the forehead (tucked short while a hat is worn) */
+function v2Horn(c, hy, tuck) {
+  var ink = c.ink, hc = c.b.horn || ink;
+  if (tuck) return '<path d="M92 ' + (hy - 26) + ' Q96 ' + (hy - 36) + ' 108 ' + (hy - 34) + ' Q106 ' + (hy - 26) + ' 108 ' + (hy - 22) + 'Z" fill="' + hc + '" stroke="' + ink + '" stroke-width="2"/>';
+  return '<path d="M90 ' + (hy - 22) + ' Q92 ' + (hy - 58) + ' 116 ' + (hy - 74) + ' Q124 ' + (hy - 76) + ' 124 ' + (hy - 70) + ' Q106 ' + (hy - 50) + ' 110 ' + (hy - 22) + 'Z" fill="' + hc + '" stroke="' + ink + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M96 ' + (hy - 30) + ' Q100 ' + (hy - 52) + ' 114 ' + (hy - 66) + '" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/><path d="M94 ' + (hy - 36) + ' h10 M96 ' + (hy - 46) + ' h9" stroke="' + ink + '" stroke-width="1.6" opacity=".5"/>';
+}
+/* firefly: a segmented abdomen ending in a glowing lantern, with dark elytra edged in light and a marked pronotum */
+function v2Lantern(c, y0) {
+  var c3 = c.c3, id = c.id, s = '';
+  s += '<circle cx="100" cy="' + (y0 + 26) + '" r="34" fill="url(#' + id + 'r)" opacity=".85"/>';
+  [[0, 26], [15, 24], [29, 20]].forEach(function (p, i) { s += '<ellipse cx="100" cy="' + (y0 + p[0] + 12) + '" rx="' + p[1] + '" ry="10.5" fill="' + (i === 0 ? mixHex(c3, c.c1, .2) : c3) + '" stroke="' + c.ink + '" stroke-width="1.6"/>'; });
+  s += '<ellipse cx="100" cy="' + (y0 + 34) + '" rx="13" ry="8" fill="#fffbe0" opacity=".95"/>' + v2Gloss(92, y0 + 22, 5, 3, -20, .85);
+  s += '<path d="M60 ' + (y0 + 8) + ' l-7 -6 M142 ' + (y0 + 8) + ' l7 -6 M70 ' + (y0 + 44) + ' l-9 4 M130 ' + (y0 + 44) + ' l9 4" stroke="' + c3 + '" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>';
+  return s;
+}
+/* caterpillar: fat ringed segments, little true legs, stubby prolegs under each segment, spiracle dots and a tail horn */
+function v2Cater(c) {
+  var ink = c.ink, c1 = c.c1, c2 = c.c2, c3 = c.c3, hy = c.hy, s = "", st = c.st, bv = c.BV % 3, segs = [[30, 170, 19], [62, 158, 22], [96, 152, 24], [130, 156, 22], [160, 168, 19]];
+  if (c.adultT === "caterpillar" && st <= 2) segs = segs.slice(st === 1 ? 2 : 1);
+  if (bv === 1) s += '<path d="M36 156 Q22 132 36 120" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="36" cy="119" r="3" fill="' + c3 + '"/>';
+  segs.forEach(function (p, i) {
+    var x = p[0], y = p[1], r = p[2], f = i % 2 ? c2 : c1;
+    s += limbRim('<path d="M' + (x - 7) + ' ' + (y + r - 3) + ' q-1 8 ' + (-3) + ' 9 h9 M' + (x + 7) + ' ' + (y + r - 3) + ' q1 8 3 9 h-9" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', ink) +
+      '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (r + 1) + '" ry="' + r + '" fill="' + f + '" stroke="' + ink + '" stroke-width="2"/>' +
+      '<path d="M' + (x - r * .5) + ' ' + (y - r * .9) + ' Q' + (x - r * .15) + ' ' + y + ' ' + (x - r * .5) + ' ' + (y + r * .9) + '" stroke="' + ink + '" stroke-width="1.6" fill="none" opacity=".45"/>' +
+      '<circle cx="' + x + '" cy="' + (y + 2) + '" r="2.4" fill="' + c3 + '" stroke="' + ink + '" stroke-width="1"/>' + v2Gloss(x - r * .35, y - r * .5, r * .22, r * .34, -20, .5);
+    if (bv === 2) s += '<path d="M' + x + ' ' + (y - r) + ' l-3 -9 M' + (x + 6) + ' ' + (y - r + 2) + ' l3 -8" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+  });
+  s += '<path d="M70 118 q-6 12 -2 18 M78 112 q-6 12 -2 20 M122 118 q6 12 2 18" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>';
+  s += antennae(ink) + '<circle cx="100" cy="' + hy + '" r="30" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2"/><path d="M80 ' + (hy + 24) + ' Q100 ' + (hy + 36) + ' 120 ' + (hy + 24) + '" stroke="' + ink + '" stroke-width="2" fill="none" opacity=".45"/>' + v2Gloss(84, hy - 14, 5, 8, -30, .5);
+  return s;
+}
+/* millipede: a curled coil of many banded plates, each with two pairs of short legs */
+function v2Milli(c) {
+  var ink = c.ink, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = c.hy, st = c.st, s = "", mp = [], mn = st === 1 ? 8 : st === 2 ? 12 : 18, mi;
+  for (mi = 0; mi < mn; mi++) { var ang = Math.PI * 1.5 - mi * .36, rad = 52 - mi * 1.9; mp.push([100 + Math.cos(ang) * rad, 152 + Math.sin(ang) * rad * .9, 15.5 - mi * .42, ang]); }
+  var legs = "", segs = "";
+  mp.forEach(function (p, i) {
+    var q = mp[Math.min(mp.length - 1, i + 1)], o = mp[Math.max(0, i - 1)], dx = q[0] - o[0], dy = q[1] - o[1], L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L;
+    [-1, 1].forEach(function (sg) { [-.34, .34].forEach(function (off) {
+      var bx = p[0] + dx / L * off * p[2], by = p[1] + dy / L * off * p[2];
+      legs += '<path d="M' + (bx + nx * sg * p[2] * .75).toFixed(1) + ' ' + (by + ny * sg * p[2] * .75).toFixed(1) + ' l' + (nx * sg * 7).toFixed(1) + ' ' + (ny * sg * 7 + 3).toFixed(1) + '" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>';
+    }); });
+  });
+  for (mi = mp.length - 1; mi >= 0; mi--) {
+    var p2 = mp[mi], rot = (p2[3] * 180 / Math.PI + 90).toFixed(0);
+    segs += '<g transform="rotate(' + rot + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + ')"><ellipse cx="' + p2[0].toFixed(1) + '" cy="' + p2[1].toFixed(1) + '" rx="' + p2[2].toFixed(1) + '" ry="' + (p2[2] * .82).toFixed(1) + '" fill="' + (mi % 2 ? c2 : F) + '" stroke="' + ink + '" stroke-width="1.6"/><path d="M' + (p2[0] - p2[2] * .8).toFixed(1) + ' ' + p2[1].toFixed(1) + ' Q' + p2[0].toFixed(1) + ' ' + (p2[1] - p2[2] * .5).toFixed(1) + ' ' + (p2[0] + p2[2] * .8).toFixed(1) + ' ' + p2[1].toFixed(1) + '" stroke="' + c3 + '" stroke-width="1.4" fill="none" opacity=".6"/></g>';
+  }
+  s += limbRim(legs, ink) + segs + antennae(ink, true) + '<circle cx="100" cy="' + hy + '" r="26" fill="' + (c.b.head || c1) + '" stroke="' + ink + '" stroke-width="1.8"/>' + v2Gloss(88, hy - 12, 4, 7, -30, .5) + '<path d="M92 ' + (hy + 22) + ' l-4 7 M108 ' + (hy + 22) + ' l4 7" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>';
+  return s;
+}
+/* snail: a real coiled shell with growth ridges and a crisp shine, a muscular foot that tapers to a tail, and long eye stalks with eyes */
+function v2SnailFoot(c, sv) {
+  var c2 = c.c2, ink = c.ink, tail = sv === 5 ? 192 : 188;
+  return '<path d="M20 ' + tail + ' Q24 168 64 168 L' + (sv === 5 ? 186 : 176) + ' 168 Q196 172 186 186 Q100 198 20 ' + tail + 'Z" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M30 186 Q100 196 182 184" stroke="' + mixHex(c2, "#fff", .45) + '" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/><path d="M22 ' + (tail - 2) + ' Q10 ' + (tail - 14) + ' 16 ' + (tail - 26) + '" stroke="' + c2 + '" stroke-width="7" fill="none" stroke-linecap="round"/>';
+}
+function v2SnailShell(c, sv) {
+  var ink = c.ink, c3 = c.c3, s = "", i;
+  if (sv === 0) {
+    var cx = 134, cy = 138, pts = "", a, r;
+    for (i = 0; i <= 90; i++) { a = i * .18; r = 2.5 + i * .4; pts += (i ? " L" : "M") + (cx + Math.cos(a - 1.2) * r).toFixed(1) + " " + (cy + Math.sin(a - 1.2) * r).toFixed(1); }
+    s += '<path d="' + pts + '" stroke="' + c3 + '" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    for (i = 0; i < 9; i++) { var an = -1.2 + i * .62 + 4, xx = cx + Math.cos(an) * 38, yy = cy + Math.sin(an) * 38; s += '<path d="M' + xx.toFixed(1) + ' ' + yy.toFixed(1) + ' l' + (Math.cos(an) * 5).toFixed(1) + ' ' + (Math.sin(an) * 5).toFixed(1) + '" stroke="' + ink + '" stroke-width="2" opacity=".45"/>'; }
+    s += '<path d="M108 146 Q108 122 128 108" stroke="#fff" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/><ellipse cx="108" cy="150" rx="5" ry="16" fill="' + ink + '" opacity=".18"/>';
+  } else s += '<path d="M118 ' + (sv === 2 ? 138 : 126) + ' Q120 ' + (sv === 2 ? 128 : 104) + ' 136 ' + (sv === 2 ? 124 : 90) + '" stroke="#fff" stroke-width="4.5" fill="none" opacity=".55" stroke-linecap="round"/>';
+  return s;
+}
+function v2SnailStalks(c, hy) {
+  var c2 = c.c2, ink = c.ink;
+  return limbRim('<path d="M90 ' + (hy - 22) + ' Q84 ' + (hy - 38) + ' 76 ' + (hy - 46) + ' M110 ' + (hy - 22) + ' Q116 ' + (hy - 38) + ' 124 ' + (hy - 46) + '" stroke="' + c2 + '" stroke-width="6.5" fill="none" stroke-linecap="round"/><circle cx="76" cy="' + (hy - 48) + '" r="7" fill="' + c2 + '" stroke="' + ink + '" stroke-width="1.8"/><circle cx="124" cy="' + (hy - 48) + '" r="7" fill="' + c2 + '" stroke="' + ink + '" stroke-width="1.8"/><circle cx="74" cy="' + (hy - 50) + '" r="2.6" fill="#1b1430"/><circle cx="122" cy="' + (hy - 50) + '" r="2.6" fill="#1b1430"/>', c2);
+}
+/* visored hats sat across the eyes on every bug; on the new bodies they ride a little higher so the eyes stay clear */
+var V2_RAISE = { knighthelm: -16, flighthelmet: -7, ninjaband: -8 };
+function v2Boot() { artV2(true); }
+var V2_FULL = { dragonfly: 1, mantis: 1, grasshopper: 1, cricket: 1, caterpillar: 1, millipede: 1 };
+v2Boot();
 function bugArt(b, cls, opt) {
   opt = opt || {};
+  /* vivid (owner, Nov 28 2026): draw a Veteran or Legend bug without the layers that wash it out (the white sheen, the rainbow iridescence,
+     the grain and the shine), so it reads as strong and as dark-lined as an Adult. Glow, creases, hairs, wings and the wardrobe stay. */
+  var vivid = !!opt.vivid;
   /* Hickory is hand-drawn, not assembled from parts: no wardrobe, no stages, no style filter. */
   if (b && b.hick && typeof learnBugSVG === "function") {
     try { return learnBugSVG().replace('class="hickbug bug"', 'class="hickbug bug ' + (cls || "") + '"'); } catch (e) {}
@@ -5639,12 +6289,12 @@ function bugArt(b, cls, opt) {
   function W(m, cx, cy) {
     if (noWing) return "";
     var out = m;
-    if (st === 5) out += m.replace(/fill="[^"]*"/g, 'fill="url(#' + id + 'i)"').replace(/opacity="[^"]*"/g, "").replace(/stroke="[^"]*"/g, 'stroke="' + ink + '"').replace(/<(path|ellipse|circle) /g, '<$1 opacity=".38" ');
+    if (st === 5 && !vivid) out += m.replace(/fill="[^"]*"/g, 'fill="url(#' + id + 'i)"').replace(/opacity="[^"]*"/g, "").replace(/stroke="[^"]*"/g, 'stroke="' + ink + '"').replace(/<(path|ellipse|circle) /g, '<$1 opacity=".38" ');
     if (wingK !== 1) out = '<g transform="translate(' + ((cx || 100) * (1 - wingK)).toFixed(1) + ' ' + ((cy || 116) * (1 - wingK)).toFixed(1) + ') scale(' + wingK + ')">' + out + '</g>';
     return out;
   }
   var under = "";
-  if (st >= 4) under += '<circle cx="100" cy="120" r="' + (st === 5 ? 96 : 84) + '" fill="url(#' + id + 'a)"/>';
+  if (st >= 4 && !vivid) under += '<circle cx="100" cy="120" r="' + (st === 5 ? 96 : 84) + '" fill="url(#' + id + 'a)"/>';
   /* Legend used to wear four to six sparkles and read as cluttered (owner, Nov 2 2026). One sparkle
      remains as a highlight; the status now comes from a slow gold halo ring and a warm pool of light
      under the bug, which read as "finished" without the glitter. */
@@ -5657,12 +6307,14 @@ function bugArt(b, cls, opt) {
   var accs = (b.acc || []).filter(function (a) { var sl = ACC_SLOT[a]; return !(sl && wear[sl]); });
   if (accs.indexOf("stars") >= 0) s += ACC.stars();
   if (wear.fx && ITEMS_BY[wear.fx] && ITEMS_BY[wear.fx].under) s += itemSVG(ITEMS_BY[wear.fx], 74);
-  if (wear.back && ITEMS_BY[wear.back]) s += fitG(t, "back", hy, itemSVG(ITEMS_BY[wear.back], 74));   /* the stage body, not the adult one */
+  if (wear.back && ITEMS_BY[wear.back]) { var bk = fitG(t, "back", hy, itemSVG(ITEMS_BY[wear.back], 74)); s += bk; if (opt.probe) opt.probe.push({ slot: "back", id: wear.back, svg: bk, hy: hy, t: t }); }   /* the stage body, not the adult one */
+  var vc = { b: b, F: F, id: id, c1: c1, c2: c2, c3: c3, ink: ink, hy: hy, BV: BV, st: st, t: t, adultT: adultT, W: W, wear: wear, accs: accs };
   if (t === "larva") {
     /* grub: a curled, soft larva in a pale version of the bug's colors */
     var gl = mixHex(c1, "#fff6e0", .45), gd = mixHex(c2, "#fff6e0", .4);
     [[156, 120, 22], [128, 130, 26], [96, 130, 28], [66, 118, 26]].forEach(function (p, i) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + (i % 2 ? gd : gl) + '" stroke="' + gd + '" stroke-width="2"/><path d="M' + (p[0] - p[2] * .5) + ' ' + (p[1] - p[2] * .55) + ' q' + (p[2] * .5) + ' -4 ' + p[2] + ' 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6" stroke-linecap="round"/>'; });
-    if (adultT === "firefly") s += '<circle cx="158" cy="120" r="28" fill="url(#' + id + 'r)"/><circle cx="158" cy="122" r="12" fill="' + c3 + '"/>';
+    if (adultT === "firefly" && BUGART_V2) s += '<circle cx="156" cy="122" r="30" fill="url(#' + id + 'r)"/><ellipse cx="154" cy="124" rx="17" ry="14" fill="' + c3 + '" stroke="' + ink + '" stroke-width="1.6"/><ellipse cx="152" cy="124" rx="9" ry="6.5" fill="#fffbe0"/>' + v2Gloss(148, 117, 4, 2.4, -20, .85);
+    else if (adultT === "firefly") s += '<circle cx="158" cy="120" r="28" fill="url(#' + id + 'r)"/><circle cx="158" cy="122" r="12" fill="' + c3 + '"/>';
     s += '<path d="M58 136 l-8 12 M76 144 l-6 12 M98 152 l-2 10" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
     hy = 60; /* grub drawn 40 units higher so it sits centered in its bubble */ s += '<path d="M90 ' + (hy - 26) + ' L86 ' + (hy - 36) + ' M110 ' + (hy - 26) + ' L114 ' + (hy - 36) + '" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="' + hy + '" r="29" fill="' + (b.head || c1) + '"/>';
   } else if (t === "chrysalis" || t === "cocoon") {
@@ -5687,6 +6339,9 @@ function bugArt(b, cls, opt) {
     s += (t === "moth" ? '<path d="M92 52 Q80 26 66 24 M108 52 Q120 26 134 24" stroke="' + ink + '" stroke-width="3" fill="none"/><path d="M84 40 l-6 -4 M80 33 l-6 -3 M116 40 l6 -4 M120 33 l6 -3" stroke="' + ink + '" stroke-width="2"/>' : antennae(ink, true));
     s += '<ellipse cx="100" cy="138" rx="' + (t === "moth" ? 15 : 11) + '" ry="42" fill="' + (t === "moth" ? c2 : ink) + '"/>';
     s += '<circle cx="100" cy="' + hy + '" r="26" fill="' + (t === "moth" ? c1 : ink) + '"/>';
+  } else if (BUGART_V2 && V2_FULL[t]) {
+    s += t === "dragonfly" ? v2Dragon(vc) : t === "mantis" ? v2Mantis(vc) : t === "caterpillar" ? v2Cater(vc) : t === "millipede" ? v2Milli(vc) : v2Hopper(vc);
+    if (t === "mantis") hy = 68;
   } else if (t === "dragonfly") {
     s += W('<ellipse cx="54" cy="98" rx="46" ry="11" fill="' + c3 + '" opacity=".55" stroke="' + c1 + '" stroke-width="2" transform="rotate(-8 54 98)"/><ellipse cx="146" cy="98" rx="46" ry="11" fill="' + c3 + '" opacity=".55" stroke="' + c1 + '" stroke-width="2" transform="rotate(8 146 98)"/>' +
       '<ellipse cx="58" cy="118" rx="40" ry="10" fill="' + c3 + '" opacity=".55" stroke="' + c1 + '" stroke-width="2" transform="rotate(10 58 118)"/><ellipse cx="142" cy="118" rx="40" ry="10" fill="' + c3 + '" opacity=".55" stroke="' + c1 + '" stroke-width="2" transform="rotate(-10 142 118)"/>' + (st >= 4 ? '<path d="M14 96 H94 M106 96 H186 M22 118 H94 M106 118 H178" stroke="' + c1 + '" stroke-width="1.2" opacity=".6"/>' : ''), 100, 108);
@@ -5751,7 +6406,7 @@ function bugArt(b, cls, opt) {
   } else if (t === "snail") {
     /* six shells: garden spiral, tall turret, flat ramshorn, knobbed turban, spiky sea snail, little shell on a long slug-like foot */
     var sv = BV % 6, foot = sv === 5 ? '<ellipse cx="104" cy="176" rx="86" ry="15" fill="' + c2 + '"/>' : '<ellipse cx="100" cy="176" rx="' + (sv === 2 ? 80 : 74) + '" ry="14" fill="' + c2 + '"/>';
-    s += foot + '<ellipse cx="96" cy="128" rx="22" ry="52" fill="' + c2 + '"/>';
+    s += (BUGART_V2 ? v2SnailFoot(vc, sv) : foot) + '<ellipse cx="96" cy="128" rx="22" ry="52" fill="' + c2 + '"/>';
     if (sv === 0) s += '<circle cx="134" cy="138" r="40" fill="' + F + '" stroke="' + ink + '" stroke-width="3"/><path d="M134 138 m-6 0 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a26 26 0 1 1 -52 2" stroke="' + c3 + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
     else if (sv === 1) s += '<path d="M112 172 L132 70 Q138 62 144 70 L170 172Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M116 154 L166 146 M120 134 L160 126 M124 114 L154 106 M129 94 L148 88" stroke="' + c3 + '" stroke-width="4" stroke-linecap="round"/>';
     else if (sv === 2) s += '<ellipse cx="136" cy="146" rx="44" ry="30" fill="' + F + '" stroke="' + ink + '" stroke-width="3"/><ellipse cx="136" cy="146" rx="32" ry="21" fill="none" stroke="' + c3 + '" stroke-width="4"/><ellipse cx="136" cy="146" rx="19" ry="12" fill="none" stroke="' + c3 + '" stroke-width="4"/><ellipse cx="136" cy="146" rx="7" ry="4" fill="' + c3 + '"/>';
@@ -5760,7 +6415,8 @@ function bugArt(b, cls, opt) {
     else if (sv === 4) s += '<path d="M106 172 Q100 128 132 96 L150 72 L152 98 Q176 120 170 172Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M108 140 l-14 -6 M114 118 l-12 -10 M168 128 l14 -8 M172 152 l14 0 M156 104 l12 -10" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"/><path d="M114 160 Q138 150 166 160 M120 134 Q140 126 162 134" stroke="' + c3 + '" stroke-width="4" fill="none"/>';
     else s += '<path d="M118 150 Q122 120 146 122 Q166 128 160 152Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3"/><path d="M128 144 q8 -14 22 -8" stroke="' + c3 + '" stroke-width="4" fill="none"/><path d="M60 170 Q104 160 186 170" stroke="' + c1 + '" stroke-width="3" fill="none" opacity=".5"/>';
-    s += '<path d="M90 50 L80 22 M110 50 L120 22" stroke="' + c2 + '" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="20" r="6" fill="' + c2 + '"/><circle cx="120" cy="20" r="6" fill="' + c2 + '"/><circle cx="100" cy="' + hy + '" r="28" fill="' + c2 + '"/>';
+    if (BUGART_V2) s += v2SnailShell(vc, sv) + v2SnailStalks(vc, hy) + '<circle cx="100" cy="' + hy + '" r="28" fill="' + c2 + '" stroke="' + ink + '" stroke-width="1.8"/>';
+    else s += '<path d="M90 50 L80 22 M110 50 L120 22" stroke="' + c2 + '" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="20" r="6" fill="' + c2 + '"/><circle cx="120" cy="20" r="6" fill="' + c2 + '"/><circle cx="100" cy="' + hy + '" r="28" fill="' + c2 + '"/>';
   } else if (t === "longhorn") {
     s += bLegs(ink) + '<path d="M90 50 Q60 10 20 30 Q8 40 14 70 M110 50 Q140 10 180 30 Q192 40 186 70" stroke="' + ink + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="10 3"/>' +
       '<ellipse cx="100" cy="146" rx="36" ry="52" fill="' + F + '"/><path d="M100 98 V196" stroke="' + ink + '" stroke-width="3"/><path d="M72 130 H128 M70 158 H130" stroke="' + c3 + '" stroke-width="4" opacity=".55"/><circle cx="100" cy="' + hy + '" r="28" fill="' + (b.head || c1) + '"/>';
@@ -5889,15 +6545,19 @@ function bugArt(b, cls, opt) {
     [[112, 178, 13], [132, 180, 12], [150, 168, 11], [160, 148, 10], [162, 126, 9]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + c1 + '" stroke="' + ink + '" stroke-width="1.5"/>'; });
     s += '<path d="M162 118 q8 -14 -4 -22" stroke="' + (b.c[2] || ink) + '" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="' + hy + '" r="27" fill="' + (b.head || c1) + '"/>';
   } else if (t === "rhino") {
-    s += bLegs(ink) + '<ellipse cx="100" cy="142" rx="48" ry="46" fill="' + F + '"/><path d="M100 98 V186" stroke="' + ink + '" stroke-width="3.5"/><path d="M64 126 Q100 112 136 126" stroke="' + c3 + '" stroke-width="3" fill="none" opacity=".6"/>' +
+    if (BUGART_V2) s += bLegs(ink) + v2Elytra(vc, 48, 96, 196, true) + v2Pronotum(vc) + '<circle cx="100" cy="' + hy + '" r="30" fill="' + (b.head || c1) + '" stroke="' + ink + '" stroke-width="2"/>' + v2Horn(vc, hy, v2Hat(vc));
+    else s += bLegs(ink) + '<ellipse cx="100" cy="142" rx="48" ry="46" fill="' + F + '"/><path d="M100 98 V186" stroke="' + ink + '" stroke-width="3.5"/><path d="M64 126 Q100 112 136 126" stroke="' + c3 + '" stroke-width="3" fill="none" opacity=".6"/>' +
       '<circle cx="100" cy="' + hy + '" r="30" fill="' + (b.head || c1) + '"/><path d="M92 ' + (hy - 24) + ' Q96 ' + (hy - 64) + ' 122 ' + (hy - 70) + ' Q108 ' + (hy - 52) + ' 110 ' + (hy - 26) + 'Z" fill="' + (b.horn || ink) + '"/>';
   } else {
     // round beetles: beetle, ladybug, stag, scarab, firefly, jewel
     if (t === "firefly") s += '<circle cx="100" cy="166" r="40" fill="url(#' + id + 'r)"/>' + W('<ellipse cx="66" cy="112" rx="26" ry="14" fill="#e8f2ff" stroke="#a9c3e6" stroke-width="2" transform="rotate(-30 66 112)" opacity=".9"/><ellipse cx="134" cy="112" rx="26" ry="14" fill="#e8f2ff" stroke="#a9c3e6" stroke-width="2" transform="rotate(30 134 112)" opacity=".9"/>', 100, 112);
     if (t !== "firefly" && st === 5) s += W('<path d="M96 108 Q40 70 22 120 Q30 160 90 150Z M104 108 Q160 70 178 120 Q170 160 110 150Z" fill="' + c3 + '" opacity=".35" stroke="' + c3 + '" stroke-width="1.5"/>', 100, 120);
-    if (t === "stag") s += '<path d="M80 52 Q60 22 72 8 Q76 28 92 40 M120 52 Q140 22 128 8 Q124 28 108 40" stroke="' + ink + '" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    if (t === "stag" && BUGART_V2) s += v2Mandibles(vc, hy);
+    else if (t === "stag") s += '<path d="M80 52 Q60 22 72 8 Q76 28 92 40 M120 52 Q140 22 128 8 Q124 28 108 40" stroke="' + ink + '" stroke-width="7" fill="none" stroke-linecap="round"/>';
     s += bLegs(ink) + (t === "stag" ? "" : antennae(ink, t === "scarab"));
-    if (t === "firefly") s += '<ellipse cx="100" cy="166" rx="24" ry="20" fill="' + c3 + '"/><ellipse cx="100" cy="130" rx="28" ry="26" fill="' + F + '"/>';
+    if (BUGART_V2 && t === "firefly") s += v2Lantern(vc, 148) + v2Elytra(vc, 34, 98, 168, false) + v2Pronotum(vc);
+    else if (BUGART_V2 && (t === "beetle" || t === "scarab" || t === "jewel" || t === "stag")) s += v2Elytra(vc, t === "stag" ? 46 : [46, 40, 52, 46, 44][BV % 5], 96, 196, true) + v2Pronotum(vc);
+    else if (t === "firefly") s += '<ellipse cx="100" cy="166" rx="24" ry="20" fill="' + c3 + '"/><ellipse cx="100" cy="130" rx="28" ry="26" fill="' + F + '"/>';
     else if (t === "beetle" || t === "scarab" || t === "jewel") {
       /* round, long oval, broad and flat, teardrop, plated (a shield across the shoulders) */
       var bvv = BV % 5;
@@ -5928,7 +6588,7 @@ function bugArt(b, cls, opt) {
      body are never just a recolour of each other (owner, Nov 5 2026) */
   var spG = "";
   if (!b.hick && b.id) {
-    if (!b.biker && !b.plain) s += speciesMarks(b, t, id, ink, c1, c2, c3);
+    if (!b.biker && !b.plain && !(BUGART_V2 && (t === "dragonfly" || t === "caterpillar"))) s += speciesMarks(b, t, id, ink, c1, c2, c3);
     /* and its own build: wider, slimmer, stockier - scaled about the head so the face still fits */
     var spI = speciesIx(b)[0], spK = [[1, 1], [1.13, .95], [.88, 1], [1.07, .93], [.93, 1]][(spI + (b.c[0].charCodeAt(2) || 0)) % 5];
     if (spK[0] !== 1 || spK[1] !== 1) { s = '<g transform="translate(100 ' + hy + ') scale(' + spK[0] + ' ' + spK[1] + ') translate(-100 -' + hy + ')">' + s; spG = "</g>"; }
@@ -5966,7 +6626,7 @@ function bugArt(b, cls, opt) {
     ol += '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200" style="mask-type:alpha"><use href="#' + bg + '"/></mask>' +
       /* light from the top left, shadow pooling at the bottom: works on any blob */
       '<radialGradient id="' + id + 'sh" cx=".34" cy=".26" r=".92">' +
-        '<stop offset="0" stop-color="#ffffff" stop-opacity="' + (hi5 ? ".34" : ".2") + '"/>' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="' + (vivid ? "0" : hi5 ? ".34" : ".2") + '"/>' +
         '<stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>' +
         '<stop offset="1" stop-color="#000000" stop-opacity="' + (hi5 ? ".2" : ".13") + '"/>' +
       '</radialGradient>' +
@@ -5975,11 +6635,11 @@ function bugArt(b, cls, opt) {
         '<stop offset=".5" stop-color="#f0abfc" stop-opacity=".14"/>' +
         '<stop offset="1" stop-color="#fde68a" stop-opacity=".2"/></linearGradient>' : '');
     var det = '<rect x="0" y="0" width="200" height="200" fill="url(#' + id + 'sh)"/>';
-    if (hi5) det += '<rect x="0" y="0" width="200" height="200" fill="url(#' + id + 'ir)"/>';   /* iridescence */
+    if (hi5 && !vivid) det += '<rect x="0" y="0" width="200" height="200" fill="url(#' + id + 'ir)"/>';   /* iridescence */
     /* the shell texture is one rect through a shared turbulence filter (see index.html).
        It used to be 120 hand-placed circles per bug, which put 4,000 extra nodes on a shop grid. */
-    det += '<rect x="0" y="0" width="200" height="200" filter="url(#dbgrain' + (hi5 ? 5 : 4) + ')" opacity="' + (hi5 ? ".4" : ".34") + '"/>';
-    if (hi5) det += '<rect x="0" y="0" width="200" height="200" filter="url(#dbshine5)" opacity=".3"/>';
+    if (!vivid) det += '<rect x="0" y="0" width="200" height="200" filter="url(#dbgrain' + (hi5 ? 5 : 4) + ')" opacity="' + (hi5 ? ".4" : ".34") + '"/>';
+    if (hi5 && !vivid) det += '<rect x="0" y="0" width="200" height="200" filter="url(#dbshine5)" opacity=".3"/>';
     var sd = 0, sKey = String(b.id || b.name || "x"), q;
     for (q = 0; q < sKey.length; q++) sd = (sd * 31 + sKey.charCodeAt(q)) % 9973;
     function rnd() { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; }
@@ -5995,7 +6655,7 @@ function bugArt(b, cls, opt) {
     }
     s = '<g class="bughair" aria-hidden="true">' + hair + '</g>' + s;
   }
-  ["outfit", "neck", "hair", "face", "hat", "left", "held"].forEach(function (sl) { var it = ITEMS_BY[wear[sl]]; if (it) s += fitG(t, sl, hy, itemSVG(it, 74)); });
+  ["outfit", "neck", "hair", "face", "hat", "left", "held"].forEach(function (sl) { var it = ITEMS_BY[wear[sl]]; if (it) { var fg = fitG(t, sl, hy, itemSVG(it, 74 + (BUGART_V2 && V2_RAISE[it.id] || 0))); s += fg; if (opt.probe) opt.probe.push({ slot: sl, id: it.id, svg: fg, hy: hy, t: t }); } });
   if (wear.fx && ITEMS_BY[wear.fx] && !ITEMS_BY[wear.fx].under) s += itemSVG(ITEMS_BY[wear.fx], hy);
   var sk = st === 1 ? (t === "larva" ? .9 : .8) : st === 2 ? .9 : 1;
   if (t === "stick") sk *= .82; /* the stick insect is drawn edge to edge; bring it in line with the other bugs */
@@ -6257,6 +6917,7 @@ function secretWin(key) {
     if (!Prog || !Prog.d) return; var W = Prog.d.secrets || (Prog.d.secrets = {}); if (W[key]) return;
     var b = BUGS.filter(function (x) { return x.secret === key; })[0]; if (!b) return;
     W[key] = Date.now(); if (!owned(b.id)) Prog.d.owned = (Prog.d.owned || []).concat([b.id]); saveProg();
+    try { usgFeat("secret_" + key); } catch (e) {}
     try { if (typeof sfxPlay === "function" && SET().sfx) sfxPlay("whoosh", 0, 0.6); } catch (e) {}
     var old = document.getElementById("secwin"); if (old) old.remove();
     var el = document.createElement("div"); el.id = "secwin"; el.className = "secwin"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Secret bug unlocked");
@@ -6279,7 +6940,7 @@ setTimeout(function () { try { var h = new Date().getHours(); if (h >= 2 && h < 
 function claimBug(id) { var b = bugById(id); if (owned(id) || !(b.admin ? Admin.owner : unlockMet(b))) return; Prog.d.owned = (Prog.d.owned || []).concat([id]); Prog.d.avatar = id; Prog.d.avatarTs = Date.now(); saveProg(); S.shopMsg = "Unlocked " + b.name + ". It's now your bug."; }
 function styleFilter() { var st = STYLES.filter(function (x) { return x[0] === (Prog.d.style || "classic"); })[0]; return st ? st[3] : ""; }
 var MAX_STAGE = STAGE_LV.length;   /* Legend: how every bug is shown unless it is your avatar bubble */
-function myBugArt(cls, mood, wear, stage) { cls = (cls || "") + " me"; if (myBug().hick) return bugArt(myBug(), cls, {}); var f = styleFilter(), a = bugArt(myBug(), cls, { mood: mood || myFace(), wear: wear || myWear(), stage: stage || MAX_STAGE }); return f ? a.replace('<svg class="bug', '<svg style="filter:' + f + '" class="bug') : a; }
+function myBugArt(cls, mood, wear, stage, vivid) { cls = (cls || "") + " me"; if (myBug().hick) return bugArt(myBug(), cls, {}); var f = styleFilter(), a = bugArt(myBug(), cls, { mood: mood || myFace(), wear: wear || myWear(), stage: stage || MAX_STAGE, vivid: !!vivid }); return f ? a.replace('<svg class="bug', '<svg style="filter:var(--bugline) ' + f + '" class="bug') : a; }
 function buyStyle(id) { var st = STYLES.filter(function (x) { return x[0] === id; })[0]; if (!st) return; var own = (Prog.d.styles || []).indexOf(id) >= 0 || st[2] === 0;
   if (!own) { if (sticks() < st[2]) return; Prog.d.spent = (Prog.d.spent || 0) + st[2]; Prog.d.styles = (Prog.d.styles || []).concat([id]); }
   Prog.d.style = id; saveProg(); S.shopMsg = st[1] + " style applied to your bug."; }
@@ -6294,6 +6955,10 @@ function buyBug(id) {
 }
 function equipBug(id) { if (!owned(id)) return; Prog.d.avatar = id; Prog.d.avatarTs = Date.now(); saveProg(); S.shopMsg = b2n(id) + " equipped."; }
 function b2n(id) { return bugById(id).name; }
+/* Trophy items (owner, Nov 28 2026): any bug or outfit won on the weekly leaderboard or podium is Legendary and says how it was won,
+   so prized pieces never look like store stock. A piece counts when it is a scoreboard prize or has a recorded win (Prog.d.prizeAt). */
+function isTrophy(o) { return !!(o && (o.prize || (Prog.d && Prog.d.prizeAt && Prog.d.prizeAt[o.id]))); }
+function trophyTag(mini) { return mini ? '<span class="trtag mini"><b class="trleg">Legendary</b><b class="trwon">Won</b></span>' : '<span class="trtag"><b class="trleg">Legendary</b><b class="trwon">Won \u00b7 Weekly Leaderboard</b></span>'; }
 function shopView() {
   var f = S.shopF || "home", me = myBug(), bal = sticks();
   var c = '<section class="shop">';
@@ -6337,7 +7002,7 @@ function shopView() {
       pend ? '<button class="btn small" data-buyok="' + b.id + '">Buy for ' + b.price + '</button><button class="btn small ghost" data-buyno="1">Cancel</button>' :
       '<button class="btn small' + (can ? '' : ' ghost') + '" data-buy="' + b.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Buy' : 'Need ' + (b.price - bal) + ' more') + '</button>';
     if (b.secret && !own) return '<div class="bugcard secret hvlk r-' + b.rar + '" data-bugid="' + b.id + '"><span class="secsil">' + bugArt(b, "", { mood: "happy" }) + '</span><strong>???</strong><span class="rar">Secret</span><span class="muted small">Won in a funny way</span><div class="bact"><span class="muted small">Locked</span></div></div>';
-    return '<div class="bugcard r-' + b.rar + (eq ? " eq" : "") + (own ? "" : " hvlk") + '" data-bugid="' + b.id + '"' + (B3_READY ? ' data-bug3d="' + b.id + '" title="Tap to see ' + esc(b.name) + ' in 3D"' : '') + '>' + bugArt(b) + (B3_READY ? '<span class="b3tag">3D</span>' : '') + '<strong>' + esc(b.name) + '</strong>' + (b.secret && b.won ? '<span class="muted small secwon">' + esc(b.won) + '</span>' : '') + '<span class="rar">' + RARITY[b.rar] + '</span>' + (own ? '<span class="muted small">Owned</span>' : b.admin ? '<span class="muted small">Administrator only</span>' : b.login ? '<span class="muted small">Daily login prize</span>' : b.king ? '<span class="muted small">Collection king</span>' : !b.price ? '<span class="muted small">Free</span>' : b.unlock ? '<span class="muted small">Free when unlocked</span>' : stickTag(b.price) + (b.season && inSeason(b) ? '<span class="muted small">Until the end of ' + MONTHS[b.season[1]] + '</span>' : '')) + '<div class="bact">' + act + '</div></div>';
+    return '<div class="bugcard r-' + b.rar + (eq ? " eq" : "") + (own ? "" : " hvlk") + '" data-bugid="' + b.id + '"' + (B3_READY ? ' data-bug3d="' + b.id + '" title="Tap to see ' + esc(b.name) + ' in 3D"' : '') + '>' + bugArt(b) + (B3_READY ? '<span class="b3tag">3D</span>' : '') + '<strong>' + esc(b.name) + '</strong>' + (b.secret && b.won ? '<span class="muted small secwon">' + esc(b.won) + '</span>' : '') + (isTrophy(b) ? trophyTag() : '<span class="rar">' + RARITY[b.rar] + '</span>') + (own ? '<span class="muted small">Owned</span>' : b.admin ? '<span class="muted small">Administrator only</span>' : b.login ? '<span class="muted small">Daily login prize</span>' : b.king ? '<span class="muted small">Collection king</span>' : !b.price ? '<span class="muted small">Free</span>' : b.unlock ? '<span class="muted small">Free when unlocked</span>' : stickTag(b.price) + (b.season && inSeason(b) ? '<span class="muted small">Until the end of ' + MONTHS[b.season[1]] + '</span>' : '')) + '<div class="bact">' + act + '</div></div>';
   }
   var TIERS = [["admin", "Administrator only", "Just for you"], ["starter", "Starter", "Free"], ["common", "Common", "300–800 sticks"], ["rare", "Rare", "1,200–2,000 sticks"], ["epic", "Epic", "2,800–4,800 sticks"], ["legendary", "Legendary", "7,000–12,000 sticks"], ["seasonal", "Seasonal", "2,400 sticks, only in season"], ["earned", "Earned by mastery", "Free when you unlock them"]];
   function tierOf(b) { return b.secret ? "secret" : b.admin ? "admin" : b.king ? "king" : b.login ? "login" : b.id === "starter" || b.grub || b.free ? "starter" : b.rar; }
@@ -6368,7 +7033,7 @@ function stylesView() {
   var cur = Prog.d.style || "classic", bal = sticks();
   return '<p class="muted">Color styles change how your equipped bug looks. Buy once, use on any bug.</p><div class="shopgrid">' + STYLES.map(function (st) {
     var own = st[2] === 0 || (Prog.d.styles || []).indexOf(st[0]) >= 0, on = cur === st[0];
-    var art = bugArt(myBug(), "", { wear: myWear(), stage: myStage() }).replace('<svg class="bug', '<svg style="filter:' + st[3] + '" class="bug');
+    var art = bugArt(myBug(), "", { wear: myWear(), stage: myStage(), mood: myFace() }).replace('<svg class="bug', '<svg style="filter:var(--bugline) ' + st[3] + '" class="bug');
     return '<div class="bugcard' + (on ? " eq" : "") + '">' + art + '<strong>' + esc(st[1]) + '</strong>' + (own ? '<span class="muted small">Owned</span>' : stickTag(st[2])) + '<div class="bact">' + (on ? '<span class="eqd">In use</span>' : own ? '<button class="btn small" data-style="' + st[0] + '">Use</button>' : '<button class="btn small' + (bal >= st[2] ? '' : ' ghost') + '" data-style="' + st[0] + '"' + (bal >= st[2] ? '' : ' disabled') + '>' + (bal >= st[2] ? 'Buy' : 'Need ' + (st[2] - bal) + ' more') + '</button>') + '</div></div>';
   }).join("") + '</div>';
 }
@@ -6440,7 +7105,7 @@ function stageCheck() {
 function showEvolve(st) {
   var es = lang() === "es", b = myBug(), nx = STAGE_LV[st];
   evodlg.innerHTML = '<div class="panel pwpanel evopanel" role="dialog" aria-modal="true" aria-label="' + (es ? "Tu insecto creció" : "Your bug grew") + '" tabindex="-1"><p class="wdwkick">' + (es ? "¡Tu insecto creció!" : "Your bug grew!") + '</p>' +
-    '<div class="evoart"><div class="evofrom">' + bugArt(b, "", { stage: st - 1, wear: myWear(), mood: myFace() }) + '</div><span class="evoarrow" aria-hidden="true">→</span><div class="evoto">' + myBugArt("big", "joy", null, st) + '</div></div>' +
+    '<div class="evoart"><div class="evofrom">' + myBugArt("", null, null, st - 1) + '</div><span class="evoarrow" aria-hidden="true">→</span><div class="evoto">' + myBugArt("big", "joy", null, st) + '</div></div>' +
     '<h2>' + esc(b.name) + (es ? " ahora es " : (st === 3 ? " is now an " : " is now a ")) + esc(stageName(st)) + '</h2><p>' + STAGE_NEW[es ? "es" : "en"][st - 1] + '</p>' +
     (nx ? '<p class="muted small">' + (es ? "Siguiente etapa: " + esc(stageName(st + 1)) + " en el nivel " + nx + "." : "Next stage: " + esc(stageName(st + 1)) + " at level " + nx + ".") + '</p>' : '') +
     '<div class="btnrow"><button class="btn" data-evo="shop">' + (es ? "Ver en el Terrario" : "See it in the Terrarium") + '</button><button class="btn ghost" data-evo="close">' + (es ? "¡Genial!" : "Nice!") + '</button></div></div>';
@@ -6501,7 +7166,7 @@ function tankHTML(mine, withMore) {
   var bub = mine.map(function (b, i) {
     var on = me.id === b.id;
     return '<button class="bubble' + (on ? ' on' : '') + '" data-b3id="' + b.id + '" role="listitem" style="--d:' + ((i * 0.37) % 3).toFixed(2) + 's" ' + (on ? 'aria-current="true"' : 'data-equip="' + b.id + '"') + ' aria-label="' + (on ? (es ? "Usando " : "Using ") : (es ? "Usar " : "Use ")) + esc(b.name) + '">' +
-      '<span class="orb r-' + b.rar + '">' + bugArt(b, "", { stage: MAX_STAGE, wear: on ? myWear() : {}, mood: on ? myFace() : "happy" }) + '</span><span class="bname">' + esc(b.name) + '</span>' + (on ? '<em>' + (es ? "Usando" : "Using") + '</em>' : '') + '</button>';
+      '<span class="orb r-' + (isTrophy(b) ? 'legendary' : b.rar) + '">' + (on ? myBugArt("", null, null, MAX_STAGE, true) : bugArt(b, "", { stage: MAX_STAGE, mood: "happy", vivid: true })) + '</span><span class="bname">' + esc(b.name) + '</span>' + (isTrophy(b) ? trophyTag(1) : '') + (on ? '<em>' + (es ? "Usando" : "Using") + '</em>' : '') + '</button>';
   }).join("");
   if (withMore) bub += '<button class="bubble more" data-shopf="bugs" role="listitem"><span class="orb"><span class="plus" aria-hidden="true">+</span></span><span class="bname">' + (es ? "Conseguir más" : "Get more bugs") + '</span></button>';
   return '<div class="pickhead"><h3>' + (es ? "Mi terrario" : "My terrarium") + '</h3><span class="muted small">' + (es ? "Toca para usarlo, mantén pulsado para ver su ficha" : "Tap to use, hold to see its card") + '</span></div>' +
@@ -6934,8 +7599,38 @@ ITEMS.push(
       [128, 148, 168].map(function (yy) { return '<circle cx="106" cy="' + (yy + o) + '" r="2.6" fill="#b45309"/>'; }).join("") + '<path d="M62 ' + (150 + o) + ' Q100 ' + (158 + o) + ' 138 ' + (150 + o) + '" stroke="#78350f" stroke-width="5" fill="none"/><rect x="94" y="' + (149 + o) + '" width="12" height="9" rx="1" fill="none" stroke="#d4a017" stroke-width="2"/>'; } },
   { id: "plaguecane", name: "Plague Doctor Cane", slot: "held", price: 0, prize: "scoreboard", prizeWk: "Nov 23 to 29, 2026", draw: function () { return '<path d="M158 112 L165 204" stroke="#3f2a14" stroke-width="5" stroke-linecap="round"/><circle cx="157.5" cy="108" r="6.5" fill="#d4a017" stroke="#78350f" stroke-width="1.5"/>'; } }
 );
+/* Pupienus, the Roman Emperor outfit (owner, Nov 28 2026): a scoreboard prize, never sold (it.prize). A golden laurel wreath with purple ribbons, a white
+   beard, a half-purple half-white toga with a gold edge, hem and a fibula clasp, and an eagle scepter. Drawn from the same hatY / oy anchors as every
+   other piece so it sits on all the bug bodies, V2 included. */
+ITEMS.push(
+  { id: "pupwreath", name: "Pupienus Laurel Wreath", slot: "hat", price: 0, prize: "scoreboard", prizeWk: "Nov 23 to 29, 2026", draw: function (y) {
+      var t = hatY(y), s = '<path d="M64 ' + (t + 14) + ' Q100 ' + (t - 12) + ' 136 ' + (t + 14) + '" fill="none" stroke="#a16207" stroke-width="3"/>', i, a, x, yy, rot, n = 9;
+      for (i = 0; i <= n; i++) {
+        a = Math.PI + (Math.PI * i) / n; x = 100 + 36 * Math.cos(a); yy = (t + 14) + 22 * Math.sin(a); rot = (a * 180 / Math.PI) + 90;
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + yy.toFixed(1) + '" rx="7.500" ry="3.800" transform="rotate(' + rot.toFixed(0) + ' ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ')" fill="#f5c542" stroke="#a16207" stroke-width="1.300"/>' +
+          '<ellipse cx="' + (x + 1.500).toFixed(1) + '" cy="' + (yy - 1).toFixed(1) + '" rx="3" ry="1.200" transform="rotate(' + rot.toFixed(0) + ' ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ')" fill="#fde68a" opacity=".8"/>';
+      }
+      return s + '<path d="M65 ' + (t + 15) + ' q-7 8 -4 20 M135 ' + (t + 15) + ' q7 8 4 20" fill="none" stroke="#6d28d9" stroke-width="4.500" stroke-linecap="round"/><circle cx="100" cy="' + (t - 8) + '" r="3.200" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'; } },
+  { id: "pupbeard", name: "Pupienus Beard", slot: "face", price: 0, prize: "scoreboard", prizeWk: "Nov 23 to 29, 2026", draw: function (y) {
+      return '<path d="M76 ' + (y + 9) + ' Q74 ' + (y + 32) + ' 100 ' + (y + 41) + ' Q126 ' + (y + 32) + ' 124 ' + (y + 9) + ' Q112 ' + (y + 20) + ' 100 ' + (y + 17) + ' Q88 ' + (y + 20) + ' 76 ' + (y + 9) + 'Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>' +
+        '<path d="M86 ' + (y + 24) + ' q3 6 0 10 M96 ' + (y + 26) + ' q3 7 0 11 M106 ' + (y + 26) + ' q-3 7 0 11 M115 ' + (y + 24) + ' q-3 6 0 10" fill="none" stroke="#cbd5e1" stroke-width="1.600" stroke-linecap="round"/>' +
+        '<path d="M88 ' + (y + 15) + ' Q100 ' + (y + 10) + ' 112 ' + (y + 15) + ' Q100 ' + (y + 22) + ' 88 ' + (y + 15) + 'Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.400"/>'; } },
+  { id: "puptoga", name: "Pupienus Imperial Toga", slot: "outfit", price: 0, prize: "scoreboard", prizeWk: "Nov 23 to 29, 2026", draw: function (y) {
+      var o = oy(y);
+      return '<path d="M100 ' + (99 + o) + ' Q78 ' + (97 + o) + ' 60 ' + (104 + o) + ' L44 ' + (198 + o) + ' Q72 ' + (206 + o) + ' 100 ' + (204 + o) + 'Z" fill="#6d28d9" stroke="#3b0764" stroke-width="2.500"/>' +
+        '<path d="M100 ' + (99 + o) + ' Q122 ' + (97 + o) + ' 140 ' + (104 + o) + ' L156 ' + (198 + o) + ' Q128 ' + (206 + o) + ' 100 ' + (204 + o) + 'Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.500"/>' +
+        '<path d="M100 ' + (99 + o) + ' V' + (204 + o) + '" stroke="#f5c542" stroke-width="3.600"/>' +
+        '<path d="M50 ' + (190 + o) + ' Q100 ' + (198 + o) + ' 152 ' + (190 + o) + '" fill="none" stroke="#f5c542" stroke-width="3" stroke-dasharray="7 4"/>' +
+        '<path d="M60 ' + (150 + o) + ' Q100 ' + (160 + o) + ' 140 ' + (150 + o) + '" fill="none" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M70 ' + (120 + o) + ' Q86 ' + (132 + o) + ' 94 ' + (112 + o) + '" fill="none" stroke="#4c1d95" stroke-width="2" opacity=".6"/>' +
+        '<circle cx="100" cy="' + (112 + o) + '" r="6.500" fill="#f5c542" stroke="#a16207" stroke-width="1.800"/><circle cx="100" cy="' + (112 + o) + '" r="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'; } },
+  { id: "pupscepter", name: "Pupienus Eagle Scepter", slot: "held", price: 0, prize: "scoreboard", prizeWk: "Nov 23 to 29, 2026", draw: function () {
+      return '<path d="M158 112 L165 206" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/><path d="M158 112 L165 206" stroke="#a16207" stroke-width="1.400" stroke-dasharray="3 5" stroke-linecap="round"/>' +
+        '<path d="M158 108 Q146 100 140 106 Q146 112 152 110 Q145 116 142 122 Q152 118 158 114 Q164 118 174 122 Q171 116 164 110 Q170 112 176 106 Q170 100 158 108Z" fill="#f5c542" stroke="#a16207" stroke-width="1.600" stroke-linejoin="round"/>' +
+        '<circle cx="158" cy="102" r="4.500" fill="#f5c542" stroke="#a16207" stroke-width="1.500"/><path d="M161 101 l5 2 l-5 1.500Z" fill="#b45309"/><circle cx="159" cy="101" r="1" fill="#1c1917"/>'; } }
+);
 (function () { try { var st = document.createElement("style"); st.textContent = ".hvfeat{border-color:#d4a017!important}.hvfx{display:flex;gap:12px;align-items:center}.hvfxart{flex:0 0 104px;width:104px}.hvfxart svg{width:104px;height:auto}.hvfx p{margin:4px 0}"; document.head.appendChild(st); } catch (e) {} })();
-var PRIZE_SETS = { plague: { name: "Plague Doctor outfit", items: ["plaguehat", "plaguemask", "plaguecoat", "plaguecane"] } };
+var PRIZE_SETS = { plague: { name: "Plague Doctor outfit", items: ["plaguehat", "plaguemask", "plaguecoat", "plaguecane"] }, pupienus: { name: "Pupienus (Roman Emperor) outfit", items: ["pupwreath", "pupbeard", "puptoga", "pupscepter"] } };
 var ITEMS_BY = {}; ITEMS.forEach(function (it) { ITEMS_BY[it.id] = it; });
 var SLOTS = [["outfit", "Outfits"], ["hair", "Perms & Hair"], ["hat", "Hats"], ["face", "Eyewear"], ["neck", "Neck"], ["back", "Back"], ["left", "Other hand"], ["held", "In hand"], ["fx", "Effects"]];
 function myWear() { return Prog.d.wear || {}; }
@@ -6962,7 +7657,7 @@ function itemsView() {
       var act = on ? '<button class="btn small ghost" data-unwear="' + it.id + '">Take off</button>' : own ? '<button class="btn small" data-wear="' + it.id + '">Wear</button>' :
         pend ? '<button class="btn small" data-ibuyok="' + it.id + '">Buy for ' + it.price + '</button><button class="btn small ghost" data-buyno="1">Cancel</button>' :
         '<button class="btn small' + (bal >= it.price ? '' : ' ghost') + '" data-ibuy="' + it.id + '"' + (bal >= it.price ? '' : ' disabled') + '>' + (bal >= it.price ? 'Buy' : 'Need ' + (it.price - bal) + ' more') + '</button>';
-      return '<div class="bugcard' + (on ? " eq" : "") + '">' + myBugArt("", null, pv) + '<strong>' + esc(it.name) + (it.nw && !own ? ' <span class="newtag">New</span>' : '') + '</strong>' + (own ? '<span class="muted small">' + (on ? "Wearing" : it.prize ? "Scoreboard prize" : "Owned") + (it.prize ? '<br>Week of ' + esc(it.prizeWk || "") + ((Prog.d.prizeAt || {})[it.id] ? ' · won ' + esc(new Date(Prog.d.prizeAt[it.id]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : '') : '') + '</span>' : stickTag(it.price)) + '<div class="bact">' + act + '</div></div>';
+      return '<div class="bugcard' + (on ? " eq" : "") + '">' + myBugArt("", null, pv) + '<strong>' + esc(it.name) + (it.nw && !own ? ' <span class="newtag">New</span>' : '') + '</strong>' + (isTrophy(it) ? trophyTag() : '') + (own ? '<span class="muted small">' + (on ? "Wearing" : it.prize ? "Scoreboard prize" : "Owned") + (it.prize ? '<br>Week of ' + esc(it.prizeWk || "") + ((Prog.d.prizeAt || {})[it.id] ? ' · won ' + esc(new Date(Prog.d.prizeAt[it.id]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : '') : '') + '</span>' : stickTag(it.price)) + '<div class="bact">' + act + '</div></div>';
     }).join("") + '</div>';
   });
   return c;
@@ -7317,6 +8012,7 @@ function lmHrText() { return LM_ORG[LM.rh] && LM.hrShow ? "HR " + LM.hrShow : "H
 /* afib variability: light / moderate / severe (owner) */
 function lmAfib(lv, hr) { var k = lv === "light" || lv === "mild" ? 0.12 : lv === "severe" ? 0.42 : lv === "moderate" ? 0.26 : (hr < 100 ? 0.12 : hr <= 130 ? 0.26 : 0.42); return k; }
 function lmTarget(rh, hr, pulse, afib, wide) {
+  hapCrit(/^(vf|torsades|asys)$/.test(rh) || pulse === false);
   var t = { rh: rh, hr: hr || (rh === "vf" || rh === "torsades" || rh === "asys" ? 0 : 80), pulse: pulse, afib: rh === "afib" ? lmAfib(afib, hr) : 0, wide: !!wide };
   if (LM.reset || !LM.tgt) { LM.reset = false; LM.wide = t.wide; LM.rh = t.rh; LM.hr = LM.base = t.hr || 80; LM.pulse = pulse; LM.afib = t.afib; LM.tgt = t; LM.beats = []; LM.next = 0; LM.hrShow = t.hr; return; }
   var o = LM.tgt; LM.tgt = t;
@@ -7484,6 +8180,7 @@ function megaView2() {
   return c + '</section>';
 }
 function megaNew(id) {
+  HAP.crit = false;
   var cs = DB.MEGACODE.filter(function (c) { return c.id === id; })[0]; if (!cs) return false;
   LM.reset = true; LM.pause = 0; LM.shock = 0; LM.cv = null;
   S.mega = { cs: cs, i: 0, ans: {}, times: {}, order: cs.steps.map(function (s) { return shuffle(s.options.map(function (_, k) { return k; })); }), left: megaSecs(cs.steps[0]), t0: Date.now() };
@@ -7788,13 +8485,13 @@ function pvSync(key, tgt, dur, opt) {
   if (first) { PV.cur = Object.assign({}, tgt); PV.from = Object.assign({}, tgt); PV.tgt = tgt; PV.t0 = performance.now() / 1000; PV.dur = 0.01; LM.reset = true; }
   else { PV.from = Object.assign({}, PV.cur); PV.tgt = tgt; PV.t0 = performance.now() / 1000; PV.dur = dur || 3; }
   if (PV.from.sbp !== tgt.sbp && !first) { PV.cycling = PV.t0 + Math.min(PV.dur, 2.2); }
-  PV.arrest = /^(vf|vt-np|asys|pea|torsades)$/.test(tgt.rh) ? tgt.rh : "";
+  PV.arrest = /^(vf|vt-np|asys|pea|torsades)$/.test(tgt.rh) ? tgt.rh : ""; hapCrit(!!PV.arrest);
   var rh = tgt.rh === "vt-np" ? "vt" : pvRhName(tgt.rh || "sinus", tgt.hr || 80), pulse = !PV.arrest;
   if (PV.als) lmTarget(rh, PV.arrest && PV.arrest !== "pea" && PV.arrest !== "vt-np" ? 0 : (PV.cur.hr || 80), pulse, null, false);
   if (!PV.timer) PV.timer = setInterval(pvTick, 250);
   setTimeout(pvAttach, 0);
 }
-function pvStop() { clearInterval(PV.timer); PV.timer = 0; PV.key = ""; PV.cur = null; PV.gl = null; PV.temp = null; PV.pl.cv = null; }
+function pvStop() { HAP.crit = false; clearInterval(PV.timer); PV.timer = 0; PV.key = ""; PV.cur = null; PV.gl = null; PV.temp = null; PV.pl.cv = null; }
 function pvEase(u) { return u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u); }
 function pvTick() {
   if (!document.querySelector(".pvmon")) { if (!S.rush) pvStop(); return; }
@@ -8831,7 +9528,7 @@ function lbAvatar(av) {
   var face = FACES.some(function (f) { return f[0] === av.f; }) ? av.f : "happy", wear = {};
   if (av.w && typeof av.w === "object") Object.keys(av.w).forEach(function (slot) { var it = ITEMS_BY[av.w[slot]]; if (it && it.slot === slot) wear[slot] = it.id; });
   var st = STYLES.filter(function (x) { return x[0] === av.s; })[0], a = bugArt(b, "lbbug", { mood: face, wear: wear });
-  return st && st[3] ? a.replace('<svg class="bug', '<svg style="filter:' + st[3] + '" class="bug') : a;
+  return st && st[3] ? a.replace('<svg class="bug', '<svg style="filter:var(--bugline) ' + st[3] + '" class="bug') : a;
 }
 function lbView() {
   if (!SOCIAL) return "";
@@ -8987,7 +9684,7 @@ function savePs() {
 }
 
 /* ---------- Legal: terms, privacy, disclaimers, agreement gate, safety labels, moderation, data deletion ---------- */
-var LEGAL_V = "2026-11-28", COMPANY = "Volare Media LLC", CONTACT = DB.PROTOCOL_EMAIL;
+var LEGAL_V = "2026-11-20", COMPANY = "Volare Media LLC", CONTACT = DB.PROTOCOL_EMAIL;
 var NONAFF = "DrugBug is not affiliated with or endorsed by any examination, certification or professional organization named in DrugBug.";
 var LG = { owner: false, blocked: [], mod: null };
 function eduBanner(short) {
@@ -9027,7 +9724,7 @@ function gateView() {
      usage statistics question. Apple's age signal still blocks minors on iPhone. */
   if (g.age === "minor") return c + '<div class="presult" role="alert">Sorry, DrugBug is for adults 18 and older only. Please close the app.</div></div>';
   c += '<label class="chk gagree"><input type="checkbox" id="gok"' + (g.ok ? " checked" : "") + '> ' + (appleAdult ? '' : 'I am 18 or older, and ') + (appleAdult ? 'I agree' : 'I agree') + ' to the <button class="linkish" data-legal="terms">Terms of Use</button> and understand that DrugBug is for study only and may not be used for patient care. The <button class="linkish" data-legal="privacy">Privacy Policy</button> explains how DrugBug handles my information.</label>';
-  c += '<p class="small gstatnote">To run and improve DrugBug, the app records basic study statistics: time in the app each day and the times of day you use it, time on each main screen, quizzes and Bug Rush runs started and finished, questions answered and how many were right, how often you open each broad body-system category, print, share, export and search counts, the kinds of sign-in and network errors, your path and level, your plan, and your weakest study subject. It never records which medicines you study or search for, what you type, your age, your location or anything about your own health. Evaluators: your time, grading and question changes are recorded with your name and evaluator code. Everyone else: these statistics aren’t tied to your name or email. They are part of the Terms.</p>';
+  c += '<p class="small gstatnote">To run and improve DrugBug, the app records basic study statistics: time in the app each day and the times of day you use it, questions answered and how many were right, your path and level, your plan, and your weakest study subject. It never records the medicines you study, your age, your location or anything about your own health. Evaluators: your time, grading and question changes are recorded with your name and evaluator code. Everyone else: these statistics aren’t tied to your name or email. They are part of the Terms.</p>';
   c += '<div class="actions"><button class="btn" data-act="gateok"' + (g.age && g.ok ? "" : " disabled") + '>Start learning</button></div>';
   return c + '<p class="muted small">' + esc(NONAFF) + '</p></div>';
 }
@@ -9157,14 +9854,14 @@ var LEGAL_PAGES = {
       L("15. Limitation of liability", ["TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, VOLARE AND ITS MEMBERS, PERSONNEL, REVIEWERS, EVALUATORS AND CONTRIBUTORS ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES ARISING FROM DRUGBUG OR THESE TERMS. THIS APPLIES REGARDLESS OF THE LEGAL THEORY, INCLUDING ORDINARY NEGLIGENCE, AND WHETHER OR NOT THE POSSIBILITY OF SUCH DAMAGES WAS KNOWN.", "TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, THE COMBINED TOTAL LIABILITY OF VOLARE AND THOSE PERSONS TO YOU FOR CLAIMS ARISING FROM DRUGBUG OR THESE TERMS, INCLUDING CLAIMS FOR ORDINARY NEGLIGENCE, WILL NOT EXCEED THE GREATER OF US $50 OR THE AMOUNT YOU ACTUALLY PAID FOR DRUGBUG PURCHASES, INCLUDING SUBSCRIPTIONS AND STICK PACKS BOUGHT THROUGH APPLE OR OUR WEBSITE, DURING THE 12 MONTHS BEFORE THE FIRST EVENT GIVING RISE TO THE CLAIM OR SERIES OF RELATED CLAIMS.", "THESE EXCLUSIONS AND LIMITS DO NOT APPLY TO FRAUD, WILLFUL MISCONDUCT, GROSS NEGLIGENCE, LIABILITY FOR DEATH OR PERSONAL INJURY TO THE EXTENT IT CANNOT LAWFULLY BE LIMITED, REFUNDS REQUIRED UNDER SECTION 17 OR 20, BY LAW OR BY APPLICABLE PLATFORM RULES, OR ANY LIABILITY OR REMEDY THAT APPLICABLE LAW DOES NOT ALLOW US TO LIMIT. THESE TERMS DO NOT BIND A NONPARTY PATIENT OR RELEASE THAT PERSON'S CLAIMS."]) +
       L("16. Third-party claims arising from misuse", ["To the extent permitted by law, you will indemnify Volare against a third-party claim to the extent caused by your prohibited clinical use, unauthorized disclosure of student or pilot material, infringement through material you submit, or other material violation of these Terms. This obligation covers reasonable defense costs and amounts paid under a final judgment or a settlement you approve in writing. You must not unreasonably withhold that approval. This obligation does not cover a claim to the extent caused by Volare's negligence or other wrongdoing. Volare will promptly notify you of a covered claim, may control the defense and will reasonably cooperate with you. You may participate through your own counsel at your expense. Neither party may settle a covered claim in a way that imposes a payment, admission or other obligation on the other party without that party's written consent."]) +
       L("17. Purchases, subscriptions and cancellation", ["DrugBug offers a free tier. DrugBug Plus and DrugBug Pro are paid subscriptions offered for the billing periods displayed at checkout. The price, interval, automatic renewal terms and cancellation method are shown before you authorize payment. Stick packs are one-time purchases.", "Website account access. A new DrugBug account created on the website receives seven days of complimentary Pro access once per account. No payment method is required. Access ends automatically without a charge or conversion to a paid subscription. This complimentary access is not offered in the iPhone app.", "App Store free trial. Where the App Store shows it, DrugBug Pro Yearly may include a free trial for eligible Apple Accounts, as determined by Apple (generally one introductory offer per Apple Account per subscription group). The trial length and the price that applies after it are shown on Apple's purchase screen before you confirm. When the trial ends, Apple charges the yearly subscription price to your Apple Account and the subscription renews automatically each year unless you cancel at least 24 hours before the trial or the current period ends. Cancel in iPhone Settings under your Apple Account, then Subscriptions. If you cancel during the trial, you will not be charged. Apple manages the trial, billing and refund requests.", "For an App Store purchase, Apple processes payment and manages billing, renewal, plan changes and refund requests under its terms and applicable law. Cancel an Apple subscription in iPhone Settings under your Apple Account, then Subscriptions. To prevent Apple renewal, cancel at least 24 hours before the end of the current period. Timing for Apple plan changes is governed by Apple's rules.", "For a website purchase, Stripe processes payment. Website subscriptions renew for the disclosed billing period unless canceled before renewal. To cancel, use \"Manage subscription\" on the website. Canceling stops future renewal charges. Access continues through the end of the period already paid for unless access is separately suspended, terminated or discontinued under these Terms. For a billing error, undelivered purchase or refund request, email <a href=\"mailto:VolareMediaLLC@gmail.com\">VolareMediaLLC@gmail.com</a>. For website purchases, this Section 17 is our purchase and refund policy. For App Store purchases, Apple's purchase and refund terms apply.", "If we terminate your access or discontinue DrugBug, we will stop future renewals of your website subscription. We will refund the unused portion of the current website billing period unless we terminated your access for your material violation of these Terms. If we discontinue a paid feature in a way that materially reduces your plan, we will notify you, and you may cancel and receive a refund of the unused portion of the current website billing period. If a temporary suspension continues through your website renewal date, we will stop that renewal. A stopped renewal will not restart without your affirmative authorization. You may contact us to cancel if you cannot access \"Manage subscription.\" For an affected App Store subscription, we will notify you where practicable so you can cancel through Apple. You may request a refund from Apple.", "Subscription price changes apply prospectively after required advance notice and any required consent. School and agency access runs for the period and on the terms of the applicable organizational arrangement. Except when we stop website renewals as stated in this section or Section 20, deleting your account does not cancel an Apple or website subscription. Cancel with the seller that bills you. We do not limit any cancellation or refund right required by law."]) +
-      L("18. Privacy, deletion and notices", ["Basic study statistics. By accepting these Terms, you agree that DrugBug records the basic study statistics described in the Privacy Policy: time in the app each day, the times of day you use it, sessions, questions answered and answered correctly, your path, level and plan, app version and device type, and your weakest broad study subject. Starting with the Terms effective 2026-11-28, the same device identifier also carries these simple counts: active time on each main screen (for example Questions, Drug reference, Bug Rush, Scoreboard and Games), how many quizzes and Bug Rush runs you start and finish, how many times you open drug reference pages in each broad body-system category (a count for the category only, never which medicine, and never the behavioral health, substance use, reproductive health or cancer subjects), how many times you print, share, export or use search (a count only, never what you type or search for), and the kinds of sign-in and network problems the app runs into (for example a wrong password, no connection or a timeout; never the password, email address or message). DrugBug does not record which medicines you study or search for, what you type, or anything about your own health. The app also sends anonymous per-question answer totals (a question’s ID and whether it was answered correctly) with no device identifier or account, which are added to totals for all users and used to set question difficulty. Evaluators: if you use an evaluator code, your time in DrugBug and on grading screens, the questions you view and your ratings, comments and question changes are recorded with your name and evaluator code. Everyone else: these statistics are not tied to your name or email.", "The Privacy Policy describes information practices, privacy choices and how to request access or deletion. You can initiate account deletion from within the app through the account deletion option, or contact us by email. Before deleting an account, cancel recurring billing with the applicable seller to avoid further charges. Account deletion may affect your ability to access stored progress and virtual items. Any right to a refund or restoration remains subject to applicable law and platform rules.", "We may give you service notices in DrugBug or send them to the email address associated with your account, where available. We will use any other notice method required by law. Send inquiries and notices to <a href=\"mailto:VolareMediaLLC@gmail.com\">VolareMediaLLC@gmail.com</a>. This contact is not a substitute for service of process."]) +
+      L("18. Privacy, deletion and notices", ["Basic study statistics. By accepting these Terms, you agree that DrugBug records the basic study statistics described in the Privacy Policy: time in the app each day, the times of day you use it, sessions, questions answered and answered correctly, your path, level and plan, app version and device type, and your weakest broad study subject. DrugBug does not record which medicines you study or anything about your own health. The app also sends anonymous per-question answer totals (a question’s ID and whether it was answered correctly) with no device identifier or account, which are added to totals for all users and used to set question difficulty. Evaluators: if you use an evaluator code, your time in DrugBug and on grading screens, the questions you view and your ratings, comments and question changes are recorded with your name and evaluator code. Everyone else: these statistics are not tied to your name or email.", "The Privacy Policy describes information practices, privacy choices and how to request access or deletion. You can initiate account deletion from within the app through the account deletion option, or contact us by email. Before deleting an account, cancel recurring billing with the applicable seller to avoid further charges. Account deletion may affect your ability to access stored progress and virtual items. Any right to a refund or restoration remains subject to applicable law and platform rules.", "We may give you service notices in DrugBug or send them to the email address associated with your account, where available. We will use any other notice method required by law. Send inquiries and notices to <a href=\"mailto:VolareMediaLLC@gmail.com\">VolareMediaLLC@gmail.com</a>. This contact is not a substitute for service of process."]) +
       L("19. Governing law and venue", ["Texas law governs these Terms without regard to conflict-of-laws rules, subject to mandatory protections that apply where you live. Unless applicable law permits or requires you to proceed elsewhere despite this provision, disputes arising out of DrugBug or these Terms must be brought in a Texas state court of competent jurisdiction in Brazos County or the United States District Court for the Southern District of Texas, Houston Division. You and Volare consent to personal jurisdiction there for such disputes. You may communicate with a regulator and exercise any nonwaivable right to bring a claim in another forum."]) +
       L("20. Changes and other terms", ["These Terms take effect on the date shown above. We will give notice of material changes and require renewed affirmative acceptance before continued use under the changed Terms. The changes apply prospectively after acceptance. We will keep a record of the version accepted and the date of acceptance. We may make nonmaterial changes by posting an updated version with its effective date, subject to applicable law.", "If you do not accept a material change, you may stop using DrugBug. You may cancel a website subscription under Section 17. If we end your paid website access solely because you declined the change, we will stop future renewals and refund any unused portion of the current billing period. Cancel an App Store subscription through Apple.", "These Terms are the entire agreement between you and Volare for the DrugBug use they cover. A separate written agreement signed by Volare controls the activity it governs to the extent of a conflict. Apple's purchase terms govern App Store transactions. The Privacy Policy separately describes data practices. You may not assign these Terms or transfer an account without our written consent. We may assign these Terms in connection with a reorganization or transfer of DrugBug, subject to applicable law and without impairing accrued rights. If a provision is unenforceable, the remaining provisions continue in effect. Failure to enforce a provision on one occasion does not waive it. Provisions that by their nature continue after termination survive, including restrictions on confidential material, ownership and feedback, accrued payment and refund rights, and Sections 14 through 16 and 19. Volare's members, personnel, reviewers, evaluators and contributors may enforce Section 15. Apple and its subsidiaries may enforce these Terms as provided in Section 21. No other nonparty is an intended beneficiary of these Terms."]) +
       L("21. Apple app terms", ["These Terms are between you and Volare. Apple is not a party. Volare, not Apple, is responsible for the iPhone app and its content. The usage rules in these Terms are subject to the applicable Apple Media Services Terms and Conditions and, where applicable, the Volume Content Terms in effect on the effective date above.", "Volare grants you a nontransferable license to use the app on Apple-branded products you own or control, as permitted by the Usage Rules in the Apple Media Services Terms and Conditions. Other accounts associated with the purchaser may access, acquire or use the app through Family Sharing, volume purchasing or Legacy Contacts where Apple's terms permit. You must comply with applicable third-party terms when using the app.", "Volare, not Apple, is responsible for app maintenance and support to the extent required by these Terms or applicable law. Apple has no obligation to maintain or support the app. Volare, not Apple, is responsible for applicable app warranties to the extent they have not been effectively disclaimed. If the app fails to conform to an applicable warranty, you may notify Apple, and Apple will refund any purchase price you paid for the app itself. To the maximum extent permitted by law, Apple has no other warranty obligation for the app. Volare, not Apple, is responsible for other claims, losses, liabilities, damages, costs or expenses attributable to a failure of the app to conform to an applicable warranty.", "Volare, not Apple, is responsible for addressing your claims and any third party's claims relating to the app or to your possession or use of it. This includes product liability claims, claims that the app fails to comply with an applicable legal or regulatory requirement, and claims under consumer protection, privacy or similar laws, including claims involving the app's use of Apple frameworks if applicable. If a third party claims that the app or your possession and use of it infringes that party's intellectual property rights, Volare, not Apple, is responsible for investigating, defending, settling and discharging that claim. This Section 21 allocates responsibility between Volare and Apple. It does not create or expand any warranty, obligation or liability of Volare to you, and it does not limit Sections 14 through 16.", "You represent and warrant that you are located neither in a region under a U.S. Government embargo nor in a region designated by the U.S. Government as supporting terrorism. You also represent and warrant that you are not on a U.S. Government list of prohibited or restricted parties.", "Direct questions, complaints or claims about the app to Volare Media LLC, at the business mailing address and telephone number posted at drugbugapp.com/contact, or <a href=\"mailto:VolareMediaLLC@gmail.com\">VolareMediaLLC@gmail.com</a>.", "You and Volare agree that Apple and its subsidiaries are third-party beneficiaries of these Terms as they apply to the iPhone app. Upon your acceptance, Apple and its subsidiaries may enforce those Terms against you as third-party beneficiaries. Apple will be deemed to have accepted that right."]);
   }],
   privacy: ["Privacy Policy", function () {
     return L("Who we are", ["Volare Media LLC (\"Volare,\" \"we,\" or \"us\") operates DrugBug, the medication study app and website at drugbugapp.com. This policy explains how we handle personal information when you use DrugBug in the United States, including on the web and in the iPhone app. Some features and purchase options are available only on certain platforms."]) +
-      L("Information we collect and why", ["Device and study information. DrugBug can be used without an account. It stores settings, study progress, a saved study list, score history, virtual items and an agreement record on your device or in your browser. Certain features send information to our systems using a device, account or class identifier. We use this information to operate the features you use, maintain access and protect the service. When you accept the Terms, we record the version, date and time, and your device or account identifier on our systems to maintain a record of acceptance.", "Optional accounts. When you create an account by email or use Sign in with Apple, we receive an account identifier and email address, which may be an Apple private relay address. We store study data so you can sync it across devices and use account features. Firebase Authentication handles email/password authentication. Apple handles your Apple Account credentials. We use the account and entitlement information to administer the one-time, seven-day Pro access for new accounts. The offer does not require payment details and does not renew.", "Basic study statistics. When you accept the Terms, DrugBug records basic study statistics under a randomly generated device identifier (and a one-way code made from your account, if you are signed in, so one person on several devices counts once). These are limited to: active days, approximate time in the app each day and the hours of the day you use it (US Central time, worked out by our server from when the app checks in; your device’s time zone is not collected), number of sessions, counts of questions answered and answered correctly, first difficulty ratings you choose to give, your study path and level, your plan (free, Plus or Pro, and whether it is paid through the App Store, the website, a trial or a code), app version and device type, and your weakest broad study subject from a fixed list of body systems. Starting with the Terms effective 2026-11-28, the same device identifier also carries these simple counts: active time on each main screen (for example Questions, Drug reference, Bug Rush, Scoreboard and Games), how many quizzes and Bug Rush runs you start and finish, how many times you open drug reference pages in each broad body-system category (a count for the category only, never which medicine, and never the behavioral health, substance use, reproductive health or cancer subjects), how many times you print, share, export or use search (a count only, never what you type or search for), and the kinds of sign-in and network problems the app runs into (for example a wrong password, no connection or a timeout; never the password, email address or message). We do not record which medicines or questions you study or search for, the text you type, your age, your time zone or location, or any information about your own health, and we do not use these statistics to infer anything about your health. Separately, the app sends anonymous answer totals for each question: the question’s ID, how many times it was answered and how many times it was answered correctly. These are sent in their own request, at a different time, with no device identifier, account, account code or any other information about you. They are added to running totals for all users together, used only to set question difficulty and to find unclear questions, and are not linked to you or to any device. Evaluators: if you use an evaluator code, we record, with your name and evaluator code, your time in DrugBug and on grading screens, the questions you view, your ratings, votes, comments and question changes, and your activity counts, and Volare Media LLC sees these records. Everyone else: if you do not use an evaluator code, these statistics are not tied to your name or email. They are kept under the random device identifier (and, if you are signed in, the one-way account code), and we do not use them to identify you. Study subjects related to behavioral health, substance use, reproductive health and cancer are never recorded. We use the statistics to understand how DrugBug is used, measure upgrades and improve study content. A random identifier can distinguish one device from another, so we treat device-level statistics as potentially identifiable even when a name or email is absent. We delete or aggregate device-level statistics within 24 months after collection. These statistics are part of using DrugBug under the Terms of Use. Use Delete all my data in Settings, Your data, or contact us to request deletion of stored statistics associated with your device, where we can locate them.", "Purchases. On the website, Stripe processes subscription and stick-pack purchases. Apple processes purchases made through the App Store. We use the purchase and subscription records made available to us, such as the plan, its status and renewal or expiration date, or the pack purchased, to provide access, administer billing and handle purchase support. The payment provider handles your full payment card number. It may collect other information under its own privacy policy.", "Agency Challenge. The Agency Challenge is optional and needs basic study statistics turned on. If you join, we store the agency you pick, the nickname and department you choose, and your answer counts and points for the current week and in total, under your account or guest identifier. Other DrugBug users see your nickname, department, points and accuracy on your agency board, and your agency’s combined points on the state board. If you share a challenge link, the person who opens it sees your nickname, department, agency and points. We use this information to run the boards, prevent abuse and review reported nicknames. Leave the challenge in the app to delete your nickname and points. If you turn on Agency Challenge notifications in the iPhone app, we store the notification token Apple assigns to your device and use it only to tell you when someone passes you on your agency’s board, through Apple’s push notification service. Turn this off in the Agency Challenge or in iPhone Settings. Listed agencies are not affiliated with DrugBug and do not endorse it, and the boards are not a measure of anyone’s job performance.", "Codes. For codes that require named redemption, such as gift, access, evaluator, school or agency license, and protocol codes, we collect your full name and associate it with the redemption and, where applicable, your account. We use that information to verify eligibility, administer access and prevent misuse. A student class key does not ask for your name. An institutional license or protocol code can be a named code even if it is supplied by a school or agency.", "Evaluator records. When enrollment is available, if you submit an evaluator application, we collect your name, email, credentials or role, years of experience, workplace and the information you choose to provide so we can evaluate and respond to the application. Evaluator records may include an evaluator code, typed signature, agreement choices and version, date and time, question ratings and votes, comments, questions viewed, activity counts, and time spent in DrugBug and on grading screens while using an evaluator code. We use records from the program to administer participation, maintain agreement records and review and improve study content. Other users may see an aggregate difficulty rating or a content review indicator. We will seek permission before publicly crediting an evaluator by name.", "Instructors and organization contacts. We collect an instructor's name, work or account email, school or agency, classes, class key labels, nickname approvals and class results. Instructors can sign in with email/password or Google. If you contact us about the instructor pilot or an organizational package, we receive the details you provide, such as your name, organization, work email, optional phone number and message. We use these records to manage accounts and classes, respond and prepare a quote when requested.", "Support and feedback. If you email us or submit an error report, feedback or a protocol request, we receive the information you choose to send and any reply address the form or email supplies. We use it to respond, resolve issues, assess requests and improve DrugBug. Do not include patient data, another person's personal information or any document you are unauthorized to share.", "Technical information. Our hosting and service providers receive standard information needed to serve the app or site, such as an IP address when a page loads. We use local storage and similar technology to remember settings, maintain sessions and run features. Optional usage statistics measure activity within DrugBug across sessions. We do not sell personal information in exchange for money. DrugBug does not collect the Apple advertising identifier (IDFA) and does not track you across other companies’ apps and websites as Apple defines tracking. Some state privacy laws may treat the ad measurement described below as “sharing” personal information or as targeted advertising. You can turn it off at any time, as described below. DrugBug does not change its practices in response to browser Do Not Track signals.", "Ad measurement in the iPhone app. Starting with version 1.2.2, the DrugBug iPhone app includes the Meta Platforms software development kit (Meta SDK) so we can measure whether our ads on Facebook and Instagram lead people to install and open DrugBug. The Meta SDK sends Meta app events, such as app installs, app opens and App Store purchase events (the product and price), with technical information such as the app version, device model, operating system version, IP address and an identifier the Meta SDK creates for the app on your device. We turned off the Meta SDK’s collection of the Apple advertising identifier, and the app does not ask permission to track you. We do not send Meta your name, email address, study progress, scores or answers. Meta may use this information to measure our ads and to help show our ads to people likely to be interested, under its own privacy policy. You can turn this off in the app under Settings, Account & privacy, Ad measurement. When it is off, the app stops sending these app events to Meta. Apple may still report anonymous, combined install counts to Meta through its SKAdNetwork system, which does not identify you or your device. The DrugBug website does not use the Meta SDK or a Meta pixel."]) +
+      L("Information we collect and why", ["Device and study information. DrugBug can be used without an account. It stores settings, study progress, a saved study list, score history, virtual items and an agreement record on your device or in your browser. Certain features send information to our systems using a device, account or class identifier. We use this information to operate the features you use, maintain access and protect the service. When you accept the Terms, we record the version, date and time, and your device or account identifier on our systems to maintain a record of acceptance.", "Optional accounts. When you create an account by email or use Sign in with Apple, we receive an account identifier and email address, which may be an Apple private relay address. We store study data so you can sync it across devices and use account features. Firebase Authentication handles email/password authentication. Apple handles your Apple Account credentials. We use the account and entitlement information to administer the one-time, seven-day Pro access for new accounts. The offer does not require payment details and does not renew.", "Basic study statistics. When you accept the Terms, DrugBug records basic study statistics under a randomly generated device identifier (and a one-way code made from your account, if you are signed in, so one person on several devices counts once). These are limited to: active days, approximate time in the app each day and the hours of the day you use it (US Central time, worked out by our server from when the app checks in; your device’s time zone is not collected), number of sessions, counts of questions answered and answered correctly, first difficulty ratings you choose to give, your study path and level, your plan (free, Plus or Pro, and whether it is paid through the App Store, the website, a trial or a code), app version and device type, and your weakest broad study subject from a fixed list of body systems. We do not record which medicines, questions or sections you study, your age, your time zone or location, or any information about your own health, and we do not use these statistics to infer anything about your health. Separately, the app sends anonymous answer totals for each question: the question’s ID, how many times it was answered and how many times it was answered correctly. These are sent in their own request, at a different time, with no device identifier, account, account code or any other information about you. They are added to running totals for all users together, used only to set question difficulty and to find unclear questions, and are not linked to you or to any device. Evaluators: if you use an evaluator code, we record, with your name and evaluator code, your time in DrugBug and on grading screens, the questions you view, your ratings, votes, comments and question changes, and your activity counts, and Volare Media LLC sees these records. Everyone else: if you do not use an evaluator code, these statistics are not tied to your name or email. They are kept under the random device identifier (and, if you are signed in, the one-way account code), and we do not use them to identify you. Study subjects related to behavioral health, substance use, reproductive health and cancer are never recorded. We use the statistics to understand how DrugBug is used, measure upgrades and improve study content. A random identifier can distinguish one device from another, so we treat device-level statistics as potentially identifiable even when a name or email is absent. We delete or aggregate device-level statistics within 24 months after collection. These statistics are part of using DrugBug under the Terms of Use. Use Delete all my data in Settings, Your data, or contact us to request deletion of stored statistics associated with your device, where we can locate them.", "Purchases. On the website, Stripe processes subscription and stick-pack purchases. Apple processes purchases made through the App Store. We use the purchase and subscription records made available to us, such as the plan, its status and renewal or expiration date, or the pack purchased, to provide access, administer billing and handle purchase support. The payment provider handles your full payment card number. It may collect other information under its own privacy policy.", "Agency Challenge. The Agency Challenge is optional and needs basic study statistics turned on. If you join, we store the agency you pick, the nickname and department you choose, and your answer counts and points for the current week and in total, under your account or guest identifier. Other DrugBug users see your nickname, department, points and accuracy on your agency board, and your agency’s combined points on the state board. If you share a challenge link, the person who opens it sees your nickname, department, agency and points. We use this information to run the boards, prevent abuse and review reported nicknames. Leave the challenge in the app to delete your nickname and points. If you turn on Agency Challenge notifications in the iPhone app, we store the notification token Apple assigns to your device and use it only to tell you when someone passes you on your agency’s board, through Apple’s push notification service. Turn this off in the Agency Challenge or in iPhone Settings. Listed agencies are not affiliated with DrugBug and do not endorse it, and the boards are not a measure of anyone’s job performance.", "Codes. For codes that require named redemption, such as gift, access, evaluator, school or agency license, and protocol codes, we collect your full name and associate it with the redemption and, where applicable, your account. We use that information to verify eligibility, administer access and prevent misuse. A student class key does not ask for your name. An institutional license or protocol code can be a named code even if it is supplied by a school or agency.", "Evaluator records. When enrollment is available, if you submit an evaluator application, we collect your name, email, credentials or role, years of experience, workplace and the information you choose to provide so we can evaluate and respond to the application. Evaluator records may include an evaluator code, typed signature, agreement choices and version, date and time, question ratings and votes, comments, questions viewed, activity counts, and time spent in DrugBug and on grading screens while using an evaluator code. We use records from the program to administer participation, maintain agreement records and review and improve study content. Other users may see an aggregate difficulty rating or a content review indicator. We will seek permission before publicly crediting an evaluator by name.", "Instructors and organization contacts. We collect an instructor's name, work or account email, school or agency, classes, class key labels, nickname approvals and class results. Instructors can sign in with email/password or Google. If you contact us about the instructor pilot or an organizational package, we receive the details you provide, such as your name, organization, work email, optional phone number and message. We use these records to manage accounts and classes, respond and prepare a quote when requested.", "Support and feedback. If you email us or submit an error report, feedback or a protocol request, we receive the information you choose to send and any reply address the form or email supplies. We use it to respond, resolve issues, assess requests and improve DrugBug. Do not include patient data, another person's personal information or any document you are unauthorized to share.", "Technical information. Our hosting and service providers receive standard information needed to serve the app or site, such as an IP address when a page loads. We use local storage and similar technology to remember settings, maintain sessions and run features. Optional usage statistics measure activity within DrugBug across sessions. We do not sell personal information in exchange for money. DrugBug does not collect the Apple advertising identifier (IDFA) and does not track you across other companies’ apps and websites as Apple defines tracking. Some state privacy laws may treat the ad measurement described below as “sharing” personal information or as targeted advertising. You can turn it off at any time, as described below. DrugBug does not change its practices in response to browser Do Not Track signals.", "Ad measurement in the iPhone app. Starting with version 1.2.2, the DrugBug iPhone app includes the Meta Platforms software development kit (Meta SDK) so we can measure whether our ads on Facebook and Instagram lead people to install and open DrugBug. The Meta SDK sends Meta app events, such as app installs, app opens and App Store purchase events (the product and price), with technical information such as the app version, device model, operating system version, IP address and an identifier the Meta SDK creates for the app on your device. We turned off the Meta SDK’s collection of the Apple advertising identifier, and the app does not ask permission to track you. We do not send Meta your name, email address, study progress, scores or answers. Meta may use this information to measure our ads and to help show our ads to people likely to be interested, under its own privacy policy. You can turn this off in the app under Settings, Account & privacy, Ad measurement. When it is off, the app stops sending these app events to Meta. Apple may still report anonymous, combined install counts to Meta through its SKAdNetwork system, which does not identify you or your device. The DrugBug website does not use the Meta SDK or a Meta pixel."]) +
       L("Classes and organization programs", ["A class key identifies your activity to the instructor using a class alias such as \"Student 07.\" Your instructor can see question and accuracy counts by medication, drug class, body system, question style, study mode and drill topic, as well as the missed question identifiers, the answers you selected and when you last studied. Free-text responses are excluded from the class performance report. An instructor may be able to identify you through a separate key sheet the instructor maintains or other information available to the instructor. Do not send a class roster or a key sheet to DrugBug.", "Class scoreboards are on for new classes unless the school or agency turns them off. Where a class scoreboard is on, classmates can see the top 10 and their own place, shown under the class alias or an instructor-approved nickname with scores, accuracy, weekly results and rankings. You can leave the class scoreboard at any time under My class; your instructor still receives your class results. Joining a class removes any public leaderboard entry you have. You appear on a class scoreboard only after you choose to join it. Agency protocol competitions may display team names, team rankings and individual rankings to participants. Choose a nickname that does not identify you or another student. Class prizes may be saved to your device or account. The public leaderboard and interschool competitions are currently disabled.", "We use class records to provide and administer the authorized class features. When we handle student records on behalf of a school under a written agreement, we follow the school's authorized instructions and the applicable agreement and law. Contact your instructor or school for access to or correction of school-controlled records. You may also contact us for help directing a request. Leaving a class, closing an account and deleting a class are separate actions. Records held by a school or instructor are subject to that organization's policies and applicable law."]) +
       L("Who receives information", [["Service providers receive the information needed for the services they provide. We require third parties to which we provide app user data for processing on our behalf to protect that data to at least the standard described in this policy and required by Apple's App Review Guidelines. Google Firebase and Google Cloud process account, study and device information to provide authentication, database hosting and server functions. GitHub Pages receives web request information to deliver the website. Google's Gmail service receives messages and reply information when you email our contact address. Use that address for general inquiries and to initiate a privacy request. Do not send identifiable patient information or school-controlled records to that address. Google or Apple handles the relevant sign-in information when you choose its sign-in service. Apple also handles app distribution and App Store purchases. Stripe handles website purchases. Apple, Stripe and other providers may also process information for their own services under their own privacy policies."], ["Instructors, classmates and participants may receive class or competition information as described above. We do not display named redemption records or account emails on class scoreboards."], ["We may disclose relevant information to comply with law, valid legal process or a lawful government request, or to investigate fraud, address a security issue or protect rights or safety. If Volare is involved in a proposed or completed sale, reorganization or similar transaction, we may disclose information as needed for that transaction subject to appropriate confidentiality and applicable law."]]) +
       L("Patient information and personal health details", ["DrugBug is for education. The saved list is for medications you are studying. Do not use it to record a person's medication regimen or to check for interactions. Do not submit identifiable patient information, personal symptoms, diagnoses, medical records or other personal health details through any feature, form or message. If you believe you sent this information in error, contact us without repeating the information in your request."]) +
@@ -9381,13 +10078,24 @@ function grubFix() { /* give each path its own starter beetle once (older builds
   if ((P.avatar === "free-mantis" || P.avatar === "free-stickbug") && (P.owned || []).indexOf(P.avatar) < 0) { P.owned = (P.owned || []).concat([P.avatar]); saveProg(); }
   if (P.role === "ev" && (P.owned || []).indexOf("grub-eager") < 0) { P.owned = (P.owned || []).concat(["grub-eager"]); saveProg(); }   /* Beginner to Medicine starter (Nov 18 2026) */
   if (!P.role || P.grubFix) return;
-  var R = ROLES.filter(function (x) { return x[0] === P.role; })[0] || ROLES[0], g = R[3];
+  var R = ROLES_ALL.filter(function (x) { return x[0] === P.role; })[0] || ROLES[0], g = R[3];
   if ((P.owned || []).indexOf(g) < 0) P.owned = (P.owned || []).concat([g]);
   if (!P.avatar || P.avatar === "starter") { P.avatar = g; P.avatarTs = Date.now(); }
   P.grubFix = 1; saveProg();
 }
 var ROLES = [["ev", "Beginner to Medicine", "New to medicine: start from zero, one short lesson at a time", "grub-eager", "beginner"], ["ph", "Prehospital", "EMT, AEMT, Paramedic or Flight Paramedic", "grub-medic", "levels"], ["rn", "Nursing", "CNA, LVN/LPN or RN", "grub-nurse", "nlevels"], ["md", "Medical School", "MS1-MS2, MS3-MS4 or Intern", "grub-doc", "mlevels"], ["im", "Imaging", "X-ray, CT, MRI, nuclear medicine or IR", "grub-imaging", "ilevels"], ["ah", "Hospital Allied Health", "Respiratory therapist, dietitian / nutritionist or phlebotomist", "grub-allied", "alevels"], ["rx", "Pharmacy", "Pharmacy technician, pharmacy student or pharmacist", "grub-allied", "rxlevels"]].filter(function (r) { return r[0] !== "rx" || (DB.Q || []).some(function (q) { return isRx(q.lv); }); });
 if (ALLIED_OFF) ROLES = ROLES.filter(function (r) { return r[0] !== "ah"; });
+/* Four clinical tracks only (owner, Nov 28 2026): Prehospital, Nursing, Medical School and Pharmacy. Beginner to Medicine / Everyday Health,
+   Imaging and Hospital Allied Health leave the path picker, the first-run carousel and the main menu; ROLES_ALL keeps them so an old saved
+   profile can still be read (coreMigrate below moves it to a track that exists). Their pages are untouched and still open from a link. */
+var ROLES_ALL = ROLES.slice(), CORE_TRACKS = { ph: 1, rn: 1, md: 1, rx: 1 };
+ROLES = ROLES.filter(function (r) { return CORE_TRACKS[r[0]]; });
+ROLES.forEach(function (r) { if (r[0] === "ph") r[2] = "EMT, Paramedic, Flight Paramedic or Community Paramedic"; if (r[0] === "md") r[2] = "One Medical School track: Step 1, Step 2 CK and Step 3"; if (r[0] === "rx") r[2] = "Pharmacy technician, pharmacy student or pharmacist"; });
+/* AEMT leaves the Prehospital picker; Medical School is one level (the old MS1-MS2, MS3-MS4 and Intern banks, together) */
+DB.LEVELS = (DB.LEVELS || []).filter(function (l) { return l.key !== "aemt"; });
+DB.MLEVELS = [{ key: "intern", name: "Medical School", full: "Step 1, Step 2 CK and Step 3", bug: "Stag Beetle Doc", color: "intern",
+  blurb: "Mechanisms and drug classes (Step 1), first-line therapy and next best step (Step 2 CK), and safe orders: renal dosing, interactions and holds (Step 3). All in one place." }];
+var MS_BANKS = ["ms1", "ms3", "intern"];
 function alliedOff() {
   if (!Prog || !Prog.d) return;
   var P = Prog.d, ch = false, gone = ALLIED_OFF ? isA : alliedHidden;
@@ -9397,6 +10105,22 @@ function alliedOff() {
   } else if (P.role === "ah" && P.startLevel && gone(P.startLevel)) { P.role = ""; ch = true; }   /* was on a field that's gone: pick a path again */
   if (P.startLevel && gone(P.startLevel)) { delete P.startLevel; ch = true; }
   try { var ll = store("lastLevel"); if (ll && gone(ll)) store("lastLevel", ""); } catch (e) {}
+  if (ch) saveProg();
+}
+/* Old levels and paths that no longer exist, moved to the ones that do (Nov 28 2026): AEMT -> EMT; MS1-MS2 and MS3-MS4 -> Medical School;
+   Imaging and Allied Health levels have no home, so they are cleared and the person picks a track again (their progress is kept). */
+function lvAlias(k) { return k === "aemt" ? "emt" : (k === "ms1" || k === "ms3") ? "intern" : k; }
+function coreMigrate() {
+  var P = Prog && Prog.d; if (!P) return; var ch = false;
+  var fix = function (k) { if (!k) return k; k = lvAlias(k); return (isI(k) || (isA(k) && !isRx(k))) ? "" : k; };
+  if (P.startLevel) { var n = fix(P.startLevel); if (n !== P.startLevel) { if (n) P.startLevel = n; else delete P.startLevel; ch = true; } }
+  try { var ll = store("lastLevel"); if (ll) { var nl = fix(ll); if (nl !== ll) store("lastLevel", nl || ""); } } catch (e) {}
+  if (Array.isArray(P.interests)) { var ni = P.interests.filter(function (k) { return CORE_TRACKS[k] === 1; }); if (ni.length !== P.interests.length) { P.interests = ni; ch = true; } }
+  if (P.role === "ev" || P.role === "im" || P.role === "ah") {   /* only the paths that were removed */
+    var nx = (P.interests || [])[0] || (P.startLevel ? routeOfLevel(P.startLevel) : "");
+    P.role = CORE_TRACKS[nx] === 1 ? nx : ""; ch = true;   /* nothing left to land on: the first-run carousel opens, progress untouched */
+    if (!P.role) { try { store("tourV", null); store("tourDone", null); if (typeof TR !== "undefined") TR.done = false; } catch (e) {} }   /* and Hickory's skippable tour plays again after they choose */
+  }
   if (ch) saveProg();
 }
 function needRole() { return !!agreeRec() && !Prog.d.role && S.view !== "legal"; }
@@ -9421,17 +10145,51 @@ function pickFun(on) {
    and as many as you like can be on. What you tick is what the main menu shows afterwards. */
 /* the certification each path is known by: the highest one that is actually common */
 var OB_FLAGSHIP = { ph: "paramedic", rn: "rn", md: "intern", im: "rt", ah: "mh" };
+/* ---------- Student or working professional (owner, Nov 28 2026) ----------
+   Prog.d.learnerMode is "student" or "pro". Students see board exam prep (NREMT-, NCLEX-, USMLE-style) next to drug questions;
+   professionals see clinical practice, field or clinical scenarios and drug mastery, with the exam and school framing left out. */
+var LM_EXAM = { emt: "NREMT", paramedic: "NREMT", cna: "CNA state exam", lvn: "NCLEX-PN", rn: "NCLEX-RN", intern: "USMLE", ms1: "USMLE", ms3: "USMLE", pharmtech: "PTCB", pharmschool: "NAPLEX", pharmacist: "NAPLEX" };
+function lmExam(lv) { return LM_EXAM[lv || (S.view === "level" ? S.level : "")] || "board exam"; }
+function lmDefault(lv) {
+  if (!lv) return "student";
+  if (lv === "flight" || lv === "flightrn" || lv === "cp" || lv === "pharmtech" || lv === "pharmacist" || (typeof isF === "function" && isF(lv))) return "pro";
+  return "student";
+}
+function lmGet() { var P = (Prog && Prog.d) || {}; if (P.learnerMode === "student" || P.learnerMode === "pro") return P.learnerMode; return lmDefault(P.startLevel || store("lastLevel") || ""); }
+function lmStudent() { return lmGet() === "student"; }
+function lmSet(m) { Prog.d.learnerMode = m === "pro" ? "pro" : "student"; saveProg(); lmSync(); try { render(); } catch (e) {} }
+/* the two tiles whose names change with the mode; HUB_SHORT is the one-line text under a tile */
+function lmSync() {
+  var st = lmStudent(), lv = S.view === "level" ? S.level : (store("lastLevel") || ""), ex = lmExam(lv), nurse = typeof isN === "function" && isN(lv);
+  HUB_SHORT.qs = st ? "Board exam prep: " + ex + "-style practice and exam mode, plus drug questions" : "Drug mastery: questions on what to give, hold and watch for";
+  HUB_SHORT.rush = st ? "Codes, cases and calls, back to back" : (nurse ? "Clinical scenarios back to back: codes, cases and unfolding calls" : "Field scenarios back to back: codes, cases and unfolding calls");
+}
+/* the second question deck: for students the board exam it prepares for, for professionals the clinical or field scenarios */
+function lmDeckTitle(t) {
+  if (lmStudent()) { var ex = lmExam(S.level); return /^(Registry|Exam)-style/.test(t) ? "Board exam prep: " + ex + "-style" : /NCLEX-style/.test(t) ? "Board exam prep: " + t : t; }
+  return typeof isN === "function" && isN(S.level) ? "Clinical practice questions" : "Field scenario questions";
+}
+function lmChoice() { return !!(Prog && Prog.d && Prog.d.role && Prog.d.role !== "none"); }
+function lmTabs(L) {
+  lmSync();
+  var st = lmStudent(), ex = lmExam(S.view === "level" ? S.level : ""), nurse = S.view === "level" && isN(S.level);
+  L.forEach(function (t) {
+    if (t[0] === "qs") { t[1] = st ? "Exam Prep & Drug Questions" : "Drug Mastery"; t[2] = st ? "Board exam prep (" + ex + "-style practice and exam mode) and drug questions for this level." : "Drug questions, quick checks and the ones you miss."; }
+    else if (t[0] === "rush" && !st) { t[1] = nurse ? "Clinical Scenarios" : "Field Scenarios"; t[2] = "Random calls and cases back to back: codes, clinical decisions and unfolding calls."; }
+  });
+  return L;
+}
 function obCards() {
-  var ev = ROLES.filter(function (r) { return r[0] === "ev"; })[0];
-  var out = [{ code: "ev", name: ev[1], line: ev[2], bug: ev[3], blurb: "Never studied medicine? Short lessons teach the basics one small idea at a time, then you can move on to a specialty.", sub: "For anyone \u2014 no clinical background needed. Everyday Health comes with every path." }];
+  var out = [];
   var BLURB = {
-    ph: "EMT, AEMT, Paramedic, Flight Paramedic and Community Paramedic, each with its own drug list, protocols and registry-style questions.",
+    ph: "EMT, Paramedic, Flight Paramedic and Community Paramedic, each with its own drug list, protocols and registry-style questions.",
     rn: "CNA, LVN/LPN, RN and Flight Nurse, with specialty units, lab values and licensure-style questions.",
-    md: "MS1 through Intern: mechanisms, board-style questions, drug alternatives and the wards view of every drug.",
+    rx: "Pharmacy technician, pharmacy school and pharmacist: names, calculations, law, mechanisms, kinetics, interactions and therapy.",
+    md: "Step 1, Step 2 CK and Step 3 in one track: mechanisms, board-style questions, drug alternatives and the wards view of every drug.",
     im: "X-ray, CT, MRI, nuclear medicine and IR: contrast agents, radiopharmaceuticals and contrast safety.",
     ah: "Respiratory therapists, dietitians / nutritionists and phlebotomists, each with its own tools and questions."
   };
-  ROLES.filter(function (r) { return r[0] !== "ev"; }).forEach(function (r) {
+  ROLES.forEach(function (r) {
     /* Show the path's headline certification, not the rarest one above it. The last level in
        each list is a specialty a small number of people hold - Flight Paramedic, Flight Nurse -
        and leading with it misrepresents the path. The one people recognise is Paramedic, or RN.
@@ -9464,9 +10222,8 @@ function obSel() {
     /* drugbugapp.com/app/?path=ph (or rn, md, im, ah) from a pilot site's quick-start sheet or QR code picks
        their path for them, so a crew member doesn't land on Everyday Health (Nov 13 2026) */
     var qp = ((window.__DBQ || "").match(/[?&]path=([a-z]{2})\b/) || [])[1];
-    if (qp && /^(ph|rn|md|im|ah|ev)$/.test(qp) && !(Prog.d.interests || []).length) { S.obSel[qp] = 1; try { var qi = obCards().map(function (c) { return c.code; }).indexOf(qp); if (qi > 0 && S.obI == null) S.obI = qi; } catch (e) {} }
-    else (Prog.d.interests || ["ev"]).forEach(function (k) { S.obSel[k] = 1; });
-    if (!Object.keys(S.obSel).length) S.obSel.ev = 1;
+    if (qp && /^(ph|rn|md|rx)$/.test(qp) && !(Prog.d.interests || []).length) { S.obSel[qp] = 1; try { var qi = obCards().map(function (c) { return c.code; }).indexOf(qp); if (qi > 0 && S.obI == null) S.obI = qi; } catch (e) {} }
+    else (Prog.d.interests || []).forEach(function (k) { if (CORE_TRACKS[k]) S.obSel[k] = 1; });
   }
   return S.obSel;
 }
@@ -9486,7 +10243,44 @@ function obPrimary() {
   return obCards().map(function (c) { return c.code; })
     .filter(function (k) { return sel[k] && k !== "ev"; })[0] || "";
 }
-function obStep() { return S.obStep === 3 ? 3 : S.obStep === 2 && obPrimary() ? 2 : 1; }
+function obStep() { return S.obStep === 3 ? 3 : (S.obStep === 4 || S.obStep === 5) && S.obPend ? S.obStep : S.obStep === 2 && obPrimary() ? 2 : 1; }
+/* After the level (owner, Nov 28 2026): nursing asks for a specialty, EMT / Paramedic / nursing ask Student or Working Professional, and
+   Flight Paramedic, Flight Nurse (and every other level) go straight in. Medical School is a student track, Pharmacy follows its own level. */
+function obNeedSpec(lv) { return (lv === "lvn" || lv === "rn") && obSpecList(lv).length > 0; }
+function obNeedLearn(lv) { return lv === "emt" || lv === "paramedic" || lv === "cna" || lv === "lvn" || lv === "rn"; }
+function obSpecList(lv) { try { return rnDepts().filter(function (d) { return d.key && unitsFor(lv).some(function (x) { return x.key === d.key; }); }); } catch (e) { return []; } }
+function obToMode(lv) {
+  S.obPend = null;
+  if (FOCUSED_READY && !store("modeAsked") && !S.obRedo) { S.obModeNext = { level: lv }; S.obStep = 3; render(); window.scrollTo(0, 0); return true; }
+  obFinish(lv); return true;
+}
+function obAfterLevel(lv) {
+  S.obPend = lv;
+  if (obNeedSpec(lv)) { S.obSpec = S.obSpec || []; S.obStep = 4; }
+  else if (obNeedLearn(lv)) S.obStep = 5;
+  else return obToMode(lv);
+  render(); window.scrollTo(0, 0); return true;
+}
+function obLevelName(lv) { var o = levelObj(lv); return o ? o.name : lv; }
+function obSpecView() {
+  var lv = S.obPend, L = obSpecList(lv), sel = S.obSpec || [];
+  return '<div class="gate obgate obspec obspecs"><h1>What is your specialty?</h1><p>Pick one or more units, or skip for general ' + esc(obLevelName(lv)) + ' nursing. The medicines, questions and Bug Rush calls follow what you pick, and you can change it any time.</p>' +
+    '<div class="obchips" role="group" aria-label="Specialty">' + L.map(function (d) { var on = sel.indexOf(d.key) >= 0; return '<button class="obchip' + (on ? ' on' : '') + '" data-obspec="' + esc(d.key) + '" aria-pressed="' + on + '">' + esc(d.name) + '</button>'; }).join("") + '</div>' +
+    '<div class="obfoot"><button class="btn big" data-obspecdone="1">' + (sel.length ? 'Continue with ' + sel.length + ' picked' : 'Skip: general nursing') + '</button><button class="btn ghost" data-obback4="1">Back</button></div></div>';
+}
+function obLearnView() {
+  var lv = S.obPend, nm = obLevelName(lv), ex = lmExam(lv);
+  return '<div class="gate obgate obspec oblearn"><h1>Are you a student or a working professional?</h1><p>This sets how DrugBug talks to you. You can switch it any time in Settings.</p>' +
+    '<div class="obmrow"><button class="obmode student" data-oblm="student"><strong>' + esc(nm) + ' Student</strong><span class="obml">Studying for ' + esc(ex) + '.</span><ul><li>Board exam prep: ' + esc(ex) + '-style questions and exam mode</li><li>Drug questions and practice tests</li></ul></button>' +
+    '<button class="obmode pro" data-oblm="pro"><strong>' + esc(nm) + ' Professional</strong><span class="obml">Working in the field or on the floor.</span><ul><li>Clinical practice and ' + (isN(lv) ? 'clinical' : 'field') + ' scenarios</li><li>Drug mastery: what to give, hold and watch for</li></ul></button></div>' +
+    '<div class="obfoot"><button class="btn ghost" data-obback5="1">Back</button></div></div>';
+}
+function obApplyNursing(lv, student) {
+  if (!isN(lv) || lv === "cna" || lv === "flightrn") return;
+  var u = (S.obSpec || []).slice(); if (student || !u.length) u.push("school");   /* students (and anyone who skipped) also get general nursing-school content */
+  store("nunits", u); store("nunit", u.filter(function (x) { return x !== "school"; })[0] || ""); store("nunitFocus", "all"); store("rnDeptAsked", 1);
+  try { UNITC = {}; } catch (e) {}
+}
 /* Step 3 (owner, Nov 5 2026): Focused or Enhanced, asked once, right after the level */
 function obModeView() {
   var fx = function (m, title, line, pts) {
@@ -9536,6 +10330,8 @@ function obWheel(C, i, sel) {
 }
 function obView() {
   if (obStep() === 3) return obModeView();
+  if (obStep() === 4) return obSpecView();
+  if (obStep() === 5) return obLearnView();
   var step = obStep(), C = obList(), sel = step === 1 ? obSel() : null,
       i = ((S.obI == null ? 0 : S.obI) % C.length + C.length) % C.length, cur = C[i];
   if (step === 2) {
@@ -9589,12 +10385,18 @@ function obClick(t, a) {
     S.obSel = null; S.obI = null; pickRole("ev");
     return true;
   }
-  if (a.obfinish) { if (FOCUSED_READY && !store("modeAsked") && !S.obRedo) { S.obModeNext = { level: a.obfinish }; S.obStep = 3; render(); window.scrollTo(0, 0); return true; } obFinish(a.obfinish); return true; }
+  if (a.obfinish) return obAfterLevel(a.obfinish);
+  if (a.obspec) { var sp = S.obSpec || (S.obSpec = []), si = sp.indexOf(a.obspec); if (si >= 0) sp.splice(si, 1); else sp.push(a.obspec); render(); return true; }
+  if (a.obspecdone) { if (obNeedLearn(S.obPend)) { S.obStep = 5; render(); window.scrollTo(0, 0); return true; } obApplyNursing(S.obPend, false); return obToMode(S.obPend); }
+  if (a.lmset) { lmSet(a.lmset); return true; }
+  if (a.oblm) { var lm0 = a.oblm === "pro" ? "pro" : "student", lv0 = S.obPend; Prog.d.learnerMode = lm0; obApplyNursing(lv0, lm0 === "student"); saveProg(); lmSync(); return obToMode(lv0); }
+  if (a.obback4) { S.obStep = 2; S.obPend = null; render(); return true; }
+  if (a.obback5) { S.obStep = obNeedSpec(S.obPend) ? 4 : 2; if (S.obStep === 2) S.obPend = null; render(); return true; }
   if (a.lvgrid) { S.lvGrid = true; render(); return true; }
   if (a.obagain) { obAgain(); window.scrollTo(0, 0); return true; }   /* Settings > Study > Your specialty: this button was never wired up (owner, Nov 5 2026) */
   if (a.obmode) { obModePick(a.obmode); return true; }
   if (a.obmodeset) { var fn = a.obmodeset !== "focused"; if (fn !== funOn()) { setSet("fun", fn); setSet("sfx", fn); store("funAsked", 1); store("modeAsked", 1); try { document.documentElement.setAttribute("data-serious", fn ? "" : "1"); } catch (e) {} try { if (!fn) { S.mupop = false; MU.preview = null; muStop(); } else muSync(); } catch (e) {} } render(); return true; }
-  if (a.obmodeback) { var nb = S.obModeNext || {}; S.obStep = nb.ev ? 1 : 2; render(); return true; }
+  if (a.obmodeback) { var nb = S.obModeNext || {}; if (nb.level && obNeedLearn(nb.level)) { S.obPend = nb.level; S.obStep = 5; } else S.obStep = nb.ev ? 1 : 2; render(); return true; }
   if (a.obback) { S.obStep = 1; S.obI = 0; render(); return true; }
   return false;
 }
@@ -9654,7 +10456,8 @@ function obFinish(levelKey, fromMode) {
   var redo = !!S.obRedo, picked = Prog.d.interests || [], primary = obPrimary();
   if (levelKey) store("lastLevel", levelKey);
   Prog.d.startLevel = levelKey || "";
-  S.obSel = null; S.obI = null; S.obStep = 1;
+  if (levelKey && !obNeedLearn(levelKey)) Prog.d.learnerMode = lmDefault(levelKey);   /* Flight, Community Paramedic, Medical School and Pharmacy do not ask */
+  S.obSel = null; S.obI = null; S.obStep = 1; S.obPend = null; S.obSpec = null;
   pickRole(primary || picked.filter(function (k) { return k !== "ev"; })[0] || "ev");
   var done = 0, land = function () {
     if (done) return; done = 1;
@@ -9727,7 +10530,7 @@ function roleView() {
 }
 function pickRole(r) {
   S.obRedo = 0;
-  var R = ROLES.filter(function (x) { return x[0] === r; })[0];
+  var R = ROLES_ALL.filter(function (x) { return x[0] === r; })[0];
   Prog.d.role = r;
   var G = R || ROLES[0]; /* every path starts with its version of the starter beetle; BugDex browsers get the Garden Beetle */
   { var g = G[3]; if ((Prog.d.owned || []).indexOf(g) < 0) Prog.d.owned = (Prog.d.owned || []).concat([g]); if (!Prog.d.avatar || Prog.d.avatar === "starter") { Prog.d.avatar = g; Prog.d.avatarTs = Date.now(); } }
@@ -10553,8 +11356,8 @@ var APP_VERSION = "1.2.4", APP_DATE = "2026-11-20"; try { window.__dbVer = (wind
    correct, L.E.A.R.N cards, plan, route, level, version and platform. Described in the Privacy
    Policy (effective 2026-11-05) and agreed to on the welcome screen. Settings > Account & privacy
    > Share usage statistics turns it off and deletes this device's record (functions/usage.js). */
-var USG = { inc: null, lastAct: Date.now(), sentAt: 0, busy: false, sessSent: false };
-function usgNew() { return { q: 0, c: 0, sec: 0, qa: {} }; }
+var USG = { inc: null, tab: "", lastAct: Date.now(), sentAt: 0, busy: false, sessSent: false };
+function usgNew() { return { q: 0, c: 0, learn: 0, sec: 0, tabs: {}, feats: {}, dr: {}, qa: {} }; }
 USG.inc = usgNew();
 /* the owner's own devices never count in the metrics (owner, Nov 5 2026): once the owner account signs
    in on a device, that device is marked, its earlier stats are removed and it stops reporting for good */
@@ -10621,6 +11424,14 @@ function usgDid() {
   return d;
 }
 function usgKey(k) { return String(k || "").toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 24); }
+function usgFeat(k, n) { if (!usgOn()) return; k = usgKey(k); if (k) USG.inc.feats[k] = (USG.inc.feats[k] || 0) + (n || 1); }
+function usgTab() {
+  var k = S.view === "level" || S.view === "gen" ? (S.tab && S.tab !== "hub" ? S.tab : S.view + "_hub") : S.view;
+  k = usgKey(k); if (!k || k === USG.tab) return;
+  USG.tab = k; if (USG_MENUS[k]) return;   /* menus aren't counted: everyone passes through them (owner, Nov 24 2026) */
+  if (usgOn()) USG.inc.tabs[k] = (USG.inc.tabs[k] || 0) + 1;
+}
+var USG_MENUS = { home: 1, level_hub: 1, gen_hub: 1, levels: 1, flevels: 1, nlevels: 1, mlevels: 1, ilevels: 1, alevels: 1, rxlevels: 1 };
 function usgUrl(fn) { var b = (window.DRUGBUG_CONFIG || {}).functionsUrl || "https://us-central1-drugbug-69d42.cloudfunctions.net"; return b.replace(/\/$/, "") + "/" + fn; }
 /* the owner's own devices are never counted (owner, Nov 15 2026: "the webpage keeps tracking me as another user
    today. I don't want it to count me"). A device is marked once the owner signs in on it, or by opening
@@ -10644,9 +11455,24 @@ function usgPay() {
     return tier() !== "free" ? "free" : "";
   } catch (e) { return ""; }
 }
-/* usgFlush: the report itself is defined in CLEAN TELEMETRY below (sv 2: batch ids, first tries, modes, hour and weekday).
-   The older version that sent tabs, feats and learn cards was overridden there and the server discards those fields, so it is gone. */
-function usgFlush() {}
+function usgFlush(leaving) {
+  if (!usgOn() || USG.busy) return;
+  var I = USG.inc, has = I.q || I.learn || I.sec >= 15 || Object.keys(I.tabs).length || Object.keys(I.feats).length || Object.keys(usgRates()).length;
+  if (!has && USG.sessSent) return;
+  if (!leaving && Date.now() - USG.sentAt < 16000) return;
+  var rc = (typeof routeCtx === "function" && routeCtx()) || "";
+  var body = { data: { did: usgDid(), plat: NATIVE ? "ios" : "web", tier: (function () { try { return tier(); } catch (e) { return "free"; } })(),
+    route: rc || "other", level: S.view === "level" ? usgKey(S.level) : "", ver: APP_VERSION, pid: usgPid(), pay: usgPay(), weak: usgWeak(), optin: { v: 3, ts: (store("agree") || {}).ts || Date.now(), basic: 1 },
+    inc: { q: I.q, c: I.c, sec: I.sec, sess: USG.sessSent ? 0 : 1 }, rate: usgRates() } };
+  qtStash(I.qa);
+  USG.inc = usgNew(); USG.sentAt = Date.now(); USG.busy = true;
+  var wasSess = USG.sessSent; USG.sessSent = true;
+  var back = function (ok) { USG.busy = false; if (ok && body.data.rate) { var pd = store("qratePend") || {}; Object.keys(body.data.rate).forEach(function (k) { delete pd[k]; }); store("qratePend", pd); } if (!ok) { USG.sessSent = wasSess; var J = body.data.inc; USG.inc.q += J.q; USG.inc.c += J.c; USG.inc.learn += J.learn; USG.inc.sec += J.sec; } };
+  try {
+    fetch(usgUrl("usagePing"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: !!leaving })
+      .then(function (r) { back(r.ok); }, function () { back(false); });
+  } catch (e) { back(false); }
+}
 /* anonymous per-question totals (owner, Nov 20 2026): "question id: answered, right", nothing else. They go in their
    own request (qTally) with no device id, account or person code, at a random moment 20 s to 3 min later so they can't
    be lined up with the usage ping. Held on the phone until sent; at most 400 questions waiting. */
@@ -10698,7 +11524,6 @@ function usgForget() {
   var d = store("did"); if (!d) return;
   try { fetch(usgUrl("usageForget"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { did: d } }) }).catch(function () {}); } catch (e) {}
   USG.inc = usgNew(); USG.sessSent = false;
-  try { XS.c = {}; XS.ms = {}; XS_MY = { since: Date.now(), c: {} }; store("myXs", null); } catch (e) {}
 }
 ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { document.addEventListener(ev, function () { usgActCredit(); USG.lastAct = Date.now(); }, { passive: true, capture: true }); });
 /* active time: 15-second ticks while the page is visible and someone touched it in the last 2 minutes */
@@ -10722,7 +11547,7 @@ function SET() { var now = Date.now(); if (SET_OBJ && SET_M && now - SET_TS < 30
 /* sound effects are on for everyone (owner, Nov 5 2026): anyone who had them off is switched back on
    once; after that the switch in Settings is theirs again */
 (function () { try { if (!store("sfxOnce1")) { var s0 = store("settings") || {}; if (s0.sfx === false) { s0.sfx = true; store("settings", s0); } store("sfxOnce1", 1); } } catch (e) {} })();
-function setSet(k, v) { var s = SET(); s[k] = v; store("settings", s); applySettings(); if (k === "music" || k === "musicVol") muSync(); if (k === "remind" || k === "remindAt") remindSync(); if ((k === "weird" || k === "weirdAt") && typeof wdwSync === "function") wdwSync(); }
+function setSet(k, v) { var s = SET(); s[k] = v; store("settings", s); applySettings(); if (k === "music") MU.routeHold = false; if (k === "music" || k === "musicVol") muSync(); if (k === "remind" || k === "remindAt") remindSync(); if ((k === "weird" || k === "weirdAt") && typeof wdwSync === "function") wdwSync(); }
 /* daily study reminder (iPhone app): the app tells iOS what to say; iOS shows it at the chosen time */
 function dueNow() { var D = (Prog.d && Prog.d.drugs) || {}, n = Date.now(); return Object.keys(D).filter(function (id) { return D[id].due && D[id].due <= n + 864e5; }).length; }
 function remindSync() {
@@ -10750,10 +11575,35 @@ function remindCal() {
   } catch (e) {}
 }
 function themePref() { return store("theme") || "dark"; }
+/* Night Shift Gold (dark, the default) and Daylight Clinical (light). "Match my device" is turned into one of the two here, so the page always has an
+   explicit data-theme and every screen reads the same tokens; it follows the phone when the phone switches (owner, Nov 28 2026). */
+var THEME_BG = { dark: "#0A0F1E", light: "#F8FAFC" }, THEME_MQ = null;
+function themeResolve(th) {
+  if (th === "light" || th === "dark") return th;
+  try { return window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) { return "dark"; }
+}
+function themeApply() {
+  var r = document.documentElement, t = themeResolve(themePref());
+  r.setAttribute("data-theme", t); r.style.colorScheme = t;
+  /* the browser / status bar colour follows the choice, not just the phone's setting */
+  try {
+    var ms = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < ms.length; i++) { if (i === 0) { ms[i].removeAttribute("media"); ms[i].setAttribute("content", THEME_BG[t]); } else if (ms[i].parentNode) ms[i].parentNode.removeChild(ms[i]); }
+    if (!ms.length) { var m = document.createElement("meta"); m.name = "theme-color"; m.content = THEME_BG[t]; document.head.appendChild(m); }
+  } catch (e) {}
+  return t;
+}
+(function () {
+  try {
+    if (!window.matchMedia) return; THEME_MQ = matchMedia("(prefers-color-scheme: dark)");
+    var on = function () { if (themePref() !== "light" && themePref() !== "dark") { var was = document.documentElement.getAttribute("data-theme"); if (themeApply() !== was) { try { render(); } catch (e) {} } } };
+    if (THEME_MQ.addEventListener) THEME_MQ.addEventListener("change", on); else if (THEME_MQ.addListener) THEME_MQ.addListener(on);
+  } catch (e) {}
+})();
 function applySettings() {
   var s = SET(), r = document.documentElement;
   r.setAttribute("data-text", s.text); r.setAttribute("data-contrast", s.contrast ? "1" : "0"); r.setAttribute("data-motion", s.motion ? "reduce" : "full");
-  var th = themePref(); if (th === "light" || th === "dark") r.setAttribute("data-theme", th); else r.removeAttribute("data-theme");
+  themeApply();
 }
 function megaFactor() { var m = SET().megaTimer; return m === "relaxed" ? 2 : 1; }
 function megaSecs(step) { return step.secs * megaFactor(); }
@@ -10901,6 +11751,7 @@ function audioReport() {
 function audioAlias(o) { try { Object.defineProperty(o, "ctx", { get: audioCtx, set: function () {}, configurable: true }); } catch (e) { o.ctx = null; } return o; }
 var SFX = audioAlias({});
 function sfx(ok) {
+  hap(ok === "pop" ? "light" : ok ? "success" : "error");
   if (!SET().sfx) return;
   try {
     var c = audioCtx(); if (!c) return;
@@ -10961,42 +11812,11 @@ function fmCodeRow() {
   var on = fmUnlocked(), p = store("fmPass");
   return (on ? setRow("Combat Paramedic & Prolonged Care", "In development, unlocked on this device. Find it in Prehospital." + (fmPassActive() ? " Full access until " + new Date(p.until).toLocaleDateString() + "." : ""), '<span class="pill proto">In development</span><button class="btn small ghost" data-act="fmhide">Hide it</button>') : "");
 }
-document.addEventListener("click", function (e) {
-  var b = e.target.closest && e.target.closest("[data-xsopt]"); if (!b) return;
-  var off = b.getAttribute("data-xsopt") === "off";
-  store("xsOpt", { off: off, ts: Date.now() });
-  if (off) { XS.c = {}; XS.ms = {}; XS_MY = { since: Date.now(), c: {} }; try { store("myXs", null); } catch (x) {} }
-  if (off) { try { var PP = store("usgPend"); if (PP && PP.data && PP.data.xs) { delete PP.data.xs; PP.data.sv = 2; store("usgPend", PP); } } catch (x) {} }   /* a report not yet confirmed loses its new counts too */   /* anything waiting is dropped, nothing more is counted */
-  render();
-});
-/* Settings > Analytics: the counters added with the Terms effective 2026-11-28, read from this device's own copy (myXs) */
-function xsAnView() {
-  if (!XSTATS_ENABLED) return "";
-  var m = xsMy(), C = m.c || {}, T = m.ms || {}, n = function (k) { return num0(C[k] || 0); };
-  var scr = { quiz: "Questions and quizzes", drugs: "Drug reference", rush: "Bug Rush", scoreboard: "Scoreboard", games: "Games", cards: "Cards", calls: "Critical calls", other: "Everything else" };
-  var sys = { airway: "Airway & RSI", resp: "Breathing & lungs", cardio: "Cardiology", shock: "Shock & pressors", blood: "Blood & clotting", neuro: "Neuro & seizures", pain: "Pain & sedation", endo: "Hormones & diabetes", bone: "Bones & muscle", gi: "Stomach & gut", renal: "Kidney", infect: "Infection", immune: "Immune & allergy", skin: "Skin" };
-  var h = '<div class="anNew"><h3>New counts (Terms ' + esc(XS_TERMS_V) + ')</h3>';
-  if (!xsAgreed()) return h + '<p class="small">These start only after you accept the updated Terms. Nothing is counted until then.</p></div>';
-  var off = xsOptedOut();
-  h += '<p class="small">' + (off ? '<b>Off.</b> The new counts are not recorded or sent from this device.' : 'Counted on this device and sent with the basic study statistics, with no names, medicines or typed text.') + '</p>' +
-    '<button class="btn small ' + (off ? '' : 'ghost') + '" data-xsopt="' + (off ? 'on' : 'off') + '">' + (off ? 'Turn the new counts back on' : 'Turn off the new counts') + '</button>';
-  if (off) return h + '</div>';
-  var time = Object.keys(scr).map(function (k) { return [scr[k], Math.round((T["time.tab." + k] || 0) / 60000)]; }).filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
-  h += '<div class="anList"><div><span>Active minutes on each screen</span><b>' + (time.length ? time.map(function (r) { return esc(r[0]) + ' ' + r[1] + 'm'; }).join(' · ') : 'None yet') + '</b></div>' +
-    '<div><span>Quizzes started / finished</span><b>' + n("study.quiz.started") + ' / ' + n("study.quiz.finished") + '</b></div>' +
-    '<div><span>Bug Rush runs started / finished</span><b>' + n("study.rush.runs") + ' / ' + n("study.rush.completed") + '</b></div>';
-  var ss = Object.keys(sys).filter(function (k) { return C["study.system." + k]; }).sort(function (a, b) { return C["study.system." + b] - C["study.system." + a]; });
-  h += '<div><span>Drug pages opened, by body system</span><b>' + (ss.length ? ss.map(function (k) { return esc(sys[k]) + ' ' + C["study.system." + k]; }).join(' · ') : 'None yet') + ' <small>(a count per category, never the medicine)</small></b></div>' +
-    '<div><span>Print / share / export / search taps</span><b>' + n("action.print") + ' / ' + n("action.share") + ' / ' + n("action.export") + ' / ' + n("action.search") + ' <small>(counts only, never what you type)</small></b></div>';
-  var he = ["password", "network", "toomany", "cancelled", "other"].reduce(function (a, k) { return a + (C["health.signin." + k] || 0); }, 0);
-  h += '<div><span>Sign-in problems / network problems</span><b>' + num0(he) + ' / ' + num0((C["health.net.timeout"] || 0) + (C["health.net.offline"] || 0)) + ' <small>(only the kind of problem, never a password or email)</small></b></div></div>';
-  return h + '<p class="muted small">Counting since ' + new Date(m.since || Date.now()).toLocaleDateString() + ' on this device.</p></div>';
-}
 function myAnalyticsView() {
   var m = myStats(), on = statsOn(), wk = usgWeak(), acc = m.q ? Math.round(100 * m.c / m.q) : null;
   var hrs = Math.floor((m.sec || 0) / 3600), mins = Math.round(((m.sec || 0) % 3600) / 60);
   var lv = (Prog.d && (Prog.d.startLevel || store("lastLevel"))) || "", lo = lv && typeof levelObj === "function" ? levelObj(lv) : null;
-  var rr = Prog.d && Prog.d.role && typeof ROLES !== "undefined" ? ROLES.filter(function (x) { return x[0] === Prog.d.role; })[0] : null, route = rr ? rr[1] : "Not picked yet";
+  var rr = Prog.d && Prog.d.role && typeof ROLES_ALL !== "undefined" ? ROLES_ALL.filter(function (x) { return x[0] === Prog.d.role; })[0] : null, route = rr ? rr[1] : "Not picked yet";
   var plan = { free: "Free", plus: "DrugBug Plus", pro: "DrugBug Pro" }[(function () { try { return tier(); } catch (e) { return "free"; } })()] || "Free";
   var pay = { apple: "paid through the App Store", web: "paid on the website", trial: "free trial", code: "App Store offer code", free: "from a code, class or bonus" }[usgPay()] || "";
   var tile = function (v, l, sub) { return '<div class="anTile"><b>' + v + '</b><span>' + esc(l) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
@@ -11014,8 +11834,7 @@ function myAnalyticsView() {
     '<div><span>When you study</span><b>Minutes each day and the hours you use DrugBug <small>(US Central time)</small></b></div>' +
     '<div><span>Device</span><b>' + (NATIVE ? 'iPhone app' : 'Website') + ' · version ' + esc(APP_VERSION) + '</b></div>' +
     '</div>';
-  c += xsAnView();
-  c += '<div class="anNever"><b>Never recorded</b><span>' + (typeof evIsEval === "function" && evIsEval() ? 'The' : 'Your name, the') + ' medicines or questions you study or search for, what you type, your age, your location, or anything about your own health.</span></div>';
+  c += '<div class="anNever"><b>Never recorded</b><span>' + (typeof evIsEval === "function" && evIsEval() ? 'The' : 'Your name, the') + ' medicines or questions you study, your age, your location, or anything about your own health.</span></div>';
   c += '<p class="small">' + (typeof evIsEval === "function" && evIsEval() ? '<b>You use an evaluator code</b>, so DrugBug records, with your name and evaluator code: your time in the app and on grading screens, the questions you view, and your ratings, comments and question changes. Volare Media LLC sees these records.' : '<b>Not tied to your name or email.</b> Only evaluators’ activity is recorded with their name and evaluator code.') + '</p>';
   c += '<p class="small">These numbers are sent with a random device code to help improve DrugBug, as described in the Terms. To have your statistics deleted, use <b>Delete all my data</b> in Settings, Account.</p>';
   c += '<p class="muted small">Counting since ' + new Date(m.since || Date.now()).toLocaleDateString() + ' on this device. See the <button class="linkish" data-legal="privacy">Privacy Policy</button> for details.</p>';
@@ -11032,7 +11851,7 @@ function settingsView() {
   c = c.replace('<!--SETTABS-->', '<nav class="settabs settop" role="tablist" aria-label="Settings sections">' + tabs.map(function (x) { return '<button role="tab" data-settab="' + x[0] + '" aria-selected="' + (S.setTab === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</nav>');
   // display
   c += setCard("display", "Display",
-    setRow("Theme", "", setOpts("theme", themePref(), [["dark", "Night shift (default)"], ["light", "Day shift"], ["system", "Match my device"]])) +
+    setRow("Theme", "", setOpts("theme", themePref(), [["dark", "Night Shift Gold"], ["light", "Daylight Clinical"], ["system", "Match my device"]])) +
     setRow("Look", "The Hive is the new design. Classic is the one from before.", '<div class="segs" role="radiogroup" aria-label="Look"><button class="seg" role="radio" data-hvlook="hive" aria-checked="' + hvOn() + '">The Hive</button><button class="seg" role="radio" data-hvlook="classic" aria-checked="' + !hvOn() + '">Classic</button></div>') +
     setRow("Text size", "", setOpts("text", s.text, [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]])) +
     setRow("High contrast", "Darker text and borders.", setTog("contrast", s.contrast, "High contrast")) +
@@ -11042,10 +11861,11 @@ function settingsView() {
   c += setCard("study", "Study preferences",
     /* first thing in Study: go back and pick your specialty and level again (owner, Nov 5 2026) */
     setRow("Your specialty", obIntLine() + (store("lastLevel") && levelObj(store("lastLevel")) ? " \u00b7 level: " + levelObj(store("lastLevel")).name : "") + ". Go back to the start and choose a different specialty or level. Your progress, bugs and sticks stay.", '<button class="btn small" data-obagain="1">Choose my specialty</button>') +
+    (lmChoice() ? setRow("I am a", "Students see board exam prep next to drug questions. Professionals see clinical practice, field scenarios and drug mastery instead. Switch any time.", '<div class="segs" role="radiogroup" aria-label="Learner mode"><button class="seg" role="radio" aria-checked="' + lmStudent() + '" data-lmset="student">Student</button><button class="seg" role="radio" aria-checked="' + !lmStudent() + '" data-lmset="pro">Working professional</button></div>') : "") +
     (!FOCUSED_READY ? "" : setRow("Focused or Enhanced", "Focused is for studying: just the medicine, the questions and your progress, with no bugs, music, sound or animations. Enhanced is the full DrugBug: your bug and the Terrarium, Hickory, music, sounds and the level animations. The medicine and the questions are the same in both.", '<span class="seg2">' + ['focused', 'enhanced'].map(function (m) { var on = (m === 'enhanced') === funOn(); return '<button class="chip" data-obmodeset="' + m + '" aria-pressed="' + on + '">' + (m === 'focused' ? 'Focused' : 'Enhanced') + '</button>'; }).join('') + '</span>')) +
     setRow("Open DrugBug to", "Where the app starts each time you open it.", '<select class="pinput" data-setsel="homeLevel"><option value="">The main menu (default)</option><option value="path"' + (s.homeLevel === "path" ? " selected" : "") + '>My path</option><option value="gen"' + (s.homeLevel === "gen" ? " selected" : "") + '>BugDex</option>' + lvls.map(function (l) { return '<option value="' + l.key + '"' + (s.homeLevel === l.key ? " selected" : "") + '>' + esc(l.name) + '</option>'; }).join("") + '</select>') +
     setRow("Daily goal", "Questions in the Daily DrugBug.", setOpts("dailyGoal", s.dailyGoal, [[5, "5"], [10, "10"], [20, "20"]])) +
-    setRow("Exam prep length", "Default number of questions.", setOpts("nrN", s.nrN, [[10, "10"], [25, "25"], [50, "50"], [100, "100"]])) +
+    setRow(lmStudent() ? "Exam prep length" : "Quiz length", "Default number of questions.", setOpts("nrN", s.nrN, [[10, "10"], [25, "25"], [50, "50"], [100, "100"]])) +
     setRow("Exam prep mode", "", setOpts("nrMode", s.nrMode, [["practice", "Practice"], ["exam", "Exam"]])) +
     setRow("Medication names in questions", "Generic names by default. Pick Brand names to be asked by brand, or mix both.", setOpts("qnames", s.qnames || "generic", [["generic", "Generic names (default)"], ["brand", "Brand names"], ["all", "Generic and brand mixed"]])) +
     setRow("Question choice", "", setOpts("adaptive", s.adaptive ? "1" : "0", [["1", "Adaptive"], ["0", "Random"]])) +
@@ -11141,7 +11961,7 @@ function setNum(k, v) { return ["dailyGoal", "nrN"].indexOf(k) >= 0 ? +v : ["ada
 function settingsClick(t, a) {
   if (a.set) {
     var k = a.set, v = a.val;
-    if (k === "theme") { store("theme", v); applySettings(); }
+    if (k === "theme") { store("theme", v); applySettings(); try { render(); } catch (e) {} }
     else if (k === "lang") { store("lang", v); if (typeof LANG_C !== "undefined") LANG_C = null; }
     else setSet(k, setNum(k, v));
     if (k === "nrN" || k === "nrMode" || k === "adaptive") S.nr = null;
@@ -11156,9 +11976,9 @@ function settingsClick(t, a) {
          (owner, Nov 5 2026) */
       try { var mb = t.closest ? t.closest(".musicbtn") : null; mb = mb || document.querySelector(".musicbtn"); if (mb) { var rr = mb.getBoundingClientRect(); document.documentElement.style.setProperty("--mupopTop", Math.round(rr.bottom + 8) + "px"); } } catch (e) {}
       render(); return true;
-    case "mutoggle": MU.armed = true; setSet("music", !muOn()); render(); return true;
+    case "mutoggle": MU.armed = true; if (MU.routeHold && muOn()) { MU.routeHold = false; muSync(); } else setSet("music", !muOn()); render(); return true;
     case "mupopclose": S.mupop = false; render(); return true;
-    case "munext": MU.armed = true; if (!muOn()) setSet("music", true); muNext(); if (!MU.playing) muSync(); return true;
+    case "munext": MU.armed = true; MU.routeHold = false; if (!muOn()) setSet("music", true); muNext(); if (!MU.playing) muSync(); return true;
     case "sfxtest": var was = SET().sfx; if (!was) setSet("sfx", true); sfx(true); setTimeout(function () { sfx(false); if (!was) setSet("sfx", false); render(); }, 450); return true;
     case "sndrecheck":
       audioCtx(); AUD.played = Math.max(0, AUD.played - 1);     /* the check itself should not count */
@@ -11306,8 +12126,7 @@ function muRefundOld() { /* give back sticks spent on retired tracks, once */
 function trackById(id) { return TRACKS.filter(function (t) { return t.id === id; })[0] || TRACKS[0]; }
 function muSeason(k) {
   var d = new Date(), mo = d.getMonth(), day = d.getDate();
-  if (k === "halloween") return mo === 9 || (mo === 10 && day <= 1);
-  if (k === "thanksgiving") return mo === 10 && day >= 1;   /* all of November */
+  if (k === "halloween" || k === "thanksgiving") { try { return holOn(d) === k; } catch (e) { return false; } }   /* the holiday music follows the holiday calendar exactly (owner, Nov 28 2026) */
   return true;
 }
 function trackAvail(t) { return muOnly(t.id) && (!t.season || muSeason(t.season)); }
@@ -11324,7 +12143,7 @@ function muTick() {
 }
 function muPreview(id) {
   if (typeof funOn === "function" && !funOn()) return;   /* Focused: no music */
-  MU.armed = true; MU.preview = id; MU.trackId = null; clearTimeout(MU.pvT);
+  MU.armed = true; MU.routeHold = false; MU.preview = id; MU.trackId = null; clearTimeout(MU.pvT);
   if (!MU.playing) { MU.forced = true; muStart(true); }
   MU.pvT = setTimeout(function () { MU.preview = null; MU.trackId = null; if (MU.forced) { MU.forced = false; if (!muOn()) muStop(); } if (typeof render === "function" && S.shopF === "music") render(); }, 15000);
 }
@@ -11335,7 +12154,7 @@ function muCtx() {
   if (!MU.master || MU.outCtx !== c0) {
     MU.outCtx = c0; var c = c0; MU.master = c.createGain(); MU.master.gain.value = 0;
     /* recorded tracks are already mixed: the compressor only catches peaks */
-    var comp = c.createDynamicsCompressor(); comp.threshold.value = -4; comp.ratio.value = 4; comp.knee.value = 20; MU.comp = comp;
+    var comp = c.createDynamicsCompressor(); comp.threshold.value = -4; comp.ratio.value = 4; comp.knee.value = 20; comp.attack.value = 0.012; comp.release.value = 0.28; MU.comp = comp;   /* a soft attack and a slow release, so the limiter never pumps or clicks (Nov 28 2026) */
     MU.fileOut = c.createGain(); MU.fileOut.gain.value = 0.6; MU.fileOut.connect(MU.master);
     MU.master.connect(comp); comp.connect(c.destination);
   }
@@ -11349,6 +12168,7 @@ function muCtx() {
 function muSession() { try { if (navigator.audioSession) { var s0 = typeof SET === "function" ? SET() : {}; navigator.audioSession.type = (s0.sfx || (typeof muOn === "function" && muOn())) ? "playback" : "auto"; } } catch (e) {} }
 function muStart(force) {
   if ((!muOn() && !force) || document.hidden) return;
+  if (MU.routeHold && !force) return;   /* paused when headphones came out */
   muSession();
   try {
     var c = muCtx(); if (!c) return;
@@ -11377,7 +12197,7 @@ function muGesture() {
   try { var c = muCtx(); if (c && c.state !== "running") c.resume(); } catch (e) {}
   muStart();
 }
-function muSync() { if (muOn() && MU.armed && muLevel() > 0) muStart(); else muStop(); if (MU.master && MU.ctx) MU.master.gain.setTargetAtTime(muVol(), MU.ctx.currentTime, 0.05); var b = $(".musicbtn"); if (b && b.getAttribute("aria-pressed") !== String(muOn())) { b.setAttribute("aria-pressed", String(muOn())); b.innerHTML = muIcon(); } }
+function muSync() { if (muOn() && MU.armed && muLevel() > 0) muStart(); else muStop(); if (MU.master && MU.ctx) MU.master.gain.setTargetAtTime(muVol(), MU.ctx.currentTime, 0.05); var b = $(".musicbtn"); if (b && b.getAttribute("aria-pressed") !== String(muOn())) { b.setAttribute("aria-pressed", String(muOn())); var mi = b.querySelector(".tbmic"); if (mi) mi.innerHTML = muIcon(); else b.innerHTML = muIcon(); } }
 /* the music button at the top stays a music note (owner, Nov 5 2026) */
 function muIcon() { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 18.5a2.5 2.5 0 1 1-2-2.45V5l11-2v12.5a2.5 2.5 0 1 1-2-2.45V7.1L9 8.4z"/>' + (muOn() ? '' : '<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>') + '</svg>'; }
 function musicBtn() { if (typeof funOn === "function" && !funOn()) return ""; return '<button class="theme-btn musicbtn" data-act="music" aria-pressed="' + muOn() + '" aria-label="Background music" title="Background music">' + muIcon() + '</button>'; }
@@ -11458,7 +12278,7 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 /* quick volume popover from the top-bar note button */
 function muPop() {
   if (!S.mupop) return "";
-  var on = muOn(), v = muLevel();
+  var on = muOn() && !MU.routeHold, v = muLevel();
   return '<div class="mupop" role="dialog" aria-label="Music"><div class="murow"><strong>Background music</strong><button class="muswitch' + (on ? ' on' : '') + '" data-act="mutoggle" role="switch" aria-checked="' + on + '" aria-label="Background music"><span class="mustk" aria-hidden="true"><i></i></span><b>' + (on ? "On" : "Off") + '</b></button></div>' +
     '<label class="muvol"><span>Track</span><select class="pinput" id="mutrack">' + muTrackOptions() + '</select></label><p class="muted small mumore">More tracks in the <button class="linkish" data-goshop="1" data-shopf="music">Terrarium Music shop</button></p>' +
     muListBox() + '<label class="muvol"><span>Volume</span><input type="range" min="0" max="100" step="5" id="muvol" value="' + v + '" aria-label="Music volume"><output id="muvolv">' + v + '%</output></label>' +
@@ -12058,7 +12878,7 @@ var CR_LABEL = { origin: "Where it came from", timeline: "Timeline", cell: "Cell
   rl: "Nursing summary", rh: "Hold / notify", ml: "Physician summary", mp: "Physician pearl", use: "Imaging: why it is used", check: "Imaging: screening", watch: "Imaging: monitoring", act: "Imaging: what to do", edu: "Patient education", nurse: "Nursing considerations", cites: "Source",
   name: "Name", what: "What it is", range: "Normal range", crit: "Critical", hi: "High", lo: "Low", rn: "Nursing study points (RN)", share: "What they share", clue: "Name clue", tips: "Tip", diff: "How to tell apart", key: "Key point", how: "How", dont: "Do not use", warn: "Warning", dose: "Dose", rem: "Remember", members: "Drug" };
 function crType(k) { return CR_TYPES.filter(function (t) { return t[0] === k; })[0]; }
-function crItems(k) { var T = crType(k); if (!T) return []; var key = "_items_" + k; return CR[key] || (CR[key] = T[3]()); }
+function crItems(k) { var T = crType(k); if (!T) return []; if (k === "deep" && !deepReady()) return []; var key = "_items_" + k; return CR[key] || (CR[key] = T[3]()); }
 function crGet(o, path) { return path.split(".").reduce(function (x, p) { return x == null ? x : x[p]; }, o); }
 function crSet(o, path, v) { var ps = path.split("."), last = ps.pop(), t = ps.reduce(function (x, p) { return x == null ? x : x[p]; }, o); if (t != null) t[last] = v; }
 function crFields(root) {
@@ -12104,6 +12924,7 @@ function crLoad(db) {
 /* views */
 function aiView() {
   var a = A(), k = a.crt;
+  if (!deepReady()) deepLoad();   /* the Wormhole entries are part of this screen's counts */
   if (k && a.crid) return crItemView(k, a.crid);
   if (k) return crListView(k);
   var tot = 0, rev = 0;
@@ -12112,7 +12933,7 @@ function aiView() {
     var items = crItems(t[0]), n = items.length, r = 0, e = 0, ch = 0;
     items.forEach(function (it) { var s = crStatus(t[0], it.id); if (s === "reviewed") r++; if (s === "changes") ch++; if (crEdited(t[0], it.id)) e++; });
     tot += n; rev += r; var pct = n ? Math.round(100 * r / n) : 0;
-    return '<button class="crcard" data-crt="' + t[0] + '"><strong>' + esc(t[1]) + '</strong><span class="muted small">' + esc(t[2]) + '</span><span class="crnums">' + r + ' of ' + n + ' reviewed' + (ch ? ' · ' + ch + ' need changes' : '') + (e ? ' · ' + e + ' edited' : '') + '</span><span class="cbar"><i style="width:' + pct + '%"></i></span></button>';
+    return '<button class="crcard" data-crt="' + t[0] + '"><strong>' + esc(t[1]) + '</strong><span class="muted small">' + esc(t[2]) + '</span><span class="crnums">' + (t[0] === "deep" && !deepReady() ? "Loading\u2026" : r + ' of ' + n + ' reviewed' + (ch ? ' · ' + ch + ' need changes' : '') + (e ? ' · ' + e + ' edited' : '')) + '</span><span class="cbar"><i style="width:' + pct + '%"></i></span></button>';
   }).join("") + '</div>';
   return '<div class="stats"><div class="stat"><span class="lbl">AI items</span><span class="num">' + tot.toLocaleString() + '</span></div><div class="stat"><span class="lbl">Reviewed</span><span class="num">' + rev.toLocaleString() + '</span></div><div class="stat"><span class="lbl">Left</span><span class="num">' + (tot - rev).toLocaleString() + '</span></div></div>' + c + (CR.ready || !Dex.db ? '' : '<p class="muted small">Loading saved reviews…</p>') + '</section>';
 }
@@ -12125,6 +12946,7 @@ function crFiltered(k) {
   });
 }
 function crListView(k) {
+  if (k === "deep" && !deepReady()) return deepWait(true);
   var a = A(), T = crType(k), list = crFiltered(k), st = a.crs || "all";
   var c = '<div class="arowtop"><button class="linkish" data-crback="home">&larr; All AI content</button></div><h2>' + esc(T[1]) + '</h2><p class="muted small">' + esc(T[2]) + '</p>';
   c += '<div class="tools"><input class="search" id="crq" type="search" placeholder="Search" value="' + esc(a.crq || "") + '"><select class="sel" id="crs">' + [["all", "All"], ["todo", "Not reviewed yet"], ["changes", "Needs changes"], ["reviewed", "Reviewed"], ["edited", "Reworded by you"]].map(function (o) { return '<option value="' + o[0] + '"' + (st === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select></div>';
@@ -12137,6 +12959,7 @@ function crRows(k, list) {
   return list.slice(0, 200).map(function (it) { var s = CR_ST[crStatus(k, it.id)]; return '<div class="arow"><button class="linkish qtext" data-crid="' + esc(it.id) + '">' + esc(it.title.length > 140 ? it.title.slice(0, 140) + "…" : it.title) + '</button>' + (it.sub ? '<span class="muted small">' + esc(it.sub) + '</span>' : '') + pill(s[0], s[1]) + (crEdited(k, it.id) ? pill("Reworded", "on") : '') + '</div>'; }).join("") + (list.length > 200 ? '<p class="muted small">Showing the first 200. Search to narrow the list.</p>' : '');
 }
 function crItemView(k, id) {
+  if (k === "deep" && !deepReady()) return deepWait(true);
   var a = A(), T = crType(k), items = crItems(k), it = items.filter(function (x) { return x.id === id; })[0];
   if (!it) { a.crid = null; return crListView(k); }
   var ix = items.indexOf(it), doc = crDoc(k, id) || {}, s = CR_ST[crStatus(k, id)];
@@ -12317,10 +13140,11 @@ var DEMO = CFG.demo === true && !NATIVE;
 /* Website access codes (web demo only): the build stores SHA-256 hashes of the codes in CFG.webCodes
    [{h, by: "YYYY-MM-DD" last day to redeem, days}]. Redeeming one gives DrugBug Pro in that browser for `days` days. */
 function webPass() { var p = store("webPass"); return p && p.until > Date.now() ? p : null; }
-var WEBDEEP = 0;
-function webDeepLoad() { /* the demo ships Wormhole text for the free drugs only; a code holder gets the rest */
-  if (WEBDEEP || !DEMO || !(webPass() || !PAYWALL)) return; WEBDEEP = 1;   /* with the paywall off on the web demo, everyone gets the full Wormhole (owner, Oct 30 2026) */
-  var sc = document.createElement("script"); sc.src = "deep.js"; sc.onload = function () { if (typeof render === "function") render(); }; sc.onerror = function () { WEBDEEP = 0; }; document.head.appendChild(sc);
+/* The public web demo used to fetch deep.js itself here. Now every build fetches it on first use through deepLoad(); the demo
+   still gets it a moment after start-up once a code is accepted or the paywall is off, so the full Wormhole is warm. */
+function webDeepLoad() {
+  if (!DEMO || !(webPass() || !PAYWALL)) return;   /* with the paywall off on the web demo, everyone gets the full Wormhole (owner, Oct 30 2026) */
+  deepLoad();
 }
 function webCodeTry(raw) {
   var code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), list = CFG.webCodes || [];
@@ -12338,6 +13162,7 @@ function webCodeTry(raw) {
   });
 }
 function tier() {
+  var va = typeof vaMode === "function" ? vaMode() : ""; if (va) return va;   /* owner's View as */
   if (!PAYWALL) return "pro";
   if (typeof giftPro === "function" && giftPro()) return "pro";   /* a gift code (modules/gift.js) */
   if (typeof fmPassActive === "function" && fmPassActive() && typeof S !== "undefined" && S.view === "level" && typeof isF === "function" && isF(S.level)) return "pro"; /* Field Medic month code */
@@ -12572,7 +13397,7 @@ function proCard() {
   if (P.cancel) c += '<button class="btn small ghost" data-pw="' + P.cancel + '">Manage or cancel</button>';
   if (P.tier !== "pro") c += '<button class="btn small" data-pw="open">' + (P.tier === "free" ? "See plans" : "Upgrade to Pro") + '</button>';
   if (NATIVE) c += '<button class="btn small ghost" data-pw="restore">Restore purchases</button>';
-  return c + '</div></section>' + (typeof iapBox === "function" ? iapBox() : '');
+  return c + '</div>' + (typeof vaPills === "function" ? vaPills() : '') + '</section>' + (typeof iapBox === "function" ? iapBox() : '');
 }
 document.addEventListener("click", function (e) {
   var t = e.target.closest("[data-pw]"); if (!t) { if (e.target === pwdlg) closePaywall(); return; }
@@ -12859,7 +13684,7 @@ function evView() {
     return c;
   }
   var T = EVTABS.filter(function (x) { return x[0] === t; })[0] || EVTABS[0];
-  c += '<div class="backrow"><button class="backbtn" data-evtab=""><span aria-hidden="true">&larr;</span> Everyday Health</button></div><div class="tabhero evhero"><span class="thic">' + icon({ cabinet: "pillq", sick: "scenarios", normals: "labs", body: "body", peptides: "families", probiotics: "vegc", all: "registry" }[t] || "registry") + '</span><div class="thtx"><h2>' + esc(T[1]) + '</h2><p>' + esc(T[2].split(/(?<=\.)\s/)[0]) + '</p></div></div>';
+  c += '<div class="backrow"><button class="backbtn" data-evtab=""><span aria-hidden="true">&larr;</span> Everyday Health</button></div><div class="tabhero evhero"><span class="thic">' + icon({ cabinet: "pillq", sick: "scenarios", normals: "labs", body: "body", peptides: "families", probiotics: "vegc", all: "registry" }[t] || "registry") + '</span><div class="thtx"><h2>' + esc(T[1]) + '</h2><p>' + esc(T[2].replace(/(\.)\s[\s\S]*$/, "$1")) + '</p></div></div>';
   if (t === "cabinet") c += evList(["Over-the-Counter Remedies", "Vitamins & Supplements"], "Search the medicine cabinet");
   else if (t === "illicit") c += '' + eduNote("<strong>Education only.</strong> If someone will not wake up or is not breathing, call 911.", "These pages explain effects, risks and overdose signs. They never give instructions for using any drug. Naloxone reverses opioid overdoses.") + evList(["Illicit & Recreational Drugs"], "Search drugs");
   else if (t === "peptides") c += eduNote("<strong>Education only.</strong> NOT FDA APPROVED peptides have no approved use or dose.", "DrugBug is not telling anyone to use them.") + evList(["Peptides"], "Search peptides");
@@ -13251,6 +14076,7 @@ function hickPop(line, dur) {
 }
 var BM_CLASSES = ["rx-head", "rx-neck", "rx-chest", "rx-abd", "rx-pelv", "rx-armL", "rx-armR", "rx-legL", "rx-legR", "rx-back", "rx-butt"];
 function bodyReact(area, snd, part) {
+  try { usgFeat("dummy_tap"); } catch (e) {}
   var key = part && BM_RX[part] ? part : (BM_AREA[area] || "chest");
   var M = BM_RX[key];
   var played = false;
@@ -14660,7 +15486,7 @@ function accInit() {
     render();   /* the first-run account step waits on this (modules/welcome.js) */
     try { if (typeof titleSync === "function") setTimeout(titleSync, 1500); } catch (e) {}
     try { setTimeout(pwGate, 400); } catch (e) {}
-    a.onChange(function (s) { ACCT.st = s; accBonusAuto(s); if (S.view === "settings") render(); try { if (typeof titleSync === "function") setTimeout(titleSync, 1200); } catch (e) {} try { setTimeout(pwGate, 400); } catch (e) {} try { if (typeof stxRolesFetch === "function") setTimeout(stxRolesFetch, 300); } catch (e) {} });
+    a.onChange(function (s) { ACCT.st = s; try { initAdmin(); } catch (e0) {} accBonusAuto(s);   /* signing in later (or as another person) re-checks who may open the Control Center */ if (S.view === "settings") render(); try { if (typeof titleSync === "function") setTimeout(titleSync, 1200); } catch (e) {} try { setTimeout(pwGate, 400); } catch (e) {} try { if (typeof stxRolesFetch === "function") setTimeout(stxRolesFetch, 300); } catch (e) {} });
     if (S.view === "settings") render();
   }).catch(function () {});
 }
@@ -14991,21 +15817,21 @@ function holOn(d) {
   if ((m === 11 && day === 31) || (m === 0 && day <= 2)) return "newyear";
   if (m === 1 && day >= 10 && day <= 14) return "valentine";
   if (m === 2 && day >= 14 && day <= 17) return "stpatrick";
-  var ea = holEaster(y); if (holIn(d, new Date(y, ea.getMonth(), ea.getDate() - 3), new Date(y, ea.getMonth(), ea.getDate() + 1))) return "easter";
+  var ea = holEaster(y); if (holIn(d, new Date(y, ea.getMonth(), ea.getDate() - 7), new Date(y, ea.getMonth(), ea.getDate() + 1))) return "easter"; /* Palm Sunday through Easter Monday */;
   if (m === 4 && day >= 6 && day <= 12) return "nurses";
   var ems = holNthDow(y, 4, 0, 3); if (holIn(d, ems, new Date(y, 4, ems.getDate() + 6))) return "ems"; /* EMS Week: the third full week of May, Sunday to Saturday */
   if (m === 6 && day >= 1 && day <= 4) return "july4";
   if (m === 9 && day >= 24) return "halloween";
-  /* the whole week into the Sunday after, so it gets the same run Halloween does (owner, Nov 1 2026) */
-  var tg = holNthDow(y, 10, 4, 4); if (holIn(d, new Date(y, 10, tg.getDate() - 6), new Date(y, 10, tg.getDate() + 3))) return "thanksgiving";
+  /* Thanksgiving week: the Sunday through Thanksgiving Day (the 4th Thursday of November) and nothing after it: the theme is off the day after (owner, Nov 27 2026; it used to run to the Sunday after) */
+  var tg = holNthDow(y, 10, 4, 4); if (holIn(d, new Date(y, 10, tg.getDate() - 4), new Date(y, 10, tg.getDate()))) return "thanksgiving";
   if (m === 11 && day === 25) return "christmas"; /* Merry Christmas only on Christmas Day */
-  if (m === 11 && day >= 18 && day <= 30) return "winter"; /* snowy days around Christmas */
+  if (m === 11 && day >= 18 && day <= 30) return "winter"; /* snowy days: Dec 18-24 and Dec 26-30 (Dec 25 returned above, Dec 31 is New Year) */
   return "";
 }
 function holKey(h) { return h ? (h.base || h.id) : ""; }
-/* Pinned (owner, Nov 1 2026): Thanksgiving is the theme until further notice, whatever the date
-   says. Set HOL_PIN = "" to hand it back to the calendar in holOn(). */
-var HOL_PIN = "thanksgiving";
+/* Was pinned to "thanksgiving" (owner, Nov 1 2026) "until further notice", which kept the theme on after the holiday had
+   passed. Handed back to the calendar in holOn() on Nov 27 2026. Set it to a holiday id only to force one on. */
+var HOL_PIN = "";
 function holToday() {
   if (typeof funOn === "function" && !funOn()) return null;   /* Serious mode: no holiday dressing */
   var s = SET(); /* always on: there is no user setting for holidays */
@@ -15172,9 +15998,9 @@ function harvestStrip() {
 function tglPileH(x) { var h = 0; for (var i = 0; i < TGL.pile.length; i++) { var p = TGL.pile[i]; if (Math.abs(p.x - x) < p.s * 1.4) h += p.s * 0.45; } return Math.min(h, TGL_PILE_MAX + 4); }
 function tglWindow() {
   var d = new Date(), y = d.getFullYear(), tg = holNthDow(y, 10, 4, 4);
-  return d >= new Date(y, 10, 1) && d <= new Date(y, 10, tg.getDate() + 1, 23, 59, 59);
+  return d >= new Date(y, 10, tg.getDate() - 4) && d <= new Date(y, 10, tg.getDate(), 23, 59, 59);
 }
-var TGL_ON = true;    /* a gentle fall until the day after Thanksgiving, main menu only (owner, Nov 5 2026) */
+var TGL_ON = true;    /* a gentle fall up to the end of Thanksgiving Day, main menu only (owner, Nov 5 2026; ends on the day itself since Nov 27 2026) */
 var TGL_GENTLE = true;   /* a few leaves, slow, no gusts, no bouncing, no pile */
 function tglWant() {
   if (!TGL_ON) return false;
@@ -15336,16 +16162,31 @@ window.addEventListener("resize", function () { if (HFX.cv) hfxSize(); });
 /* ---------- holiday sounds: made live with WebAudio (no audio files), mixed into the music output so the music volume applies.
    They play only when music is on and Settings > Holiday sounds is on. */
 function hsOk() { return typeof muOn === "function" && muOn() && typeof MU !== "undefined" && MU.ctx && MU.ctx.state === "running" && MU.master && muLevel() > 0; }
+/* Holiday sounds, cleaned up (owner, Nov 28 2026). Everything here is made live, so it gets a studio chain: every note ramps in over 15 to 40 ms and out
+   with an exponential release (no clicks or pops), harsh square and sawtooth tones go through a warm low-pass (800 to 1800 Hz), and the whole set shares a
+   soft delay send for a little room. The recorded study music is left as mastered (it is already level-matched and crossfaded). */
+var HS_BUSV = null;
+function hsBus() {
+  var c = MU.ctx, dst = HS_OUT || MU.master;
+  if (HS_BUSV && HS_BUSV.c === c && HS_BUSV.dst === dst) return HS_BUSV.inp;
+  var inp = c.createGain(), send = c.createGain(), dl = c.createDelay(0.6), fb = c.createGain(), lp = c.createBiquadFilter();
+  send.gain.value = 0.16; dl.delayTime.value = 0.21; fb.gain.value = 0.28; lp.type = "lowpass"; lp.frequency.value = 2400; lp.Q.value = 0.5;
+  inp.connect(dst); inp.connect(send); send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(dst);
+  HS_BUSV = { c: c, dst: dst, inp: inp }; return inp;
+}
+function hsAtt(a) { return Math.max(0.015, Math.min(0.04, a || 0.02)); }
 function hsNoise(t, dur, o) {
   var c = MU.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); o = o || {};
   src.buffer = muNoiseBuf(); src.loop = true; f.type = o.type || "bandpass"; f.frequency.setValueAtTime(o.f || 1000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur); f.Q.value = o.q || 1;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.v || .1, t + (o.a || .005)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f); f.connect(g); g.connect(HS_OUT || MU.master); src.start(t); src.stop(t + dur + .05); return f;
+  var at = Math.min(hsAtt(o.a), dur * 0.5);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.v || .1, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(hsBus()); src.start(t); src.stop(t + dur + .05); return f;
 }
 function hsTone(t, type, f0, f1, dur, v, a) {
-  var c = MU.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .9);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (a || .01)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(HS_OUT || MU.master); o.start(t); o.stop(t + dur + .05); return o;
+  var c = MU.ctx, o = c.createOscillator(), g = c.createGain(), at = Math.min(hsAtt(a), dur * 0.5), harsh = type === "square" || type === "sawtooth", lp = null; o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .9);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  if (harsh) { lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = Math.max(800, Math.min(1800, Math.max(f0, f1 || 0) * 3.5)); lp.Q.value = 0.6; o.connect(lp); lp.connect(g); } else o.connect(g);
+  g.connect(hsBus()); o.start(t); o.stop(t + dur + .05); return o;
 }
 var HS_OUT = null, HS_GAIN = { halloween: 3, winter: 2.4, newyear: .9, valentine: .45, stpatrick: 5, easter: 5, nurses: 3.5, ems: 2.2, thanksgiving: 2.2, july4: 1 };
 var HS = {
@@ -15742,11 +16583,11 @@ function gmMemTap(i) {
   if (GM.up.length === 2) {
     GM.moves++; var a = GM.cards[GM.up[0]], b = GM.cards[GM.up[1]];
     if (a.p === b.p) {
-      gfxSnd("pop"); gfxHatch(gfxRect('[data-gmmem="' + GM.up[0] + '"]')); gfxHatch(gfxRect('[data-gmmem="' + GM.up[1] + '"]'));
+      gfxSnd("pop"); hap("success"); gfxHatch(gfxRect('[data-gmmem="' + GM.up[0] + '"]')); gfxHatch(gfxRect('[data-gmmem="' + GM.up[1] + '"]'));
       GM.done[a.p] = 1; GM.up = [];
       if (Object.keys(GM.done).length === 6) { GM.won = gmWin("memory"); var rs = []; document.querySelectorAll("[data-gmmem]").forEach(function (e) { rs.push(gfxRect(e)); }); gfxFireflies(rs); setTimeout(gfxCheer, 700); }
     }
-    else { GM.lock = true; setTimeout(function () { if (GM && GM.kind === "memory") { GM.up = []; GM.lock = false; if (S.tab === "games") render(); } }, 900); }
+    else { hap("error"); GM.lock = true; setTimeout(function () { if (GM && GM.kind === "memory") { GM.up = []; GM.lock = false; if (S.tab === "games") render(); } }, 900); }
   }
   render();
 }
@@ -15771,8 +16612,8 @@ function gmMatch() {
 }
 function gmMatchRight(k) {
   var M = GM; if (!M || M.sel == null || M.got[k]) return;
-  if (k === M.sel) { gfxSilk(gfxRect('[data-gmml="' + k + '"]'), gfxRect('[data-gmmr="' + k + '"]')); M.got[k] = 1; M.sel = null; M.bad = null; if (Object.keys(M.got).length === M.pairs.length) { M.won = gmWin("match"); var wr = gfxRect(".matchcols"); setTimeout(function () { gfxWeb(wr); }, 500); setTimeout(gfxCheer, 1300); } }
-  else { gfxBee(gfxRect('[data-gmmr="' + k + '"]')); M.miss++; M.bad = k; setTimeout(function () { if (GM === M) { M.bad = null; if (S.tab === "games") render(); } }, 700); }
+  if (k === M.sel) { hap("success"); gfxSilk(gfxRect('[data-gmml="' + k + '"]'), gfxRect('[data-gmmr="' + k + '"]')); M.got[k] = 1; M.sel = null; M.bad = null; if (Object.keys(M.got).length === M.pairs.length) { M.won = gmWin("match"); var wr = gfxRect(".matchcols"); setTimeout(function () { gfxWeb(wr); }, 500); setTimeout(gfxCheer, 1300); } }
+  else { hap("error"); gfxBee(gfxRect('[data-gmmr="' + k + '"]')); M.miss++; M.bad = k; setTimeout(function () { if (GM === M) { M.bad = null; if (S.tab === "games") render(); } }, 700); }
   render();
 }
 
@@ -15922,7 +16763,7 @@ function gmScramble() {
 }
 function gmTile(k) {
   if (!GM || GM.shown || GM.pick.indexOf(k) >= 0) return; GM.pick.push(k);
-  var w = GM.words[GM.i], good = false; if (GM.pick.length === w.w.length) { GM.shown = true; if (GM.pick.map(function (j) { return GM.tiles[j]; }).join("") === w.w) { good = true; GM.right++; GM.won += gmWin("scramble"); } }
+  var w = GM.words[GM.i], good = false; if (GM.pick.length === w.w.length) { GM.shown = true; if (GM.pick.map(function (j) { return GM.tiles[j]; }).join("") === w.w) { good = true; GM.right++; GM.won += gmWin("scramble"); } hap(good ? "success" : "error"); }
   render();
   if (good) setTimeout(gmCatCrawl, 1000);
 }
@@ -15930,9 +16771,16 @@ function gmTile(k) {
 /* ---- Class Blitz (60 second speed round) ---- */
 function gmBlitzNew() { GM = { kind: "blitz", phase: "ready", score: 0, tries: 0, q: null, end: 0, timer: null, won: 0, fb: null }; }
 function gmBlitzQ() {
-  var all = gmIds().map(gmFact), f = all[Math.floor(Math.random() * all.length)], cls = {};
+  var all = gmIds().map(gmFact), f, cls = {};
+  /* a shuffled deck, so a drug does not come round again until every drug has been asked (Nov 28 2026) */
+  if (!GM.deck || !GM.deck.length) { var last = GM.q && GM.q.f && GM.q.f.id; GM.deck = shuffle(all.map(function (x, i) { return i; })); if (GM.deck.length > 1 && all[GM.deck[GM.deck.length - 1]] && all[GM.deck[GM.deck.length - 1]].id === last) GM.deck.unshift(GM.deck.pop()); }
+  f = all[GM.deck.pop()] || all[0];
   all.forEach(function (x) { if (x.cls.toLowerCase() !== f.cls.toLowerCase()) cls[x.cls.toLowerCase()] = x.cls; });
-  var wrong = shuffle(Object.keys(cls)).slice(0, gmD([2, 3, 3, 3])).map(function (k) { return cls[k]; });
+  /* wrong classes come from drugs in the same therapeutic group first (a Beta blocker next to an ACE inhibitor, not next to an antibiotic) */
+  var want = gmD([2, 3, 3, 3]), near = {}, nearK = [];
+  try { qgPeers(f.id).forEach(function (o) { var d0 = DB.drugs[o], c0 = d0 && gmShort(get(d0, 0, 3), 40), k0 = c0 && c0.toLowerCase(); if (k0 && k0 !== f.cls.toLowerCase() && !near[k0] && !qgJunk(c0)) { near[k0] = c0; nearK.push(k0); } }); } catch (e) {}
+  var wrong = shuffle(nearK).slice(0, want).map(function (k) { return near[k]; });
+  if (wrong.length < want) wrong = wrong.concat(shuffle(Object.keys(cls)).filter(function (k) { return !near[k]; }).slice(0, want - wrong.length).map(function (k) { return cls[k]; }));
   GM.q = { f: f, opts: shuffle([f.cls].concat(wrong)) };
 }
 function gmBlitz() {
@@ -15958,7 +16806,7 @@ function gmBlitzStart() {
 function gmBlitzAns(k) {
   if (!GM || GM.phase !== "play" || GM.fb) return;
   var ok = GM.q.opts[k] === GM.q.f.cls; GM.tries++; if (ok) GM.score++; GM.fb = { k: k, ok: ok };
-  GM.streak = ok ? (GM.streak || 0) + 1 : 0; if (ok) gfxSnd("pop"); else gfxSnd("buzz");
+  GM.streak = ok ? (GM.streak || 0) + 1 : 0; if (ok) gfxSnd("pop"); else gfxSnd("buzz"); hap(ok ? "success" : "error");
   if (GM.streak && GM.streak % 5 === 0) gfxDragonfly();
   render(); setTimeout(function () { if (GM && GM.phase === "play") { GM.fb = null; gmBlitzQ(); if (S.tab === "games") render(); } }, ok ? 250 : 700);
 }
@@ -16053,10 +16901,10 @@ function gmFrogShoot(k, el) {
   if (pond) { var P2 = pond.getBoundingClientRect(); pond.querySelectorAll("[data-gmfrog]").forEach(function (e) { var j = +e.getAttribute("data-gmfrog"), R2 = e.getBoundingClientRect(); GM.bugs[j].fx = (100 * (R2.left + R2.width / 2 - P2.left) / P2.width).toFixed(1); GM.bugs[j].fy = (100 * (R2.top + R2.height / 2 - P2.top) / P2.height).toFixed(1); }); }
   record(GM.q.q, b.ok, "game");
   if (b.ok) {
-    GM.score++; GM.streak = (GM.streak || 0) + 1; GM.mood = GM.streak % 3 === 0 ? "burp" : "happy"; gfxSnd("chomp"); if (GM.mood === "burp") setTimeout(function () { gfxSnd("burp"); }, 350);
+    GM.score++; GM.streak = (GM.streak || 0) + 1; GM.mood = GM.streak % 3 === 0 ? "burp" : "happy"; gfxSnd("chomp"); hap("success"); if (GM.mood === "burp") setTimeout(function () { gfxSnd("burp"); }, 350);
     if (b.gold) { earn(2); GM.bonus = (GM.bonus || 0) + 2; saveProg(); gfxSparkle(el ? gfxRect(el) : null); }
     setTimeout(function () { if (GM && GM.kind === "frog" && GM.shot && GM.shot.k === k) { gmFrogQ(); if (S.tab === "games") render(); } }, 900); }
-  else { GM.hearts--; GM.streak = 0; GM.mood = "grumpy"; }
+  else { GM.hearts--; GM.streak = 0; GM.mood = "grumpy"; hap("error"); }
   render();
 }
 function gmFrogEnd() { GM.phase = "done"; GM.mood = ""; var G = Prog.d.games || (Prog.d.games = {}); if (GM.score > (G.frogBest || 0)) { G.frogBest = GM.score; setTimeout(function () { gfxBest("New best: " + GM.score + " bugs!"); }, 200); } if (GM.score >= 3) setTimeout(gfxCheer, 400); GM.won = GM.score >= 3 ? gmWin("frog", Math.floor(GM.score / 3)) : 0; saveProg(); }
@@ -16784,6 +17632,7 @@ document.addEventListener("click", function (e) {
     var pay = typeof qSticks === "function" ? qSticks(ok) : (ok ? 3 : 1);
     if (typeof earn === "function") earn(pay); AGQ.paid = (AGQ.paid || 0) + pay;
     if (ok) { s[0]++; AGQ.right++; if (typeof gfxSnd === "function") gfxSnd("pop"); } else AGQ.missed.push(it.q);
+    hap(ok ? "success" : "error");
     st[it.q.id] = s; store("agqstats", st); if (typeof saveProg === "function") saveProg();
   }
   if (a === "next") {
@@ -16931,8 +17780,9 @@ function c3Shade(hex, f) { /* f > 0 lightens toward white, f < 0 darkens toward 
   function m(c) { return Math.round(f > 0 ? c + (255 - c) * f : c * (1 + f)); } return "rgb(" + m(r) + "," + m(gg) + "," + m(b) + ")"; }
 function chem3Draw(cvIn) {
   var cv = cvIn || chemdlg.querySelector("canvas"); if (!cv || !C3.mol) return;
-  var dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
-  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  /* capped at 2x (Nov 28 2026): Pro iPhones report 3, which drew 2.25 times the pixels for no visible gain */
+  var dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   var M = C3.mol, r = C3.rot, sc = Math.min(W, H) / (1.85 * M.R) * C3.zoom, D = M.R * 4;
   var S2 = M.P.map(function (p) { var x = r[0] * p[0] + r[1] * p[1] + r[2] * p[2], y = r[3] * p[0] + r[4] * p[1] + r[5] * p[2], z = r[6] * p[0] + r[7] * p[1] + r[8] * p[2], f = D / (D - z); return [W / 2 + x * sc * f, H / 2 - y * sc * f, z, f]; });
@@ -16977,7 +17827,26 @@ function chem3Draw(cvIn) {
   });
   g.globalAlpha = 1;
 }
-function chem3Loop() { cancelAnimationFrame(C3.raf); if (chemdlg.hidden) return; if (C3.spin) C3.rot = c3Mul(c3Rot(0, .008), C3.rot); chem3Draw(); C3.raf = requestAnimationFrame(chem3Loop); }
+/* Only draws while something changes (Nov 28 2026). Dragging, pinching, zoom and the buttons redraw on their own,
+   so the frame loop runs only while the model spins, the viewer is open and its canvas is on screen; it stops
+   otherwise, and the Spin button or the canvas scrolling back into view starts it again. */
+function c3Watch(cv, restart) {
+  if (!cv || cv._c3io || typeof IntersectionObserver !== "function") return;
+  try {
+    cv._c3vis = true;
+    cv._c3io = new IntersectionObserver(function (es) { var was = cv._c3vis; cv._c3vis = es[es.length - 1].isIntersecting; if (cv._c3vis && !was) restart(); });
+    cv._c3io.observe(cv);
+  } catch (e) { cv._c3io = null; cv._c3vis = true; }
+}
+function c3Unwatch(root) { try { var cv = root && root.querySelector("canvas"); if (cv && cv._c3io) { cv._c3io.disconnect(); cv._c3io = null; } } catch (e) {} }
+function chem3Loop() {
+  cancelAnimationFrame(C3.raf); C3.raf = 0;
+  if (chemdlg.hidden || !C3.mol) return;
+  var cv = chemdlg.querySelector("canvas"), vis = !cv || cv._c3vis !== false;
+  if (C3.spin && vis) C3.rot = c3Mul(c3Rot(0, .008), C3.rot);
+  if (vis) chem3Draw();
+  if (C3.spin && vis) C3.raf = requestAnimationFrame(chem3Loop);
+}
 function chem3Open(id) {
   var m = chemOf(id); if (!m) return; var es = typeof lang === "function" && lang() === "es";
   C3.mol = chem3Build(m); C3.rot = c3Rot(-.35, .5); C3.zoom = 1; C3.pts = {}; C3.spin = !(SET().motion || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches));
@@ -16998,6 +17867,7 @@ function chem3Open(id) {
   });
   ["pointerup", "pointercancel"].forEach(function (k) { cv.addEventListener(k, function (e) { delete C3.pts[e.pointerId]; }); });
   cv.addEventListener("wheel", function (e) { e.preventDefault(); C3.zoom = Math.max(.4, Math.min(4, C3.zoom * (e.deltaY < 0 ? 1.1 : .9))); chem3Draw(); }, { passive: false });
+  c3Watch(cv, chem3Loop);
   chem3Loop();
 }
 
@@ -17042,6 +17912,7 @@ function pvOpen(id) {
 function pvLoop() {
   cancelAnimationFrame(HPV.raf); if (pvdlg.hidden || !HPV.mol) return;
   var cv = pvdlg.querySelector(".pvmol canvas"); if (!cv) return;
+  c3Watch(cv, pvLoop); if (cv._c3vis === false) return;   /* scrolled out of the box: the observer restarts it */
   var still = typeof SET === "function" && SET().motion || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (!still && typeof c3Mul === "function") HPV.rot = c3Mul(c3Rot(0, .012), HPV.rot);
   var sv = { mol: C3.mol, rot: C3.rot, zoom: C3.zoom }; C3.mol = HPV.mol; C3.rot = HPV.rot; C3.zoom = 1.05;
@@ -17049,7 +17920,7 @@ function pvLoop() {
   C3.mol = sv.mol; C3.rot = sv.rot; C3.zoom = sv.zoom;
   if (!still) HPV.raf = requestAnimationFrame(pvLoop);
 }
-function pvClose() { cancelAnimationFrame(HPV.raf); pvdlg.hidden = true; pvdlg.innerHTML = ""; document.body.classList.remove("pvon"); HPV.id = null; }
+function pvClose() { cancelAnimationFrame(HPV.raf); c3Unwatch(pvdlg); pvdlg.hidden = true; pvdlg.innerHTML = ""; document.body.classList.remove("pvon"); HPV.id = null; }
 pvdlg.addEventListener("click", function (e) {
   if (e.target === pvdlg) return pvClose();
   var b = e.target.closest && e.target.closest("[data-pv]"); if (!b) return;
@@ -17074,13 +17945,13 @@ document.addEventListener("pointerdown", function (e) {
 document.addEventListener("pointermove", function (e) { if (HPV.t && Math.hypot(e.clientX - HPV.x, e.clientY - HPV.y) > 8) clearTimeout(HPV.t); }, true);
 document.addEventListener("click", function (e) { if (HPV.fired && Date.now() - HPV.fired < 700) { e.preventDefault(); e.stopPropagation(); HPV.fired = 0; } }, true);
 document.addEventListener("contextmenu", function (e) { var el = pvTarget(e.target); if (!el) return; e.preventDefault(); clearTimeout(HPV.t); pvOpen(el.getAttribute("data-drug")); });
-function chem3Close() { cancelAnimationFrame(C3.raf); chemdlg.hidden = true; chemdlg.innerHTML = ""; C3.mol = null; }
+function chem3Close() { cancelAnimationFrame(C3.raf); C3.raf = 0; c3Unwatch(chemdlg); chemdlg.hidden = true; chemdlg.innerHTML = ""; C3.mol = null; }
 document.addEventListener("click", function (e) {
   var o = e.target.closest && e.target.closest("[data-chem3d]");
   if (o) { e.preventDefault(); e.stopPropagation(); chem3Open(o.getAttribute("data-chem3d")); return; }
   var t = e.target.closest && e.target.closest("[data-c3]");
   if (t && chemdlg.contains(t)) { e.preventDefault(); e.stopPropagation(); var k = t.getAttribute("data-c3");
-    if (k === "close") chem3Close(); else if (k === "spin") C3.spin = !C3.spin; else if (k === "in") C3.zoom = Math.min(4, C3.zoom * 1.25); else if (k === "out") C3.zoom = Math.max(.4, C3.zoom / 1.25); else if (k === "reset") { C3.rot = c3Rot(-.35, .5); C3.zoom = 1; } else if (k === "h") { C3.H = !C3.H; try { localStorage.setItem("dbC3H", C3.H ? "1" : "0"); } catch (er) {} var es2 = typeof lang === "function" && lang() === "es"; t.classList.toggle("on", C3.H); t.setAttribute("aria-checked", C3.H); t.textContent = (es2 ? "Hidrógenos: " : "Hydrogens: ") + (C3.H ? (es2 ? "sí" : "on") : (es2 ? "no" : "off")); var nt = chemdlg.querySelector(".c3hn"); if (nt) nt.textContent = C3.H ? (es2 ? "hidrógenos en blanco" : "hydrogens in white") : (es2 ? "hidrógenos ocultos" : "hydrogens hidden"); }
+    if (k === "close") chem3Close(); else if (k === "spin") { C3.spin = !C3.spin; if (C3.spin) { chem3Loop(); return; } } else if (k === "in") C3.zoom = Math.min(4, C3.zoom * 1.25); else if (k === "out") C3.zoom = Math.max(.4, C3.zoom / 1.25); else if (k === "reset") { C3.rot = c3Rot(-.35, .5); C3.zoom = 1; } else if (k === "h") { C3.H = !C3.H; try { localStorage.setItem("dbC3H", C3.H ? "1" : "0"); } catch (er) {} var es2 = typeof lang === "function" && lang() === "es"; t.classList.toggle("on", C3.H); t.setAttribute("aria-checked", C3.H); t.textContent = (es2 ? "Hidrógenos: " : "Hydrogens: ") + (C3.H ? (es2 ? "sí" : "on") : (es2 ? "no" : "off")); var nt = chemdlg.querySelector(".c3hn"); if (nt) nt.textContent = C3.H ? (es2 ? "hidrógenos en blanco" : "hydrogens in white") : (es2 ? "hidrógenos ocultos" : "hydrogens hidden"); }
     chem3Draw(); return; }
   if (e.target === chemdlg) chem3Close();
 }, true);
@@ -17120,7 +17991,8 @@ window.addEventListener("resize", function () { if (!chemdlg.hidden) chem3Draw()
     '.deep .srcl{margin:6px 0 0;padding-left:18px}.deep .srcl li{margin:2px 0}';
   try { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); } catch (e) {}
 })();
-function deepOf(id) { return (DB.DEEP || {})[id] || null; }
+/* null for a drug with no entry, and also while the text has not loaded yet (this asks for it) */
+function deepOf(id) { if (!deepReady()) { deepLoad(); return null; } return (DB.DEEP || {})[id] || null; }
 /* The Wormhole is a DrugBug Pro feature (locked only when subscriptions are on; see modules/pro.js) */
 /* Free teaser: the ~40 free drugs (FREE_SET) open their Wormhole on every plan, so Free users can try it */
 /* The Wormhole and Chemistry are free on every drug you can open (owner, Nov 19 2026): they lock only
@@ -17135,6 +18007,7 @@ function deepTabs() {
   return '<div class="dtabs" role="tablist" aria-label="Drug page sections"><button role="tab" data-dtab="chem" aria-selected="' + (t === "chem") + '"' + (lk ? ' aria-label="Chemistry, DrugBug Plus"' : '') + '>\u{1F9EA} Chemistry' + (lk && typeof tierBadge === "function" ? ' ' + tierBadge("plus") : '') + '</button>' + (al ? '<button role="tab" data-dtab="allied" aria-selected="' + (t === "allied") + '">Worldwide</button>' : '') + '<button role="tab" data-dtab="main" aria-selected="' + (t === "main") + '">Drug page</button><button role="tab" data-dtab="deep" aria-selected="' + (t === "deep") + '"' + (lk ? ' aria-label="Wormhole, DrugBug Plus"' : '') + '>🪱 Wormhole' + (lk && typeof tierBadge === "function" ? ' ' + tierBadge("plus") : '') + '</button></div>';
 }
 function deepClick(t, a) {
+  if (a.act === "deepretry") { deepRetry(); return true; }
   if (a.dtab === "deep" && deepLocked()) { openPaywall("The Wormhole", "plus"); return true; }
   if (a.dtab === "chem" && deepLocked()) { openPaywall("Drug chemistry", "plus"); return true; }
   if (a.dtab) { S.dtab = a.dtab; drawSheet(); var pn = $(".panel", sheet); if (pn) { var tb = $(".dtabs", pn); pn.scrollTop = tb ? Math.max(0, tb.offsetTop - 70) : 0; } return true; }
@@ -17144,6 +18017,7 @@ function deepSec(icon, title, body) { return body ? '<section class="dsec"><h3><
 function deepP(v) { v = String(v || "").trim(); return v && v !== "-" ? '<p>' + esc(v) + '</p>' : ''; }
 function deepOk(v) { v = String(v || "").trim(); return v && v !== "-" && !/^(n\/a|none)$/i.test(v); }
 function deepView(id) {
+  if (!deepReady()) return deepWait(false);
   var d = DB.drugs[id], e = deepOf(id), nm = nameOf(id), c = '<div class="deep">';
   if (lang() === "es") c += '<p class="dnote">La sección "Wormhole" solo está disponible en inglés por ahora.</p>';
   var st = e && typeof crStatus === "function" ? crStatus("deep", id) : "draft";
@@ -17323,7 +18197,7 @@ document.addEventListener("input", function (e) { if (e.target && e.target.id ==
    AHA Mission: Lifeline EMS routing algorithm; see tools/calls/ in the repo for the sources. */
 var CALLS = [{"id":"stroke","name":"Stroke and TIA","line":"Scales, mimics, last known well, windows, TNK or tPA, and who needs a thrombectomy center.","sec":[["Stroke or TIA?",["A stroke is brain tissue dying from a blocked artery (ischemic, about 87%) or a burst one (hemorrhagic).","A TIA (transient ischemic attack) is a short spell of stroke symptoms from a brief blockage that leaves no dead tissue on imaging. Most clear within an hour.","You cannot tell a TIA from a stroke in the field. If the symptoms are still there, it is a stroke until proven otherwise.","A TIA is a warning: the risk of a full stroke is highest in the first 48 hours. A patient whose symptoms have resolved still needs the emergency department, not a refusal.","Hemorrhagic strokes often bring a sudden severe headache, vomiting, very high blood pressure and a falling level of consciousness. Only a CT tells them apart."]],["Last known well (LKW)",["LKW is the last time someone saw the patient at their normal baseline. It is NOT when symptoms were found.","Woke up with symptoms: LKW is when they went to bed (or the last time they were up and normal in the night).","Symptoms that fully cleared and came back: the clock resets to when they were last fully normal. Symptoms that only improved do not reset it.","Pin down an exact clock time and a phone number for the witness. Every treatment window is measured from LKW.","Bring the witness, or their number, to the hospital: the stroke team will ask the same question."]],["Classic stroke mimics",["Hypoglycemia: the most important one. Check a glucose on every suspected stroke.","Seizure with a postictal (Todd's) paralysis: one-sided weakness after a seizure that clears over hours.","Complex migraine: aura, one-sided weakness or numbness, often a history of the same.","Bell's palsy: the whole side of the face, forehead included, is weak. A stroke usually spares the forehead.","Sepsis or infection in an older adult bringing back old stroke deficits (recrudescence).","Intoxication, overdose, hyponatremia, hepatic or uremic encephalopathy, Wernicke's.","Hypertensive encephalopathy, brain tumor, subdural hematoma (ask about falls and blood thinners).","Functional (conversion) disorder and syncope.","A mimic is a diagnosis made at the hospital. In the field, a positive screen with a normal glucose is treated as a stroke."]],["Blood pressure and the swollen brain",["Cerebral perfusion pressure (CPP) = mean arterial pressure (MAP) minus intracranial pressure (ICP).","Around a clot is the penumbra: stunned brain that is still alive but living on whatever pressure gets past the blockage.","Stroke breaks autoregulation in that area, so its blood flow follows the blood pressure directly.","As the brain swells (edema), ICP rises. Dropping the MAP at the same time drops CPP from both sides.","Less perfusion turns penumbra into dead core. Dying cells swell (cytotoxic edema), ICP rises further, and perfusion falls again: a spiral.","That is why high blood pressure is usually allowed in the field (permissive hypertension) and hypotension is treated. Many systems do not treat blood pressure prehospital unless it is over 220/120.","Before thrombolysis the hospital lowers it to under 185/110 and keeps it under 180/105 for 24 hours afterward. The 2026 guideline says pushing the systolic below 140 after a successful thrombectomy is harmful."]],["Clot-busters: tenecteplase or alteplase",["The 2026 AHA/ASA guideline endorses either tenecteplase (TNK) or alteplase (tPA) for eligible patients within 4.5 hours of last known well.","Tenecteplase is a single IV push. Alteplase is a bolus followed by a 60-minute infusion, which complicates transfers.","Tenecteplase is more fibrin-specific and has a longer half-life than alteplase, which is why one push is enough.","The higher tenecteplase dose studied in some trials is NOT recommended: it did not help and may cause harm.","Thrombolysis is for disabling deficits regardless of the NIHSS number. For a mild, non-disabling stroke, dual antiplatelet therapy is preferred instead.","Common reasons it cannot be given: bleeding on CT, blood pressure that cannot be brought under 185/110, glucose under 50, recent major surgery or head trauma, an ischemic stroke in the last 3 months, active internal bleeding, or recent use of a blood thinner with abnormal coagulation.","Doses are given by the hospital team. DrugBug does not list them here."]],["The time windows",["0 to 4.5 hours from LKW: IV thrombolysis (tenecteplase or alteplase) for eligible disabling strokes. Hospital goal is door to needle within 60 minutes, with many centers aiming for 30 to 45.","4.5 to 9 hours, or unknown onset (wake-up stroke): thrombolysis may be considered in selected patients if advanced imaging (MRI DWI-FLAIR mismatch or perfusion) shows brain that can still be saved.","0 to 6 hours: thrombectomy for an anterior LVO (ICA or M1) with NIHSS 6 or more.","6 to 24 hours: thrombectomy for selected anterior LVO patients picked by imaging, now including some large-core strokes.","Basilar artery occlusion: thrombectomy within 24 hours for selected patients with NIHSS 10 or more.","Field targets: scene time under 15 minutes, early hospital pre-notification with the LKW time, and a hospital CT within about 20 to 25 minutes of arrival."]],["Does this patient need a thrombectomy center?",["Only a Comprehensive Stroke Center (CSC) or a Thrombectomy-capable Stroke Center (TSC) can pull a clot. A Primary Stroke Center or Acute Stroke Ready Hospital can give thrombolysis but not thrombectomy.","Suspect an LVO when the severity scale your system uses is positive (for example LAMS 4 or more, RACE 5 or more, C-STAT 2 or more, FAST-ED 4 or more, VAN positive) and LKW is within 24 hours.","Cortical signs (gaze deviation, aphasia, neglect) plus dense weakness are the classic picture of a big clot.","The AHA Mission: Lifeline routing algorithm: suspected LVO goes to a CSC or TSC when the extra transport time is about 30 minutes or less (with total time limits that vary for urban, suburban and rural areas). If the bypass would push a thrombolysis-eligible patient past their window, go to the nearest stroke center first (drip and ship).","The 2026 guideline supports direct transport to the closest EVT-capable center where hospital-to-hospital transfer does not work well, and asks systems to cut door-in-door-out times where it does.","Your regional destination protocol decides the exact minutes. Know yours."]],["What to do on scene",["ABCs, oxygen only if SpO2 is under 94%.","Glucose on everyone. Treat hypoglycemia.","Run your system's screen and severity scale. Get the exact LKW and a witness phone number.","Head of the bed flat or up to 30 degrees per protocol; elevate if vomiting or airway risk.","IV access (often an antecubital site for CT angiography), but do not delay transport for it.","Nothing by mouth until the swallow is checked.","Pre-notify the hospital with the scale result and LKW. Scene time under 15 minutes."]]]},{"id":"stemi","name":"STEMI","line":"12-lead criteria, equivalents, time goals and field care.","sec":[["Recognize it",["STEMI: new ST elevation at the J point in 2 contiguous leads, at least 1 mm in most leads. In V2 and V3 the cutoff is 2 mm in men 40 and over, 2.5 mm in men under 40, and 1.5 mm in women.","Reciprocal ST depression in the opposite leads makes a STEMI much more likely than a mimic.","Get a 12-lead within 10 minutes of first medical contact, and repeat it if the first is normal but the story is not.","Atypical presentations (shortness of breath, nausea, weakness, jaw or back pain, no pain at all) are common in women, older adults and people with diabetes."]],["Location and what it means",["Inferior (II, III, aVF): usually the right coronary artery. Check right-sided V4R: 1 mm of elevation means right ventricle involvement.","Right ventricular infarct: preload-dependent. Nitroglycerin can crash the blood pressure; small fluid boluses help.","Anterior / septal (V1 to V4): left anterior descending artery, the widowmaker territory.","Lateral (I, aVL, V5, V6): circumflex or diagonal branches.","Posterior: ST depression in V1 to V3 with tall R waves. Posterior leads V7 to V9 with 0.5 mm of elevation confirm it."]],["STEMI equivalents and danger patterns",["Posterior MI: depression in V1 to V3 is often posterior elevation seen from the front.","De Winter T waves: upsloping ST depression with tall symmetric T waves in the precordial leads, a proximal LAD occlusion.","Left bundle branch block or a paced rhythm: use the Sgarbossa (or modified Smith-Sgarbossa) criteria: concordant ST elevation of 1 mm or more, concordant ST depression of 1 mm or more in V1 to V3, or excessively discordant elevation.","ST elevation in aVR with widespread ST depression: left main or multivessel disease. High risk, often not a classic STEMI activation; follow your protocol.","Wellens T waves (deep or biphasic T waves in V2 and V3, pain-free): critical LAD narrowing about to close. Not a STEMI, but a patient who needs the cath lab soon."]],["Time is muscle",["First medical contact (FMC) to device of 90 minutes or less when EMS takes the patient straight to a PCI center.","Patients who first reach a non-PCI hospital: FMC to device of 120 minutes or less, with door-in-door-out of 30 minutes or less.","If the PCI center cannot be reached within 120 minutes from FMC, fibrinolysis is the alternative for STEMI within 12 hours of symptom onset, with a door-to-needle goal of 30 minutes.","Transmit the 12-lead and activate early. Field cath lab activation cuts door-to-balloon time.","After fibrinolysis, patients go to a PCI center, with angiography within 3 to 24 hours (sooner for failed reperfusion)."]],["Field care",["Aspirin, chewed, unless allergy or active bleeding.","Oxygen only if SpO2 is under 90% or the patient is in distress; extra oxygen does not help a normal saturation.","Nitroglycerin is held for systolic BP under 90 (or 30 below baseline), right ventricular infarct, or a phosphodiesterase-5 inhibitor in the last 24 hours (48 for tadalafil).","Pads on: ventricular fibrillation is most common in the first hours of a STEMI.","Treat pain per protocol and avoid NSAIDs other than aspirin.","Doses follow your protocol. DrugBug does not list them here."]],["Fibrinolytic contraindications to know",["Absolute: any prior intracranial hemorrhage, known cerebral vascular lesion or malignant brain tumor, ischemic stroke within 3 months (except an acute stroke within 4.5 hours), suspected aortic dissection, active bleeding (not menses), significant head or facial trauma within 3 months, brain or spine surgery within 2 months, severe hypertension that does not respond to treatment.","Many prehospital fibrinolysis checklists screen these before the hospital is called."]]]},{"id":"sepsis","name":"Sepsis","line":"Recognition, the first hour and field care.","sec":[["Recognize it",["Sepsis is life-threatening organ dysfunction from the body's response to an infection.","Look for suspected infection plus signs of poor perfusion: altered mental status, fast breathing, low blood pressure, mottled skin, slow capillary refill.","qSOFA (respiratory rate 22 or more, altered mentation, systolic BP 100 or less) predicts poor outcome, but the 2021 Surviving Sepsis Campaign recommends against using it alone as the screening tool.","Low end-tidal CO2 (often 25 mmHg or less) tracks with a high lactate and is a useful field clue.","Septic shock: needs vasopressors to keep MAP 65 or more and lactate stays over 2 despite fluids."]],["Why time matters",["Every hour of delay to antibiotics in septic shock raises mortality. The goal in shock is antibiotics within 1 hour of recognition.","Pre-notification (a sepsis alert) gets cultures, lactate and antibiotics started at the door.","Fluids are given for hypotension or high lactate, reassessing lungs and perfusion between boluses."]],["Field care",["Oxygen to keep SpO2 in range, IV access, glucose, end-tidal CO2 if available.","Fluid boluses per protocol with reassessment; watch for crackles and worsening breathing.","Vasopressors for persistent shock per protocol (often norepinephrine first).","Some systems give prehospital antibiotics or draw blood cultures; follow yours."]]]},{"id":"trauma","name":"Major trauma","line":"Field triage criteria and stopping the dying.","sec":[["Field triage (2021 national guideline)",["RED criteria go to the highest level trauma center available.","Red injury patterns: penetrating injury to head, neck, torso or proximal limbs; skull deformity; suspected spinal injury with new weakness or numbness; chest wall instability or flail chest; suspected pelvic fracture; two or more proximal long-bone fractures; crushed, degloved, mangled or pulseless limb; amputation above the wrist or ankle; bleeding needing a tourniquet or wound packing with continuous pressure.","Red mental status and vitals: unable to follow commands (motor GCS under 6); respiratory rate under 10 or over 29, respiratory distress or need for ventilation support; room-air SpO2 under 90%; age 0 to 9 with SBP under 70 + (2 x age); age 10 to 64 with SBP under 90 or heart rate greater than SBP; age 65 and over with SBP under 110 or heart rate greater than SBP.","YELLOW criteria go to a trauma center (not always the highest level): high-risk crash (ejection, major intrusion, extrication, unrestrained child, vehicle telemetry), rider separated from a motorcycle or ATV, pedestrian or cyclist thrown, run over or hit hard, falls over 10 feet.","EMS judgment: older adult with a ground-level fall and head strike, anticoagulants, suspected child abuse, pregnancy over 20 weeks, burns with trauma, special health care needs."]],["Stop the dying",["Massive hemorrhage first: tourniquets and wound packing before airway in the bleeding patient (MARCH).","The lethal triad: hypothermia, acidosis and coagulopathy feed each other. Keep the patient warm from the start.","Permissive hypotension in penetrating torso trauma without head injury: enough pressure for mentation and a radial pulse, not a normal number. Head injury needs a normal pressure.","Tranexamic acid works best within 1 hour and is not given after 3 hours from injury.","Scene time goal of 10 minutes or less for critical patients."]]]},{"id":"rosc","name":"After cardiac arrest (ROSC)","line":"Oxygen, ventilation, pressure and the cath lab.","sec":[["After the pulse comes back",["Re-check the pulse and get a 12-lead as soon as possible; STEMI after arrest goes to a PCI center.","Oxygen: titrate to SpO2 92 to 98%. Too much oxygen is harmful.","Ventilation: about 10 breaths per minute, aiming for end-tidal CO2 35 to 45. Hyperventilation drops cerebral blood flow.","Blood pressure: keep systolic 90 or more and MAP 65 or more with fluids and vasopressors per protocol.","Check glucose and treat the cause (Hs and Ts).","Temperature control: prevent fever; the hospital continues targeted temperature management.","A sudden drop in end-tidal CO2 is often the first sign of re-arrest."]]]}];
 var CALL_SCALES = [{"id":"cpss","name":"Cincinnati Prehospital Stroke Scale (CPSS)","short":"Cincinnati","kind":"Stroke screen","tells":"Whether this could be a stroke at all. It does not say how big the stroke is or whether there is a large vessel occlusion.","items":[["Facial droop","Ask them to smile or show their teeth. One side not moving as well as the other is abnormal."],["Arm drift","Eyes closed, both arms straight out, palms up, for 10 seconds. One arm drifting down or not moving is abnormal."],["Abnormal speech","Repeat a simple sentence. Slurred words, wrong words or no words is abnormal."]],"pos":"Any one finding abnormal = suspect stroke. About 72% chance of stroke with one abnormal finding and over 85% with all three.","pearl":"Positive CPSS starts the stroke clock and the glucose check. If your system also uses a severity scale, the CPSS does not replace it."},{"id":"befast","name":"BE-FAST","short":"BE-FAST","kind":"Stroke screen","tells":"Whether this could be a stroke, including posterior (back of the brain) strokes that FAST alone misses.","items":[["B - Balance","Sudden loss of balance or coordination, trouble walking."],["E - Eyes","Sudden loss of vision in one or both eyes, or double vision."],["F - Face","One side of the face droops."],["A - Arm","One arm drifts down or is weak."],["S - Speech","Slurred, confused or absent speech."],["T - Time","Note the last known well time and get moving."]],"pos":"Any one sudden finding = suspect stroke.","pearl":"The B and E were added because posterior circulation strokes often show up as dizziness, imbalance or vision loss with a normal face, arm and speech exam."},{"id":"lapss","name":"Los Angeles Prehospital Stroke Screen (LAPSS)","short":"LAPSS","kind":"Stroke screen","tells":"Whether this is likely a stroke, using history and a glucose to screen out common mimics before the motor exam.","items":[["Age over 45","Yes or unknown."],["No history of seizures or epilepsy","Yes or unknown."],["Symptoms under 24 hours","Yes or unknown."],["Not wheelchair-bound or bedridden at baseline","Yes or unknown."],["Blood glucose 60 to 400 mg/dL","Must be yes."],["One-sided weakness","Unilateral weakness in facial smile or grimace, grip, or arm strength."]],"pos":"LAPSS positive when every criterion is yes (or unknown) and there is one-sided weakness.","pearl":"A negative LAPSS does not rule out stroke. If the story still sounds like a stroke, treat it like one."},{"id":"lams","name":"Los Angeles Motor Scale (LAMS)","short":"LAMS","kind":"Severity / LVO scale","tells":"How severe the motor deficit is, which predicts a large vessel occlusion (LVO) that may need a thrombectomy center.","items":[["Facial droop","0 absent, 1 present."],["Arm drift","0 absent, 1 drifts down, 2 falls rapidly."],["Grip strength","0 normal, 1 weak grip, 2 no grip."]],"pos":"Total 0 to 5. A score of 4 or 5 suggests an LVO.","pearl":"LAMS is built from the LAPSS motor items, so systems that use LAPSS often add LAMS on a positive screen."},{"id":"race","name":"Rapid Arterial oCclusion Evaluation (RACE)","short":"RACE","kind":"Severity / LVO scale","tells":"Likelihood of a large vessel occlusion, using items borrowed from the NIHSS.","items":[["Facial palsy","0 absent, 1 mild, 2 moderate to severe."],["Arm motor","0 normal or mild, 1 moderate, 2 severe."],["Leg motor","0 normal or mild, 1 moderate, 2 severe."],["Head and gaze deviation","0 absent, 1 present."],["Aphasia (right-sided weakness) or agnosia (left-sided weakness)","0 to 2. Aphasia is tested with commands; agnosia by asking whose arm this is and whether they can move it."]],"pos":"Total 0 to 9. A score of 5 or more suggests an LVO.","pearl":"Aphasia is scored when the right side is weak (left brain); agnosia or neglect when the left side is weak (right brain)."},{"id":"cstat","name":"Cincinnati Stroke Triage Assessment Tool (C-STAT)","short":"C-STAT","kind":"Severity / LVO scale","tells":"Likelihood of a large vessel occlusion, using three quick cortical findings.","items":[["Conjugate gaze deviation","2 points. Both eyes forced to one side."],["Level of consciousness questions and commands","1 point if the patient gets at least one of age or month wrong AND fails at least one command (close your eyes, make a fist)."],["Arm weakness","1 point if they cannot hold an arm up for 10 seconds."]],"pos":"Total 0 to 4. A score of 2 or more suggests an LVO.","pearl":"Gaze deviation alone scores 2, so it is LVO-positive on its own. Also called the Cincinnati Prehospital Stroke Severity Scale (CPSSS)."},{"id":"fasted","name":"Field Assessment Stroke Triage for Emergency Destination (FAST-ED)","short":"FAST-ED","kind":"Severity / LVO scale","tells":"Likelihood of a large vessel occlusion, to choose the destination.","items":[["F - Facial palsy","0 normal, 1 present."],["A - Arm weakness","0 none, 1 drift, 2 falls or no effort against gravity."],["S - Speech changes","0 none, 1 mild to moderate, 2 severe, global aphasia or mute."],["E - Eye deviation","0 none, 1 partial, 2 forced."],["D - Denial or neglect","0 none, 1 extinction to one side, 2 does not recognize own hand or orients to one side only."]],"pos":"Total 0 to 9. A score of 4 or more suggests an LVO.","pearl":"It reads like FAST with Eyes and Denial added, the two cortical signs that point to a big clot."},{"id":"van","name":"Vision, Aphasia, Neglect (VAN)","short":"VAN","kind":"Severity / LVO scale","tells":"Whether a weak patient also has cortical signs that point to a large vessel occlusion.","items":[["Arm weakness first","Arms up for 10 seconds. If there is no weakness, the patient is VAN negative."],["V - Vision","Field cut, double vision or new blindness."],["A - Aphasia","Cannot speak, cannot follow commands, or uses wrong words."],["N - Neglect","Forced gaze to one side, or ignores one side of the body."]],"pos":"VAN positive = arm weakness PLUS any one of V, A or N.","pearl":"No arm weakness, no VAN. Weakness alone without V, A or N is VAN negative."},{"id":"mend","name":"Miami Emergency Neurologic Deficit (MEND) exam","short":"MEND","kind":"Stroke exam","tells":"A fuller neuro exam that builds on the Cincinnati scale and lines up with the NIHSS the hospital will do.","items":[["Mental status","Level of consciousness, speech, questions (age, month) and commands (open and close eyes)."],["Cranial nerves","Facial droop, visual fields, horizontal gaze."],["Limbs","Arm and leg drift, sensation, coordination (finger to nose, heel to shin)."]],"pos":"Any abnormal finding is a positive exam. It is a checklist, not a point score.","pearl":"MEND contains the three Cincinnati items, so a MEND exam also answers the CPSS."},{"id":"nihss","name":"NIH Stroke Scale (NIHSS)","short":"NIHSS","kind":"Hospital severity scale","tells":"Stroke severity. It is the scale the stroke team uses for treatment decisions, and some flight and critical care teams use it too.","items":[["Level of consciousness","1a alertness, 1b questions (month, age), 1c commands."],["Best gaze and visual fields",""],["Facial palsy",""],["Motor arm and motor leg","Each side scored separately."],["Limb ataxia and sensory",""],["Best language, dysarthria",""],["Extinction and inattention (neglect)",""]],"pos":"0 to 42. 0 no deficit, 1 to 4 minor, 5 to 15 moderate, 16 to 20 moderate to severe, 21 to 42 severe. A score of 6 or more is the usual cutoff for thrombectomy in the 2026 guideline.","pearl":"The 2026 guideline says thrombolysis is for disabling deficits regardless of the NIHSS number, so a low score with a disabling deficit (like isolated aphasia) can still be treated."}];
-var CALLQ = [{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"Which three findings make up the Cincinnati Prehospital Stroke Scale?","a":"Facial droop, arm drift and abnormal speech","w":["Facial droop, grip strength and gaze deviation","Balance, vision and speech","Arm drift, leg drift and level of consciousness"],"x":"The CPSS checks a smile for facial droop, 10 seconds of arm drift with eyes closed, and repeating a sentence."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"How many abnormal Cincinnati findings are needed to suspect a stroke?","a":"One","w":["Two","All three","At least two plus a headache"],"x":"Any single abnormal CPSS finding is a positive screen. With one finding the chance of stroke is about 72%; with all three it is over 85%."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"A positive Cincinnati Prehospital Stroke Scale tells you what?","a":"That this could be a stroke","w":["That there is a large vessel occlusion","That the stroke is hemorrhagic","That the patient qualifies for thrombolysis"],"x":"The CPSS is a screen. It does not measure severity or predict an LVO; a severity scale or the hospital exam does that."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"How is arm drift tested in the Cincinnati scale?","a":"Eyes closed, both arms out with palms up for 10 seconds","w":["Squeeze both of your hands as hard as possible","Lift each leg off the stretcher for 5 seconds","Touch the finger to the nose with eyes open"],"x":"Closing the eyes removes visual correction, so a weak arm drifts down or pronates."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"befast","q":"What do the B and E in BE-FAST add to FAST?","a":"Balance and eyes, to catch posterior circulation strokes","w":["Breathing and EKG, to catch cardiac causes","Blood glucose and eyes, to rule out mimics","Bleeding and edema, to spot hemorrhagic strokes"],"x":"Strokes in the back of the brain (posterior circulation) often cause imbalance, vertigo or vision loss with a normal face, arm and speech exam."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"befast","q":"A 62-year-old has sudden vertigo, cannot walk straight and has double vision. Face, arms and speech are normal. With BE-FAST this patient is:","a":"Positive, because of the balance and eye findings","w":["Negative, because face, arm and speech are normal","Positive only if a headache is present","Negative until the symptoms last 24 hours"],"x":"Any one sudden BE-FAST finding is positive. This is the posterior stroke picture FAST alone would miss."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"befast","q":"What does the T in BE-FAST stand for?","a":"Time: note the last known well and move quickly","w":["Temperature: rule out sepsis","Tongue: check for deviation","Tone: check for rigidity"],"x":"Every stroke treatment window is measured from the last known well time."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lapss","q":"Which glucose range is required for a positive LAPSS?","a":"60 to 400 mg/dL","w":["Over 60 mg/dL only","70 to 180 mg/dL","Under 400 mg/dL only"],"x":"LAPSS requires a glucose of 60 to 400 to help screen out hypoglycemia and severe hyperglycemia as mimics."},{"t":"M","lv":"emt","cat":"medical","call":"stroke","scale":"lapss","q":"Which are LAPSS screening criteria? Select all that apply.","opts":[[true,"Age over 45"],[true,"No history of seizures or epilepsy"],[true,"Symptoms present less than 24 hours"],[false,"Systolic blood pressure over 140"],[false,"Sudden severe headache"]],"x":"LAPSS criteria: age over 45, no seizure history, symptoms under 24 hours, not wheelchair-bound or bedridden, glucose 60 to 400, and one-sided weakness of face, grip or arm."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lapss","q":"A patient has a negative LAPSS but a clear story of sudden one-sided numbness and confusion. What is the best approach?","a":"Treat it as a possible stroke anyway","w":["Document a negative stroke screen and transport routinely","Recheck in 30 minutes before deciding","Obtain a refusal since the screen is negative"],"x":"A negative LAPSS does not rule out stroke. Clinical suspicion wins."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lams","q":"What is the Los Angeles Motor Scale total that suggests a large vessel occlusion?","a":"4 or more out of 5","w":["2 or more out of 5","3 or more out of 9","5 or more out of 9"],"x":"LAMS scores facial droop 0 to 1, arm drift 0 to 2 and grip 0 to 2. A total of 4 or 5 suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lams","q":"Which three items are scored in LAMS?","a":"Facial droop, arm drift and grip strength","w":["Gaze, aphasia and neglect","Facial droop, speech and leg drift","Level of consciousness, gaze and arm drift"],"x":"LAMS is a pure motor scale built from the LAPSS motor items."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lams","q":"A patient has facial droop, an arm that falls rapidly and no grip on that side. What is the LAMS?","a":"5","w":["3","4","6"],"x":"Facial droop 1 + arm falls rapidly 2 + no grip 2 = 5, which suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"race","q":"What RACE score suggests a large vessel occlusion?","a":"5 or more","w":["2 or more","4 or more","8 or more"],"x":"RACE runs 0 to 9; a score of 5 or more suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"race","q":"In RACE, when do you score agnosia instead of aphasia?","a":"When the left side is weak","w":["When the right side is weak","When the patient is unconscious","When both sides are weak"],"x":"Left-sided weakness means a right-brain stroke, which causes neglect or agnosia. Right-sided weakness means a left-brain stroke, which causes aphasia."},{"t":"M","lv":"emt","cat":"medical","call":"stroke","scale":"race","q":"Which items are scored in RACE? Select all that apply.","opts":[[true,"Facial palsy"],[true,"Leg motor"],[true,"Head and gaze deviation"],[false,"Blood glucose"],[false,"Pupil size"]],"x":"RACE scores facial palsy, arm motor, leg motor, head and gaze deviation, and aphasia or agnosia."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cstat","q":"How many points does conjugate gaze deviation earn on C-STAT?","a":"2","w":["1","3","It is not part of C-STAT"],"x":"Gaze deviation is worth 2 points, so it alone reaches the LVO cutoff of 2."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cstat","q":"What C-STAT total suggests a large vessel occlusion?","a":"2 or more","w":["1 or more","3 or more","4 only"],"x":"C-STAT runs 0 to 4; 2 or more suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cstat","q":"A patient cannot hold the left arm up for 10 seconds, knows their age and the month, and follows commands. Gaze is midline. What is the C-STAT?","a":"1, which is below the LVO cutoff","w":["2, which suggests an LVO","3, which suggests an LVO","0, because the arm is not scored"],"x":"Only arm weakness scores (1 point). The LOC point needs a wrong answer AND a failed command."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"fasted","q":"What FAST-ED score suggests a large vessel occlusion?","a":"4 or more","w":["2 or more","6 or more","9 only"],"x":"FAST-ED runs 0 to 9; 4 or more suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"fasted","q":"What do the E and D in FAST-ED stand for?","a":"Eye deviation and denial or neglect","w":["EKG and dysarthria","Edema and deficit","Extremity and drift"],"x":"Eye deviation and denial or neglect are cortical signs that point to a large clot."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"fasted","q":"Facial palsy (1), arm falls (2), mild aphasia (1), no eye deviation, no neglect. What is the FAST-ED and what does it suggest?","a":"4, which suggests an LVO","w":["3, which does not suggest an LVO","4, which rules out a stroke","6, which suggests hemorrhage"],"x":"1 + 2 + 1 + 0 + 0 = 4, the LVO cutoff."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"van","q":"What must be present before the rest of the VAN assessment counts?","a":"Arm weakness","w":["Facial droop","Altered mental status","A severe headache"],"x":"VAN starts with arm weakness. No weakness means VAN negative."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"van","q":"A patient has right arm drift and cannot name objects. Vision and attention are normal. The VAN is:","a":"Positive, from weakness plus aphasia","w":["Negative, because vision is normal","Positive only with gaze deviation","Negative, because only one cortical sign is present"],"x":"VAN positive = arm weakness plus any one of vision, aphasia or neglect."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"van","q":"A patient has left arm weakness only. Speech, vision and attention are normal. The VAN is:","a":"Negative","w":["Positive","Indeterminate until a glucose is checked","Positive if the weakness is severe"],"x":"Weakness alone, without a vision, aphasia or neglect finding, is VAN negative."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"mend","q":"What are the three parts of the MEND exam?","a":"Mental status, cranial nerves and limbs","w":["Airway, breathing and circulation","Motor, eyes, neglect and drift","Mood, energy, nutrition and dexterity"],"x":"MEND checks mental status, cranial nerves (face, fields, gaze) and limbs (drift, sensation, coordination)."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"mend","q":"Which scale is built into the MEND exam?","a":"The Cincinnati Prehospital Stroke Scale","w":["The Glasgow Coma Scale","The RACE scale","The Los Angeles Motor Scale"],"x":"MEND includes facial droop, arm drift and speech, so it also answers the CPSS."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"mend","q":"How is the MEND exam scored?","a":"Any abnormal finding is a positive exam","w":["It is scored 0 to 42","A total of 4 or more is positive","Only gaze deviation counts"],"x":"MEND is a checklist rather than a point score."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":"nihss","q":"What is the range of the NIH Stroke Scale?","a":"0 to 42","w":["0 to 9","3 to 15","0 to 100"],"x":"NIHSS runs 0 (no deficit) to 42."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":"nihss","q":"What NIHSS is the usual minimum for thrombectomy of an anterior LVO?","a":"6","w":["1","10","15"],"x":"The 2026 guideline uses NIHSS 6 or more for anterior LVO thrombectomy (10 or more for basilar occlusion)."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":"nihss","q":"A patient has NIHSS 3 from isolated severe aphasia that keeps them from working or communicating. Under the 2026 guideline, are they a thrombolysis candidate within 4.5 hours?","a":"Yes, because the deficit is disabling","w":["No, because the NIHSS is under 6","No, because aphasia is excluded","Only if a perfusion scan is done first"],"x":"Thrombolysis is for disabling deficits regardless of the NIHSS number."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"What is the key difference between a TIA and a stroke?","a":"A TIA leaves no infarct on imaging; a stroke does","w":["A TIA is always under 5 minutes","A TIA only affects speech","A TIA cannot be treated"],"x":"A TIA is a brief blockage without dead tissue. You cannot tell them apart in the field, so active symptoms are treated as a stroke."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"A 70-year-old had 20 minutes of right arm weakness that has fully resolved. Now he wants to refuse transport. What is the best response?","a":"Explain that stroke risk is highest in the next 48 hours and encourage transport","w":["Agree, since the symptoms resolved","Give aspirin and transport non-emergent","Transport only if the blood pressure is high"],"x":"A TIA is a warning sign; urgent evaluation lowers the risk of a disabling stroke."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"A woman went to bed at 22:00 normal and woke at 06:00 with left-sided weakness. What is her last known well?","a":"22:00","w":["06:00","The time EMS arrived","Unknown, so no time is recorded"],"x":"Wake-up stroke: LKW is when she was last seen normal, not when symptoms were found."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Symptoms started at 13:00, fully resolved at 13:30, then returned at 15:00. What is the last known well?","a":"13:30","w":["13:00","15:00","Unknown"],"x":"A complete return to baseline resets the clock to the time they were last fully normal."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Symptoms started at 09:00 and partly improved at 09:40 but never fully cleared. What is the last known well?","a":"09:00","w":["09:40","The time of arrival","Unknown"],"x":"Only a full return to baseline resets the clock. Partial improvement does not."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"What is the single most important stroke mimic to rule out in the field?","a":"Hypoglycemia","w":["Bell's palsy","Migraine","Conversion disorder"],"x":"Low glucose can cause any focal deficit and is quickly reversible. Check a glucose on every suspected stroke."},{"t":"M","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which are classic stroke mimics? Select all that apply.","opts":[[true,"Postictal (Todd's) paralysis"],[true,"Complex migraine"],[true,"Hypoglycemia"],[false,"Atrial fibrillation"],[false,"Carotid stenosis"]],"x":"Atrial fibrillation and carotid stenosis are stroke causes, not mimics."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which finding points to Bell's palsy rather than a stroke?","a":"The forehead on the affected side cannot wrinkle","w":["Arm drift on the same side","Slurred speech","Forced gaze to one side"],"x":"Bell's palsy weakens the whole side of the face, forehead included. A stroke usually spares the forehead."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"Why can dropping the blood pressure worsen a swelling ischemic brain?","a":"CPP = MAP - ICP, so a lower MAP with a high ICP cuts perfusion to the penumbra","w":["Lower pressure increases bleeding into the clot","Low pressure raises intracranial pressure directly","It prevents thrombolytics from working"],"x":"Autoregulation is lost around the stroke, so flow follows pressure. Less flow turns penumbra into core and worsens swelling."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"What is the penumbra?","a":"Stunned but still living brain around the dead core","w":["The dead core of the infarct","Blood that has leaked into the brain","The swelling seen 3 days after a stroke"],"x":"Saving the penumbra is the whole point of reperfusion and of protecting blood pressure."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"In many EMS systems, when is the blood pressure of a suspected ischemic stroke treated in the field?","a":"Only when it is over 220/120 (or per medical control)","w":["Whenever it is over 140/90","Whenever it is over 160/100","Never, under any circumstances"],"x":"Permissive hypertension protects the penumbra. The hospital lowers it to under 185/110 only if thrombolysis is planned."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"What blood pressure must be reached before IV thrombolysis for stroke?","a":"Under 185/110","w":["Under 140/90","Under 160/100","Under 220/120"],"x":"After thrombolysis it is kept under 180/105 for 24 hours."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"After a successful thrombectomy, what does the 2026 guideline say about lowering systolic BP below 140?","a":"It is harmful and not recommended","w":["It is required for 72 hours","It is optional","It is recommended only for large-core strokes"],"x":"Intensive lowering below 140 after recanalization worsened outcomes in trials."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Under the 2026 AHA/ASA guideline, what is the standard window for IV thrombolysis for stroke?","a":"Within 4.5 hours of last known well","w":["Within 3 hours of symptom discovery","Within 6 hours of last known well","Within 24 hours of last known well"],"x":"0 to 4.5 hours from LKW for eligible patients with disabling deficits."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"A wake-up stroke patient was last seen normal 8 hours ago. Under the 2026 guideline, can thrombolysis still be considered?","a":"Yes, if advanced imaging shows salvageable brain (for example DWI-FLAIR mismatch)","w":["No, the window is 4.5 hours with no exceptions","Yes, with no imaging needed","Only if the NIHSS is over 20"],"x":"Extended-window thrombolysis (about 4.5 to 9 hours or unknown onset) may be considered with imaging selection."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"Which statement about tenecteplase versus alteplase for stroke is correct under the 2026 guideline?","a":"Either may be used within 4.5 hours; tenecteplase is a single IV push","w":["Only alteplase is recommended","Tenecteplase requires a 60-minute infusion","Tenecteplase is only for patients over 80"],"x":"The 2026 guideline endorses both. Tenecteplase's single bolus makes transfers simpler than alteplase's 60-minute infusion."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"Why can tenecteplase be given as one push while alteplase needs an infusion?","a":"Tenecteplase has a longer half-life and more fibrin specificity","w":["Tenecteplase is a smaller dose of the same drug","Alteplase is only absorbed slowly","Tenecteplase does not need to reach the clot"],"x":"Tenecteplase was engineered from alteplase to last longer and bind fibrin more selectively."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"What does the 2026 guideline say about the higher tenecteplase dose used in some trials?","a":"It is not recommended because it did not help and may cause harm","w":["It is preferred for basilar occlusion","It is preferred for patients over 100 kg","It is recommended after 4.5 hours"],"x":"Only the standard stroke dose is recommended."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"A patient has a mild, non-disabling stroke 2 hours after onset. What does the 2026 guideline prefer?","a":"Dual antiplatelet therapy rather than thrombolysis","w":["Thrombolysis regardless of deficit","Thrombectomy","No treatment"],"x":"Thrombolysis has not been shown to help non-disabling deficits; DAPT is preferred."},{"t":"M","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"Which would make a stroke patient ineligible for IV thrombolysis? Select all that apply.","opts":[[true,"Blood on the CT scan"],[true,"Blood pressure that cannot be brought under 185/110"],[true,"Glucose of 40 mg/dL"],[false,"Age over 80"],[false,"Atrial fibrillation not on an anticoagulant"]],"x":"Age alone and untreated atrial fibrillation are not exclusions. Low glucose must be corrected and reassessed because it may be the cause."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which hospitals can perform endovascular thrombectomy?","a":"Comprehensive and Thrombectomy-capable Stroke Centers","w":["Any Primary Stroke Center","Acute Stroke Ready Hospitals","Any emergency department with a CT"],"x":"Primary Stroke Centers and Acute Stroke Ready Hospitals can give thrombolysis but not thrombectomy."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which findings most strongly suggest a large vessel occlusion?","a":"Gaze deviation, aphasia or neglect with dense one-sided weakness","w":["Isolated numbness of one hand","Dizziness alone","Mild facial droop only"],"x":"Cortical signs plus dense weakness are the classic LVO picture, which is what the severity scales measure."},{"t":"S","lv":"emt","cat":"ops","call":"stroke","scale":null,"q":"Your severity scale is positive for LVO, LKW was 2 hours ago, and a thrombectomy center is 20 minutes farther than the nearest primary stroke center. Under the AHA Mission: Lifeline routing algorithm, where should most systems go?","a":"The thrombectomy-capable center","w":["The nearest primary stroke center","Whichever hospital the family prefers","Any ED with a CT"],"x":"Suspected LVO goes to a CSC or TSC when the extra time is about 30 minutes or less and thrombolysis eligibility is not lost. Local protocols set exact minutes."},{"t":"S","lv":"emt","cat":"ops","call":"stroke","scale":null,"q":"When does a suspected LVO patient go to the nearest stroke center instead of bypassing to a thrombectomy center?","a":"When the bypass would push a thrombolysis-eligible patient past their window","w":["Whenever the patient is over 80","Whenever the blood pressure is high","When the patient is on aspirin"],"x":"Getting thrombolysis started (drip and ship) can come first when the bypass costs the window."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"What is the standard time window for thrombectomy of an anterior LVO without advanced imaging selection?","a":"0 to 6 hours from last known well","w":["0 to 3 hours","0 to 4.5 hours","0 to 48 hours"],"x":"Up to 6 hours is the early window; 6 to 24 hours needs imaging selection."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"Up to how long after last known well can selected anterior LVO patients get a thrombectomy?","a":"24 hours","w":["6 hours","12 hours","72 hours"],"x":"From 6 to 24 hours, patients are selected by imaging; the 2026 guideline now includes some large-core strokes."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"For basilar artery occlusion, the 2026 guideline supports thrombectomy within 24 hours for patients with which NIHSS?","a":"10 or more","w":["1 or more","6 or more","20 or more"],"x":"Benefit for NIHSS 6 to 9 in basilar occlusion is not well established."},{"t":"S","lv":"emt","cat":"ops","call":"stroke","scale":null,"q":"What is the field scene-time goal for a suspected stroke?","a":"15 minutes or less","w":["30 minutes or less","5 minutes or less","No target; take as long as needed"],"x":"Short scene times and pre-notification shorten door-to-needle and door-to-puncture times."},{"t":"O","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Put these stroke actions in order, first to last.","opts":["Check the airway, breathing and circulation","Check a blood glucose","Run the stroke screen and severity scale","Pin down the last known well time and a witness phone number","Pre-notify the stroke destination"],"x":"Life threats, then the most common treatable mimic, then the exam, the clock and the call ahead."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"What SpO2 is the usual threshold for giving oxygen to a stroke patient?","a":"Under 94%","w":["Under 98%","Under 90% only in COPD","Oxygen for everyone regardless of SpO2"],"x":"Routine oxygen for a normal saturation does not help stroke outcomes."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Why should a stroke patient have nothing by mouth?","a":"Swallowing may be impaired and aspiration is common","w":["Food raises blood pressure","Food interferes with CT scans","Eating triggers seizures"],"x":"Dysphagia is common after stroke; the hospital screens the swallow first."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"How soon after first medical contact should a 12-lead be obtained in suspected ACS?","a":"Within 10 minutes","w":["Within 30 minutes","On arrival at the hospital","Only if the pain is severe"],"x":"Early 12-leads let EMS activate the cath lab from the field."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"What is the ST elevation threshold for V2 and V3 in a woman?","a":"1.5 mm","w":["1 mm","2 mm","2.5 mm"],"x":"In V2-V3: 1.5 mm in women, 2 mm in men 40 and over, 2.5 mm in men under 40. Other leads: 1 mm."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"ST elevation in II, III and aVF points to which territory?","a":"Inferior, usually the right coronary artery","w":["Anterior, the LAD","Lateral, the circumflex","Septal only"],"x":"Inferior STEMI: check right-sided V4R for right ventricular involvement."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Inferior STEMI with 1 mm ST elevation in V4R and a BP of 92/60. Which drug is most likely to drop the pressure dangerously?","a":"Nitroglycerin","w":["Aspirin","Oxygen","Normal saline"],"x":"Right ventricular infarcts are preload-dependent; nitrates reduce preload and can crash the pressure."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"ST depression in V1 to V3 with tall R waves suggests what?","a":"Posterior MI","w":["Normal variant","Pericarditis","Digoxin effect only"],"x":"Confirm with posterior leads V7 to V9: 0.5 mm of elevation."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"What is the elevation threshold in posterior leads V7 to V9?","a":"0.5 mm","w":["1 mm","2 mm","3 mm"],"x":"Posterior leads are far from the heart, so the cutoff is lower."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Upsloping ST depression with tall symmetric T waves across V1 to V6 in chest pain suggests what?","a":"De Winter T waves, a proximal LAD occlusion","w":["Hyperkalemia only","Early repolarization","Wellens syndrome"],"x":"De Winter is a STEMI equivalent that deserves cath lab activation per protocol."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"A pain-free patient has deep biphasic T waves in V2 and V3 after chest pain yesterday. What is this, and why does it matter?","a":"Wellens pattern: critical LAD narrowing at risk of closing","w":["Normal variant","A completed old MI","Pericarditis"],"x":"Wellens is not a STEMI, but these patients need urgent cardiology and should not get stress testing."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Which criteria help find an MI in a patient with left bundle branch block or a paced rhythm?","a":"Sgarbossa (or modified Smith-Sgarbossa)","w":["Wellens criteria","Brugada criteria","Duke criteria"],"x":"Concordant ST elevation of 1 mm or more, concordant ST depression of 1 mm or more in V1 to V3, or excessively discordant elevation."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"ST elevation in aVR with widespread ST depression suggests what?","a":"Left main or multivessel ischemia","w":["A normal ECG","Isolated right ventricular infarct","Early repolarization"],"x":"High-risk pattern; follow your protocol on activation."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"EMS takes a STEMI patient directly to a PCI-capable center. What is the first-medical-contact-to-device goal?","a":"90 minutes or less","w":["30 minutes or less","120 minutes or less","180 minutes or less"],"x":"Direct transport: FMC to device within 90 minutes."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"When is fibrinolysis chosen over transfer for PCI in STEMI?","a":"When FMC to device would exceed 120 minutes, within 12 hours of onset","w":["Whenever the patient is over 75","Only after a failed PCI","Whenever the pain is under 1 hour"],"x":"If PCI cannot happen within 120 minutes, fibrinolysis (door to needle within 30 minutes) is the alternative."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"What is the door-in-door-out goal at a non-PCI hospital transferring a STEMI?","a":"30 minutes or less","w":["60 minutes or less","90 minutes or less","10 minutes or less"],"x":"DIDO of 30 minutes keeps FMC to device near 120 minutes."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"When is oxygen indicated in suspected ACS?","a":"SpO2 under 90% or respiratory distress","w":["For every chest pain patient","Only for STEMI","Only if the patient is over 65"],"x":"Extra oxygen does not help a normal saturation."},{"t":"M","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"Which findings mean nitroglycerin is held in chest pain? Select all that apply.","opts":[[true,"Systolic BP under 90"],[true,"Sildenafil taken 6 hours ago"],[true,"Right ventricular infarct"],[false,"Heart rate of 88"],[false,"History of high cholesterol"]],"x":"Also held for tadalafil within 48 hours or a pressure 30 below baseline."},{"t":"M","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Which are absolute contraindications to fibrinolysis for STEMI? Select all that apply.","opts":[[true,"Any prior intracranial hemorrhage"],[true,"Suspected aortic dissection"],[true,"Ischemic stroke 6 weeks ago"],[false,"Age over 75"],[false,"Blood pressure of 150/90"]],"x":"Age and a controlled BP are not absolute contraindications."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"Why are defibrillation pads placed early on a STEMI patient?","a":"Ventricular fibrillation is most common in the first hours","w":["To get a better 12-lead","To pace every patient","To monitor blood pressure"],"x":"Early VF is the most common cause of sudden death in STEMI."},{"t":"S","lv":"emt","cat":"medical","call":"sepsis","scale":null,"q":"Which best defines sepsis?","a":"Life-threatening organ dysfunction from the body's response to infection","w":["Any fever over 38 C","Bacteria in the blood","Infection with a fast heart rate"],"x":"Sepsis-3 definition."},{"t":"S","lv":"emt","cat":"medical","call":"sepsis","scale":null,"q":"Which qSOFA finding is NOT one of the three criteria?","a":"Heart rate over 100","w":["Respiratory rate 22 or more","Altered mentation","Systolic BP 100 or less"],"x":"qSOFA is respiratory rate, mentation and systolic BP. The 2021 Surviving Sepsis Campaign advises against using it alone as a screen."},{"t":"S","lv":"paramedic","cat":"medical","call":"sepsis","scale":null,"q":"A low end-tidal CO2 in a suspected sepsis patient often correlates with what?","a":"A high lactate","w":["A low glucose","A high potassium","Normal perfusion"],"x":"EtCO2 of about 25 mmHg or less tracks with elevated lactate and poor perfusion."},{"t":"S","lv":"paramedic","cat":"medical","call":"sepsis","scale":null,"q":"What defines septic shock?","a":"Sepsis with hypotension that still needs a vasopressor after adequate fluids","w":["Any hypotension with fever","Heart rate over 120","A temperature over 39 C (102.2 F)"],"x":"Septic shock carries a much higher mortality than sepsis alone."},{"t":"S","lv":"emt","cat":"medical","call":"sepsis","scale":null,"q":"What is the antibiotic time goal for septic shock?","a":"Within 1 hour of recognition","w":["Within 6 hours","Within 24 hours","After cultures result"],"x":"Each hour of delay raises mortality; a field sepsis alert speeds this up."},{"t":"S","lv":"paramedic","cat":"medical","call":"sepsis","scale":null,"q":"During fluid resuscitation in sepsis, what should be reassessed between boluses?","a":"Lung sounds, breathing and perfusion","w":["Pupil size","Grip strength","Capillary glucose only"],"x":"Fluids help until they cause pulmonary edema; reassess each time."},{"t":"M","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"Which are RED criteria in the 2021 field triage guideline? Select all that apply.","opts":[[true,"Suspected pelvic fracture"],[true,"Amputation above the wrist"],[true,"Motor GCS under 6"],[false,"Fall from 8 feet"],[false,"Single closed forearm fracture"]],"x":"Red criteria go to the highest level trauma center."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"In the 2021 field triage guideline, which vital sign is a red criterion for an adult aged 10 to 64?","a":"Heart rate greater than systolic BP","w":["Heart rate over 100","Systolic BP under 110","SpO2 under 95%"],"x":"For 10 to 64: SBP under 90 or HR greater than SBP. For 65 and over: SBP under 110 or HR greater than SBP."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"What systolic BP is a red criterion for a patient 65 or older?","a":"Under 110","w":["Under 90","Under 100","Under 80"],"x":"Older adults decompensate at higher pressures."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"A fall from what height is a yellow (mechanism) criterion for all ages?","a":"Over 10 feet","w":["Over 20 feet","Over 3 feet","Any fall"],"x":"The 2021 guideline uses 10 feet for all ages."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"What are the parts of the trauma lethal triad?","a":"Hypothermia, acidosis and coagulopathy","w":["Hypoxia, hypotension and hypoglycemia","Bradycardia, hypertension and irregular breathing","Fever, tachycardia and hypotension"],"x":"Each worsens the others; keep trauma patients warm from the start."},{"t":"S","lv":"paramedic","cat":"trauma","call":"trauma","scale":null,"q":"Which patient should NOT get permissive hypotension?","a":"A patient with a traumatic brain injury","w":["A stab wound to the abdomen with no head injury","A gunshot to the torso","A patient with a pelvic fracture and no head injury"],"x":"The injured brain needs a normal blood pressure for perfusion."},{"t":"S","lv":"paramedic","cat":"trauma","call":"trauma","scale":null,"q":"Tranexamic acid for trauma bleeding is not started after how long from injury?","a":"3 hours","w":["1 hour","6 hours","24 hours"],"x":"Benefit is greatest within 1 hour; after 3 hours it may cause harm."},{"t":"S","lv":"emt","cat":"cardio","call":"rosc","scale":null,"q":"After ROSC, what SpO2 range is targeted?","a":"92 to 98%","w":["100%","88 to 92%","Over 85%"],"x":"Hyperoxia after arrest is harmful."},{"t":"S","lv":"paramedic","cat":"cardio","call":"rosc","scale":null,"q":"After ROSC, what end-tidal CO2 range is targeted?","a":"35 to 45 mmHg","w":["20 to 25 mmHg","50 to 60 mmHg","Under 30 mmHg"],"x":"Hyperventilation lowers CO2 and constricts cerebral vessels."},{"t":"S","lv":"paramedic","cat":"cardio","call":"rosc","scale":null,"q":"After ROSC, what blood pressure goals are typical?","a":"Systolic 90 or more and MAP 65 or more","w":["Systolic 140 or more","MAP 50 or more","Any pressure with a pulse"],"x":"Treat hypotension with fluids and vasopressors per protocol."},{"t":"S","lv":"paramedic","cat":"cardio","call":"rosc","scale":null,"q":"During post-ROSC care, the end-tidal CO2 suddenly falls from 38 to 12. What is the most likely cause?","a":"Re-arrest","w":["Improved perfusion","Hyperventilation only","A normal finding"],"x":"Check a pulse and resume CPR if absent."},{"t":"S","lv":"emt","cat":"cardio","call":"rosc","scale":null,"q":"Why is a 12-lead obtained soon after ROSC?","a":"To find a STEMI that needs the cath lab","w":["To check the defibrillator","To measure blood pressure","To confirm the patient's identity"],"x":"Post-arrest STEMI goes to a PCI center."}];
+var CALLQ = [{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"Which three findings make up the Cincinnati Prehospital Stroke Scale?","a":"Facial droop, arm drift and abnormal speech","w":["Facial droop, grip strength and gaze deviation","Balance, vision and speech","Arm drift, leg drift and level of consciousness"],"x":"The CPSS checks a smile for facial droop, 10 seconds of arm drift with eyes closed, and repeating a sentence."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"How many abnormal Cincinnati findings are needed to suspect a stroke?","a":"One","w":["Two","All three","At least two plus a headache"],"x":"Any single abnormal CPSS finding is a positive screen. With one finding the chance of stroke is about 72%; with all three it is over 85%."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"A positive Cincinnati Prehospital Stroke Scale tells you what?","a":"That this could be a stroke","w":["That there is a large vessel occlusion","That the stroke is hemorrhagic","That the patient qualifies for thrombolysis"],"x":"The CPSS is a screen. It does not measure severity or predict an LVO; a severity scale or the hospital exam does that."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cpss","q":"How is arm drift tested in the Cincinnati scale?","a":"Eyes closed, both arms out with palms up for 10 seconds","w":["Squeeze both of your hands as hard as possible","Lift each leg off the stretcher for 5 seconds","Touch the finger to the nose with eyes open"],"x":"Closing the eyes removes visual correction, so a weak arm drifts down or pronates."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"befast","q":"What do the B and E in BE-FAST add to FAST?","a":"Balance and eyes, to catch posterior circulation strokes","w":["Breathing and EKG, to catch cardiac causes","Blood glucose and eyes, to rule out mimics","Bleeding and edema, to spot hemorrhagic strokes"],"x":"Strokes in the back of the brain (posterior circulation) often cause imbalance, vertigo or vision loss with a normal face, arm and speech exam."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"befast","q":"A 62-year-old has sudden vertigo, cannot walk straight and has double vision. Face, arms and speech are normal. With BE-FAST this patient is:","a":"Positive, because of the balance and eye findings","w":["Negative, because face, arm and speech are normal","Positive only if a headache is present","Negative until the symptoms last 24 hours"],"x":"Any one sudden BE-FAST finding is positive. This is the posterior stroke picture FAST alone would miss."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"befast","q":"What does the T in BE-FAST stand for?","a":"Time: note the last known well and move quickly","w":["Temperature: rule out sepsis","Tongue: check for deviation","Tone: check for rigidity"],"x":"Every stroke treatment window is measured from the last known well time."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lapss","q":"Which glucose range is required for a positive LAPSS?","a":"60 to 400 mg/dL","w":["Over 60 mg/dL only","70 to 180 mg/dL","Under 400 mg/dL only"],"x":"LAPSS requires a glucose of 60 to 400 to help screen out hypoglycemia and severe hyperglycemia as mimics."},{"t":"M","lv":"emt","cat":"medical","call":"stroke","scale":"lapss","q":"Which are LAPSS screening criteria? Select all that apply.","opts":[[true,"Age over 45"],[true,"No history of seizures or epilepsy"],[true,"Symptoms present less than 24 hours"],[false,"Systolic blood pressure over 140"],[false,"Sudden severe headache"]],"x":"LAPSS criteria: age over 45, no seizure history, symptoms under 24 hours, not wheelchair-bound or bedridden, glucose 60 to 400, and one-sided weakness of face, grip or arm."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lapss","q":"A patient has a negative LAPSS but a clear story of sudden one-sided numbness and confusion. What is the best approach?","a":"Treat it as a possible stroke anyway","w":["Document a negative stroke screen and transport routinely","Recheck in 30 minutes before deciding","Obtain a refusal since the screen is negative"],"x":"A negative LAPSS does not rule out stroke. Clinical suspicion wins."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lams","q":"What is the Los Angeles Motor Scale total that suggests a large vessel occlusion?","a":"4 or more out of 5","w":["2 or more out of 5","3 or more out of 9","5 or more out of 9"],"x":"LAMS scores facial droop 0 to 1, arm drift 0 to 2 and grip 0 to 2. A total of 4 or 5 suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lams","q":"Which three items are scored in LAMS?","a":"Facial droop, arm drift and grip strength","w":["Gaze, aphasia and neglect","Facial droop, speech and leg drift","Level of consciousness, gaze and arm drift"],"x":"LAMS is a pure motor scale built from the LAPSS motor items."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"lams","q":"A patient has facial droop, an arm that falls rapidly and no grip on that side. What is the LAMS?","a":"5","w":["3","4","6"],"x":"Facial droop 1 + arm falls rapidly 2 + no grip 2 = 5, which suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"race","q":"What RACE score suggests a large vessel occlusion?","a":"5 or more","w":["2 or more","4 or more","8 or more"],"x":"RACE runs 0 to 9; a score of 5 or more suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"race","q":"In RACE, when do you score agnosia instead of aphasia?","a":"When the left side is weak","w":["When the right side is weak","When the patient is unconscious","When both sides are weak"],"x":"Left-sided weakness means a right-brain stroke, which causes neglect or agnosia. Right-sided weakness means a left-brain stroke, which causes aphasia."},{"t":"M","lv":"emt","cat":"medical","call":"stroke","scale":"race","q":"Which items are scored in RACE? Select all that apply.","opts":[[true,"Facial palsy"],[true,"Leg motor"],[true,"Head and gaze deviation"],[false,"Blood glucose"],[false,"Pupil size"]],"x":"RACE scores facial palsy, arm motor, leg motor, head and gaze deviation, and aphasia or agnosia."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cstat","q":"How many points does conjugate gaze deviation earn on C-STAT?","a":"2","w":["1","3","It is not part of C-STAT"],"x":"Gaze deviation is worth 2 points, so it alone reaches the LVO cutoff of 2."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cstat","q":"What C-STAT total suggests a large vessel occlusion?","a":"2 or more","w":["1 or more","3 or more","4 only"],"x":"C-STAT runs 0 to 4; 2 or more suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"cstat","q":"A patient cannot hold the left arm up for 10 seconds, knows their age and the month, and follows commands. Gaze is midline. What is the C-STAT?","a":"1, which is below the LVO cutoff","w":["2, which suggests an LVO","3, which suggests an LVO","0, because the arm is not scored"],"x":"Only arm weakness scores (1 point). The LOC point needs a wrong answer AND a failed command."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"fasted","q":"What FAST-ED score suggests a large vessel occlusion?","a":"4 or more","w":["2 or more","6 or more","9 only"],"x":"FAST-ED runs 0 to 9; 4 or more suggests an LVO."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"fasted","q":"What do the E and D in FAST-ED stand for?","a":"Eye deviation and denial or neglect","w":["EKG and dysarthria","Edema and deficit","Extremity and drift"],"x":"Eye deviation and denial or neglect are cortical signs that point to a large clot."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"fasted","q":"Facial palsy (1), arm falls (2), mild aphasia (1), no eye deviation, no neglect. What is the FAST-ED and what does it suggest?","a":"4, which suggests an LVO","w":["3, which does not suggest an LVO","4, which rules out a stroke","6, which suggests hemorrhage"],"x":"1 + 2 + 1 + 0 + 0 = 4, the LVO cutoff."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"van","q":"What must be present before the rest of the VAN assessment counts?","a":"Arm weakness","w":["Facial droop","Altered mental status","A severe headache"],"x":"VAN starts with arm weakness. No weakness means VAN negative."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"van","q":"A patient has right arm drift and cannot name objects. Vision and attention are normal. The VAN is:","a":"Positive, from weakness plus aphasia","w":["Negative, because vision is normal","Positive only with gaze deviation","Negative, because only one cortical sign is present"],"x":"VAN positive = arm weakness plus any one of vision, aphasia or neglect."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"van","q":"A patient has left arm weakness only. Speech, vision and attention are normal. The VAN is:","a":"Negative","w":["Positive","Indeterminate until a glucose is checked","Positive if the weakness is severe"],"x":"Weakness alone, without a vision, aphasia or neglect finding, is VAN negative."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"mend","q":"What are the three parts of the MEND exam?","a":"Mental status, cranial nerves and limbs","w":["Airway, breathing and circulation","Motor, eyes, neglect and drift","Muscle tone, extremity pulses, nerves and dermatomes"],"x":"MEND checks mental status, cranial nerves (face, fields, gaze) and limbs (drift, sensation, coordination)."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"mend","q":"Which scale is built into the MEND exam?","a":"The Cincinnati Prehospital Stroke Scale","w":["The Glasgow Coma Scale","The RACE scale","The Los Angeles Motor Scale"],"x":"MEND includes facial droop, arm drift and speech, so it also answers the CPSS."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":"mend","q":"How is the MEND exam scored?","a":"Any abnormal finding is a positive exam","w":["It is scored 0 to 42","A total of 4 or more is positive","Only gaze deviation counts"],"x":"MEND is a checklist rather than a point score."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":"nihss","q":"What is the range of the NIH Stroke Scale?","a":"0 to 42","w":["0 to 9","3 to 15","0 to 100"],"x":"NIHSS runs 0 (no deficit) to 42."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":"nihss","q":"What NIHSS is the usual minimum for thrombectomy of an anterior LVO?","a":"6","w":["1","10","15"],"x":"The 2026 guideline uses NIHSS 6 or more for anterior LVO thrombectomy (10 or more for basilar occlusion)."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":"nihss","q":"A patient has NIHSS 3 from isolated severe aphasia that keeps them from working or communicating. Under the 2026 guideline, are they a thrombolysis candidate within 4.5 hours?","a":"Yes, because the deficit is disabling","w":["No, because the NIHSS is under 6","No, because aphasia is excluded","Only if a perfusion scan is done first"],"x":"Thrombolysis is for disabling deficits regardless of the NIHSS number."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"What is the key difference between a TIA and a stroke?","a":"A TIA leaves no infarct on imaging; a stroke does","w":["A TIA is always under 5 minutes","A TIA only affects speech","A TIA cannot be treated"],"x":"A TIA is a brief blockage without dead tissue. You cannot tell them apart in the field, so active symptoms are treated as a stroke."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"A 70-year-old had 20 minutes of right arm weakness that has fully resolved. Now he wants to refuse transport. What is the best response?","a":"Explain that stroke risk is highest in the next 48 hours and encourage transport","w":["Agree, since the symptoms resolved","Give aspirin and transport non-emergent","Transport only if the blood pressure is high"],"x":"A TIA is a warning sign; urgent evaluation lowers the risk of a disabling stroke."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"A woman went to bed at 22:00 normal and woke at 06:00 with left-sided weakness. What is her last known well?","a":"22:00","w":["06:00","The time EMS arrived","Unknown, so no time is recorded"],"x":"Wake-up stroke: LKW is when she was last seen normal, not when symptoms were found."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Symptoms started at 13:00, fully resolved at 13:30, then returned at 15:00. What is the last known well?","a":"13:30","w":["13:00","15:00","Unknown"],"x":"A complete return to baseline resets the clock to the time they were last fully normal."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Symptoms started at 09:00 and partly improved at 09:40 but never fully cleared. What is the last known well?","a":"09:00","w":["09:40","The time of arrival","Unknown"],"x":"Only a full return to baseline resets the clock. Partial improvement does not."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"What is the single most important stroke mimic to rule out in the field?","a":"Hypoglycemia","w":["Bell's palsy","Migraine","Conversion disorder"],"x":"Low glucose can cause any focal deficit and is quickly reversible. Check a glucose on every suspected stroke."},{"t":"M","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which are classic stroke mimics? Select all that apply.","opts":[[true,"Postictal (Todd's) paralysis"],[true,"Complex migraine"],[true,"Hypoglycemia"],[false,"Atrial fibrillation"],[false,"Carotid stenosis"]],"x":"Atrial fibrillation and carotid stenosis are stroke causes, not mimics."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which finding points to Bell's palsy rather than a stroke?","a":"The forehead on the affected side cannot wrinkle","w":["Arm drift on the same side","Slurred speech","Forced gaze to one side"],"x":"Bell's palsy weakens the whole side of the face, forehead included. A stroke usually spares the forehead."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"Why can dropping the blood pressure worsen a swelling ischemic brain?","a":"CPP = MAP - ICP, so a lower MAP with a high ICP cuts perfusion to the penumbra","w":["Lower pressure increases bleeding into the clot","Low pressure raises intracranial pressure directly","It prevents thrombolytics from working"],"x":"Autoregulation is lost around the stroke, so flow follows pressure. Less flow turns penumbra into core and worsens swelling."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"What is the penumbra?","a":"Stunned but still living brain around the dead core","w":["The dead core of the infarct","Blood that has leaked into the brain","The swelling seen 3 days after a stroke"],"x":"Saving the penumbra is the whole point of reperfusion and of protecting blood pressure."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"In many EMS systems, when is the blood pressure of a suspected ischemic stroke treated in the field?","a":"Only when it is over 220/120 (or per medical control)","w":["Whenever it is over 140/90","Whenever it is over 160/100","Never, under any circumstances"],"x":"Permissive hypertension protects the penumbra. The hospital lowers it to under 185/110 only if thrombolysis is planned."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"What blood pressure must be reached before IV thrombolysis for stroke?","a":"Under 185/110","w":["Under 140/90","Under 160/100","Under 220/120"],"x":"After thrombolysis it is kept under 180/105 for 24 hours."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"After a successful thrombectomy, what does the 2026 guideline say about lowering systolic BP below 140?","a":"It is harmful and not recommended","w":["It is required for 72 hours","It is optional","It is recommended only for large-core strokes"],"x":"Intensive lowering below 140 after recanalization worsened outcomes in trials."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Under the 2026 AHA/ASA guideline, what is the standard window for IV thrombolysis for stroke?","a":"Within 4.5 hours of last known well","w":["Within 3 hours of symptom discovery","Within 6 hours of last known well","Within 24 hours of last known well"],"x":"0 to 4.5 hours from LKW for eligible patients with disabling deficits."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"A wake-up stroke patient was last seen normal 8 hours ago. Under the 2026 guideline, can thrombolysis still be considered?","a":"Yes, if advanced imaging shows salvageable brain (for example DWI-FLAIR mismatch)","w":["No, the window is 4.5 hours with no exceptions","Yes, with no imaging needed","Only if the NIHSS is over 20"],"x":"Extended-window thrombolysis (about 4.5 to 9 hours or unknown onset) may be considered with imaging selection."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"Which statement about tenecteplase versus alteplase for stroke is correct under the 2026 guideline?","a":"Either may be used within 4.5 hours; tenecteplase is a single IV push","w":["Only alteplase is recommended","Tenecteplase requires a 60-minute infusion","Tenecteplase is only for patients over 80"],"x":"The 2026 guideline endorses both. Tenecteplase's single bolus makes transfers simpler than alteplase's 60-minute infusion."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"Why can tenecteplase be given as one push while alteplase needs an infusion?","a":"Tenecteplase has a longer half-life and more fibrin specificity","w":["Tenecteplase is a smaller dose of the same drug","Alteplase is only absorbed slowly","Tenecteplase does not need to reach the clot"],"x":"Tenecteplase was engineered from alteplase to last longer and bind fibrin more selectively."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"What does the 2026 guideline say about the higher tenecteplase dose used in some trials?","a":"It is not recommended because it did not help and may cause harm","w":["It is preferred for basilar occlusion","It is preferred for patients over 100 kg","It is recommended after 4.5 hours"],"x":"Only the standard stroke dose is recommended."},{"t":"S","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"A patient has a mild, non-disabling stroke 2 hours after onset. What does the 2026 guideline prefer?","a":"Dual antiplatelet therapy rather than thrombolysis","w":["Thrombolysis regardless of deficit","Thrombectomy","No treatment"],"x":"Thrombolysis has not been shown to help non-disabling deficits; DAPT is preferred."},{"t":"M","lv":"paramedic","cat":"pharm","call":"stroke","scale":null,"q":"Which would make a stroke patient ineligible for IV thrombolysis? Select all that apply.","opts":[[true,"Blood on the CT scan"],[true,"Blood pressure that cannot be brought under 185/110"],[true,"Glucose of 40 mg/dL"],[false,"Age over 80"],[false,"Atrial fibrillation not on an anticoagulant"]],"x":"Age alone and untreated atrial fibrillation are not exclusions. Low glucose must be corrected and reassessed because it may be the cause."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which hospitals can perform endovascular thrombectomy?","a":"Comprehensive and Thrombectomy-capable Stroke Centers","w":["Any Primary Stroke Center","Acute Stroke Ready Hospitals","Any emergency department with a CT"],"x":"Primary Stroke Centers and Acute Stroke Ready Hospitals can give thrombolysis but not thrombectomy."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Which findings most strongly suggest a large vessel occlusion?","a":"Gaze deviation, aphasia or neglect with dense one-sided weakness","w":["Isolated numbness of one hand","Dizziness alone","Mild facial droop only"],"x":"Cortical signs plus dense weakness are the classic LVO picture, which is what the severity scales measure."},{"t":"S","lv":"emt","cat":"ops","call":"stroke","scale":null,"q":"Your severity scale is positive for LVO, LKW was 2 hours ago, and a thrombectomy center is 20 minutes farther than the nearest primary stroke center. Under the AHA Mission: Lifeline routing algorithm, where should most systems go?","a":"The thrombectomy-capable center","w":["The nearest primary stroke center","Whichever hospital the family prefers","Any ED with a CT"],"x":"Suspected LVO goes to a CSC or TSC when the extra time is about 30 minutes or less and thrombolysis eligibility is not lost. Local protocols set exact minutes."},{"t":"S","lv":"emt","cat":"ops","call":"stroke","scale":null,"q":"When does a suspected LVO patient go to the nearest stroke center instead of bypassing to a thrombectomy center?","a":"When the bypass would push a thrombolysis-eligible patient past their window","w":["Whenever the patient is over 80","Whenever the blood pressure is high","When the patient is on aspirin"],"x":"Getting thrombolysis started (drip and ship) can come first when the bypass costs the window."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"What is the standard time window for thrombectomy of an anterior LVO without advanced imaging selection?","a":"0 to 6 hours from last known well","w":["0 to 3 hours","0 to 4.5 hours","0 to 48 hours"],"x":"Up to 6 hours is the early window; 6 to 24 hours needs imaging selection."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"Up to how long after last known well can selected anterior LVO patients get a thrombectomy?","a":"24 hours","w":["6 hours","12 hours","72 hours"],"x":"From 6 to 24 hours, patients are selected by imaging; the 2026 guideline now includes some large-core strokes."},{"t":"S","lv":"paramedic","cat":"medical","call":"stroke","scale":null,"q":"For basilar artery occlusion, the 2026 guideline supports thrombectomy within 24 hours for patients with which NIHSS?","a":"10 or more","w":["1 or more","6 or more","20 or more"],"x":"Benefit for NIHSS 6 to 9 in basilar occlusion is not well established."},{"t":"S","lv":"emt","cat":"ops","call":"stroke","scale":null,"q":"What is the field scene-time goal for a suspected stroke?","a":"15 minutes or less","w":["30 minutes or less","5 minutes or less","No target; take as long as needed"],"x":"Short scene times and pre-notification shorten door-to-needle and door-to-puncture times."},{"t":"O","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Put these stroke actions in order, first to last.","opts":["Check the airway, breathing and circulation","Check a blood glucose","Run the stroke screen and severity scale","Pin down the last known well time and a witness phone number","Pre-notify the stroke destination"],"x":"Life threats, then the most common treatable mimic, then the exam, the clock and the call ahead."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"What SpO2 is the usual threshold for giving oxygen to a stroke patient?","a":"Under 94%","w":["Under 98%","Under 90% only in COPD","Oxygen for everyone regardless of SpO2"],"x":"Routine oxygen for a normal saturation does not help stroke outcomes."},{"t":"S","lv":"emt","cat":"medical","call":"stroke","scale":null,"q":"Why should a stroke patient have nothing by mouth?","a":"Swallowing may be impaired and aspiration is common","w":["Food raises blood pressure","Food interferes with CT scans","Eating triggers seizures"],"x":"Dysphagia is common after stroke; the hospital screens the swallow first."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"How soon after first medical contact should a 12-lead be obtained in suspected ACS?","a":"Within 10 minutes","w":["Within 30 minutes","On arrival at the hospital","Only if the pain is severe"],"x":"Early 12-leads let EMS activate the cath lab from the field."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"What is the ST elevation threshold for V2 and V3 in a woman?","a":"1.5 mm","w":["1 mm","2 mm","2.5 mm"],"x":"In V2-V3: 1.5 mm in women, 2 mm in men 40 and over, 2.5 mm in men under 40. Other leads: 1 mm."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"ST elevation in II, III and aVF points to which territory?","a":"Inferior, usually the right coronary artery","w":["Anterior, the LAD","Lateral, the circumflex","Septal only"],"x":"Inferior STEMI: check right-sided V4R for right ventricular involvement."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Inferior STEMI with 1 mm ST elevation in V4R and a BP of 92/60. Which drug is most likely to drop the pressure dangerously?","a":"Nitroglycerin","w":["Aspirin","Oxygen","Normal saline"],"x":"Right ventricular infarcts are preload-dependent; nitrates reduce preload and can crash the pressure."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"ST depression in V1 to V3 with tall R waves suggests what?","a":"Posterior MI","w":["Normal variant","Pericarditis","Digoxin effect only"],"x":"Confirm with posterior leads V7 to V9: 0.5 mm of elevation."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"What is the elevation threshold in posterior leads V7 to V9?","a":"0.5 mm","w":["1 mm","2 mm","3 mm"],"x":"Posterior leads are far from the heart, so the cutoff is lower."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Upsloping ST depression with tall symmetric T waves across V1 to V6 in chest pain suggests what?","a":"De Winter T waves, a proximal LAD occlusion","w":["Hyperkalemia only","Early repolarization","Wellens syndrome"],"x":"De Winter is a STEMI equivalent that deserves cath lab activation per protocol."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"A pain-free patient has deep biphasic T waves in V2 and V3 after chest pain yesterday. What is this, and why does it matter?","a":"Wellens pattern: critical LAD narrowing at risk of closing","w":["Normal variant","A completed old MI","Pericarditis"],"x":"Wellens is not a STEMI, but these patients need urgent cardiology and should not get stress testing."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Which criteria help find an MI in a patient with left bundle branch block or a paced rhythm?","a":"Sgarbossa (or modified Smith-Sgarbossa)","w":["Wellens criteria","Brugada criteria","Duke criteria"],"x":"Concordant ST elevation of 1 mm or more, concordant ST depression of 1 mm or more in V1 to V3, or excessively discordant elevation."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"ST elevation in aVR with widespread ST depression suggests what?","a":"Left main or multivessel ischemia","w":["A normal ECG","Isolated right ventricular infarct","Early repolarization"],"x":"High-risk pattern; follow your protocol on activation."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"EMS takes a STEMI patient directly to a PCI-capable center. What is the first-medical-contact-to-device goal?","a":"90 minutes or less","w":["30 minutes or less","120 minutes or less","180 minutes or less"],"x":"Direct transport: FMC to device within 90 minutes."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"When is fibrinolysis chosen over transfer for PCI in STEMI?","a":"When FMC to device would exceed 120 minutes, within 12 hours of onset","w":["Whenever the patient is over 75","Only after a failed PCI","Whenever the pain is under 1 hour"],"x":"If PCI cannot happen within 120 minutes, fibrinolysis (door to needle within 30 minutes) is the alternative."},{"t":"S","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"What is the door-in-door-out goal at a non-PCI hospital transferring a STEMI?","a":"30 minutes or less","w":["60 minutes or less","90 minutes or less","10 minutes or less"],"x":"DIDO of 30 minutes keeps FMC to device near 120 minutes."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"When is oxygen indicated in suspected ACS?","a":"SpO2 under 90% or respiratory distress","w":["For every chest pain patient","Only for STEMI","Only if the patient is over 65"],"x":"Extra oxygen does not help a normal saturation."},{"t":"M","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"Which findings mean nitroglycerin is held in chest pain? Select all that apply.","opts":[[true,"Systolic BP under 90"],[true,"Sildenafil taken 6 hours ago"],[true,"Right ventricular infarct"],[false,"Heart rate of 88"],[false,"History of high cholesterol"]],"x":"Also held for tadalafil within 48 hours or a pressure 30 below baseline."},{"t":"M","lv":"paramedic","cat":"cardio","call":"stemi","scale":null,"q":"Which are absolute contraindications to fibrinolysis for STEMI? Select all that apply.","opts":[[true,"Any prior intracranial hemorrhage"],[true,"Suspected aortic dissection"],[true,"Ischemic stroke 6 weeks ago"],[false,"Age over 75"],[false,"Blood pressure of 150/90"]],"x":"Age and a controlled BP are not absolute contraindications."},{"t":"S","lv":"emt","cat":"cardio","call":"stemi","scale":null,"q":"Why are defibrillation pads placed early on a STEMI patient?","a":"Ventricular fibrillation is most common in the first hours","w":["To get a better 12-lead","To pace every patient","To monitor blood pressure"],"x":"Early VF is the most common cause of sudden death in STEMI."},{"t":"S","lv":"emt","cat":"medical","call":"sepsis","scale":null,"q":"Which best defines sepsis?","a":"Life-threatening organ dysfunction from the body's response to infection","w":["Any fever over 38 C","Bacteria in the blood","Infection with a fast heart rate"],"x":"Sepsis-3 definition."},{"t":"S","lv":"emt","cat":"medical","call":"sepsis","scale":null,"q":"Which qSOFA finding is NOT one of the three criteria?","a":"Heart rate over 100","w":["Respiratory rate 22 or more","Altered mentation","Systolic BP 100 or less"],"x":"qSOFA is respiratory rate, mentation and systolic BP. The 2021 Surviving Sepsis Campaign advises against using it alone as a screen."},{"t":"S","lv":"paramedic","cat":"medical","call":"sepsis","scale":null,"q":"A low end-tidal CO2 in a suspected sepsis patient often correlates with what?","a":"A high lactate","w":["A low glucose","A high potassium","Normal perfusion"],"x":"EtCO2 of about 25 mmHg or less tracks with elevated lactate and poor perfusion."},{"t":"S","lv":"paramedic","cat":"medical","call":"sepsis","scale":null,"q":"What defines septic shock?","a":"Sepsis with hypotension that still needs a vasopressor after adequate fluids","w":["Any hypotension with fever","Heart rate over 120","A temperature over 39 C (102.2 F)"],"x":"Septic shock carries a much higher mortality than sepsis alone."},{"t":"S","lv":"emt","cat":"medical","call":"sepsis","scale":null,"q":"What is the antibiotic time goal for septic shock?","a":"Within 1 hour of recognition","w":["Within 6 hours","Within 24 hours","After cultures result"],"x":"Each hour of delay raises mortality; a field sepsis alert speeds this up."},{"t":"S","lv":"paramedic","cat":"medical","call":"sepsis","scale":null,"q":"During fluid resuscitation in sepsis, what should be reassessed between boluses?","a":"Lung sounds, breathing and perfusion","w":["Pupil size","Grip strength","Capillary glucose only"],"x":"Fluids help until they cause pulmonary edema; reassess each time."},{"t":"M","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"Which are RED criteria in the 2021 field triage guideline? Select all that apply.","opts":[[true,"Suspected pelvic fracture"],[true,"Amputation above the wrist"],[true,"Motor GCS under 6"],[false,"Fall from 8 feet"],[false,"Single closed forearm fracture"]],"x":"Red criteria go to the highest level trauma center."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"In the 2021 field triage guideline, which vital sign is a red criterion for an adult aged 10 to 64?","a":"Heart rate greater than systolic BP","w":["Heart rate over 100","Systolic BP under 110","SpO2 under 95%"],"x":"For 10 to 64: SBP under 90 or HR greater than SBP. For 65 and over: SBP under 110 or HR greater than SBP."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"What systolic BP is a red criterion for a patient 65 or older?","a":"Under 110","w":["Under 90","Under 100","Under 80"],"x":"Older adults decompensate at higher pressures."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"A fall from what height is a yellow (mechanism) criterion for all ages?","a":"Over 10 feet","w":["Over 20 feet","Over 3 feet","Any fall"],"x":"The 2021 guideline uses 10 feet for all ages."},{"t":"S","lv":"emt","cat":"trauma","call":"trauma","scale":null,"q":"What are the parts of the trauma lethal triad?","a":"Hypothermia, acidosis and coagulopathy","w":["Hypoxia, hypotension and hypoglycemia","Bradycardia, hypertension and irregular breathing","Fever, tachycardia and hypotension"],"x":"Each worsens the others; keep trauma patients warm from the start."},{"t":"S","lv":"paramedic","cat":"trauma","call":"trauma","scale":null,"q":"Which patient should NOT get permissive hypotension?","a":"A patient with a traumatic brain injury","w":["A stab wound to the abdomen with no head injury","A gunshot to the torso","A patient with a pelvic fracture and no head injury"],"x":"The injured brain needs a normal blood pressure for perfusion."},{"t":"S","lv":"paramedic","cat":"trauma","call":"trauma","scale":null,"q":"Tranexamic acid for trauma bleeding is not started after how long from injury?","a":"3 hours","w":["1 hour","6 hours","24 hours"],"x":"Benefit is greatest within 1 hour; after 3 hours it may cause harm."},{"t":"S","lv":"emt","cat":"cardio","call":"rosc","scale":null,"q":"After ROSC, what SpO2 range is targeted?","a":"92 to 98%","w":["100%","88 to 92%","Over 85%"],"x":"Hyperoxia after arrest is harmful."},{"t":"S","lv":"paramedic","cat":"cardio","call":"rosc","scale":null,"q":"After ROSC, what end-tidal CO2 range is targeted?","a":"35 to 45 mmHg","w":["20 to 25 mmHg","50 to 60 mmHg","Under 30 mmHg"],"x":"Hyperventilation lowers CO2 and constricts cerebral vessels."},{"t":"S","lv":"paramedic","cat":"cardio","call":"rosc","scale":null,"q":"After ROSC, what blood pressure goals are typical?","a":"Systolic 90 or more and MAP 65 or more","w":["Systolic 140 or more","MAP 50 or more","Any pressure with a pulse"],"x":"Treat hypotension with fluids and vasopressors per protocol."},{"t":"S","lv":"paramedic","cat":"cardio","call":"rosc","scale":null,"q":"During post-ROSC care, the end-tidal CO2 suddenly falls from 38 to 12. What is the most likely cause?","a":"Re-arrest","w":["Improved perfusion","Hyperventilation only","A normal finding"],"x":"Check a pulse and resume CPR if absent."},{"t":"S","lv":"emt","cat":"cardio","call":"rosc","scale":null,"q":"Why is a 12-lead obtained soon after ROSC?","a":"To find a STEMI that needs the cath lab","w":["To check the defibrillator","To measure blood pressure","To confirm the patient's identity"],"x":"Post-arrest STEMI goes to a PCI center."}];
 ICO.rush = '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>';
 ICO.calls = '<path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="12" cy="12" r="10" stroke-opacity=".35"/>';
 (function () {
@@ -17605,7 +18479,7 @@ var FM_Q = [];
     "S|cpp|A pulseless combat casualty with torso trauma is found during TACEVAC. What does TCCC list before considering CPR?|Bilateral needle decompression|An immediate shock with an AED|Hypertonic saline|Ondansetron|In traumatic arrest, TCCC lists bilateral needle decompression. CPR may be attempted only if there are no obviously fatal wounds and surgical care is close.",
     "S|cpp|A diver who breathed compressed gas surfaces and becomes unconscious within minutes. What does the U.S. Navy Diving Manual say to assume?|Arterial gas embolism|Type I decompression sickness|Simple fatigue|Nitrogen narcosis|Any diver who breathed compressed gas and surfaces unconscious or with neurological symptoms within 10 minutes is assumed to have arterial gas embolism.",
     "S|cpp|A diver has a deep, dull shoulder ache a few hours after a dive, with a normal full neurological exam. Which category fits?|Type I (pain-only) decompression sickness|Type II decompression sickness|Arterial gas embolism|Inner ear barotrauma|Joint pain with a dull, aching quality and no neurological findings is the classic Type I picture. Without a complete neurological exam, it is treated as Type II.",
-    "S|cpp|After a dive, a diver has a band of pain wrapping around the trunk. How does the Navy Diving Manual classify it?|As Type II DCS, a sign of spinal cord involvement|As Type I pain-only DCS|As a muscle strain|As normal post-dive fatigue|Pain in the chest, abdomen or hips, and girdle pain wrapping around the body, suggest spinal cord involvement and are treated as Type II.",
+    "S|cpp|After a dive, a diver has a band of pain wrapping around the trunk. How does the Navy Diving Manual classify it?|As Type II DCS, a sign of spinal cord involvement|As Type I pain-only DCS|As arterial gas embolism|As oxygen toxicity|Pain in the chest, abdomen or hips, and girdle pain wrapping around the body, suggest spinal cord involvement and are treated as Type II.",
     "S|cpp|Why does the Navy Diving Manual advise against giving pain medicine to make a DCS patient comfortable?|Pain may be the only way to localize the problem and track the treatment|Pain medicine causes more bubbles|Divers cannot take pain medicine for 24 hours|It is not allowed in a chamber|The pain marks where bubbles are and shows whether recompression is working, so masking it can hide the response.",
     "O|pcc|A casualty needs prolonged sedation during a long hold. Put these steps for a ketamine-based drip in order, from first to last.|Set up airway equipment, pulse oximetry and end-tidal CO2;;Start the ketamine drip in its own bag;;Add small pushes of an adjunct only if needed;;Trend the RASS score and vital signs|Prolonged casualty care guidance builds sedation on a ketamine drip with adjuncts only as needed, one drug per bag, and close monitoring.",
     "S|pcc|Why does prolonged care guidance run each sedation drug in its own bag?|Mixing drugs in one bag is untested and can form unsafe compounds|It saves IV fluid|It makes the drip run faster|One bag cannot hold two drugs|Each medicine runs separately so it can be adjusted or stopped on its own and to avoid untested mixtures.",
@@ -18182,6 +19056,7 @@ document.addEventListener("click", function (e) {
     var sec = t.closest(".iscase"), cs = ISTAT_CASES[+t.getAttribute("data-ischeck")], right = 0, wrong = 0, out = sec.querySelector(".isout");
     sec.classList.add("done");
     sec.querySelectorAll(".isval").forEach(function (b) { var v = cs[3][+b.getAttribute("data-isv")], picked = b.getAttribute("aria-pressed") === "true", off = !!v[2]; b.classList.add(off ? (picked ? "hit" : "miss") : (picked ? "wrongpick" : "ok")); if (picked === off) right++; else wrong++; if (off) b.querySelector("strong").insertAdjacentHTML("beforeend", ' <em>' + (v[2] === "H" ? "high" : "low") + '</em>'); });
+    hap(wrong ? "error" : "success");
     out.hidden = false; out.innerHTML = '<strong>' + (wrong ? right + " of " + cs[3].length + " interpreted correctly." : "All values interpreted correctly.") + '</strong><ul>' + cs[3].filter(function (v) { return v[2]; }).map(function (v) { return '<li><strong>' + esc(v[0]) + ':</strong> ' + esc(v[3]) + '</li>'; }).join("") + '</ul>';
     t.hidden = true; if (!wrong && typeof earn === "function") { earn(2); saveProg(); out.insertAdjacentHTML("beforeend", "<p class=\"earned small\">+2 sticks</p>"); }
     return;
@@ -24475,7 +25350,7 @@ var DVP_FIXED = [
   ["tt", "A pulseless diver is pulled from the water. What comes first?", ["Recompression", "CPR and an AED", "Surface oxygen by mask only", "Treatment Table 6 with CPR at depth"], 1, "ABCs come first. CPR and an AED take priority over recompression, and defibrillation is not done at depth."],
   ["tt", "A diver with suspected DCS is moved by air to a chamber. How is the flight planned?", ["At normal cruising altitude", "At the lowest safe altitude or with the cabin pressurized to sea level", "At any altitude, on oxygen", "Only after symptoms resolve"], 1, "Lower pressure at altitude lets bubbles grow, so flight is at the lowest safe altitude or in a cabin held near sea level."],
   ["sx", "Three hours after a dive, a diver has a dull, deep ache in the elbow at rest. The full neurological exam is normal.", ["Arterial gas embolism", "Type I DCS", "Type II DCS", "Not a recompression problem"], 1, "Dull, localized joint pain with a normal neurological exam is Type I (pain-only) DCS."],
-  ["sx", "After a dive, a diver has pain wrapping around the trunk like a belt.", ["Type I DCS", "Type II DCS", "Muscle strain", "Arterial gas embolism"], 1, "Girdle pain points to spinal cord involvement and is treated as Type II. Chest, abdominal and hip pain also count as Type II."],
+  ["sx", "After a dive, a diver has pain wrapping around the trunk like a belt.", ["Type I DCS", "Type II DCS", "Nitrogen narcosis", "Arterial gas embolism"], 1, "Girdle pain points to spinal cord involvement and is treated as Type II. Chest, abdominal and hip pain also count as Type II."],
   ["sx", "A diver has marbled, bluish, patchy skin on the trunk after a dive.", ["Type I skin DCS, observation only", "Type II DCS", "An allergic rash", "Not a recompression problem"], 1, "Cutis marmorata (marbling) can come before serious DCS and is treated as Type II."],
   ["sx", "After a dive, a diver has mild itching with no rash and no other symptoms.", ["Type II DCS", "Arterial gas embolism", "Usually transient, observation continues", "Treatment Table 6"], 2, "Itching alone is usually transient and does not need recompression. Observation continues in case other symptoms appear."],
   ["sx", "After a dive, a diver has a cough, chest pain on breathing in and fast breathing.", ["Type I DCS", "The chokes (Type II)", "A cold", "Ear barotrauma"], 1, "These are the chokes, cardiopulmonary Type II DCS, which can progress to collapse."],
@@ -30608,6 +31483,7 @@ function learnMark(id) {
   var SN = learnSeen();
   if (SN[id]) return;
   SN[id] = Date.now();
+  if (typeof usgOn === "function" && usgOn()) USG.inc.learn++;
   var paid = 0;
   try {
     if (typeof earn === "function") { earn(LRN_STICK); paid = LRN_STICK; }
@@ -30638,6 +31514,7 @@ function learnPick() {
   return st.left[Math.floor(Math.random() * st.left.length)];
 }
 function learnStart(sys) {
+  try { usgFeat(sys ? "learn_system" : "learn"); } catch (e) {}
   S.learn = { key: learnKey(), sys: sys || null };
   var id = learnPick();
   if (!id) { S.learn = { key: learnKey(), done: true, sys: sys || null }; return render(); }
@@ -30715,6 +31592,7 @@ function shkShuffle() {
     S.fc.deck = shuffle(S.fc.deck); S.fc.i = 0; S.fc.flipped = false; render();
     var fc = document.getElementById("fc"); if (fc) fc.classList.add("shkspin");
   }
+  try { usgFeat("shake_shuffle"); } catch (e) {}
   if (++SEC.shakes >= 10) secretWin("shake");
   shkSay(SHK_LINES[Math.floor(Math.random() * SHK_LINES.length)]);
 }
@@ -31186,7 +32064,7 @@ function microView() {
   L.forEach(function (m) { var g = m.g || "Other"; if (!byG[g]) { byG[g] = []; order.push(g); } byG[g].push(m); });
   order.forEach(function (g) {
     c += '<h3 class="eh small">' + esc(g) + '</h3><div class="grid">' + byG[g].map(function (m) {
-      return '<button class="tile" data-micro="' + esc(m.id) + '"><span class="nm">' + esc(m.nm) + '</span>' + (m.also ? '<span class="aka">' + esc(m.also) + '</span>' : '') + '<span class="cl">' + esc(String(m.plain || "").split(/(?<=\.)\s/)[0]) + '</span></button>';
+      return '<button class="tile" data-micro="' + esc(m.id) + '"><span class="nm">' + esc(m.nm) + '</span>' + (m.also ? '<span class="aka">' + esc(m.also) + '</span>' : '') + '<span class="cl">' + esc(String(m.plain || "").replace(/(\.)\s[\s\S]*$/, "$1")) + '</span></button>';
     }).join("") + '</div>';
   });
   return c + '<p class="muted small nrfine">Draft reference for study. Every card is being reviewed; confirm against a current microbiology or infectious disease source before relying on it.</p>';
@@ -34148,10 +35026,15 @@ function agxMyAv() {
     return av;
   } catch (e) { return null; }
 }
-function agxAvArt(av, cls) {
+function agxAvArt(av, cls, me) {
+  /* A row that is YOU always shows your bug as it is right now: the bug, its stage, face, pal, wardrobe and colour style. The copy the
+     server keeps is only as new as your last answer and is empty until your first one, which used to leave the plain starter bug on
+     your own row (owner, Nov 28 2026). Other people are drawn from the copy the server has of theirs. */
+  var filt = "";
+  if (me) { try { var mine = agxMyAv(); if (mine) av = mine; filt = typeof styleFilter === "function" ? styleFilter() : ""; } catch (e0) {} }
   if (!av) av = { b: "starter", s: 1 };   /* not sent yet (older app version): show the starter bug, not a blank circle */
   var art = "", pal = "";
-  try { var b = bugById(av.b); art = bugArt(b, "axbugsvg", { stage: av.s || 5, wear: av.w || {}, mood: av.f || "" }); } catch (e) { art = ""; }
+  try { var b = bugById(av.b); art = bugArt(b, "axbugsvg", { stage: av.s || 5, wear: av.w || {}, mood: av.f || "" }); if (filt) art = art.replace('<svg class="bug', '<svg style="filter:var(--bugline) ' + filt + '" class="bug'); } catch (e) { art = ""; }
   try { var p = av.p && typeof pkById === "function" ? pkById(av.p) : null; if (p) pal = '<span class="axpal">' + pkSvg(p, "", av.ps || 1) + '</span>'; } catch (e2) { pal = ""; }
   return '<span class="axav ' + (cls || "") + '" aria-hidden="true">' + art + pal + '</span>';
 }
@@ -34203,7 +35086,7 @@ function agxPodium(rows, nameOf, subOf, ptsOf) {
   var order = [top[1], top[0], top[2]], place = [2, 1, 3];
   return '<div class="axpod" role="list" aria-label="Top 3 this week">' + order.map(function (r, i) {
     if (!r) return '<div class="axpodc empty"></div>';
-    return '<div class="axpodc p' + place[i] + (r.me || r.mine ? ' me' : '') + '" role="listitem">' + (place[i] === 1 ? agxConfetti() : '') + agxAvArt(r.av, "big") +
+    return '<div class="axpodc p' + place[i] + (r.me || r.mine ? ' me' : '') + '" role="listitem">' + (place[i] === 1 ? agxConfetti() : '') + agxAvArt(r.av, "big", r.me) +
       '<b class="axpodn">' + esc(nameOf(r)) + '</b>' + (subOf(r) ? '<small>' + esc(subOf(r)) + '</small>' : '') +
       '<div class="axstep"><span class="axplace">' + place[i] + '</span><span class="axpts">' + num0(ptsOf(r)) + '</span></div></div>';
   }).join("") + '</div>';
@@ -34244,10 +35127,10 @@ function agxView() {
     D.board.forEach(function (r) { if (r.me) r.av = agxMyAv() || r.av; });
     c += agxPodium(D.board, function (r) { return r.nick; }, function (r) { return r.dept ? agxDeptName(A.type, r.dept) : ""; }, function (r) { return r.pts; });
     c += '<ol class="clboard axboard">' + D.board.map(function (r) {
-      return '<li class="' + (r.me ? "me" : "") + (r.rank <= 3 && r.pts > 0 ? " axtop" : "") + '"><span class="clrk' + (r.rank <= 3 && r.pts > 0 ? " r" + r.rank : "") + '">' + r.rank + '</span>' + agxAvArt(r.av) + '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.dept ? '<small class="axsub">' + esc(agxDeptName(A.type, r.dept)) + '</small>' : '') + '</span><span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "no answers yet") + '</small></span>' +
+      return '<li class="' + (r.me ? "me" : "") + (r.rank <= 3 && r.pts > 0 ? " axtop" : "") + '"><span class="clrk' + (r.rank <= 3 && r.pts > 0 ? " r" + r.rank : "") + '">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me) + '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.dept ? '<small class="axsub">' + esc(agxDeptName(A.type, r.dept)) + '</small>' : '') + '</span><span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "no answers yet") + '</small></span>' +
         (r.me || r.hidden ? '' : '<button class="axrep" data-agxrep="' + esc(r.mid) + '" aria-label="Report this name">' + (AGX.rep === r.mid ? "Report?" : "⚑") + '</button>') + '</li>';
     }).join("") + '</ol>';
-    c += '<p class="muted small">The top 3 this week are your agency’s team on the ' + (D.stateOn ? esc(A.state) : 'National') + ' board. 10 points for each right answer and minus ' + (D.missCost || 10) + ' for each wrong one, up to ' + num0(D.dayCap) + ' points a day (' + num0(M.todayLeft) + ' left today). Starts over for everyone every Sunday at 7 pm Central.</p>';
+    c += '<p class="muted small">The top 3 this week are your agency’s team on the ' + (D.stateOn ? esc(A.state) : 'National') + ' board. 10 points for each right answer, ' + agxMissText(D) + ', up to ' + num0(D.dayCap) + ' points a day (' + num0(M.todayLeft) + ' left today). Starts over for everyone every Sunday at 7 pm Central.</p>';
     if (A.members < 3 || A.teamFilled < 3) c += '<div class="axrecruit"><b>Grow your team</b><span>Your agency\u2019s score is its top 3 people added together, so each coworker who joins can add up to 3,000 points a day.</span><button class="btn" data-agx="recruit">Invite a coworker</button></div>';
   } else if (AGX.tab === "national" || (AGX.stPick && AGX.stPick !== A.state)) { c += agxTierHtml(A); } else {
     {
@@ -34391,7 +35274,7 @@ function agxNeedStats() {
 function openAgency() {
   /* the challenge counts points through Share usage statistics: if they're off, go straight to that switch (owner, Nov 16 2026) */
   if (!statsOn() && !agxJoined()) { closeAgency(); return agxNeedStats(); }
-  AGX.open = true; agxPane.hidden = false; AGX.msg = ""; AGX.err = false; agxDraw(true); agxLoad(false); agxChLoad(); }
+  AGX.open = true; agxPane.hidden = false; AGX.msg = ""; AGX.err = false; agxDraw(true); agxLoad(false); agxChLoad(); try { usgFeat("agency"); } catch (e) {} }
 function closeAgency() { AGX.open = false; agxPane.hidden = true; }
 agxPane.addEventListener("click", function (e) {
   if (e.target === agxPane) return closeAgency();
@@ -35032,7 +35915,7 @@ function clBugArt(look) {
     var wear = {}; Object.keys((look && look.wear) || {}).forEach(function (sl) { var it = ITEMS_BY[look.wear[sl]]; if (it && it.slot === sl) wear[sl] = look.wear[sl]; });
     var face = look && look.face && FACES.some(function (f) { return f[0] === look.face; }) ? look.face : "happy";
     var a = bugArt(b, "podbug", { mood: face, wear: wear, stage: MAX_STAGE }), st = look && STYLES.filter(function (x) { return x[0] === look.style; })[0];
-    return st && st[3] ? a.replace('<svg class="bug', '<svg style="filter:' + st[3] + '" class="bug') : a;
+    return st && st[3] ? a.replace('<svg class="bug', '<svg style="filter:var(--bugline) ' + st[3] + '" class="bug') : a;
   } catch (e) { return ""; }
 }
 function clMove(r) {
@@ -35205,7 +36088,7 @@ function clAdoptLevel(lv) {
     if (I.indexOf(rt) < 0) Prog.d.interests = I.filter(function (k) { return k !== "ev" || I.length > 1; }).concat([rt]);
     Prog.d.startLevel = lv; store("lastLevel", lv);
     if (!Prog.d.role || Prog.d.role === "ev") {
-      var R = ROLES.filter(function (x) { return x[0] === rt; })[0]; Prog.d.role = rt;
+      var R = ROLES_ALL.filter(function (x) { return x[0] === rt; })[0]; Prog.d.role = rt;
       if (R) { var g = R[3]; if ((Prog.d.owned || []).indexOf(g) < 0) Prog.d.owned = (Prog.d.owned || []).concat([g]); if (!Prog.d.avatar || Prog.d.avatar === "starter") { Prog.d.avatar = g; Prog.d.avatarTs = Date.now(); } }
     }
     S.obRedo = 0; S.obSel = null; S.obStep = 1; S.obKey = false;
@@ -36373,7 +37256,7 @@ document.addEventListener("keydown", function (e) { if (B3.open && e.key === "Es
   document.head.appendChild(st);
 })();
 
-Dex.load(); try { otaInit(); } catch (e) {} initProg(); try { alliedOff(); } catch (e) {} if (typeof grubFix === "function") grubFix(); if (agreeRec() && typeof trialBegin === "function") trialBegin(); setTimeout(function () { if (typeof remindSync === "function") remindSync(); if (typeof wdwSync === "function") wdwSync(); if (typeof watchSync === "function") watchSync(); }, 1500); initAdmin(); initLegal(); if (typeof accInit === "function") accInit(); if (typeof walletInit === "function") walletInit(); if (typeof subInit === "function") subInit(); setTimeout(loadProtocolSets, 400);
+Dex.load(); try { otaInit(); } catch (e) {} initProg(); try { alliedOff(); } catch (e) {} try { coreMigrate(); } catch (e) {} try { lmSync(); } catch (e) {} if (typeof grubFix === "function") grubFix(); if (agreeRec() && typeof trialBegin === "function") trialBegin(); setTimeout(function () { if (typeof remindSync === "function") remindSync(); if (typeof wdwSync === "function") wdwSync(); if (typeof watchSync === "function") watchSync(); }, 1500); initAdmin(); initLegal(); if (typeof accInit === "function") accInit(); if (typeof walletInit === "function") walletInit(); if (typeof subInit === "function") subInit(); setTimeout(loadProtocolSets, 400);
 /* ---------- Beginner to Medicine, the full course (owner, Nov 18 2026) ----------
    47 units in 5 stages that match the bug stages (Hatchling to Legend). Each lesson: five idea cards,
    then four questions with explanations. Each unit ends with a checkpoint: eight questions from the
@@ -36498,7 +37381,7 @@ document.addEventListener("click", function (e) {
   }
   if (t.hasAttribute("data-bgquit")) { S.bgRun = null; render(); return window.scrollTo(0, 0); }
   var R = S.bgRun; if (!R && t.getAttribute("data-act") !== "bgpaths") return;
-  if (t.hasAttribute("data-bgopt")) { if (R.pick != null) return; R.pick = +t.getAttribute("data-bgopt"); if (R.pick === 0) { R.right++; R.streak = (R.streak || 0) + 1; } else R.streak = 0; render(); return; }
+  if (t.hasAttribute("data-bgopt")) { if (R.pick != null) return; R.pick = +t.getAttribute("data-bgopt"); if (R.pick === 0) { R.right++; R.streak = (R.streak || 0) + 1; } else R.streak = 0; hap(R.pick === 0 ? "success" : "error"); render(); return; }
   if (t.hasAttribute("data-bgprev")) { if (R.step > 0) R.step--; R.ord = null; render(); return; }
   if (t.hasAttribute("data-bgnext")) { R.step++; R.ord = null; render(); return window.scrollTo(0, 0); }
   if (t.getAttribute("data-act") === "bgpaths") { S.obRedo = 1; S.obSel = null; S.obStep = 1; return go("home"); }
@@ -36593,12 +37476,12 @@ function gtSteps() {
     L.push({ sel: "[data-tab='rush']", t: "Bug Rush", x: H("Bug Rush: codes, cases and calls on a live monitor. Pick right and your patient perks up. Tap it.", "Bug Rush: codes, cases and calls on a live monitor. The vitals react to your choices. Tap it."), act: function () {} });
   }
   L.push({ pre: function () { if (S.view !== "home") go("home"); }, sel: "[data-go='gen'].route, [data-startlearn='gen'].route", t: "The BugDex", x: H("The BugDex has got every last drug. Plain-spoke or the whole long story, your pick. Tap it.", "The BugDex has every medication, in plain language or in full. Tap it."), act: function () {} });
-  L.push({ sel: ".evbox .route", t: "Everyday Health", x: H("Everybody gets Everyday Health. Medicines, vitamins and your own body, said plain. Tap it.", "Everyone gets Everyday Health: medicines, vitamins and your body, in plain words. Tap it."), act: function () {} });
+  if (document.querySelector(".evbox .route")) L.push({ sel: ".evbox .route", t: "Everyday Health", x: H("Everybody gets Everyday Health. Medicines, vitamins and your own body, said plain. Tap it.", "Everyone gets Everyday Health: medicines, vitamins and your body, in plain words. Tap it."), act: function () {} });
   if (fun) {
-    L.push({ sel: ".stickchip", t: "Your bug", x: "That's your bug up top. Tap it and I'll show ya the Terrarium.", act: function () { go("terrarium"); } });
+    L.push({ sel: ".hv2mas, .stickchip", t: "Your bug", x: "That's your bug. Tap it and I'll show ya the Terrarium.", act: function () { go("terrarium"); } });
     L.push({ sel: "[data-equip]", t: "The Terrarium", x: "Here's where your bugs live. Tap one to use it. Hold one down to read its story and stats. Tap it.", act: function () {} });
   }
-  L.push({ sel: ".gear", t: H("Settings", "Settings"), x: H("Settings is the little gear. Account, sound, text size, all that. Tap it.", "Settings has your account, sound and display options. Tap it."), act: function () {} });
+  L.push({ sel: ".tbav, .gear", t: H("Your menu", "Your menu"), x: H("Tap your bug up top for your menu. Settings, search, music, all that lives in there.", "Your bug up top opens your menu: Settings, search, music and more."), act: function () {} });
   if (typeof FOCUSED_READY !== "undefined" && FOCUSED_READY) L.push({ sel: ".modetog", t: H("Serious mode", "Focused or Enhanced"), x: H("This button flips ya to Focused: just the studyin', no bugs, no me. I'll be fine. Tap it.", "This switches between Focused (just studying) and Enhanced (bugs, music and animations). Tap it."), act: function () {} });
   L.push({ pre: function () { if (S.view !== "home") go("home"); }, t: H("One more thing", "For study only"), x: H("This here's for learnin', not for takin' care of real patients. Out there, follow your protocols and your medical director. In here, mess up all ya want. That's the point.", "DrugBug is for learning, not patient care. Follow your protocols, instructors and medical direction."), btn: H("Got it", "Got it") });
   L.push({ t: H("Right then", "All set"), x: H("That's about enough jawin'. Come on, let me show ya how this works on a real drug.", "You are ready to start."), btn: H("Show me", "Done"), last: 1 });
@@ -38749,6 +39632,44 @@ function hvSoloCard() {
     '<div class="hvsstats"><div><b>' + num0(wk) + '</b><span>XP this week</span></div><div><b>' + num0(pts) + '</b><span>sticks this week</span></div><div><b>' + days + '/7</b><span>days studied</span></div></div>' +
     '<button class="btn hvsjoin" data-openagency="1">Join a team</button><p class="muted small">Pick your hospital, EMS agency, fire department or school. Have a class code? Enter it under Classes to join your class scoreboard.</p></section>';
 }
+/* ---------- Weekly rewards the owner picks (owner, Nov 28 2026) ----------
+   The server sends what each podium place wins as `rewardsLive` (agencyTier national for everyone, agencyBoard for people on a team):
+   { wk, players: { p1, p2, p3 }, team: {...}, state: {...}, national: {...} }, a place being a list of rewards, [] for no prize, or
+   null for "nothing picked: use the usual prize". The owner picks them in Control Center > Weekly rewards (weeklyRewardsGet / Set),
+   with no app update. A reward is { kind: "sticks", sticks } | { kind: "bug", rar } | { kind: "bugid", bug, name } |
+   { kind: "items", items: [...], name }. These turn them into the same prize cards the Top Agencies podium uses. */
+var RWL = { tier: null, fit: {} };
+function rwLive() { var a = RWL.tier, b = null; try { b = AGX.data && AGX.data.rewardsLive; } catch (e) {} return (a && a.players ? a : b && b.players ? b : a || b) || null; }
+function rwCap(x) { x = String(x || ""); return x.charAt(0).toUpperCase() + x.slice(1); }
+function rwSay(it) {
+  if (!it) return "";
+  if (it.kind === "sticks") return num0(it.sticks) + " sticks";
+  if (it.kind === "bug") return (it.rar === "epic" ? "an " : "a ") + rwCap(it.rar) + " bug";
+  return it.name || "";
+}
+var RW_RAR = ["legendary", "epic", "rare"], RW_ORD = ["1st place", "2nd place", "3rd place"];
+/* one place's rewards -> a prize card for bigPodium, or null when nothing was picked (the caller keeps its usual card).
+   sub is the small line under the title. The first reward is the card; any others are listed under it. */
+function rwPrize(items, i, sub) {
+  if (!items) return null;
+  var rar = RW_RAR[i] || "rare", ord = RW_ORD[i] || "";
+  if (!items.length) return { rar: "common", none: 1, t: "No prize", s: sub || ord + " this week" };
+  var it = items[0], pz = { rar: rar, t: rwSay(it), s: sub || ord + " this week" };
+  if (items.length > 1) pz.x = "+ " + items.slice(1).map(rwSay).join(" + ");
+  try {
+    if (it.kind === "sticks") pz.stk = 1;
+    else if (it.kind === "bug") pz.rar = it.rar;
+    else if (it.kind === "bugid") {
+      var b = bugById(it.bug);
+      if (b && b.id === it.bug) { pz.rar = /^(common|rare|epic|legendary)$/.test(b.rar) ? b.rar : rar; pz.art = bugArt(b); pz.tap = 'data-pzlore="' + esc(b.id) + '"'; }
+    } else if (it.kind === "items") {
+      var pw = {}, ok = 0; (it.items || []).forEach(function (x) { if (ITEMS_BY[x]) { pw[ITEMS_BY[x].slot] = x; ok++; } });
+      if (ok) { var k = "rw" + i + "-" + (it.items || []).join(","); RWL.fit[k] = { name: it.name, items: it.items }; pz.art = myBugArt("", null, pw); pz.tap = 'data-pzfit="' + esc(k) + '"'; }
+    }
+  } catch (e) {}
+  return pz;
+}
+function rwHasOther(g) { var L = rwLive(), G = L && L[g]; return !!G && ["p1", "p2", "p3"].some(function (p) { return (G[p] || []).some(function (x) { return x.kind !== "sticks"; }); }); }
 var HVT = { at: 0, busy: false };
 function hvTeamCard() {
   var D = AGX.data && AGX.data.member ? AGX.data : null;
@@ -38795,6 +39716,229 @@ function hvPrizeBox() {
     return '<div class="hvpz"><span class="hvpzic" aria-hidden="true">' + x[0] + '</span><div><b>' + esc(x[1]) + '</b><ul>' + x[2].map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul></div></div>';
   }).join("") + (T && T.rules ? '<p class="muted small">' + esc(T.rules) + '</p>' : '') + '</section>';
 }
+/* ===== Control Center > Weekly rewards (owner, Nov 28 2026) =====
+   Pick what 1st, 2nd and 3rd place win each week on Top Players, inside each agency, on the state boards and on the National board,
+   with no app update. Talks to the owner-only Cloud Functions weeklyRewardsGet / weeklyRewardsSet (functions/weeklyrewards.js), which
+   keep Firestore weeklyRewards/default (every week without its own document) and weeklyRewards/<Monday YYYY-MM-DD> (one week).
+   A place left on "Usual prize" falls through to the week's document, then the default, then the amounts built into the server.
+   "No prize" is a real choice. Rewards come from the app's own catalog (every bug and wardrobe piece in this build) or from what the
+   server has already seen. A week can be changed until it ends (Sunday 7 pm Central); the default can be changed any time. */
+var WRW = { st: 0, err: "", data: null, sel: "default", draft: null, dirty: false, busy: false, msg: "", bad: "", resetAsk: false };
+var WR_GROUPS = ["players", "team", "state", "national"], WR_PL = ["p1", "p2", "p3"], WR_ORD = ["1st", "2nd", "3rd"];
+var WR_INFO = {
+  players: ["Top Players", "The top 3 players in the country, on a team or not."],
+  team: ["Agencies: top 3 in each agency", "The top 3 people inside every approved agency (500 points or more that week)."],
+  state: ["State boards", "The top 3 people of the 1st, 2nd and 3rd agencies in each state. State boards are paused right now, so this only matters once they are back on."],
+  national: ["National board", "Everyone eligible on the roster of the 1st, 2nd and 3rd agencies in the country."]
+};
+var WR_KINDS = [["sticks", "Sticks"], ["bug", "A random bug of a rarity"], ["bugid", "A named bug"], ["items", "An outfit"]];
+var WR_RARS = ["common", "rare", "epic", "legendary"], WR_ID = /^[a-z0-9][a-z0-9_-]{1,39}$/;
+function wrCopy(doc) {
+  var d = { note: (doc && doc.note) || "" };
+  WR_GROUPS.forEach(function (g) {
+    var src = doc && doc[g]; if (!src) return;
+    WR_PL.forEach(function (p) { if (Array.isArray(src[p])) { d[g] = d[g] || {}; d[g][p] = JSON.parse(JSON.stringify(src[p])); } });
+  });
+  return d;
+}
+function wrDocOf(sel) {
+  var D = WRW.data; if (!D) return null;
+  if (sel === "default") return D["default"] || null;
+  var w = (D.weeks || []).filter(function (x) { return x.wk === sel; })[0]; return w ? w.doc : null;
+}
+function wrPick(sel) { WRW.sel = sel; WRW.draft = wrCopy(wrDocOf(sel)); WRW.dirty = false; WRW.bad = ""; WRW.resetAsk = false; }
+function wrLoad(force) {
+  if (WRW.busy || (!force && (WRW.st === 1 || WRW.st === 2))) return;
+  WRW.st = 1; WRW.err = "";
+  fnCall("weeklyRewardsGet", {}).then(function (r) {
+    if (!r || !r.ok) throw new Error("The server did not send the rewards.");
+    WRW.data = r; WRW.st = 2;
+    var known = WRW.sel === "default" || (r.weeks || []).some(function (x) { return x.wk === WRW.sel; });
+    if (!WRW.draft || !known || !WRW.dirty) wrPick(known ? WRW.sel : "default");
+    if (S.view === "admin") render();
+  }).catch(function (e) {
+    WRW.st = 3; WRW.err = e && e.message === "offline" ? "Weekly rewards need an internet connection and a signed-in owner account." : (e && e.message) || "Couldn’t load the weekly rewards.";
+    if (S.view === "admin") render();
+  });
+}
+/* the same checks the server makes, so mistakes show here, next to the place, before anything is sent */
+function wrClean(it) {
+  if (!it || !it.kind) return "pick a type of reward";
+  if (it.kind === "sticks") { var n = Math.round(+it.sticks); return n >= 1 && n <= 10000 ? { kind: "sticks", sticks: n } : "sticks must be 1 to 10,000"; }
+  if (it.kind === "bug") return WR_RARS.indexOf(it.rar) >= 0 ? { kind: "bug", rar: it.rar } : "pick a rarity";
+  if (it.kind === "bugid") { var id = String(it.bug || "").toLowerCase(); return WR_ID.test(id) ? { kind: "bugid", bug: id, name: String(it.name || id).slice(0, 40) } : "pick a bug"; }
+  if (it.kind === "items") {
+    var ids = (it.items || []).map(function (x) { return String(x || "").toLowerCase(); });
+    if (!ids.length || ids.length > 8 || !ids.every(function (x) { return WR_ID.test(x); })) return "an outfit needs 1 to 8 pieces";
+    return { kind: "items", items: ids, name: String(it.name || "").trim().slice(0, 40) || (ITEMS_BY[ids[0]] ? ITEMS_BY[ids[0]].name : ids[0]) };
+  }
+  return "pick a type of reward";
+}
+function wrPayload() {
+  var dft = WRW.draft || {}, out = { week: WRW.sel, note: String(dft.note || "").slice(0, 200) }, any = false, bad = "";
+  WR_GROUPS.forEach(function (g) {
+    WR_PL.forEach(function (p, i) {
+      var L = dft[g] && dft[g][p]; if (!Array.isArray(L)) return;
+      any = true; var items = [];
+      L.forEach(function (it) { var c = wrClean(it); if (typeof c === "string") { if (!bad) bad = WR_INFO[g][0] + ", " + WR_ORD[i] + ": " + c + "."; } else items.push(c); });
+      out[g] = out[g] || {}; out[g][p] = items;
+    });
+  });
+  if (bad) return { bad: bad };
+  if (!any) return { bad: "Nothing is picked yet. Choose a reward for at least one place, or use Reset to go back to the usual prizes." };
+  return out;
+}
+/* what a place pays if it is left on "Usual prize": the week falls back to the default, the default to the server's own amounts */
+function wrFallback(g, i) {
+  var D = WRW.data || {}, p = WR_PL[i];
+  if (WRW.sel !== "default") { var d = D["default"]; if (d && d[g] && Array.isArray(d[g][p])) return { items: d[g][p], from: "the default" }; }
+  var B = D.builtIn && D.builtIn[g]; return { items: (B && B[i]) || null, from: "the usual prize" };
+}
+function wrSayList(items) { return items && items.length ? items.map(rwSay).join(" + ") : "no prize"; }
+function wrBugList() {
+  var seen = {}, L = [];
+  BUGS.forEach(function (b) { if (!b || b.admin || b.hick || b.id === "starter" || seen[b.id]) return; seen[b.id] = 1; L.push({ id: b.id, name: b.name, rar: b.rar || "" }); });
+  ((WRW.data && WRW.data.catalog && WRW.data.catalog.bugs) || []).forEach(function (b) { if (!seen[b.id]) { seen[b.id] = 1; L.push({ id: b.id, name: b.name + " (not in this app version)", rar: "" }); } });
+  var R = { legendary: 0, epic: 1, rare: 2, common: 3 };
+  return L.sort(function (a, b) { var x = R[a.rar] == null ? 9 : R[a.rar], y = R[b.rar] == null ? 9 : R[b.rar]; return x - y || String(a.name).localeCompare(b.name); });
+}
+function wrKey(g, p, k) { return ' data-g="' + g + '" data-p="' + p + '"' + (k == null ? '' : ' data-k="' + k + '"'); }
+function wrItemHTML(g, p, k, it) {
+  var key = wrKey(g, p, k), h = '<div class="writ"><div class="writr"><select class="sel" data-wr="kind"' + key + ' aria-label="Type of reward">' +
+    WR_KINDS.map(function (x) { return '<option value="' + x[0] + '"' + (it.kind === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select>';
+  if (it.kind === "sticks") h += '<label class="wrinl"><input class="pinput wrnum" type="number" inputmode="numeric" min="1" max="10000" step="1" list="wrpre" data-wr="sticks"' + key + ' value="' + esc(it.sticks == null ? "" : it.sticks) + '" aria-label="How many sticks"> sticks</label>';
+  else if (it.kind === "bug") h += '<select class="sel" data-wr="rar"' + key + ' aria-label="Rarity">' + WR_RARS.map(function (r) { return '<option value="' + r + '"' + (it.rar === r ? " selected" : "") + '>' + rwCap(r) + '</option>'; }).join("") + '</select>';
+  else if (it.kind === "bugid") h += '<select class="sel wrwide" data-wr="bug"' + key + ' aria-label="Bug"><option value="">Pick a bug from the catalog…</option>' +
+    wrBugList().map(function (b) { return '<option value="' + esc(b.id) + '"' + (it.bug === b.id ? " selected" : "") + '>' + esc(b.name) + (b.rar ? ' · ' + esc(b.rar) : '') + '</option>'; }).join("") + '</select>';
+  h += '<button class="btn small ghost" data-wr="del"' + key + ' aria-label="Remove this reward">Remove</button></div>';
+  if (it.kind === "items") {
+    var outs = ((WRW.data && WRW.data.catalog && WRW.data.catalog.outfits) || []).slice(), cur = (it.items || []).join(",");
+    Object.keys(PRIZE_SETS).forEach(function (k) { var ps = PRIZE_SETS[k]; if (!outs.some(function (o) { return (o.items || []).join(",") === ps.items.join(","); })) outs.push({ items: ps.items.slice(), name: ps.name }); });
+    h += '<div class="writr"><select class="sel wrwide" data-wr="outfit"' + key + ' aria-label="Known outfits"><option value="">Pick a known outfit, or build one below…</option>' +
+      outs.map(function (o, oi) { return '<option value="' + oi + '"' + ((o.items || []).join(",") === cur ? " selected" : "") + '>' + esc(o.name) + ' (' + (o.items || []).length + ' pieces)</option>'; }).join("") + '</select>' +
+      '<input class="pinput wrname" maxlength="40" data-wr="oname"' + key + ' value="' + esc(it.name || "") + '" placeholder="Outfit name, e.g. Plague Doctor outfit" aria-label="Outfit name"></div>';
+    var slots = {}; ITEMS.forEach(function (x) { (slots[x.slot] = slots[x.slot] || []).push(x); });
+    h += '<details class="wrpcs"><summary>Pieces from the wardrobe: ' + ((it.items || []).length ? esc((it.items || []).map(function (x) { return ITEMS_BY[x] ? ITEMS_BY[x].name : x; }).join(", ")) : 'none yet') + ' (up to 8)</summary>' +
+      Object.keys(slots).map(function (sl) { return '<fieldset><legend>' + esc(rwCap(sl)) + '</legend>' + slots[sl].map(function (x) { return '<label><input type="checkbox" data-wr="piece" data-id="' + esc(x.id) + '"' + key + ((it.items || []).indexOf(x.id) >= 0 ? " checked" : "") + '> ' + esc(x.name) + '</label>'; }).join("") + '</fieldset>'; }).join("") + '</details>';
+  }
+  var pz = null; try { pz = (it.kind === "bugid" || it.kind === "items") && typeof wrClean(it) !== "string" ? rwPrize([wrClean(it)], 0) : null; } catch (e) {}
+  if (pz && pz.art) h += '<div class="wrprev" aria-hidden="true">' + pz.art + '</div>';
+  return h + '</div>';
+}
+function wrPlaceHTML(g, i) {
+  var p = WR_PL[i], dft = WRW.draft || {}, L = dft[g] && dft[g][p], mode = !Array.isArray(L) ? "auto" : L.length ? "custom" : "none", fb = wrFallback(g, i), key = wrKey(g, p);
+  var h = '<div class="wrpl"><div class="wrph"><b class="wrord r' + (i + 1) + '">' + WR_ORD[i] + '</b><select class="sel" data-wr="mode"' + key + ' aria-label="' + WR_ORD[i] + ' place">' +
+    [["auto", "Usual prize"], ["custom", "Pick rewards"], ["none", "No prize"]].map(function (m) { return '<option value="' + m[0] + '"' + (mode === m[0] ? " selected" : "") + '>' + m[1] + '</option>'; }).join("") + '</select>' +
+    '<span class="muted small">' + (mode === "auto" ? 'Pays ' + esc(fb.from) + ': ' + esc(fb.items ? wrSayList(fb.items) : "the built-in prize") : mode === "none" ? 'Nobody wins anything at this place.' : 'Pays: ' + esc(wrSayList((L || []).map(function (x) { var c = wrClean(x); return typeof c === "string" ? null : c; }).filter(Boolean)))) + '</span></div>';
+  if (mode === "custom") {
+    h += L.map(function (it, k) { return wrItemHTML(g, p, k, it); }).join("");
+    if (L.length < 4) h += '<button class="btn small ghost" data-wr="add"' + key + '>+ Add another reward</button>';
+  }
+  return h + '</div>';
+}
+function wrView() {
+  wrLoad(false);
+  var D = WRW.data, c = '<section class="wrw"><h2>Weekly rewards</h2><p class="muted">Choose what 1st, 2nd and 3rd place win each week on Top Players, inside each agency, on the state boards and on the National board. Saved picks reach every player’s app with no update. Winners are worked out the first time they open the scoreboards after the week ends, so a week can be changed until Sunday 7 pm Central. The default can be changed any time.</p>';
+  if (!Admin.owner) return c + '<p class="presult">Only the owner can change weekly rewards.</p></section>';
+  if (WRW.st === 3 && !D) return c + '<p class="presult" role="alert">' + esc(WRW.err) + '</p><p><button class="btn ghost" data-wr="reload">Try again</button></p></section>';
+  if (!D) return c + '<div class="axrload" role="status"><span class="axspin" aria-hidden="true"></span> Loading the weekly rewards…</div></section>';
+  var weeks = D.weeks || [], lab = function (wk, i) { var t = ""; try { t = agxWeekLabel(wk); } catch (e) { t = wk; } return "Week of " + t + (i === 0 ? " (this week)" : i === 1 ? " (next week)" : "") + (weeks[i] && weeks[i].doc ? " · has its own picks" : ""); };
+  c += '<div class="wrbar"><label class="wrinl"><span>Editing</span><select class="sel wrwide" data-wr="sel" aria-label="Which rewards to edit"><option value="default"' + (WRW.sel === "default" ? " selected" : "") + '>Default (every week without its own picks)' + (D["default"] ? "" : " · not set yet") + '</option>' +
+    weeks.map(function (w, i) { return '<option value="' + esc(w.wk) + '"' + (WRW.sel === w.wk ? " selected" : "") + '>' + esc(lab(w.wk, i)) + '</option>'; }).join("") + '</select></label>' +
+    '<label class="wrinl"><span>Start from</span><select class="sel" data-wr="copyfrom" aria-label="Copy picks from"><option value="">Copy picks from…</option><option value="default">The default</option>' +
+    weeks.filter(function (w) { return w.doc && w.wk !== WRW.sel; }).map(function (w) { return '<option value="' + esc(w.wk) + '">' + esc(lab(w.wk, weeks.indexOf(w))) + '</option>'; }).join("") + '</select></label>' +
+    '<button class="btn small ghost" data-wr="reload">Reload</button></div>';
+  if (WRW.msg) c += '<p class="presult good" role="status">' + esc(WRW.msg) + '</p>';
+  if (WRW.bad) c += '<p class="presult" role="alert">' + esc(WRW.bad) + '</p>';
+  if (WRW.st === 3) c += '<p class="presult" role="alert">' + esc(WRW.err) + '</p>';
+  c += '<datalist id="wrpre">' + (((D.catalog && D.catalog.sticksPresets) || [100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 5000]).map(function (n) { return '<option value="' + n + '">'; }).join("")) + '</datalist>';
+  c += WR_GROUPS.map(function (g) {
+    return '<div class="clbox wrg"><h3>' + esc(WR_INFO[g][0]) + '</h3><p class="muted small">' + esc(WR_INFO[g][1]) + '</p>' + [0, 1, 2].map(function (i) { return wrPlaceHTML(g, i); }).join("") + '</div>';
+  }).join("");
+  c += '<label class="wrnote"><span class="muted small">Note for yourself (optional, not shown to players)</span><input class="pinput" maxlength="200" data-wr="note" value="' + esc((WRW.draft && WRW.draft.note) || "") + '"></label>';
+  var hasDoc = !!wrDocOf(WRW.sel);
+  c += '<div class="actions sticky"><button class="btn" data-wr="save"' + (WRW.busy ? " disabled" : "") + '>' + (WRW.busy ? "Saving…" : WRW.sel === "default" ? "Save the default" : "Save this week") + '</button>' +
+    (hasDoc ? '<button class="btn ghost" data-wr="reset"' + (WRW.busy ? " disabled" : "") + '>' + (WRW.resetAsk ? "Tap again to delete these picks" : WRW.sel === "default" ? "Reset the default" : "Reset this week") + '</button>' : '') +
+    (WRW.dirty ? '<span class="muted small">Not saved yet</span>' : '') + '</div>';
+  c += '<p class="muted small">Sticks are cut to each winner’s percent right that week; bugs and outfits are not. Named bugs and outfits reach people on app 1.2.6 or newer; older apps hold them until the person updates. ' + esc((D.catalog && D.catalog.note) || "") + '</p>';
+  return c + '</section>';
+}
+function wrPlace(t, make) {
+  var g = t.getAttribute("data-g"), p = t.getAttribute("data-p"); if (WR_GROUPS.indexOf(g) < 0 || WR_PL.indexOf(p) < 0 || !WRW.draft) return null;
+  var d = WRW.draft; if (make) { d[g] = d[g] || {}; if (!Array.isArray(d[g][p])) d[g][p] = []; }
+  return d[g] && Array.isArray(d[g][p]) ? d[g][p] : null;
+}
+function wrNewItem(kind) { return kind === "bug" ? { kind: "bug", rar: "epic" } : kind === "bugid" ? { kind: "bugid", bug: "", name: "" } : kind === "items" ? { kind: "items", items: [], name: "" } : { kind: "sticks", sticks: 500 }; }
+function wrSave() {
+  var P = wrPayload(); if (P.bad) { WRW.bad = P.bad; WRW.msg = ""; return render(); }
+  WRW.busy = true; WRW.bad = ""; WRW.msg = ""; render();
+  fnCall("weeklyRewardsSet", P).then(function (r) {
+    WRW.busy = false; WRW.dirty = false; WRW.msg = (WRW.sel === "default" ? "Default saved." : "Saved for the week of " + agxWeekLabel(WRW.sel) + ".") + " It reaches the scoreboards within a few minutes.";
+    try { RWL.tier = null; } catch (e) {}
+    WRW.st = 0; wrLoad(true); render();
+  }).catch(function (e) { WRW.busy = false; WRW.bad = e && e.message === "offline" ? "No internet connection, so nothing was saved." : (e && e.message) || "Couldn’t save. Try again."; render(); });
+}
+function wrReset() {
+  if (!WRW.resetAsk) { WRW.resetAsk = true; return render(); }
+  WRW.resetAsk = false; WRW.busy = true; render();
+  fnCall("weeklyRewardsSet", { week: WRW.sel, reset: true }).then(function () {
+    WRW.busy = false; WRW.msg = (WRW.sel === "default" ? "The default was deleted: every week without its own picks pays the usual prizes." : "This week’s picks were deleted: it falls back to the default."); WRW.dirty = false;
+    try { RWL.tier = null; } catch (e) {}
+    WRW.draft = null; WRW.st = 0; wrLoad(true); render();
+  }).catch(function (e) { WRW.busy = false; WRW.bad = (e && e.message) || "Couldn’t reset. Try again."; render(); });
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest('button[data-wr]'); if (!t || S.view !== "admin") return;
+  e.preventDefault(); var a = t.getAttribute("data-wr"), L;
+  WRW.msg = "";
+  if (a === "reload") { WRW.st = 0; wrLoad(true); return render(); }
+  if (a === "save") return wrSave();
+  if (a === "reset") return wrReset();
+  WRW.resetAsk = false;
+  if (a === "add") { L = wrPlace(t, true); if (L && L.length < 4) { L.push(wrNewItem("sticks")); WRW.dirty = true; } return render(); }
+  if (a === "del") { L = wrPlace(t, false); var k = +t.getAttribute("data-k"); if (L && L[k]) { L.splice(k, 1); WRW.dirty = true; } return render(); }
+});
+function wrField(e) {
+  var t = e.target; if (!t || !t.getAttribute || !t.hasAttribute("data-wr") || S.view !== "admin") return;
+  var a = t.getAttribute("data-wr"), v = t.value, L, it, k = +t.getAttribute("data-k"), structural = e.type === "change";
+  if (a === "sel") { if (e.type !== "change") return; wrPick(v); WRW.msg = ""; return render(); }
+  if (a === "copyfrom") {
+    if (e.type !== "change" || !v) return;
+    var src = wrDocOf(v); if (!src) { WRW.bad = "That one has no picks to copy."; return render(); }
+    var note = WRW.draft && WRW.draft.note; WRW.draft = wrCopy(src); WRW.draft.note = note || ""; WRW.dirty = true; WRW.msg = "Copied. Change anything you like, then save."; WRW.bad = ""; return render();
+  }
+  if (a === "note") { if (WRW.draft) { WRW.draft.note = v.slice(0, 200); WRW.dirty = true; } return; }
+  if (a === "mode") {
+    if (e.type !== "change") return;
+    var g = t.getAttribute("data-g"), p = t.getAttribute("data-p"); if (!WRW.draft || WR_GROUPS.indexOf(g) < 0) return;
+    WRW.draft[g] = WRW.draft[g] || {};
+    if (v === "auto") delete WRW.draft[g][p]; else if (v === "none") WRW.draft[g][p] = []; else if (!(WRW.draft[g][p] || []).length) WRW.draft[g][p] = [wrNewItem("sticks")];
+    WRW.dirty = true; return render();
+  }
+  L = wrPlace(t, false); it = L && L[k]; if (!it) return;
+  WRW.dirty = true;
+  if (a === "kind") { if (e.type !== "change") return; L[k] = wrNewItem(v); return render(); }
+  if (a === "sticks") { it.sticks = v === "" ? "" : +v; if (structural) render(); return; }
+  if (a === "rar") { it.rar = v; return structural ? render() : undefined; }
+  if (a === "bug") { if (!structural) return; var b = v ? bugById(v) : null; it.bug = v; it.name = b && b.id === v ? b.name : (wrBugList().filter(function (x) { return x.id === v; })[0] || {}).name || v; return render(); }
+  if (a === "outfit") { if (!structural || v === "") return; var o = ((WRW.data && WRW.data.catalog && WRW.data.catalog.outfits) || [])[+v]; if (o) { it.items = (o.items || []).slice(0, 8); it.name = o.name || ""; } return render(); }
+  if (a === "oname") { it.name = v.slice(0, 40); return; }
+  if (a === "piece") {
+    var id = t.getAttribute("data-id"), list = (it.items || []).slice(), at = list.indexOf(id);
+    if (t.checked && at < 0) { var slot = ITEMS_BY[id] && ITEMS_BY[id].slot; list = list.filter(function (x) { return !(ITEMS_BY[x] && ITEMS_BY[x].slot === slot); }); if (list.length >= 8) { t.checked = false; WRW.bad = "An outfit can have at most 8 pieces."; return render(); } list.push(id); }
+    else if (!t.checked && at >= 0) list.splice(at, 1);
+    it.items = list; if (!it.name && list.length && ITEMS_BY[list[0]]) it.name = ITEMS_BY[list[0]].name;
+    var det = t.closest && t.closest("details"), open = det && det.open; render();
+    if (open) { try { var el = document.querySelector('.wrpcs input[data-id="' + id + '"][data-g="' + t.getAttribute("data-g") + '"][data-p="' + t.getAttribute("data-p") + '"][data-k="' + k + '"]'); var d2 = el && el.closest("details"); if (d2) { d2.open = true; el.focus(); } } catch (x) {} }
+  }
+}
+document.addEventListener("change", wrField);
+document.addEventListener("input", wrField);
+(function () { try { var st = document.createElement("style"); st.textContent = ".wrw h2{margin:6px 0}.wrbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0}.wrinl{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.wrinl>span{font-weight:600}.wrwide{min-width:min(340px,100%)}" +
+  ".wrg{margin:14px 0;padding:14px}.wrg h3{margin:0 0 2px}.wrpl{border-top:1px solid var(--line);padding:10px 0}.wrph{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.wrord{display:inline-grid;place-items:center;min-width:44px;height:30px;border-radius:99px;background:var(--surface-2);font-weight:800}" +
+  ".wrord.r1{background:#fde68a;color:#78350f}.wrord.r2{background:#e5e7eb;color:#374151}.wrord.r3{background:#fed7aa;color:#7c2d12}.writ{margin:8px 0 0 54px;padding:10px;border:1.5px dashed var(--line);border-radius:14px;display:grid;gap:8px}.writr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
+  ".wrnum{width:120px}.wrname{max-width:340px}.wrpcs summary{cursor:pointer;font-weight:600}.wrpcs fieldset{border:0;margin:6px 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px}.wrpcs legend{font-weight:700;margin-bottom:2px}.wrpcs label{font-size:14px}" +
+  ".wrprev svg{width:84px;height:auto}.wrnote{display:grid;gap:4px;margin:12px 0}@media (max-width:560px){.writ{margin-left:0}}"; document.head.appendChild(st); } catch (e) {} })();
 /* ===== Live devices in Bug Rush (owner, Nov 20 2026) =====
    "add live engines for vent management where you can see real time numbers as the pt breathes on a vent ... Have it take
    the place of the monitor on those questions ... pressure gauges and everything ... an aortic balloon pump engine ...
@@ -39145,7 +40289,7 @@ document.addEventListener("click", function (e) {
   if (t) { var el = document.getElementById("hvg" + t.getAttribute("data-hvjump")); if (el) try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (x) { el.scrollIntoView(); } return; }
   t = e.target.closest && e.target.closest("[data-hvgo]"); if (!t) return;
   var k = t.getAttribute("data-hvgo"), lv = store("lastLevel") || (Prog.d && Prog.d.startLevel) || "paramedic";
-  if (k === "menu") go("home"); else if (k === "hive" || k === "hivepage") { if (k === "hive" || S.view !== "level") go("level", { level: lv }); S.hvPage = true; S.tab = "hub"; render(); window.scrollTo(0, 0); }
+  if (k === "menu") go("home"); else if (k === "learn") go("learn"); else if (k === "practice") go("practice"); else if (k === "hive" || k === "hivepage") { if (k === "hive" || S.view !== "level") go("level", { level: lv }); S.hvPage = true; S.tab = "hub"; render(); window.scrollTo(0, 0); }
   else if (k === "hub") { S.hvPage = false; render(); window.scrollTo(0, 0); }
   else if (k === "qs") { go("level", { level: lv }); S.tab = "prep"; render(); }
   else if (k === "rush") { go("level", { level: lv }); S.tab = "rush"; render(); }
@@ -39155,15 +40299,21 @@ document.addEventListener("click", function (e) {
 function hvNav() {
   var n = document.getElementById("hvnav");
   if (!hvOn()) { if (n) n.hidden = true; return; }
+  if (n && !n.getAttribute("data-v2")) { n.parentNode.removeChild(n); n = null; }
   if (!n) {
-    n = document.createElement("nav"); n.id = "hvnav"; n.setAttribute("aria-label", "Main");
-    n.innerHTML = [["search", "Search", '<path d="M10.500 3a7.500 7.500 0 0 1 5.900 12.100l4.300 4.200-1.500 1.500-4.200-4.300A7.500 7.500 0 1 1 10.500 3zm0 2.500a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>'], ["hive", "Hive", '<path d="M12 2 21 7v10l-9 5-9-5V7z"/>'], ["qs", "Questions", '<path d="M4 4h16v13H9l-5 4zm7 9h2v2h-2zm1-7a3 3 0 0 0-3 3h2a1 1 0 1 1 1.500.9c-.9.5-1.500 1.200-1.500 2.100h2c0-.4.300-.6.800-.9A3 3 0 0 0 12 6z"/>'],
-      ["menu", "Menu", '<path d="M12 4 4 11h2v8h4.500v-5h3v5H18v-8h2z"/>'],
-      ["rush", "Bug Rush", '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>'], ["terr", "Terrarium", '<path d="M9 3l1.500 2h3L15 3l1.500 1-1.300 1.800A5 5 0 0 1 17 9h3v2h-3v2h3v2h-3a5 5 0 0 1-10 0H4v-2h3v-2H4V9h3a5 5 0 0 1 1.800-3.200L7.500 4z"/>'], ["stats", "Scoreboard", '<path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/>']]
-      .map(function (x) { return x[0] === "menu" ? '<button class="hvmenu" data-hvgo="menu" aria-label="Main menu"><span class="hvhex">' + hvIc(x[2]) + '</span>Menu</button>' : '<button data-hvgo="' + x[0] + '">' + hvIc(x[2]) + x[1] + '</button>'; }).join("");
+    n = document.createElement("nav"); n.id = "hvnav"; n.setAttribute("aria-label", "Main"); n.setAttribute("data-v2", "1");
+    n.innerHTML = [["menu", "Home", '<path d="M12 4 4 11h2v8h4.500v-5h3v5H18v-8h2z"/>'], ["learn", "Learn", '<path d="M5 3h6a2 2 0 0 1 1 .300A2 2 0 0 1 13 3h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6a1 1 0 0 0-1 1 1 1 0 0 0-1-1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/>'],
+      ["practice", "Practice", '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>'], ["terr", "Terrarium", '<path d="M9 3l1.500 2h3L15 3l1.500 1-1.300 1.800A5 5 0 0 1 17 9h3v2h-3v2h3v2h-3a5 5 0 0 1-10 0H4v-2h3v-2H4V9h3a5 5 0 0 1 1.800-3.200L7.500 4z"/>'], ["stats", "Ranks", '<path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/>']]
+      .map(function (x) { return '<button data-hvgo="' + x[0] + '">' + hvIc(x[2]) + '<span>' + x[1] + '</span></button>'; }).join("");
     document.body.appendChild(n);
   }
-  var cur = S.view === "home" ? "menu" : S.view === "terrarium" ? "terr" : S.view === "stats" ? "stats" : S.view === "level" ? (S.tab === "prep" ? "qs" : S.tab === "rush" ? "rush" : S.hvPage && S.tab === "hub" ? "hive" : "") : "";
+  var cur = "", v = S.view, tb = S.tab || "";
+  if (v === "home" || /levels$/.test(v)) cur = "menu";
+  else if (v === "learn" || v === "gen" || v === "everyday" || v === "beginner" || v === "easy") cur = "learn";
+  else if (v === "practice") cur = "practice";
+  else if (v === "terrarium") cur = "terr";
+  else if (v === "stats") cur = "stats";
+  else if (v === "level") cur = /^(prep|rush|games|cards|session|vlab|scene|nbug|progress|mega|megacode|scenarios)$/.test(tb) ? "practice" : "learn";
   Array.prototype.forEach.call(n.children, function (b) { if (b.getAttribute("data-hvgo") === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   n.hidden = !agreeRec();
 }
@@ -39243,19 +40393,10 @@ function rushW(k) {
   return w;
 }
 
-/* a one-tap switch between the Hive look and the Classic look, top left of every screen (owner, Nov 20 2026).
-   Only the look changes: the new Bug Rush devices, calls, sounds and fixes are the same in both. */
-function lookBtn() {
-  try {
-    var tb = document.querySelector(".topbar"); if (!tb || tb.querySelector("#lookbtn") || !agreeRec()) return;
-    var b = document.createElement("button"); b.id = "lookbtn"; b.type = "button"; b.setAttribute("data-hvlook", hvOn() ? "classic" : "hive");
-    b.setAttribute("aria-label", hvOn() ? "Switch to the Classic look" : "Switch to the Hive look"); b.title = b.getAttribute("aria-label"); b.innerHTML = (hvOn() ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#F5A524" d="M12 2 21 7v10l-9 5-9-5V7z"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5" fill="currentColor"/></svg>') + '<span class="lkt">' + (hvOn() ? "Hive" : "Classic") + '</span>';
-    var acts = tb.querySelector(".tbacts"); if (acts) acts.insertBefore(b, acts.firstChild); else tb.insertBefore(b, tb.firstChild);   /* in the button row, flush with the rest (owner, Nov 20 2026) */
-  } catch (e) {}
-}
-var lookRender0 = render;
-render = function () { var r = lookRender0.apply(this, arguments); lookBtn(); return r; };
-lookBtn();
+/* The one-tap Hive / Classic switch that sat at the top of every screen was a preview aid for comparing the two looks (owner, Nov 20 2026).
+   Removed Nov 28 2026 now that Night Shift Gold and Daylight Clinical are locked in. Settings > Display > Look still switches the look.
+   This only clears a button left on screen by an older copy of the page. */
+(function () { try { var b = document.getElementById("lookbtn"); if (b && b.parentNode) b.parentNode.removeChild(b); } catch (e) {} })();
 
 /* ===== Fahrenheit everywhere (owner, Nov 20 2026: "change all the Celsius to Fahrenheit") =====
    Temperatures written in Celsius are shown in Fahrenheit as the screen is drawn, wherever the text came from (drug
@@ -39428,7 +40569,7 @@ function ovApply(O) {
   } catch (e) {}
 }
 (function () {
-  try { var sc = document.createElement("script"); sc.src = "ov.js?v=20261120b"; sc.async = true; sc.onload = function () { if (window.DRUGBUG_OV) { ovApply(window.DRUGBUG_OV); try { if (S.view !== "home") render(); } catch (e) {} } }; document.head.appendChild(sc); } catch (e) {}
+  try { var sc = document.createElement("script"); sc.src = "ov.js?v=20261128a"; sc.async = true; sc.onload = function () { if (window.DRUGBUG_OV) { ovApply(window.DRUGBUG_OV); try { if (S.view !== "home") render(); } catch (e) {} } }; document.head.appendChild(sc); } catch (e) {}
 })();
 var organHTML0 = organHTML;
 organHTML = function (b) {
@@ -39449,7 +40590,7 @@ gtSteps = function () {
   return [
     { t: H("Well, howdy there", "Welcome to DrugBug"), x: H("Name's Hickory. Three quick things and I'll get outta your way.", "Three quick things and you are set."), btn: H("Let's go", "Start") },
     path,
-    { sel: "#hvnav", t: H("Gettin' around", "Getting around"), x: H("This bar goes with ya everywhere. Hive, Questions, Bug Rush, your Terrarium and the Scoreboard. Menu in the middle brings ya home. I'll explain each one the first time ya open it.", "This bar is on every screen: Hive, Questions, Bug Rush, Terrarium and Scoreboard. Menu in the middle goes home. Each one is explained the first time you open it."), btn: H("Got it", "Next") },
+    { sel: "#hvnav", t: H("Gettin' around", "Getting around"), x: H("This bar goes with ya everywhere. Home, Learn, Practice, your Terrarium and the Ranks. Learn has every lookup tool and Practice has every drill. I'll explain each one the first time ya open it.", "This bar is on every screen: Home, Learn, Practice, Terrarium and Ranks. Learn holds every lookup tool and Practice every drill. Each one is explained the first time you open it."), btn: H("Got it", "Next") },
     { pre: function () { if (S.view !== "home") go("home"); }, t: H("One more thing", "For study only"), x: H("This here's for learnin', not for takin' care of real patients. Out there, follow your protocols and your medical director. In here, mess up all ya want. That's the point.", "DrugBug is for learning, not patient care. Follow your protocols, instructors and medical direction."), btn: H("Got it", "Done") }
   ];
 };
@@ -39696,7 +40837,7 @@ function usgActCredit() {
     if (document.visibilityState !== "visible" || gap <= 0) return;
     if (gap > 30 * 60000) USG.sessSent = false;   /* back after 30 minutes away: a new session */
     var add = Math.min(gap, 180000);
-    ACT.ms += add; ACT.seat += add; try { xsTime(add); } catch (e) {}
+    ACT.ms += add; ACT.seat += add;
     if (agreeRec()) { ACT.my = (ACT.my || 0) + add; if (ACT.my >= 15000) { var s = Math.floor(ACT.my / 1000); ACT.my -= s * 1000; myStatAdd("sec", s); } }
   } catch (e) {}
 }
@@ -39710,7 +40851,7 @@ function usgInternal() {
   } catch (e) {}
   return "";
 }
-usgNew = function () { return { q: 0, c: 0, sec: 0, qa: {}, fq: 0, fc: 0, md: {}, qx: {} }; };
+usgNew = function () { return { q: 0, c: 0, learn: 0, sec: 0, tabs: {}, feats: {}, dr: {}, qa: {}, fq: 0, fc: 0, md: {}, qx: {} }; };
 USG.inc = usgNew();
 var QA = { seen: null, cur: null, t0: Date.now(), dirty: 0 };
 function qaSeen() { if (!QA.seen) { try { QA.seen = store("qSeen") || {}; } catch (e) { QA.seen = {}; } } return QA.seen; }
@@ -39780,14 +40921,13 @@ usgFlush = function (leaving) {
   var P = store("usgPend");
   if (P && P.data) { if (leaving || Date.now() - USG.sentAt >= 16000) { USG.sentAt = Date.now(); send(P); } return; }
   var I = USG.inc, s = Math.floor(ACT.ms / 1000); ACT.ms -= s * 1000; I.sec = s;
-  var has = I.q || I.sec >= 1 || Object.keys(I.md).length || (I.rr && I.rr[0]) || Object.keys(usgRates()).length;
+  var has = I.q || I.learn || I.sec >= 1 || Object.keys(I.md).length || (I.rr && I.rr[0]) || Object.keys(usgRates()).length;
   if (!has && USG.sessSent) { ACT.ms += s * 1000; return; }
   if (!leaving && Date.now() - USG.sentAt < 16000) { ACT.ms += s * 1000; return; }
   var rc = (typeof routeCtx === "function" && routeCtx()) || "", d = new Date(), why = usgInternal();
   var data = { did: usgDid(), bid: usgDid() + "-" + usgSeq(), sv: 2, plat: NATIVE ? "ios" : "web", tier: (function () { try { return tier(); } catch (e) { return "free"; } })(),
-    route: rc || "other", level: S.view === "level" ? usgKey(S.level) : "", ver: APP_VERSION, pid: usgPid(), pay: usgPay(), weak: usgWeak(), optin: { v: 3, ts: (store("agree") || {}).ts || Date.now(), basic: 1, tv: (store("agree") || {}).v || "" },
+    route: rc || "other", level: S.view === "level" ? usgKey(S.level) : "", ver: APP_VERSION, pid: usgPid(), pay: usgPay(), weak: usgWeak(), optin: { v: 3, ts: (store("agree") || {}).ts || Date.now(), basic: 1 },
     lh: d.getHours(), ldw: d.getDay(), inc: { q: I.q, c: I.c, sec: I.sec, sess: USG.sessSent ? 0 : 1, fq: I.fq, fc: I.fc, md: I.md, rr: I.rr || undefined }, rate: usgRates() };
-  var xs = xsTake(); if (xs) { data.sv = 3; data.xs = xs; }   /* namespaced counters (XSTATS_ENABLED only) */
   if (why) data.int = why;
   if (usgNoCount()) data.nocount = true;
   if (!why) qtStash2(I.qa, I.qx);
@@ -39888,76 +41028,6 @@ document.addEventListener("click", function (e) {
 });
 setTimeout(function () { try { if (store("usgPend")) usgFlush(false); if (store("qtBatch")) qtFlush(); if (store("groupInflight")) groupFlush(); } catch (e) {} }, 9000);
 /* CLEAN_END */
-
-/* ===== XSTATS (sv 3): clean namespaced counters, SWITCHED OFF (owner request, Nov 29 2026) =====
-   Four namespaces, each key from a fixed list (the server checks the same lists and drops anything else):
-     time.*    time.active is already sent as inc.sec; time.tab.<screen> is active seconds per screen
-     study.*   quiz.started, quiz.finished, rush.runs, rush.completed, system.<body system>
-     action.*  print, share, export, search
-     health.*  signin.<kind>, net.timeout, net.offline
-   ON by default (owner, Nov 28 2026), but NOTHING is counted, queued or sent until this device has accepted the Terms
-   effective XS_TERMS_V (LEGAL_V was bumped to that date, so every existing user is asked to accept again): see xsAgreed().
-   Same gate as every other report: usgOn() (not the owner's device, Terms accepted), and never internal copies. Counters
-   are whole numbers only: no drug, question, typed text or person is ever named. The server checks the same version
-   (usagePing, optin.tv) and the same fixed key list, and has a kill switch (config/telemetry.xstatsOff). */
-var XSTATS_ENABLED = true, XS_TERMS_V = "2026-11-28";
-var XS_SCREENS = ["quiz", "drugs", "rush", "scoreboard", "games", "cards", "calls", "other"];
-var XS_KEYS = (function () {
-  var k = ["study.quiz.started", "study.quiz.finished", "study.rush.runs", "study.rush.completed", "action.print", "action.share", "action.export", "action.search", "health.net.timeout", "health.net.offline", "health.signin.password", "health.signin.network", "health.signin.toomany", "health.signin.cancelled", "health.signin.other"];
-  XS_SCREENS.forEach(function (x) { k.push("time.tab." + x); });
-  Object.keys(USG_WEAK_OK).forEach(function (x) { k.push("study.system." + x); });
-  var o = {}; k.forEach(function (x) { o[x] = 1; }); return o;
-})();
-var XS = { c: {}, ms: {}, screen: "other" };
-function xsAgreed() { try { var g = agreeRec(); return !!g && String(g.v) >= XS_TERMS_V; } catch (e) { return false; } }
-/* the person can switch the new counts off (Settings > Analytics) without affecting the basic study statistics in the Terms */
-function xsOptedOut() { try { var o = store("xsOpt"); return !!(o && o.off === true); } catch (e) { return false; } }
-function xsOn() { try { return XSTATS_ENABLED === true && xsAgreed() && !xsOptedOut() && usgOn() && !usgInternal(); } catch (e) { return false; } }
-/* the same counters kept on this device so Settings > Analytics can show exactly what is being counted (myXs) */
-var XS_MY = null, XS_MY_T = 0;
-function xsMy() { if (!XS_MY) { try { XS_MY = store("myXs"); } catch (e) {} if (!XS_MY || typeof XS_MY !== "object") XS_MY = { since: Date.now(), c: {} }; } return XS_MY; }
-function xsMySave(force) { if (!force && Date.now() - XS_MY_T < 10000) return; XS_MY_T = Date.now(); try { store("myXs", XS_MY); } catch (e) {} }
-function xsAdd(key, n) { if (!XS_KEYS[key] || !xsOn()) return; XS.c[key] = Math.min(5000, (XS.c[key] || 0) + (n || 1)); var m = xsMy(); m.c[key] = (m.c[key] || 0) + (n || 1); xsMySave(true); }
-function xsScreen() {
-  if (!XSTATS_ENABLED) return;
-  var k = "other";
-  try {
-    if (typeof CL !== "undefined" && CL && CL.open) k = "scoreboard";
-    else if (S.sheet) k = "drugs";
-    else if (S.tab === "rush" || S.tab === "megacode" || S.tab === "scenarios") k = "rush";
-    else if (S.tab === "session" || S.tab === "qs" || S.tab === "prep") k = "quiz";
-    else if (S.tab === "games") k = "games";
-    else if (S.tab === "cards") k = "cards";
-    else if (S.tab === "calls") k = "calls";
-    else if (S.view === "gen" || S.tab === "medlist") k = "drugs";
-  } catch (e) {}
-  XS.screen = k;
-}
-function xsTime(ms) { if (!XSTATS_ENABLED || !xsOn()) return; XS.ms[XS.screen] = (XS.ms[XS.screen] || 0) + ms; var m = xsMy(), k = "time.tab." + XS.screen; m.ms = m.ms || {}; m.ms[k] = (m.ms[k] || 0) + ms; xsMySave(false); }
-function xsTake() {
-  if (!xsOn()) return null;
-  var out = {}, any = false;
-  Object.keys(XS.ms).forEach(function (s) { var sec = Math.floor(XS.ms[s] / 1000); if (sec > 0) { XS.ms[s] -= sec * 1000; out["time.tab." + s] = Math.min(1800, sec); any = true; } });
-  Object.keys(XS.c).forEach(function (k) { if (XS.c[k] > 0) { out[k] = XS.c[k]; any = true; } }); XS.c = {};
-  return any ? out : null;
-}
-(function () {
-  if (!XSTATS_ENABLED) return;   /* switched off: none of the hooks below are installed, so the app behaves exactly as before */
-  var startSession0 = startSession; startSession = function () { var r = startSession0.apply(this, arguments); try { if (S.sess) xsAdd("study.quiz.started"); } catch (e) {} return r; };
-  var finishSession0 = finishSession; finishSession = function () { var r = finishSession0.apply(this, arguments); try { xsAdd("study.quiz.finished"); } catch (e) {} return r; };
-  var openSheet0 = openSheet; openSheet = function (id) { var r = openSheet0.apply(this, arguments); try { var sy = typeof sysOfDrug === "function" ? sysOfDrug(id)[0] : ""; if (sy && USG_WEAK_OK[sy]) xsAdd("study.system." + sy); } catch (e) {} return r; };   /* a broad body system only, never the drug */
-  var rushStart0 = rushStart; rushStart = function (R) { var r = rushStart0.apply(this, arguments); try { if (r && R && R.n === 1) xsAdd("study.rush.runs"); } catch (e) {} return r; };
-  document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("[data-act='rushend'],[data-act='rushagain'],[data-print],[data-pract]") : null; if (!t) return;
-    if (t.getAttribute("data-act") === "rushend") { xsAdd("study.rush.completed"); return; }
-    var pa = t.getAttribute("data-pract");
-    if (pa === "print" || t.hasAttribute("data-print")) xsAdd("action.print"); else if (pa === "dl") xsAdd("action.export");
-  }, true);
-  if (navigator.share) { var share0 = navigator.share.bind(navigator); navigator.share = function () { xsAdd("action.share"); return share0.apply(null, arguments); }; }
-  document.addEventListener("input", function (e) { if (e.target && e.target.id === "hsq") { clearTimeout(XS.st); XS.st = setTimeout(function () { if ((e.target.value || "").length >= 3) xsAdd("action.search"); }, 1200); } }, true);
-  var accFail0 = accFail; accFail = function (e) { try { var c = String(e && e.code || ""); xsAdd(/wrong-password|invalid-credential|invalid-login|user-not-found|invalid-email|weak-password|already-in-use/.test(c) ? "health.signin.password" : /network/.test(c) ? "health.signin.network" : /too-many/.test(c) ? "health.signin.toomany" : /popup-closed|cancel/.test(c) ? "health.signin.cancelled" : "health.signin.other"); } catch (x) {} return accFail0.apply(this, arguments); };
-  var fnCall0 = fnCall; fnCall = function () { var p = fnCall0.apply(this, arguments); try { p.catch(function (e) { try { var m = String(e && e.message || ""); if (m === "offline") xsAdd("health.net.offline"); else if (/timeout|timed out|deadline/i.test(m + " " + String(e && e.code || ""))) xsAdd("health.net.timeout"); } catch (x) {} }); } catch (x) {} return p; };
-})();
 
 /* ===== Agency membership lock (owner, Nov 21 2026) =====
    One agency at a time, and 30 days in an agency before leaving or switching. The server enforces both (groupRedeem,
@@ -40187,7 +41257,7 @@ function agxRosterHtml() {
   c += '<div class="axme axrstats"><div><b>' + (rk ? "#" + rk : "–") + '</b><span>' + (stOn ? "rank in " + esc(A2.state) : "national rank") + (rk && rof ? " of " + rof : "") + '</span></div><div><b>' + num0(A2.team) + '</b><span>team score (top 3)</span></div><div><b>' + A2.members + '</b><span>' + (A2.members === 1 ? "member" : "members") + '</span></div></div>';
   if (!D.members.length) return c + '<div class="axrempty"><b>No members yet</b><span>Nobody has joined ' + esc(A2.name) + ' so far this season.</span></div></aside>';
   c += '<ol class="clboard axboard axrlist">' + D.members.map(function (m) {
-    return '<li class="' + (m.me ? "me" : "") + '"><span class="clrk' + (m.badge === "Team" ? " r" + m.rank : "") + '">' + m.rank + '</span>' + agxAvArt(m.av) + '<span class="clal">' + esc(m.nick) + (m.me ? ' <em>you</em>' : '') +
+    return '<li class="' + (m.me ? "me" : "") + '"><span class="clrk' + (m.badge === "Team" ? " r" + m.rank : "") + '">' + m.rank + '</span>' + agxAvArt(m.av, "", m.me) + '<span class="clal">' + esc(m.nick) + (m.me ? ' <em>you</em>' : '') +
       ' <span class="axbadge' + (m.badge === "Team" ? " team" : "") + '">' + (m.badge === "Team" ? "Team" : "Member") + '</span>' + (m.dept ? '<small class="axsub">' + esc(agxDeptName(A2.type, m.dept)) + '</small>' : '') + '</span>' +
       '<span class="clsc"><b>' + num0(m.pts) + '</b><small>' + (m.acc != null ? m.acc + "% right" : "no answers yet") + '</small></span>' +
       (D.canManage && m.uid ? '<span class="axown"><button class="linkish" data-agxown="hideName" data-u="' + esc(m.uid) + '">Hide name</button> <button class="linkish" data-agxown="remove" data-u="' + esc(m.uid) + '">' + (AGX.rmAsk === m.uid ? "Tap to remove" : "Remove") + '</button></span>' : '') + '</li>';
@@ -40242,6 +41312,8 @@ agxPane.addEventListener("keydown", function (e) {
 var AGX_STATE_NAMES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", PR: "Puerto Rico", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", GU: "Guam", VI: "U.S. Virgin Islands", AS: "American Samoa", MP: "Northern Mariana Islands" };
 function agxStateName(st) { return AGX_STATE_NAMES[st] || st || "State"; }
 AGX.tcache = {}; AGX.stPick = "";
+/* Wrong answers take no points away (owner, Nov 28 2026). The server tells us its cost; if it has not been updated yet we say what it still does. */
+function agxMissText(D) { var m = D && +D.missCost; return m > 0 ? "minus " + m + " for each wrong one" : "nothing taken off for a wrong one"; }
 function agxStateGuard() { if (AGX.tab === "state" && AGX.data && AGX.data.member && !AGX.data.stateOn) AGX.tab = "national"; }
 (function () { var v0 = agxView; agxView = function () { agxStateGuard(); return v0(); }; })();
 function agxTierKey() { return AGX.tab === "national" ? "national" : "state:" + AGX.stPick; }
@@ -40358,7 +41430,7 @@ function stkHistoryHtml() {
   return '<details class="cldim axmore rwhist"><summary>Reward history</summary><ol class="rwlist">' + L.slice(0, 60).map(function (x) {
     var d = new Date(x.t), when; try { when = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { when = d.toLocaleDateString(); }
     return '<li><span>' + esc(STK_NAMES[x.src] || STK_NAMES[String(x.src).split(":")[0]] || x.src) + '<small>' + esc(when) + '</small></span><b>+' + num0(x.n) + ' sticks</b></li>';
-  }).join("") + '</ol><p class="muted small">Sticks are for your bug and the Terrarium. Agency points come only from answering questions: 10 for each right answer, minus 10 for each wrong one, up to 3,000 a day.</p></details>';
+  }).join("") + '</ol><p class="muted small">Sticks are for your bug and the Terrarium. Agency points come only from answering questions: 10 for each right answer, ' + agxMissText(AGX.data) + ', up to 3,000 a day.</p></details>';
 }
 /* sources for the main ways sticks are earned outside answers */
 (function () {
@@ -40901,11 +41973,11 @@ function nclexQuotas(m, MX) {
   regCompose = function (pool, n, adaptive) {
     if (!ngnStudent()) return rc0(pool, n, adaptive);
     try {
-      var pick = function (L, k) { return k <= 0 ? [] : adaptive ? adaptivePick(L, k) : shuffle(L.slice()).slice(0, k); };
+      var anyF = (pool || []).filter(qFront).length >= n, pick = function (L, k) { if (k <= 0) return []; var r = adaptive ? adaptivePick(L, k) : qPick(L, k); return anyF ? r.filter(qFront) : r; }   /* a slice of the quiz with no fresh question left lends its place to another slice, never to a repeat */;
       /* case studies: one for every 25 questions, from 20 questions up, never more than about a quarter of the test */
       var blocks = [], used = 0, allowed = nrLevelsFor(ctxKey());
       if (n >= 20) {
-        var cases = shuffle((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; })), wantC = Math.max(1, Math.round(n / 25)), capC = Math.ceil(n * 0.26);
+        var cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }), pool), wantC = Math.max(1, Math.round(n / 25)), capC = Math.ceil(n * 0.26);
         for (var i = 0; i < cases.length && blocks.length < wantC; i++) { var it = caseItems(cases[i]); if (used + it.length > capC) continue; blocks.push(it); used += it.length; }
       }
       var m = Math.max(0, n - used), Q = nclexQuotas(m, NCLEX_RN_PLAN);
@@ -41005,7 +42077,7 @@ function nclexQuotas(m, MX) {
   try { AGX.tab = "national"; } catch (e) {}
   /* Top Players is the first tab every time the Scoreboard opens (owner, Nov 25 2026) */
   var HN = { tab: "pl", at: 0, busy: false, data: null, err: "" };
-  var goHN = go; go = function (view, opts) { if (view === "stats" && S.view !== "stats") HN.tab = "pl"; return goHN(view, opts); };
+  var goHN = go; go = function (view, opts) { if (view === "stats") HN.tab = "pl"; return goHN(view, opts); };   /* every time Ranks is opened, even from Ranks itself (owner, Nov 28 2026) */
   function hnLoad(force) {
     if (HN.busy || (!force && HN.data && Date.now() - HN.at < 120000)) return;
     /* after a failed load, wait before trying again on its own: retrying on every redraw froze the Scoreboard when the
@@ -41015,7 +42087,7 @@ function nclexQuotas(m, MX) {
     /* prizes waiting, also for people not on a team: asked once so "You won" can show on this page (owner, Nov 26 2026) */
     if (!AGX.data && !AGX.busy && !HN.rwAsked) { HN.rwAsked = true; fnCall("agencyBoard", { av: agxMyAv(), feat: 1 }).then(agxOk).then(function (r) { if (AGX.data) return; try { agxAcceptCheck(r); } catch (e) {} AGX.data = r; AGX.at = Date.now(); store("agxJoined", r.member ? 1 : null); store("agxRw", r.rewards && r.rewards.length ? r.rewards.length : null); if (S.view === "stats") render(); }).catch(function () {}); }
     fnCall("agencyTier", { tier: "national" }).then(agxOk).then(function (r) {
-      HN.busy = false; HN.data = r; HN.at = Date.now(); plNickSync(r.you); if (r.tiers) try { store("agxTiers", r.tiers); } catch (e) {}
+      HN.busy = false; HN.data = r; HN.at = Date.now(); if (r.rewardsLive) RWL.tier = r.rewardsLive; plNickSync(r.you); if (r.tiers) try { store("agxTiers", r.tiers); } catch (e) {}
       if (S.view === "stats") render();
     }).catch(function (e) { HN.busy = false; HN.failAt = Date.now(); HN.err = e && e.message === "offline" ? "The National board needs an internet connection." : "Couldn’t load the National board."; if (S.view === "stats") render(); });
   }
@@ -41117,12 +42189,12 @@ function nclexQuotas(m, MX) {
       var pz = prizes && prizes[pl - 1];
       return '<div class="bpc p' + pl + (meOf(r) ? ' me' : '') + '" role="listitem">' + (pl === 1 ? agxConfetti() : '') + bub +
         '<button class="bpwho"' + tap + ' aria-label="' + esc(nameOf(r)) + ', ' + ["1st", "2nd", "3rd"][pl - 1] + ' place, ' + num0(ptsOf(r)) + ' points">' +
-        (pl === 1 ? '<span class="bpcrown" aria-hidden="true">👑</span>' : '') + '<span class="bpbug s' + pl + '">' + agxAvArt(r.av, "big") + '</span>' +
+        (pl === 1 ? '<span class="bpcrown" aria-hidden="true">👑</span>' : '') + '<span class="bpbug s' + pl + '">' + agxAvArt(r.av, "big", kind === "p" && meOf(r)) + '</span>' +
         '<b class="bpname">' + esc(nameOf(r)) + (meOf(r) ? ' <em>' + (kind === "a" ? "yours" : "you") + '</em>' : '') + '</b>' + (subOf(r) ? '<small class="bpsub">' + esc(subOf(r)) + '</small>' : '') +
         '<span class="bppts">' + num0(ptsOf(r)) + ' pts</span></button>' +
         '<div class="bpblock" aria-hidden="true"><span class="bptop"></span><span class="bpnum">' + pl + '</span>' + (pl === 1 ? '<span class="bpspark">✦</span><span class="bpspark b">✦</span>' : '') + '</div>' +
-        (pz ? (pz.art ? '<button class="bpprize r-' + pz.rar + ' shown" ' + pz.tap + ' aria-label="' + esc(pz.t) + ': see its lore and stats"><span class="bpsil art">' + pz.art + '</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</button>'
-          : pz.stk ? '<div class="bpprize r-' + pz.rar + '"><span class="bpsil stk">' + stickIcon(30) + '</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small></div>'
+        (pz ? (pz.none ? '<div class="bpprize r-common"><span class="bpsil stk" aria-hidden="true">&ndash;</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small></div>' : pz.art ? '<button class="bpprize r-' + pz.rar + ' shown" ' + pz.tap + ' aria-label="' + esc(pz.t) + ': see its lore and stats"><span class="bpsil art">' + pz.art + '</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + trophyTag() + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</button>'
+          : pz.stk ? '<div class="bpprize r-' + pz.rar + '"><span class="bpsil stk">' + stickIcon(30) + '</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</div>'
           : '<div class="bpprize r-' + pz.rar + '"><span class="bpsil">' + clSilhouette(pz.rar) + '<i>?</i></span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</div>') : '') +
         '</div>';
     }).join("") + '</div><div class="bpfloor" aria-hidden="true"></div>';
@@ -41135,8 +42207,10 @@ function nclexQuotas(m, MX) {
   /* Top Players prizes under each step, like National (owner, Nov 26 2026: "give 1000 sticks to the top player each week 500
      for second and 300 for third place. Show below like nationals"). The amounts come from the server. */
   function hnPlPrizes(D) {
-    var T = (D && D.tiers) || store("agxTiers") || {}, K = (T.players && T.players.sticks) || [1000, 500, 300];
-    return [["legendary", "1st place"], ["epic", "2nd place"], ["rare", "3rd place"]].map(function (x, i) { return { rar: x[0], stk: 1, t: num0(K[i]) + " sticks", s: x[1] + " this week" }; });
+    var T = (D && D.tiers) || store("agxTiers") || {}, K = (T.players && T.players.sticks) || [1000, 500, 300], L = rwLive(), G = L && L.players;
+    return [["legendary", "1st place"], ["epic", "2nd place"], ["rare", "3rd place"]].map(function (x, i) {
+      return rwPrize(G && G["p" + (i + 1)], i) || { rar: x[0], stk: 1, t: num0(K[i]) + " sticks", s: x[1] + " this week" };
+    });
   }
   function hnPlayers() {
     hnLoad(false);
@@ -41146,15 +42220,15 @@ function nclexQuotas(m, MX) {
     var P = (D.players || []).filter(function (r) { return r.rank <= 10; }), Y = D.you, jn = false; try { jn = agxJoined() || !!(Y && Y.aid); } catch (e) {}
     if (!P.length) c += '<p class="muted small">Nobody has points yet this week. Answer a few questions and you’re on the board.</p>';
     else c += bigPodium(P, function (r) { return r.nick; }, function (r) { return r.agency || ""; }, function (r) { return r.pts; }, function (r) { return r.me; }, hnPlPrizes(D), "p") +
-      '<p class="muted small">The top 3 players each week win sticks, on a team or not. You keep the share that matches your percent right that week.</p>';
+      '<p class="muted small">' + (rwHasOther("players") ? 'The top 3 players each week win the prizes above, on a team or not. Sticks are cut to the share that matches your percent right that week; bugs and outfits are not.' : 'The top 3 players each week win sticks, on a team or not. You keep the share that matches your percent right that week.') + '</p>';
     if (P.length > 3) c += '<ol class="clboard axboard hvnpl" start="4">' + P.slice(3, 10).map(function (r) {
-      return '<li class="' + (r.me ? "me" : "") + (r.aid ? ' axclick" data-hnag="' + esc(r.aid) + '" data-hnname="' + esc(r.agency) + '" tabindex="0" role="button"' : '"') + '><span class="clrk">' + r.rank + '</span>' + agxAvArt(r.av) +
+      return '<li class="' + (r.me ? "me" : "") + (r.aid ? ' axclick" data-hnag="' + esc(r.aid) + '" data-hnname="' + esc(r.agency) + '" tabindex="0" role="button"' : '"') + '><span class="clrk">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me) +
         '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.agency ? '<small class="axsub">' + esc(r.agency) + (r.state ? " · " + esc(r.state) : "") + '</small>' : '') + '</span>' +
         '<span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "") + '</small></span></li>';
     }).join("") + '</ol>';
     /* your own place, only for you, when you're below the top 10 */
     var mine = (D.players || []).filter(function (r) { return r.me; })[0], myRank = mine ? mine.rank : Y && Y.rank;
-    if (myRank && myRank > 10) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + (mine ? agxAvArt(mine.av) : '') + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
+    if (myRank && myRank > 10) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
     if (!agxScores() && !jn && !(Y && Y.nick)) c += '<div class="hvsme"><div><b>Get on the board</b><span>Pick a nickname and every right answer counts.</span></div></div><button class="btn hvsjoin" data-plnick="1">Pick a nickname</button>';
     if (!jn) c += '<div class="hvsme"><div><b>Join a team</b><span>Your hospital, EMS agency, fire department or school. Your points count for your team and you can win team prizes.</span></div></div><button class="btn ' + (agxScores() ? '' : 'ghost ') + 'hvsjoin" data-openagency="1">Join a team</button>';
     /* a Top Players-only nickname can be taken off the board (owner, Nov 25 2026: a second account had made a duplicate) */
@@ -41178,17 +42252,20 @@ function nclexQuotas(m, MX) {
       else if (F && F.kind === "items") { var pw = {}; (F.items || []).forEach(function (x) { if (ITEMS_BY[x]) pw[ITEMS_BY[x].slot] = x; }); p1 = { rar: "legendary", t: F.name, s: "for everyone on the roster · only on the scoreboard", x: "+ National Champion badge & Hall of Fame", art: myBugArt("", null, pw), tap: 'data-pzfit="1"' }; }
     } catch (e) {}
     var ep = function (i) { var e = E[i], b = e && bugById(e.id); return b && b.id === e.id ? { rar: "epic", t: b.name, s: "Epic bug for everyone on the roster", art: bugArt(b), tap: 'data-pzlore="' + esc(b.id) + '"' } : { rar: "epic", t: "Epic bug", s: "for everyone on the roster" }; };
-    return [p1, ep(0), ep(1)];
+    var base = [p1, ep(0), ep(1)], L = rwLive(), G = L && L.national;
+    return base.map(function (x, i) { return rwPrize(G && G["p" + (i + 1)], i, "for everyone on the roster") || x; });
   }
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-pzlore],[data-pzfit]"); if (!t) return;
     e.preventDefault(); e.stopPropagation();
     if (t.hasAttribute("data-pzlore")) { try { loreOpen(t.getAttribute("data-pzlore")); } catch (x) {} return; }
-    try { pzFitOpen(); } catch (x) {}
+    try { pzFitOpen(t.getAttribute("data-pzfit")); } catch (x) {}
   }, true);
   /* the outfit's card: your bug wearing it, the pieces, and the week it can be won */
   function pzFitOpen() {
-    var T = (HN.data && HN.data.tiers) || store("agxTiers") || {}, F = T.featured; if (!F || F.kind !== "items") return;
+    var T = (HN.data && HN.data.tiers) || store("agxTiers") || {}, F = T.featured, key = arguments[0];
+    if (key && key !== "1" && RWL.fit[key]) F = { kind: "items", name: RWL.fit[key].name, items: RWL.fit[key].items, blurb: "", who: "" };
+    if (!F || F.kind !== "items") return;
     var pw = {}, pcs = (F.items || []).filter(function (x) { return ITEMS_BY[x]; }); pcs.forEach(function (x) { pw[ITEMS_BY[x].slot] = x; });
     var dlg = document.getElementById("loredlg"); if (!dlg) { dlg = document.createElement("div"); dlg.id = "loredlg"; document.body.appendChild(dlg); }
     var wk = pcs.length ? ITEMS_BY[pcs[0]].prizeWk || "" : "";
@@ -41218,10 +42295,10 @@ function nclexQuotas(m, MX) {
   }
   var hv0 = hvBoard;
   hvBoard = function () {
-    /* National · Top Players · Join a team / My Team (owner, Nov 25 2026) */
-    var jn = false; try { jn = agxJoined() || !!(HN.data && HN.data.you && HN.data.you.aid); } catch (x) {}
+    /* Top Players · Agencies · My Team (Agencies is the National board). The same three tabs, with the same names, on the website and in the iPhone app; the My Team tab
+       says "Join a team" inside it when you are not on one yet (owner, Nov 28 2026; it used to relabel the tab itself) */
     var tb = function (k, label) { return '<button role="tab" aria-selected="' + (HN.tab === k) + '" class="' + (HN.tab === k ? "on" : "") + '" data-hntab="' + k + '">' + label + '</button>'; };
-    var tabs = '<div class="cltabs axtiers hvntabs" role="tablist">' + tb("nat", "National") + tb("pl", "Top Players") + tb("team", jn ? "My Team" : "Join a team") + (HN.tab !== "team" ? '<button data-hnre="1" aria-label="Refresh">↻</button>' : '') + '</div>';
+    var tabs = '<div class="cltabs axtiers hvntabs" role="tablist">' + tb("pl", "Top Players") + tb("nat", "Agencies") + tb("team", "My Team") + (HN.tab !== "team" ? '<button data-hnre="1" aria-label="Refresh">↻</button>' : '') + '</div>';
     if (HN.tab === "pl") return tabs + hnWon() + hnPlayers() + '<h2 class="hvsth">Your stats</h2>';
     if (HN.tab === "team") return tabs + hv0();
     return tabs + hnWon() + hnNational() + '<h2 class="hvsth">Your stats</h2>';
@@ -41694,4 +42771,222 @@ var BIGC2 = {"calls":[{"id":"stroke","existing":true,"sec_add":[["Bleeding in th
   document.addEventListener("visibilitychange", function () { if (document.hidden) clean(); else beat(); });
 })();
 
+/* ===== Five tabs and color themes (owner, Nov 27 2026: "do the night shift gold and daylight clinical as color options"; "group them cleanly under the 5 bottom tabs (Home · Learn ·
+   Practice · Terrarium · Ranks)", "Organize, don't delete", and "a small 4-theme color bar at the very top ... that only
+   swaps CSS color variables without altering layout, icons, or custom bug art").
+   Nothing is removed. Every hub tile still exists: Home keeps the dashboard, the Hive, the 5-minute DrugBug and the
+   agency card; Learn holds every reference tile (Medications, Disease Lab, Anatomy, the Great Bug, Protocols, My List,
+   Progress...); Practice holds every practice tile (Questions, Critical Calls, Bug Rush, Flashcards, Brain Games...).
+   Search stays in the header, the path switch stays in the breadcrumb and on Home. Hive look only; Classic is untouched. */
+var DB5_PRACTICE = ["qs", "calls", "rush", "vlab", "cards", "games", "scene", "nbug"];
+var DB5_PALS = [
+  ["gold", "Night Shift Gold", ["#0A0F1E", "#3B6CF6", "#F59E0B"], "dark", "Night Shift Gold"],
+  ["day", "Daylight Clinical", ["#F8FAFC", "#2563EB", "#0F172A"], "light", "Daylight Clinical"]
+];
+var DB5_ROLES = ["aemt", "anes", "cna", "cp", "ct", "dent", "diet", "ekg", "emt", "flight", "gen", "intern", "ir", "lvn", "medic", "mh", "mri", "ms1", "ms3", "nm", "phleb", "plum", "pt", "rn", "rrt", "rt", "slp", "surg", "tccc"];
+function db5Vars(v) {
+  var r = "";
+  Object.keys(v).forEach(function (k) { if (k !== "role" && k !== "roleSoft" && k !== "tints") r += "--" + k + ":" + v[k] + ";"; });
+  DB5_ROLES.forEach(function (k) { r += "--" + k + ":" + v.role + ";--" + k + "-soft:" + v.roleSoft + ";"; });
+  v.tints.forEach(function (c, i) { r += "--hvg" + i + ":" + c + ";"; });
+  return r;
+}
+var DB5_VARS = {
+  gold: { bg: "#0A0F1E", surface: "#131C31", "surface-2": "#182340", ink: "#F1F5F9", muted: "#9AA6C6", line: "#26324F", "hv-lip": "#060A14",
+    "hv-br": "#7FA4FF", "hv-brd": "#2A46A8", "hv-tint": "#22315E", "hv-hn": "#F59E0B", "hv-hnd": "#B45309", "hv-hnt": "#2A2008", "hv-ink": "#2A1700",
+    "hv-grad": "linear-gradient(90deg,#0EA5A4,#3B6CF6 55%,#5B4BDB)", "hv-navi": "#8FA6E0", "hv-wax": "#0E1424", gold: "#F59E0B",
+    lg1: "#2DD4BF", lg2: "#60A5FA", lg3: "#A5B4FC", ok: "#34C374", bad: "#F2686C", warn: "#F59E0B", role: "#7FA4FF", roleSoft: "#22315E",
+    tints: ["#22315E", "#1B3B4F", "#2F2A60", "#1E3557", "#372A5A", "#24394B", "#273147"] },
+  ecg: { bg: "#0B1219", surface: "#13202C", "surface-2": "#172836", ink: "#ECFEFF", muted: "#93A9B5", line: "#22394A", "hv-lip": "#050A0F",
+    "hv-br": "#22D3EE", "hv-brd": "#0E7490", "hv-tint": "#0E3A47", "hv-hn": "#10B981", "hv-hnd": "#047857", "hv-hnt": "#0A2E24", "hv-ink": "#022C22",
+    "hv-grad": "linear-gradient(90deg,#06B6D4,#0891B2 55%,#10B981)", "hv-navi": "#7FA6B5", "hv-wax": "#0A161E", gold: "#10B981",
+    lg1: "#22D3EE", lg2: "#06B6D4", lg3: "#34D399", ok: "#10B981", bad: "#FB7185", warn: "#22D3EE", role: "#22D3EE", roleSoft: "#0E3A47",
+    tints: ["#0E3A47", "#123C3A", "#173447", "#0F3340", "#16303D", "#123A35", "#1A2C38"] },
+  bio: { bg: "#0D0B1A", surface: "#17152B", "surface-2": "#1D1A36", ink: "#F5F3FF", muted: "#A7A1CB", line: "#2E2A55", "hv-lip": "#07050F",
+    "hv-br": "#A78BFA", "hv-brd": "#5B21B6", "hv-tint": "#2E1F5E", "hv-hn": "#2DD4BF", "hv-hnd": "#0F766E", "hv-hnt": "#0C2B2A", "hv-ink": "#042F2C",
+    "hv-grad": "linear-gradient(90deg,#7C3AED,#8B5CF6 50%,#0D9488)", "hv-navi": "#9C96C2", "hv-wax": "#120F24", gold: "#2DD4BF",
+    lg1: "#2DD4BF", lg2: "#A78BFA", lg3: "#C4B5FD", ok: "#2DD4BF", bad: "#F472B6", warn: "#C084FC", role: "#A78BFA", roleSoft: "#2E1F5E",
+    tints: ["#2E1F5E", "#1F2A55", "#352560", "#22285A", "#3A2560", "#1E3A44", "#262245"] },
+  day: { bg: "#F8FAFC", surface: "#FFFFFF", "surface-2": "#EEF2F8", ink: "#0F172A", muted: "#475569", line: "#E2E8F0", "hv-lip": "#CBD5E1",
+    "hv-br": "#2563EB", "hv-brd": "#1E40AF", "hv-tint": "#DBEAFE", "hv-hn": "#2563EB", "hv-hnd": "#1E40AF", "hv-hnt": "#DBEAFE", "hv-ink": "#0F172A",
+    "hv-grad": "linear-gradient(90deg,#2563EB,#1D4ED8)", "hv-navi": "#64748B", "hv-wax": "#FFFFFF", gold: "#D97706",
+    lg1: "#0D9488", lg2: "#2563EB", lg3: "#7C3AED", ok: "#16A34A", bad: "#DC2626", warn: "#B45309", role: "#2563EB", roleSoft: "#DBEAFE",
+    tints: ["#DBEAFE", "#D9F2F0", "#E6E0FF", "#DCEBFA", "#EFE0F7", "#DDE9EE", "#E9EEF6"] }
+};
+function db5Css() {
+  if (document.getElementById("db5css")) return;
+  var c = "";
+  Object.keys(DB5_VARS).forEach(function (k) { c += 'html.hive:root[data-dbpal="' + k + '"],html.hive:root[data-dbpal="' + k + '"][data-theme]{' + db5Vars(DB5_VARS[k]) + '}'; });
+  c += '#db5bar{display:none}html.hive #db5bar{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding:6px max(8px,env(safe-area-inset-left,0px)) 6px max(8px,env(safe-area-inset-right,0px));background:var(--bg);border-bottom:1px solid var(--line)}' +
+    '#db5bar button{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:15px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}' +
+    '#db5bar button[aria-pressed="true"]{border-color:var(--hv-hn);box-shadow:0 0 0 2px color-mix(in srgb,var(--hv-hn) 30%,transparent)}' +
+    '#db5bar i{display:inline-flex}#db5bar i b{width:10px;height:10px;border-radius:5px;margin-left:-3px;box-shadow:0 0 0 1.5px var(--surface)}#db5bar i b:first-child{margin-left:0}' +
+    '#db5bar .db5s{display:none}@media (max-width:560px){#db5bar .db5n{display:none}#db5bar .db5s{display:inline}#db5bar button{padding:0 8px;font-size:11.5px}#db5bar{flex-wrap:nowrap}}' +
+    '#hvnav[data-db5] button{flex:1;min-width:0}html.hive #hvnav[data-db5] .hvmenu{color:var(--hv-navi)}html.hive #hvnav[data-db5] .hvmenu[aria-current]{color:var(--hv-hn)}' +
+    'html[data-dbpal="ecg"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#22D3EE,#06B6D4 55%,#059669);color:#022C33}html[data-dbpal="bio"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#A78BFA,#7C3AED 55%,#0D9488);color:#fff}html[data-dbpal="day"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#3B82F6,#2563EB 55%,#1E40AF);color:#fff}' +
+    'html[data-db5sec="learn"] .dstrip,html[data-db5sec="learn"] .dailymini,html[data-db5sec="practice"] .dstrip,html[data-db5sec="practice"] .dailymini{display:none}' +
+    '.db5h{margin:4px 0 2px}.db5h h2{margin:0;font-size:24px}.db5h p{margin:2px 0 0;color:var(--muted);font-size:14px}' +
+    '.db5jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}' +
+    '.db5jump button{text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}' +
+    '.db5jump b{font:700 16px var(--f-display)}.db5jump span{font-size:12.5px;color:var(--muted);line-height:1.35}' +
+    '.db5path{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:0;background:none;color:var(--hv-br);font:600 14px var(--f-body);cursor:pointer;padding:6px 0}';
+
+  /* prototype look (owner, Nov 27 2026: "Simplify a lot of my buttons", picked: header 7 -> 3, Home like the prototype, simpler tiles) */
+  var H = 'html.hive.db5ui ';
+  var hide = ['#lookbtn', '.topbar .stickplus', '.topbar .srch-btn', '.topbar .menu-btn', '.topbar .musicbtn', '.topbar .gear', '.topbar .crumbs'].map(function (x) { return H + x; }).join(',');
+  c += hide + '{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important}' +
+    H + '.topbar .stickchip{border-radius:50%!important;width:44px!important;height:44px!important;padding:0!important;border:2px solid var(--hv-br)!important;background:var(--hv-tint)!important;overflow:hidden}' + H + '.topbar .stickchip svg{width:40px!important;height:40px!important}' +
+    H + '.topbar .stickchip{font-size:0!important;color:transparent!important}' +
+    '.db5streak{display:none}' +
+    H + '.topbar{flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}' + H + '.topbar .spacer{flex:1 1 auto!important}' + H + '.topbar .tbacts{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;width:auto!important;flex:0 0 auto!important;margin:0 0 0 auto!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}' + H + '.topbar .tbacts .tbsticks{margin:0!important;order:1}' + H + '.topbar .tbacts .db5streak{order:2}' + H + '.topbar .tbacts .stickchip{order:3}' +
+    H + '.dailymini .dmt{flex:1 1 180px;min-width:0}' +
+    H + '.db5streak{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:17px;background:var(--surface);border:1.5px solid var(--line);font:700 14px Inter,system-ui,sans-serif;color:var(--ink)}' + H + '.db5streak svg{width:16px;height:16px;fill:var(--hv-hn)}' +
+    H + '[data-db5sec] .backbtn,html.hive.db5ui[data-db5sec] .backbtn{display:none!important}' +
+    H + '.dailymini{border-radius:20px!important;padding:14px 12px 14px 16px!important;border:1.5px solid var(--line)!important;background:var(--surface)!important}' +
+    H + '.dailymini .btn.small{height:42px;padding:0 18px;font-size:15px}' +
+    H + '.hubtile{clip-path:none!important;border-radius:20px!important;border:1px solid var(--line)!important;background:var(--surface)!important;box-shadow:none!important;background-image:none!important}' +
+    H + '.hubtile .ico{clip-path:none!important;border-radius:12px!important;width:40px!important;height:40px!important;padding:8px!important;background:var(--hv-tint)!important;color:var(--hv-br)!important}' +
+    H + '.hubtile.locked{opacity:.85}' +
+    '#db5sheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,6,14,.55)}#db5sheet[hidden]{display:none}' +
+    '#db5sheet .s{width:100%;max-width:520px;background:var(--bg);border-top:1.5px solid var(--line);border-radius:26px 26px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow-y:auto}' +
+    '#db5sheet .g{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}' +
+    '#db5sheet h2{font:700 20px var(--f-display);margin:0 0 10px;color:var(--ink)}' +
+    '#db5sheet .l{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}' +
+    '#db5sheet .l button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 15px var(--f-body);text-align:left;cursor:pointer}' +
+    '#db5sheet .l button:last-child{border-bottom:0}#db5sheet .l small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:1px}' +
+    '#db5sheet .ic{width:36px;height:36px;border-radius:11px;background:var(--hv-tint);color:var(--hv-br);display:grid;place-items:center;flex:none}#db5sheet .ic svg{width:20px;height:20px;fill:currentColor}';
+  var st = document.createElement("style"); st.id = "db5css"; st.textContent = c; document.head.appendChild(st);
+}
+function db5Pal(id) {
+  var p = DB5_PALS.filter(function (x) { return x[0] === id; })[0] || DB5_PALS[0];
+  document.documentElement.setAttribute("data-dbpal", p[0]);
+  if (hvOn()) document.documentElement.setAttribute("data-theme", p[3]);
+  try { localStorage.setItem("dbPal", p[0]); } catch (e) {}
+  try { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", DB5_VARS[p[0]].bg); } catch (e) {}
+  var b = document.getElementById("db5bar");
+  if (b) Array.prototype.forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-db5pal") === p[0])); });
+}
+function db5Bar() {
+  if (document.getElementById("db5bar")) return;
+  var b = document.createElement("div"); b.id = "db5bar"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Color theme");
+  b.innerHTML = DB5_PALS.map(function (p) { return '<button type="button" data-db5pal="' + p[0] + '" aria-label="' + esc(p[1]) + ' colors"><i aria-hidden="true">' + p[2].map(function (c) { return '<b style="background:' + c + '"></b>'; }).join("") + '</i><span class="db5n">' + esc(p[1]) + '</span><span class="db5s">' + esc(p[4]) + '</span></button>'; }).join("");
+  document.body.insertBefore(b, document.body.firstChild);
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-db5pal]"); if (!t) return;
+  db5Pal(t.getAttribute("data-db5pal"));
+});
+function db5Lv() { return store("lastLevel") || (Prog.d && Prog.d.startLevel) || "paramedic"; }
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-db5go]"); if (!t) return;
+  var k = t.getAttribute("data-db5go");
+  if (k === "terr") { go("terrarium"); return; }
+  if (k === "ranks") { go("stats"); return; }
+  if (S.view !== "level") go("level", { level: db5Lv() });
+  S.db5 = k; S.tab = "hub"; S.hvPage = false; render(); window.scrollTo(0, 0);
+});
+
+/* the hub, split by tab: same tiles, same order, same code; only which section shows changes */
+var db5Hub0 = hubView;
+hubView = function () {
+  if (!hvOn() || S.view !== "level") return db5Hub0.apply(this, arguments);
+  var sec = S.db5 || "home";
+  var T0 = tabList, H0 = hvLead, LT0 = learnTile, LS0 = learnSysRow, A0 = homeAgencyCard, R0 = rnDeptChip, out = "";
+  var none = function () { return ""; };
+  try {
+    if (sec !== "home") { hvLead = none; learnTile = none; learnSysRow = none; homeAgencyCard = none; rnDeptChip = none; }
+    tabList = function () {
+      var L = T0.apply(this, arguments) || [];
+      if (sec === "home") return [];
+      return L.filter(function (t) { var p = DB5_PRACTICE.indexOf(t[0]) >= 0; return sec === "practice" ? p : !p; });
+    };
+    out = db5Hub0.apply(this, arguments);
+  } finally { tabList = T0; hvLead = H0; learnTile = LT0; learnSysRow = LS0; homeAgencyCard = A0; rnDeptChip = R0; }
+  if (sec === "learn") return '<div class="db5h"><h2>Learn</h2><p>Medications, conditions, anatomy, the Great Bug, your protocols and your list.</p></div>' + out;
+  if (sec === "practice") return '<div class="db5h"><h2>Practice</h2><p>Questions, Critical Calls, Bug Rush, flashcards and games.</p></div>' + out;
+  return out + '<div class="db5jump"><button type="button" data-db5go="learn"><b>Learn</b><span>Medications, Disease Lab, Anatomy, Protocols, My List</span></button><button type="button" data-db5go="practice"><b>Practice</b><span>Questions, Critical Calls, Bug Rush, Flashcards, Brain Games</span></button></div>' +
+    '<button type="button" class="db5path" data-hvgo="menu">Switch path or field &rsaquo;</button>';
+};
+
+
+/* the bug in the header opens one sheet with everything that used to sit next to it */
+var DB5_ME = [
+  ["terr", "Your Terrarium", "Your bug, wardrobe and collection", '<path d="M9 3l1.500 2h3L15 3l1.500 1-1.300 1.800A5 5 0 0 1 17 9h3v2h-3v2h3v2h-3a5 5 0 0 1-10 0H4v-2h3v-2H4V9h3a5 5 0 0 1 1.800-3.200L7.500 4z"/>', '.topbar .stickchip'],
+  ["search", "Search", "Every drug, condition and topic", '<path d="M10.500 3a7.500 7.500 0 0 1 5.900 12.100l4.300 4.200-1.500 1.500-4.200-4.300A7.500 7.500 0 1 1 10.500 3zm0 2.500a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>', '.topbar .srch-btn'],
+  ["sticks", "Get sticks", "Sticks for bugs and gear", '<path d="M4 20 19 5l1.500 1.500-15 15z"/>', '.topbar .stickplus'],
+  ["more", "More", "Everything else in the menu", '<path d="M5 10h3v3H5zm5.500 0h3v3h-3zM16 10h3v3h-3z"/>', '.topbar .menu-btn'],
+  ["music", "Background music", "Turn it on or off", '<path d="M9 18V5l11-2v13h-2V6l-7 1.300V18a3 3 0 1 1-2-2.800z"/>', '.topbar .musicbtn'],
+  ["settings", "Settings", "Path, sound, display", '<path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-1-6h2l.500 3 2 .800 2.400-1.800 1.400 1.400L17.500 8l.800 2 3 .500v2l-3 .500-.800 2 1.800 2.400-1.400 1.400-2.400-1.800-2 .800-.500 3h-2l-.500-3-2-.800-2.400 1.800-1.400-1.400L6.500 16l-.800-2-3-.500v-2l3-.500.800-2-1.800-2.400 1.400-1.400L8.500 5.800l2-.800z"/>', '.topbar .gear'],
+  ["look", "Classic look", "Switch back to the old design", '<path d="M12 2 21 7v10l-9 5-9-5V7z"/>', '#lookbtn']
+];
+function db5Sheet(open) {
+  var sh = document.getElementById("db5sheet");
+  if (!sh) {
+    sh = document.createElement("div"); sh.id = "db5sheet"; sh.hidden = true;
+    sh.innerHTML = '<div class="s" role="dialog" aria-label="You"><div class="g"></div><h2>You</h2><div class="l">' + DB5_ME.map(function (r) { return '<button type="button" data-db5me="' + r[0] + '"><span class="ic" aria-hidden="true">' + hvIc(r[3]) + '</span><span>' + esc(r[1]) + '<small>' + esc(r[2]) + '</small></span></button>'; }).join("") + '</div></div>';
+    document.body.appendChild(sh);
+  }
+  sh.hidden = !open;
+}
+document.addEventListener("click", function (e) {
+  if (!document.documentElement.classList.contains("db5ui")) return;
+  var sh = document.getElementById("db5sheet");
+  if (sh && !sh.hidden) {
+    var row = e.target.closest && e.target.closest("[data-db5me]");
+    if (row) {
+      var r = DB5_ME.filter(function (x) { return x[0] === row.getAttribute("data-db5me"); })[0]; db5Sheet(false);
+      DB5_ME.__pass = true; try { var el = document.querySelector(r[4]); if (el) el.click(); } finally { DB5_ME.__pass = false; }
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (!(e.target.closest && e.target.closest("#db5sheet .s"))) { db5Sheet(false); e.preventDefault(); e.stopPropagation(); return; }
+  }
+  if (DB5_ME.__pass) return;
+  var bug = e.target.closest && e.target.closest(".topbar .stickchip");
+  if (bug) { e.preventDefault(); e.stopPropagation(); db5Sheet(true); }
+}, true);
+function db5Streak() {
+  var t = document.querySelector(".topbar .tbacts"); if (!t) return;
+  var s = t.querySelector(".db5streak"), n = 0; try { n = liveStreak() || 0; } catch (e) {}
+  if (!s) { s = document.createElement("span"); s.className = "db5streak"; t.insertBefore(s, t.firstChild); }
+  s.setAttribute("aria-label", n + "-day streak");
+  s.innerHTML = hvIc('<path d="M12 2c1 4 6 6.500 6 12a6 6 0 0 1-12 0c0-3.500 2.500-5 2.500-8 2 1.500 3 3.500 3 5.500 1.500-3 0-6.500.500-9.500z"/>') + n;
+}
+
+/* the bottom bar: five tabs in place of seven buttons (Hive moved onto Home, Questions and Bug Rush into Practice,
+   Search stays in the header, Menu is "Switch path" on Home) */
+var DB5_IC = {
+  home: '<path d="M12 3 3 10.500V21h6.500v-6h5v6H21V10.500z"/>',
+  learn: '<path d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2zm2 14v2h10v-2zm2-10v2h6V7z"/>',
+  practice: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+  terr: '<path d="M9 3l1.500 2h3L15 3l1.500 1-1.300 1.800A5 5 0 0 1 17 9h3v2h-3v2h3v2h-3a5 5 0 0 1-10 0H4v-2h3v-2H4V9h3a5 5 0 0 1 1.800-3.200L7.500 4z"/>',
+  ranks: '<path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/>'
+};
+function db5Cur() {
+  if (S.view === "terrarium") return "terr";
+  if (S.view === "stats") return "ranks";
+  if (S.view !== "level") return "";
+  if (S.tab && S.tab !== "hub") return DB5_PRACTICE.indexOf(S.tab) >= 0 || S.tab === "prep" ? "practice" : "learn";
+  if (S.hvPage) return "home";
+  return S.db5 || "home";
+}
+hvNav = function () {
+  var n = document.getElementById("hvnav");
+  if (!hvOn()) { if (n) n.hidden = true; document.documentElement.classList.remove("db5ui"); return; }
+  db5Css(); db5Bar(); document.documentElement.classList.add("db5ui"); try { db5Streak(); } catch (e) {}
+  if (!n) { n = document.createElement("nav"); n.id = "hvnav"; n.setAttribute("aria-label", "Main"); document.body.appendChild(n); }
+  if (!n.hasAttribute("data-db5")) {
+    n.setAttribute("data-db5", "1");
+    n.innerHTML = [["home", "Home"], ["learn", "Learn"], ["practice", "Practice"], ["terr", "Terrarium"], ["ranks", "Ranks"]].map(function (x) {
+      return x[0] === "practice" ? '<button class="hvmenu" data-db5go="practice" aria-label="Practice"><span class="hvhex">' + hvIc(DB5_IC.practice) + '</span>Practice</button>'
+        : '<button data-db5go="' + x[0] + '">' + hvIc(DB5_IC[x[0]]) + x[1] + '</button>';
+    }).join("");
+  }
+  var sec = S.view === "level" && (!S.tab || S.tab === "hub") && !S.hvPage ? (S.db5 || "home") : "";
+  if (sec) document.documentElement.setAttribute("data-db5sec", sec); else document.documentElement.removeAttribute("data-db5sec");
+  var cur = db5Cur();
+  Array.prototype.forEach.call(n.children, function (b) { if (b.getAttribute("data-db5go") === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  n.hidden = !agreeRec();
+};
+try { db5Css(); db5Pal((function () { try { return localStorage.getItem("dbPal"); } catch (e) { return null; } })() || "gold"); } catch (e) {}
+try { hvNav(); } catch (e) {}
 })();

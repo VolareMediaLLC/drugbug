@@ -334,6 +334,8 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
    sections. Line charts for trends over time, columns for daily counts, a 100% bar for shares, ranked
    bars for "which is used most", a shaded table for retention. Colors: blue = the main series,
    orange = website (when iPhone and website are shown together). */
+.xheat{display:grid;gap:3px;overflow-x:auto}.xhr{display:grid;grid-template-columns:34px repeat(24,minmax(11px,1fr));gap:2px;align-items:center}.xhr i{font-style:normal;font-size:11px;color:var(--muted)}.xhr span{height:16px;border-radius:3px}.xhr b{font-size:10px;color:var(--muted);font-weight:600}
+.xqz{margin:6px 0 14px}.xqz b{display:block;font-size:14px}.xqz span{font-size:13px;color:var(--muted)}.xbar{height:8px;border-radius:6px;background:var(--surface2);margin:6px 0;overflow:hidden}.xbar i{display:block;height:100%;background:var(--s3)}
 .estkey{display:flex;flex-wrap:wrap;gap:4px 14px}.estkey span{display:inline-flex;align-items:center;gap:6px}.estkey i{width:12px;height:3px;border-radius:2px;display:inline-block}
 #vApp{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--grid:#2e2942;--axis:#8f88aa;--h1:#cde2fb;--h2:#86b6ef;--h3:#3987e5;--h4:#1c5cab;--h5:#104281}
 @media (prefers-color-scheme:light){#vApp{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--grid:#ece8f4;--axis:#6f6888}}
@@ -346,12 +348,6 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .seg button[aria-pressed=true]{background:var(--surface2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .mxctl .ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13px;padding:7px 12px}
 .sub1{margin:2px 0 14px;font-size:14px;color:var(--muted)}
-.ctlbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 16px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.ctlbar .cl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:6px}
-.ctlbar .grow{margin-left:auto}
-.sk{display:block;border-radius:8px;background:linear-gradient(90deg,var(--surface2) 25%,var(--line) 50%,var(--surface2) 75%);background-size:200% 100%;animation:skm 1.2s linear infinite;min-height:14px;margin:6px 0}
-.sk.kp{min-height:92px;border-radius:14px;margin:0}.sk.ch{min-height:150px}
-@keyframes skm{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 .empty{padding:18px 12px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:10px}
 details.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 details.tool>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -364,10 +360,6 @@ tr.pg-hide{display:none}@media print{tr.pg-hide{display:table-row}}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media (max-width:900px){.grid3{grid-template-columns:1fr}}
 .insec+.insec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.insec h3{margin:0 0 4px;font-size:15px}
 details.ownerbox{margin-top:16px}details.ownerbox>summary{cursor:pointer}
-.mxdet{margin-top:26px}.mxdet>summary{cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 2px;list-style:none}.mxdet>summary::-webkit-details-marker{display:none}.mxdet>summary:before{content:"\25B8  "}.mxdet[open]>summary:before{content:"\25BE  "}
-.hm{border-collapse:separate;border-spacing:2px;font-size:11px;width:100%;min-width:560px}.hm th{font-weight:600;color:var(--muted);text-align:center;padding:0 1px}.hm th.rl{text-align:right;padding-right:6px;white-space:nowrap}.hm td{height:20px;border-radius:3px;background:var(--surface2);padding:0}
-.hm td.c1{background:var(--h1)}.hm td.c2{background:var(--h2)}.hm td.c3{background:var(--h3)}.hm td.c4{background:var(--h4)}.hm td.c5{background:var(--h5)}
-.pznote{font-size:12.5px;color:var(--muted);margin:6px 0 0}.sct text{font-size:11px;fill:var(--muted)}.sct .qd{font-size:12px;font-weight:700;fill:var(--muted);opacity:.7}
 .mxsec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 2px 10px;display:flex;align-items:center;gap:10px}
 .mxsec:after{content:"";flex:1;height:1px;background:var(--line)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -427,41 +419,14 @@ body.embed .mxhead .adm{display:none}
 </style>
 <div class="mx">
   <div class="mxhead">
-    <div><h2>Pulse</h2><div class="sub" id="apSub">Everyone using DrugBug, website and iPhone. One person counts once, even on several devices.</div></div>
-    <div class="mxctl"><a class="adm" href="../admin/" style="font-weight:600;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none">Admin dashboard &rarr;</a><button class="ghost" id="bApRefresh" type="button">Refresh</button></div>
+    <div><h2>Usage</h2><div class="sub" id="apSub">Everyone using DrugBug, website and iPhone. One person counts once, even on several devices.</div></div>
+    <div class="mxctl">
+      <a class="adm" href="../admin/" style="font-weight:600;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none">Admin dashboard &rarr;</a>
+      <div class="seg" id="apSeg" role="group" aria-label="Date range"><button type="button" data-r="7">7 days</button><button type="button" data-r="14">14 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90">90 days</button></div>
+      <select id="apRange" hidden><option value="7">7</option><option value="14">14</option><option value="30" selected>30</option><option value="90">90</option></select>
+      <button class="ghost" id="bApRefresh" type="button">Refresh</button>
+    </div>
   </div>
-  <p class="sub1">Is DrugBug growing, where do students spend their time, and what should we fix or build next?</p>
-  <div class="ctlbar" id="apCtl">
-    <span class="cl">Period</span>
-    <div class="seg" id="apSeg" role="group" aria-label="Period"><button type="button" data-r="7">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90">90 days</button><button type="button" data-r="365">All time</button></div>
-    <select id="apRange" hidden><option value="7">7</option><option value="30" selected>30</option><option value="90">90</option><option value="365">365</option></select>
-    <span class="cl">Platform</span>
-    <div class="seg" id="apPlat" role="group" aria-label="Platform"><button type="button" data-p="all" aria-pressed="true">All</button><button type="button" data-p="ios">iOS</button><button type="button" data-p="web">Web</button></div>
-    <button class="ghost grow" id="bApCsv" type="button">Export CSV</button>
-  </div>
-  <p class="pznote" id="apFilterNote"></p>
-  <div class="mxsec">1 · Executive pulse</div>
-  <div class="kpis" id="pzKpis"></div>
-  <div class="mxc" style="margin-top:14px"><h3>Study minutes vs quizzes finished</h3><p class="cs" id="pzTrendKey">Each line is scaled to its own busiest day (100%), so you can compare the shapes. Hover for the real numbers.</p><div class="ch" id="pzTrend"></div></div>
-
-  <div class="mxsec">2 · When and where students study</div>
-  <div class="mxg">
-    <div class="mxc"><h3>Active minutes per screen</h3><p class="cs">Highest first, for the selected days. Everyone together.</p><div class="rk" id="pzScreens"></div><p class="pznote" id="pzScreensNote"></p></div>
-    <div class="mxc"><h3>Busiest study times</h3><p class="cs" id="pzHeatNote">Minutes by weekday and hour on the student's own clock.</p><div class="tblwrap" id="pzHeat"></div></div>
-  </div>
-
-  <div class="mxsec">3 · What content and features matter most</div>
-  <div class="mxg">
-    <div class="mxc"><h3>Quiz funnel</h3><p class="cs">Started, finished, and first-try answers right. The drop-off between steps is shown on each line.</p><div class="fun" id="pzFunnel"></div><h3 style="margin-top:18px">Answers by mode</h3><p class="cs">Right and wrong answers in Questions, Bug Rush, Protocols and Games.</p><div class="fun" id="pzModes"></div></div>
-    <div class="mxc"><h3>Body systems opened</h3><p class="cs">Drug reference pages opened, counted by broad body system. Never which medicine.</p><div class="rk" id="pzSystems"></div>
-      <h3 style="margin-top:18px">Print, share, export and search</h3><div class="rk" id="pzActions"></div></div>
-  </div>
-
-  <div class="mxsec">4 · Student struggle and app health</div>
-  <div class="mxc"><h3>Struggle matrix</h3><p class="cs" id="pzScatterNote">Each dot is a question with at least 20 answers: time to answer (across) against first-try miss rate (up). Top right = slow and often missed: check the wording or add an explanation.</p><div id="pzScatter"></div></div>
-  <div class="mxc"><h3>Sign-in and network problems</h3><p class="cs">Which kind happens most, so you know what to fix first.</p><div class="rk" id="pzHealth"></div></div>
-
-  <details class="mxdet" id="apMore"><summary>Detail: revenue, retention, website funnel and audience</summary>
   <div class="kpis" id="apKpis"></div>
 
   <div class="mxsec">Activity</div>
@@ -502,7 +467,32 @@ body.embed .mxhead .adm{display:none}
       <h3 style="margin-top:18px">App versions in use</h3><div class="chips" id="apVer" style="margin-top:8px"></div></div>
   </div>
 
-  </details>
+  <div class="mxsec">Active study time &amp; peak hours <span style="text-transform:none;letter-spacing:0;font-weight:500">· selected days</span></div>
+  <p class="cs estkey" id="xKey" style="margin:0 0 10px"></p>
+  <div class="kpis" id="xKpis"></div>
+  <div class="mxg" style="margin-top:14px">
+    <div class="mxc"><h3>Peak study hours</h3><p class="cs">Minutes studied, by weekday and hour on the learner's own clock (clean reports). Darker = busier.</p><div id="xHeat"></div></div>
+    <div class="mxc"><h3>Active time per screen</h3><p class="cs" id="xDwNote">Share of active study time on each screen, from people who chose the expanded analytics. The clock stops while the app is inactive, in the background or hidden.</p><div class="rk" id="xDw"></div></div>
+  </div>
+
+  <div class="mxsec">Top drugs &amp; features <span style="text-transform:none;letter-spacing:0;font-weight:500">· selected days</span></div>
+  <div class="mxg">
+    <div class="mxc"><h3>Drug sheets opened, by body system</h3><p class="cs">Grouped by broad body system only. A medicine is never named, and behavioral health, toxicology, OB and cancer are never separated out.</p><div class="rk" id="xDs"></div></div>
+    <div class="mxc"><h3>Bug Rush, print, share and export</h3><p class="cs">Runs started and calls finished, and how often people print, share or export.</p><div class="kpis" id="xAct" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+  </div>
+
+  <div class="mxsec">Student struggle report</div>
+  <div class="mxg">
+    <div class="mxc"><h3>Quizzes started vs finished</h3><p class="cs">Drop-off is quizzes started but not finished. Per-question drop-off is not collected.</p><div id="xQz"></div></div>
+    <div class="mxc"><h3>Slowest questions</h3><p class="cs">Longest average time to answer, from the answer-time bands (20+ answers).</p><div class="tblwrap"><table id="xSlow"></table></div></div>
+  </div>
+  <div class="mxg">
+    <div class="mxc"><h3>Most-missed questions</h3><p class="cs">Highest share of wrong answers (20+ answers).</p><div class="tblwrap"><table id="xMiss"></table></div></div>
+    <div class="mxc"><h3>Hardest on the first try</h3><p class="cs">Highest first-attempt miss rate (10+ first tries).</p><div class="tblwrap"><table id="xFirst"></table></div></div>
+  </div>
+
+  <div class="mxsec">Health &amp; errors <span style="text-transform:none;letter-spacing:0;font-weight:500">· selected days</span></div>
+  <div class="kpis" id="xErr"></div>
 
 </div>
 <div id="mxTip" role="status" aria-live="off"></div>
@@ -1184,24 +1174,18 @@ body.embed .mxhead .adm{display:none}
   });
   $("syncOut").addEventListener("click", function (e) { var b = e.target.closest("[data-syncfix]"); if (!b) return; b.disabled = true;
     call("syncFix", { code: b.getAttribute("data-syncfix"), uid: b.getAttribute("data-uid"), ignore: !!b.getAttribute("data-ignore") }).then(syncLoad).catch(function (er) { b.disabled = false; $("syncOut").insertAdjacentHTML("afterbegin", '<p class="small" style="color:var(--bad,#c2410c)">' + esc(er.message) + '</p>'); }); });
-  function loadApp() {
-    if (EMB === "tools") return;   /* the Admin tools load one by one, when opened */
-    skelApp();
-    $("apSub").textContent = "Loading\u2026";
-    call("appMetrics").then(function (d) { AP = d; drawApp(d); }).catch(function (e) {
-      $("apSub").textContent = /not.?found|internal|unavailable|fetch|network/i.test(e.message) ? "App metrics will appear once the new server functions are deployed (DEPLOY.cmd on your PC)." : e.message;
-      ["pzKpis", "pzTrend", "pzScreens", "pzHeat", "pzFunnel", "pzModes", "pzSystems", "pzActions", "pzScatter", "pzHealth"].forEach(function (id) { var b = $(id); if (b) b.innerHTML = '<p class="empty">Could not load. Press Refresh to try again.</p>'; });
-    });
-  }
-  /* loading skeletons: grey shapes where each chart will appear, so nothing is blank while the server answers */
-  function skelApp() {
-    $("pzKpis").innerHTML = [1, 2, 3, 4, 5].map(function () { return '<span class="sk kp"></span>'; }).join("");
-    ["pzTrend", "pzScreens", "pzHeat", "pzFunnel", "pzModes", "pzSystems", "pzActions", "pzScatter", "pzHealth"].forEach(function (id) { var b = $(id); if (b) b.innerHTML = '<span class="sk ch"></span>'; });
-  }
-  /* Admin tools: each one loads the first time it is opened */
+  /* Admin tools: each one loads the first time it is opened (it used to scan Sync and Email on every Usage visit, Sprint 1) */
   [["tl-excl", function () { exLoad(); }], ["tl-sync", function () { syncLoad(); }], ["tl-mail", function () { mailLoad(); }]].forEach(function (t) {
     var d0 = $(t[0]); if (!d0) return; var done = false; d0.addEventListener("toggle", function () { if (d0.open && !done) { done = true; t[1](); } });
   });
+  function loadApp() {
+    if (EMB === "tools") return;   /* the Admin tools page loads each tool when it is opened */
+    $("apSub").textContent = "Loading…";
+    loadStruggle();
+    call("appMetrics").then(function (d) { AP = d; drawApp(d); }).catch(function (e) {
+      $("apSub").textContent = /not.?found|internal|unavailable|fetch|network/i.test(e.message) ? "App metrics will appear once the new server functions are deployed (DEPLOY.cmd on your PC)." : e.message;
+    });
+  }
   /* ---------- Usage charts (owner, Nov 14 2026 redesign) ----------
      Small SVG chart helpers drawn at the card's real width (redrawn on resize), with one shared tooltip. */
   var NS = "http://www.w3.org/2000/svg";
@@ -1274,12 +1258,8 @@ body.embed .mxhead .adm{display:none}
   document.addEventListener("mousemove", function (e) { var t = e.target.closest && e.target.closest("#vApp [data-tt]"); if (t) tipShow(e, esc(t.getAttribute("data-tt"))); else if (e.target.closest && e.target.closest("#vApp .sb")) {} });
   document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("#vApp [data-tt]")) tipHide(); });
   function heat(v) { if (v == null) return ''; var s = v < 10 ? ["--h1", 0] : v < 25 ? ["--h2", 0] : v < 45 ? ["--h3", 1] : v < 65 ? ["--h4", 1] : ["--h5", 1]; return s; }
-  var apMore = $("apMore"); if (apMore) apMore.addEventListener("toggle", function () { if (apMore.open && AP) drawApp(AP); });
   var RS_T = null; window.addEventListener("resize", function () { clearTimeout(RS_T); RS_T = setTimeout(function () { if (AP && !$("vApp").classList.contains("hide")) drawApp(AP); }, 200); });
   [].forEach.call(document.querySelectorAll("#apSeg button"), function (b) { b.onclick = function () { $("apRange").value = b.getAttribute("data-r"); [].forEach.call(document.querySelectorAll("#apSeg button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); if (AP) drawApp(AP); }; });
-  var PL = "all";
-  [].forEach.call(document.querySelectorAll("#apPlat button"), function (b) { b.onclick = function () { PL = b.getAttribute("data-p"); [].forEach.call(document.querySelectorAll("#apPlat button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); if (AP) drawApp(AP); }; });
-  $("bApCsv").onclick = function () { if (AP) pulseCsv(AP); };
 
   function drawApp(d) {
     var T = d.totals, R = +$("apRange").value, all = d.daily, rows = all.slice(-R), prev = all.length >= 2 * R ? all.slice(-2 * R, -R) : null;
@@ -1426,125 +1406,72 @@ body.embed .mxhead .adm{display:none}
     })();
     /* weakest subject (owner, Nov 17 2026): broad subjects only, never a medicine */
     $("apVer").innerHTML = (sp.version || []).length ? sp.version.map(function (v) { return '<span>' + esc(v.key) + ' · ' + num(v.n) + '</span>'; }).join("") : '<span class="muted">No app versions yet</span>';
-    drawPulse(d);
-  }
-
-
-  /* ---------- the four decision sections at the top of Usage (owner, Nov 29 2026) ----------
-     1 Executive pulse  2 When and where  3 What matters most  4 Struggle and health.
-     Data: usageDaily rows (appMetrics daily[]: q, c, fq, fc, minutes, sessions, md, xs), weekday x hour totals (d.heat),
-     per-question totals (d.struggle, anonymous). The xs counters (screens, quizzes, body systems, actions, health) exist only
-     after people accept the Terms effective 2026-11-28, so those cards say so until they fill. */
-  function xg(r, k) { var o = r.xs; if (!o) return 0; k.split(".").forEach(function (p) { o = o && typeof o === "object" ? o[p] : 0; }); return typeof o === "number" ? o : 0; }
-  function xsum(a, k) { return a.reduce(function (t, r) { return t + xg(r, k); }, 0); }
-  function sumf(a, f) { return a.reduce(function (t, r) { return t + (f(r) || 0); }, 0); }
-  /* one day as the Platform filter sees it: all platforms as stored, or just iOS / web from the per-platform parts of the clean reports */
-  function pview(r) {
-    if (PL === "all") return r;
-    var p = (r.clPlat || {})[PL] || {}, o = Object.assign({}, r);
-    o.dau = p.dau || 0; o.minutes = Math.round((p.sec || 0) / 60); o.sessions = p.sess || 0; o.q = p.q || 0; o.c = p.c || 0; o.fq = p.fq || 0; o.fc = p.fc || 0; o.xs = (r.xsp || {})[PL] || null;
-    return o;
-  }
-  function pulseCsv(d) {
-    var R = +$("apRange").value, rows = d.daily.map(pview).slice(-R);
-    var out = [["day", "platform", "active_students", "minutes", "sessions", "questions_answered", "answered_correctly", "first_try_answered", "first_try_correct", "quizzes_started", "quizzes_finished"]];
-    rows.forEach(function (r) { out.push([r.day, PL, r.dau, r.minutes, r.sessions, r.q, r.c, r.fq, r.fc, xg(r, "study.quiz.started"), xg(r, "study.quiz.finished")]); });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.map(function (x) { return x.join(","); }).join("\n")], { type: "text/csv" })); a.download = "drugbug-pulse-" + PL + "-" + R + "d.csv"; document.body.appendChild(a); a.click(); a.remove();
-  }
-  function drawPulse(d) {
-    var R = +$("apRange").value, all = d.daily.map(pview), rows = all.slice(-R), prev = all.length >= 2 * R ? all.slice(-2 * R, -R) : null, unit = R >= 365 ? "period" : R + " days";
-    $("apFilterNote").textContent = PL === "all" ? (R >= 365 ? "All time = every day the server has kept (up to a year)." : "") : "Showing " + (PL === "ios" ? "iPhone" : "website") + " only. The weekly-active card, the weekday-by-hour grid, the answers-by-mode bars and the Detail section below always show all platforms.";
-    var wait = "Starts filling once people accept the updated Terms (2026-11-28).";
-    var avgDau = function (a) { return a && a.length ? sumf(a, function (r) { return r.dau; }) / a.length : null; };
-    var perSess = function (a) { var s0 = sumf(a, function (r) { return r.sessions; }); return s0 ? sumf(a, function (r) { return r.minutes; }) / s0 : null; };
-    var compl = function (a) { var st = xsum(a, "study.quiz.started"); return st ? 100 * xsum(a, "study.quiz.finished") / st : null; };
-    var ftry = function (a) { var f = sumf(a, function (r) { return r.fq; }); return f ? 100 * sumf(a, function (r) { return r.fc; }) / f : null; };
-    var r1 = function (v) { return v == null ? "—" : String(Math.round(v * 10) / 10); };
-    var dl = function (cur, pv) { return cur == null || !prev ? "" : delta(cur, pv, unit); };
-    var T = d.totals || {}, ad = avgDau(rows), ap = avgDau(prev), ps = perSess(rows), pp = prev ? perSess(prev) : null, cm = compl(rows), cp = prev ? compl(prev) : null, ft = ftry(rows), fp = prev ? ftry(prev) : null;
-    $("pzKpis").innerHTML = [
-      kpi("Active students", r1(ad), "per day", (dl(ad, ap) ? dl(ad, ap) + " \u00b7 " : "") + num(T.active7 || 0) + " active this week, " + num(T.active30 || 0) + " this month" + (PL === "all" ? "" : " (all platforms)"), spark(rows, function (r) { return r.dau; })),
-      kpi("Active time per session", r1(ps), "min", dl(ps, pp) || "Minutes per visit"),
-      kpi("Quiz completion", cm == null ? "—" : r1(cm), cm == null ? "" : "%", cm == null ? wait : dl(cm, cp) || "Quizzes finished of those started"),
-      kpi("First-try accuracy", ft == null ? "—" : r1(ft), ft == null ? "" : "%", ft == null ? "No first-try answers in this range yet." : dl(ft, fp) || "Right the first time a question was seen")
-    ].join("");
-    /* trend: 30 days (or the selected range if shorter): study minutes against quizzes finished, each as a share of its own busiest day */
-    var t = all.slice(-Math.max(7, Math.min(R, 90))), hasFin = xsum(t, "study.quiz.finished") > 0;
-    var qv = function (r) { return hasFin ? xg(r, "study.quiz.finished") : r.q; }, mx1 = Math.max.apply(null, t.map(function (r) { return r.minutes; }).concat([1])), mx2 = Math.max.apply(null, t.map(qv).concat([1]));
-    $("pzTrendKey").innerHTML = '<span><i style="background:var(--s1)"></i>Study minutes</span> <span><i style="background:var(--s2)"></i>' + (hasFin ? "Quizzes finished" : "Questions answered (quiz finishes start counting with the 2026-11-28 Terms)") + '</span> · each line is scaled to its own busiest day (100%).';
-    timeChart("pzTrend", t.map(function (r) { return Object.assign({}, r, { _a: 100 * r.minutes / mx1, _b: 100 * qv(r) / mx2, _qv: qv(r) }); }), "line",
-      [{ v: function (r) { return r._a; }, c: "--s1" }, { v: function (r) { return r._b; }, c: "--s2" }],
-      { pct: true, label: "Study minutes and quizzes finished", tip: function (r) { return "<br>" + num(r.minutes) + " study minutes<br>" + num(r._qv) + (hasFin ? " quizzes finished" : " questions answered"); } });
-
-    /* 2 · minutes per screen, and the weekday x hour grid */
-    var SC = { quiz: "Quizzes and questions", drugs: "Drug reference", rush: "Bug Rush", scoreboard: "Scoreboard", games: "Games", cards: "Cards", calls: "Critical calls", other: "Everything else" };
-    var scr = Object.keys(SC).map(function (k) { return { key: k, n: Math.round(xsum(rows, "time.tab." + k) / 60) }; }).filter(function (r) { return r.n > 0; }).sort(function (a, b) { return b.n - a.n; });
-    ranked("pzScreens", scr, { name: function (k) { return SC[k] || k; }, top: 8, c: "--s1" });
-    $("pzScreensNote").textContent = scr.length ? "Minutes of active use on each screen." : wait;
-    var H = d.heat && (R > 30 ? d.heat.d90 : d.heat.d30) || {}, hv = [], mxh = 0, DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    for (var wd = 0; wd < 7; wd++) { hv[wd] = []; for (var hr = 0; hr < 24; hr++) { var e0 = H[String(wd) + ("0" + hr).slice(-2)]; var mn = e0 ? Math.round(e0.sec / 60) : 0; hv[wd][hr] = mn; if (mn > mxh) mxh = mn; } }
-    $("pzHeatNote").textContent = "Minutes by weekday and hour on the student's own clock (" + (R > 30 ? "last 90" : "last 30") + " days). Darker = busier.";
-    if (!mxh) $("pzHeat").innerHTML = '<p class="empty">No weekday and hour data in this period yet.</p>';
-    else {
-      var cls = function (v) { return !v ? "" : v < mxh * .15 ? "c1" : v < mxh * .35 ? "c2" : v < mxh * .6 ? "c3" : v < mxh * .85 ? "c4" : "c5"; };
-      $("pzHeat").innerHTML = '<table class="hm" role="img" aria-label="Study minutes by weekday and hour"><thead><tr><th></th>' + [0, 3, 6, 9, 12, 15, 18, 21].map(function (h0) { return '<th colspan="3" style="text-align:left">' + (h0 === 0 ? "12a" : h0 < 12 ? h0 + "a" : h0 === 12 ? "12p" : (h0 - 12) + "p") + '</th>'; }).join("") + '</tr></thead><tbody>' +
-        hv.map(function (row, w) { return '<tr><th class="rl">' + DN[w] + '</th>' + row.map(function (v, h) { return '<td class="' + cls(v) + '" data-tt="' + DN[w] + " " + (h % 12 || 12) + (h < 12 ? "am" : "pm") + ": " + num(v) + ' min"></td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>';
-    }
-
-    /* 3 · quiz funnel, answers by mode, body systems, actions */
-    var st = xsum(rows, "study.quiz.started"), fi = xsum(rows, "study.quiz.finished"), fqn = sumf(rows, function (r) { return r.fq; }), fcn = sumf(rows, function (r) { return r.fc; });
-    var stg = [["Quizzes started", st], ["Quizzes finished", fi], ["First-try answers right", fcn]], top0 = Math.max(st, fi, 1);
-    $("pzFunnel").innerHTML = st || fi ? stg.map(function (f, i) { var lost = i && stg[i - 1][1] > 0 && i < 2 ? Math.round(100 * (stg[i - 1][1] - f[1]) / stg[i - 1][1]) : null;
-      return '<div class="fr"><div>' + f[0] + '</div><div class="fb"><i style="width:' + (f[1] ? Math.max(1.5, 100 * Math.min(f[1], top0) / top0) : 0) + '%"></i></div><div class="fv">' + num(f[1]) + (lost != null ? '<span>' + lost + '% dropped</span>' : '') + '</div></div>'; }).join("") +
-      '<p class="pznote">First-try answers right: ' + (fqn ? Math.round(100 * fcn / fqn) + "% of " + num(fqn) + " first tries" : "none yet") + '.</p>'
-      : '<p class="muted small">' + wait + '</p>' + (fqn ? '<p class="pznote">Meanwhile: ' + Math.round(100 * fcn / fqn) + '% of ' + num(fqn) + ' first-try answers were right.</p>' : '');
-    var MD = { std: "Questions", rush: "Bug Rush", proto: "Protocols", game: "Games" }, mrows = Object.keys(MD).map(function (k) { return { k: k, n: sumf(rows, function (r) { return (r.md && r.md[k] && r.md[k].n) || 0; }), c: sumf(rows, function (r) { return (r.md && r.md[k] && r.md[k].c) || 0; }) }; }).filter(function (m) { return m.n; });
-    var mmax = Math.max.apply(null, mrows.map(function (m) { return m.n; }).concat([1]));
-    $("pzModes").innerHTML = mrows.length ? mrows.map(function (m) { var pc = Math.round(100 * m.c / m.n);
-      return '<div class="fr"><div>' + MD[m.k] + '</div><div class="fb" data-tt="' + num(m.c) + ' right, ' + num(m.n - m.c) + ' wrong"><i style="width:' + Math.max(1.5, 100 * m.n / mmax) + '%;background:linear-gradient(90deg,var(--s3) ' + pc + '%,var(--s2) ' + pc + '%)"></i></div><div class="fv">' + num(m.n) + '<span>' + pc + '% right</span></div></div>'; }).join("") : '<p class="muted small">Nothing yet.</p>';
-    var SY = { airway: "Airway & RSI", resp: "Breathing & lungs", cardio: "Cardiology", shock: "Shock & pressors", blood: "Blood & clotting", neuro: "Neuro & seizures", pain: "Pain & sedation", endo: "Hormones & diabetes", bone: "Bones & muscle", gi: "Stomach & gut", renal: "Kidney", infect: "Infection", immune: "Immune & allergy", skin: "Skin" };
-    var sy = Object.keys(SY).map(function (k) { return { key: k, n: xsum(rows, "study.system." + k) }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
-    ranked("pzSystems", sy, { name: function (k) { return SY[k] || k; }, top: 8 });
-    if (!sy.length) $("pzSystems").innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">' + wait + '</p>';
-    var AC = { print: "Print", share: "Share", export: "Export", search: "Search" }, ac = Object.keys(AC).map(function (k) { return { key: k, n: xsum(rows, "action." + k) }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
-    ranked("pzActions", ac, { name: function (k) { return AC[k]; }, top: 6, c: "--s3" });
-    if (!ac.length) $("pzActions").innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">' + wait + '</p>';
-
-    /* 4 · health */
-    var HN = { "signin.password": "Sign-in: wrong password or email", "signin.network": "Sign-in: no connection", "signin.toomany": "Sign-in: too many tries", "signin.cancelled": "Sign-in: cancelled", "signin.other": "Sign-in: other", "net.timeout": "Network: timed out", "net.offline": "Network: offline" };
-    var he = Object.keys(HN).map(function (k) { return { key: k, n: xsum(rows, "health." + k) }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
-    ranked("pzHealth", he, { name: function (k) { return HN[k] || k; }, top: 8, c: "--s2" });
-    if (!he.length) $("pzHealth").innerHTML = '<p class="empty" style="grid-column:1/-1">' + (d.xstatsOn === false ? "Switched off on the server." : "No sign-in or network problems recorded in this period.") + '</p>';
-    drawScatter(d.struggle || []);
-  }
-  /* Struggle matrix: x = average seconds to answer, y = first-try miss %; quadrant lines at the middle of what is plotted (median dwell, 50% miss) */
-  function drawScatter(rows) {
-    var box = $("pzScatter"); if (!box) return; box.innerHTML = "";
-    if (!rows.length) { box.innerHTML = '<p class="empty">No question has 20 timed answers yet. Answer times start counting with app 1.2.4 and later.</p>'; return; }
-    var W = Math.max(300, box.clientWidth || 600), H = 340, L = 44, Rm = 12, T = 12, B = 38, iw = W - L - Rm, ih = H - T - B;
-    var xs = rows.map(function (r) { return r.dwell; }).sort(function (a, b) { return a - b; }), xmax = Math.max(30, Math.ceil(Math.max.apply(null, xs) / 10) * 10), xmid = xs[Math.floor(xs.length / 2)];
-    var X = function (v) { return L + iw * v / xmax; }, Y = function (v) { return T + ih - ih * v / 100; };
-    var svg = el("svg", { width: W, height: H, class: "sct", role: "img", "aria-label": "Questions by average answer time and first-try miss rate" }, box);
-    [0, 25, 50, 75, 100].forEach(function (g) { el("line", { x1: L, x2: W - Rm, y1: Y(g), y2: Y(g), stroke: g ? cssv("--grid") : cssv("--axis"), "stroke-width": 1 }, svg); el("text", { x: L - 6, y: Y(g) + 3.5, "text-anchor": "end" }, svg).textContent = g + "%"; });
-    for (var gx = 0; gx <= xmax; gx += xmax <= 60 ? 10 : 30) el("text", { x: X(gx), y: H - 20, "text-anchor": "middle" }, svg).textContent = gx + "s";
-    el("text", { x: L + iw / 2, y: H - 4, "text-anchor": "middle" }, svg).textContent = "Average time to answer";
-    var yl = el("text", { x: 12, y: T + ih / 2, "text-anchor": "middle", transform: "rotate(-90 12 " + (T + ih / 2) + ")" }, svg); yl.textContent = "First-try miss rate";
-    el("rect", { x: X(xmid), y: T, width: W - Rm - X(xmid), height: Y(50) - T, fill: cssv("--s2"), "fill-opacity": .08 }, svg);
-    el("line", { x1: X(xmid), x2: X(xmid), y1: T, y2: T + ih, stroke: cssv("--axis"), "stroke-dasharray": "4 4" }, svg); el("line", { x1: L, x2: W - Rm, y1: Y(50), y2: Y(50), stroke: cssv("--axis"), "stroke-dasharray": "4 4" }, svg);
-    el("text", { x: W - Rm - 6, y: T + 16, "text-anchor": "end", class: "qd" }, svg).textContent = "Slow and often missed";
-    el("text", { x: L + 6, y: T + 16, class: "qd" }, svg).textContent = "Quick but missed";
-    el("text", { x: W - Rm - 6, y: T + ih - 6, "text-anchor": "end", class: "qd" }, svg).textContent = "Slow but right";
-    el("text", { x: L + 6, y: T + ih - 6, class: "qd" }, svg).textContent = "Fine";
-    var QT = {}; qbank().then(function (qb) { QT = qb || {}; }).catch(function () {});
-    rows.forEach(function (r) {
-      var hot = r.dwell >= xmid && r.miss >= 50, c = el("circle", { cx: X(Math.min(r.dwell, xmax)), cy: Y(r.miss), r: Math.max(3, Math.min(8, 2 + Math.sqrt(r.n) / 3)), fill: cssv(hot ? "--s2" : "--s1"), "fill-opacity": hot ? .8 : .5, stroke: cssv("--surface"), "stroke-width": 1 }, svg);
-      c.addEventListener("mousemove", function (e) { var q = QT[r.id]; tipShow(e, "<b>" + (q ? esc(String(q[0]).slice(0, 140)) + (String(q[0]).length > 140 ? "…" : "") : esc(r.id)) + "</b><br>" + r.miss + "% missed" + (r.ft ? " on the first try" : "") + " · " + r.dwell + " s average · " + num(r.n) + " answers"); });
-      c.addEventListener("mouseleave", tipHide);
-    });
+    try { drawX(d, rows, R); } catch (ex) { if (window.console) console.error(ex); }
   }
 
   /* ---------- owner overview ---------- */
   $("bOvRefresh").onclick = function () { loadOverview(); };
+
+  /* ---------- Expanded study analytics (owner, Nov 29 2026): data from usagePing's usageDaily.cl (appMetrics) and usageStruggle ---------- */
+  var XSYS = { airway: "Airway & RSI", resp: "Breathing & lungs", cardio: "Cardiology", shock: "Shock & pressors", blood: "Blood & clotting", neuro: "Neuro & seizures", pain: "Pain & sedation", endo: "Diabetes & endocrine", bone: "Bones & joints", gi: "GI & nausea", renal: "Fluids, electrolytes & kidneys", infect: "Infection", immune: "Allergy & immune", skin: "Skin", other: "Other" };
+  var XDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var STRUG = null, STRUG_ERR = "";
+  function xSum(rows, f) { var o = {}; rows.forEach(function (r) { var m = f(r) || {}; Object.keys(m).forEach(function (k) { o[k] = (o[k] || 0) + (m[k] || 0); }); }); return o; }
+  function xList(o) { return Object.keys(o).map(function (k) { return { key: k, n: o[k] }; }).filter(function (r) { return r.n > 0; }).sort(function (a, b) { return b.n - a.n; }); }
+  function xHeatGrid(heat) {
+    var max = 1, g = {}; Object.keys(heat).forEach(function (k) { if (k.length < 3) return; var wd = +k.charAt(0), h = +k.slice(1); if (wd >= 0 && wd <= 6 && h >= 0 && h <= 23) { g[wd + "_" + h] = (heat[k] || 0) / 60; if (g[wd + "_" + h] > max) max = g[wd + "_" + h]; } });
+    if (!Object.keys(g).length) return '<p class="muted small">No hourly data yet for these days.</p>';
+    var h = '<div class="xheat" role="img" aria-label="Minutes studied by weekday and hour"><div class="xhr"><i></i>' + [0, 3, 6, 9, 12, 15, 18, 21].map(function (x) { return '<b style="grid-column:' + (x + 2) + ' / span 3">' + (x === 0 ? "12a" : x < 12 ? x + "a" : x === 12 ? "12p" : (x - 12) + "p") + '</b>'; }).join("") + '</div>';
+    for (var d = 0; d < 7; d++) {
+      h += '<div class="xhr"><i>' + XDAYS[d] + '</i>';
+      for (var t = 0; t < 24; t++) { var v = g[d + "_" + t] || 0, a = v ? Math.max(0.12, v / max) : 0; h += '<span style="background:' + (v ? 'color-mix(in srgb,var(--s1) ' + Math.round(a * 100) + '%,transparent)' : 'var(--surface2)') + '" title="' + XDAYS[d] + ' ' + (t % 12 || 12) + (t < 12 ? "am" : "pm") + ': ' + Math.round(v) + ' min"></span>'; }
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+  function drawX(d, rows, R) {
+    var cl = rows.map(function (r) { return r.cl || {}; });
+    var xr = cl.map(function (c) { return c.x || {}; });
+    var sess = cl.reduce(function (s, c) { return s + (c.sess || 0); }, 0), sec = cl.reduce(function (s, c) { return s + (c.sec || 0); }, 0);
+    var xdau = xr.reduce(function (s, x) { return s + (x.dau || 0); }, 0), xn = xr.reduce(function (s, x) { return s + (x.n || 0); }, 0);
+    $("xKey").innerHTML = '<span><i style="background:var(--s1)"></i>Counted: people on a current app version who chose Share (' + num(xdau) + ' sharing the expanded analytics in these days; they are a subset, so treat the screen, drug and error numbers as a sample)</span>';
+    $("xKpis").innerHTML = [
+      kpi("Average session", sess ? String(Math.round(sec / sess / 60 * 10) / 10) : "—", "min", sess ? num(sess) + " sessions counted" : "No clean sessions yet"),
+      kpi("Active minutes per person-day", cl.reduce(function (s, c) { return s + (c.dau || 0); }, 0) ? String(Math.round(sec / 60 / cl.reduce(function (s, c) { return s + (c.dau || 0); }, 0) * 10) / 10) : "—", "min", "Counted people, days they opened DrugBug"),
+      kpi("Active this week / month", num(d.totals.active7) + " / " + num(d.totals.active30), "", "Everyone, one person once"),
+      kpi("Website vs iPhone", (function () { var w = 0, i = 0; rows.forEach(function (r) { w += (r.plat && r.plat.web) || 0; i += (r.plat && r.plat.ios) || 0; }); return w + i ? Math.round(100 * w / (w + i)) + "% / " + Math.round(100 * i / (w + i)) + "%" : "—"; })(), "", "Share of daily active people: website / iPhone")
+    ].join("");
+    var heat = xSum(rows, function (r) { return (r.cl && r.cl.heat) || {}; });
+    $("xHeat").innerHTML = xHeatGrid(heat);
+    var dw = xList(xSum(rows, function (r) { return r.cl && r.cl.x && r.cl.x.dw; }));
+    var dwt = dw.reduce(function (s, r) { return s + r.n; }, 0);
+    ranked("xDw", dw.map(function (r) { return { key: r.key, n: r.n }; }), { top: 10, name: function (k) { return nice(k); } });
+    $("xDwNote").textContent = dwt ? "Total " + mins(dwt) + " on screens, from people who shared. Menus count too. The clock stops while the app is inactive, in the background or hidden." : "Nothing yet: this fills in once people choose Share on the new analytics prompt.";
+    ranked("xDs", xList(xSum(rows, function (r) { return r.cl && r.cl.x && r.cl.x.ds; })), { top: 8, name: function (k) { return XSYS[k] || k; } });
+    var ax = xSum(rows, function (r) { return r.cl && r.cl.x && r.cl.x.ax; }), rs = { runs: 0, done: 0 };
+    rows.forEach(function (r) { var q = r.cl && r.cl.x && r.cl.x.rs; if (q) { rs.runs += q.runs || 0; rs.done += q.done || 0; } });
+    $("xAct").innerHTML = [kpi("Bug Rush runs", num(rs.runs), "", "Started"), kpi("Bug Rush calls finished", num(rs.done), "", rs.runs ? (Math.round(10 * rs.done / rs.runs) / 10) + " per run" : ""),
+      kpi("Printed", num(ax.print || 0), "", ""), kpi("Shared", num(ax.share || 0), "", ""), kpi("Exported", num(ax.export || 0), "", "")].join("");
+    var qz = xSum(rows, function (r) { return r.cl && r.cl.x && r.cl.x.qz; });
+    var qrow = function (label, s, c) { var ab = s ? Math.max(0, Math.round(100 * (s - c) / s)) : 0; return '<div class="xqz"><b>' + label + '</b><span>' + num(s) + ' started · ' + num(c) + ' finished</span><div class="xbar"><i style="width:' + (s ? Math.min(100, Math.round(100 * c / s)) : 0) + '%"></i></div><small class="muted">' + (s ? ab + '% not finished' : 'No quizzes yet') + '</small></div>'; };
+    $("xQz").innerHTML = qrow("Practice quizzes", qz.s_practice || 0, qz.c_practice || 0) + qrow("Exam-style quizzes", qz.s_exam || 0, qz.c_exam || 0);
+    var er = xSum(rows, function (r) { return r.cl && r.cl.x && r.cl.x.er; });
+    var ERN = { signin_fail: "Sign-in failures", signin_net: "Sign-in connection problems", net_timeout: "Network timeouts", net_fail: "Network failures" };
+    $("xErr").innerHTML = Object.keys(ERN).map(function (k) { return kpi(ERN[k], num(er[k] || 0), "", xn ? (Math.round(1000 * (er[k] || 0) / xn) / 10) + " per 100 reports" : "No reports yet"); }).join("");
+    drawStruggle();
+  }
+  function drawStruggle() {
+    var T = function (id, cols, rows) { $(id).innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join("") + '</tr>' + (rows.length ? rows.join("") : '<tr><td colspan="' + cols.length + '" class="muted">' + esc(STRUG_ERR || "Not enough answers yet.") + '</td></tr>'); };
+    var S = STRUG || { slowest: [], mostMissed: [], hardestFirstTry: [] };
+    var stem = function (r) { var q = QB && QB[r.id]; return '<td style="max-width:340px">' + esc(q ? String(q[0]).slice(0, 140) : r.id) + '<div class="muted small mono">' + esc(r.id) + '</div></td>'; };
+    T("xSlow", ["Question", "Avg time", "Slow (40 s+)", "Answers"], S.slowest.map(function (r) { return '<tr>' + stem(r) + '<td class="num">' + r.avgSec + ' s</td><td class="num">' + r.slowPct + '%</td><td class="num">' + num(r.n) + '</td></tr>'; }));
+    T("xMiss", ["Question", "Missed", "Answers"], S.mostMissed.map(function (r) { return '<tr>' + stem(r) + '<td class="num">' + r.missPct + '%</td><td class="num">' + num(r.n) + '</td></tr>'; }));
+    T("xFirst", ["Question", "First-try miss", "Answers"], S.hardestFirstTry.map(function (r) { return '<tr>' + stem(r) + '<td class="num">' + r.firstMissPct + '%</td><td class="num">' + num(r.n) + '</td></tr>'; }));
+  }
+  function loadStruggle() {
+    if (STRUG) return drawStruggle();
+    qbank().then(function () { return call("usageStruggle"); }).then(function (r) { STRUG = r; drawStruggle(); }).catch(function (e) { STRUG_ERR = /not.?found|internal|unavailable|fetch|network/i.test(e.message) ? "Appears once the new server functions are deployed." : e.message; drawStruggle(); });
+  }
   function loadOverview() {
     $("ovSub").textContent = "Loading…";
     call("groupOwnerStats").then(drawOverview).catch(function (e) { $("ovSub").textContent = e.message; });

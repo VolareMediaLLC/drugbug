@@ -1,3 +1,4 @@
+appstore-screenshots/
 # Question bank files are served only to signed-in staff by the bankGet function (drugbug-server/functions/bank/).
 # Keep them off this public site so they are not published again by accident (Sprint 1, Nov 29 2026).
 instructor/qbank.json
