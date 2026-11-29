@@ -342,6 +342,10 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .seg button{background:none;color:var(--muted);font-weight:600;font-size:13px;padding:6px 11px;border-radius:7px}
 .seg button[aria-pressed=true]{background:var(--surface2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .mxctl .ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13px;padding:7px 12px}
+.mxdet{margin-top:26px}.mxdet>summary{cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 2px;list-style:none}.mxdet>summary::-webkit-details-marker{display:none}.mxdet>summary:before{content:"\25B8  "}.mxdet[open]>summary:before{content:"\25BE  "}
+.hm{border-collapse:separate;border-spacing:2px;font-size:11px;width:100%;min-width:560px}.hm th{font-weight:600;color:var(--muted);text-align:center;padding:0 1px}.hm th.rl{text-align:right;padding-right:6px;white-space:nowrap}.hm td{height:20px;border-radius:3px;background:var(--surface2);padding:0}
+.hm td.c1{background:var(--h1)}.hm td.c2{background:var(--h2)}.hm td.c3{background:var(--h3)}.hm td.c4{background:var(--h4)}.hm td.c5{background:var(--h5)}
+.pznote{font-size:12.5px;color:var(--muted);margin:6px 0 0}.sct text{font-size:11px;fill:var(--muted)}.sct .qd{font-size:12px;font-weight:700;fill:var(--muted);opacity:.7}
 .mxsec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 2px 10px;display:flex;align-items:center;gap:10px}
 .mxsec:after{content:"";flex:1;height:1px;background:var(--line)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -409,6 +413,28 @@ body.embed .mxhead .adm{display:none}
       <button class="ghost" id="bApRefresh" type="button">Refresh</button>
     </div>
   </div>
+  <div class="mxsec">1 · Executive pulse</div>
+  <div class="kpis" id="pzKpis"></div>
+  <div class="mxc" style="margin-top:14px"><h3>Study minutes vs quizzes finished</h3><p class="cs" id="pzTrendKey">Each line is scaled to its own busiest day (100%), so you can compare the shapes. Hover for the real numbers.</p><div class="ch" id="pzTrend"></div></div>
+
+  <div class="mxsec">2 · When and where students study</div>
+  <div class="mxg">
+    <div class="mxc"><h3>Active minutes per screen</h3><p class="cs">Highest first, for the selected days. Everyone together.</p><div class="rk" id="pzScreens"></div><p class="pznote" id="pzScreensNote"></p></div>
+    <div class="mxc"><h3>Busiest study times</h3><p class="cs" id="pzHeatNote">Minutes by weekday and hour on the student's own clock.</p><div class="tblwrap" id="pzHeat"></div></div>
+  </div>
+
+  <div class="mxsec">3 · What content and features matter most</div>
+  <div class="mxg">
+    <div class="mxc"><h3>Quiz funnel</h3><p class="cs">Started, finished, and first-try answers right. The drop-off between steps is shown on each line.</p><div class="fun" id="pzFunnel"></div><h3 style="margin-top:18px">Answers by mode</h3><p class="cs">Right and wrong answers in Questions, Bug Rush, Protocols and Games.</p><div class="fun" id="pzModes"></div></div>
+    <div class="mxc"><h3>Body systems opened</h3><p class="cs">Drug reference pages opened, counted by broad body system. Never which medicine.</p><div class="rk" id="pzSystems"></div>
+      <h3 style="margin-top:18px">Print, share, export and search</h3><div class="rk" id="pzActions"></div></div>
+  </div>
+
+  <div class="mxsec">4 · Student struggle and app health</div>
+  <div class="mxc"><h3>Struggle matrix</h3><p class="cs" id="pzScatterNote">Each dot is a question with at least 20 answers: time to answer (across) against first-try miss rate (up). Top right = slow and often missed: check the wording or add an explanation.</p><div id="pzScatter"></div></div>
+  <div class="mxc"><h3>Sign-in and network problems</h3><p class="cs">Which kind happens most, so you know what to fix first.</p><div class="rk" id="pzHealth"></div></div>
+
+  <details class="mxdet" id="apMore"><summary>More detail: audience, revenue, retention and website</summary>
   <div class="kpis" id="apKpis"></div>
 
   <div class="mxsec">Activity</div>
@@ -462,11 +488,7 @@ body.embed .mxhead .adm{display:none}
   </div>
   <div class="mxc"><h3>Minutes per day, by nursing specialty</h3><p class="cs">Nurses who picked a specialty. Someone who picked two specialties counts in both.</p><div class="rk rk2" id="apMinNurse"></div></div>
 
-  <div class="mxsec">What people use <span style="text-transform:none;letter-spacing:0;font-weight:500">· last 30 days</span></div>
-  <div class="mxg">
-    <div class="mxc"><h3>Most-opened sections</h3><p class="cs">Times each part of the app was opened.</p><div class="rk" id="apTabs"></div></div>
-    <div class="mxc"><h3>Most-used features</h3><p class="cs">Quizzes by type, drug pages, the Great Bug, L.E.A.R.N and more.</p><div class="rk" id="apFeats"></div></div>
-  </div>
+  </details>
 
   <div class="mxsec">Tools</div>
 </div>
@@ -1220,6 +1242,7 @@ body.embed .mxhead .adm{display:none}
   document.addEventListener("mousemove", function (e) { var t = e.target.closest && e.target.closest("#vApp [data-tt]"); if (t) tipShow(e, esc(t.getAttribute("data-tt"))); else if (e.target.closest && e.target.closest("#vApp .sb")) {} });
   document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("#vApp [data-tt]")) tipHide(); });
   function heat(v) { if (v == null) return ''; var s = v < 10 ? ["--h1", 0] : v < 25 ? ["--h2", 0] : v < 45 ? ["--h3", 1] : v < 65 ? ["--h4", 1] : ["--h5", 1]; return s; }
+  var apMore = $("apMore"); if (apMore) apMore.addEventListener("toggle", function () { if (apMore.open && AP) drawApp(AP); });
   var RS_T = null; window.addEventListener("resize", function () { clearTimeout(RS_T); RS_T = setTimeout(function () { if (AP && !$("vApp").classList.contains("hide")) drawApp(AP); }, 200); });
   [].forEach.call(document.querySelectorAll("#apSeg button"), function (b) { b.onclick = function () { $("apRange").value = b.getAttribute("data-r"); [].forEach.call(document.querySelectorAll("#apSeg button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); if (AP) drawApp(AP); }; });
   var lgBox = $("apLogBox"); if (lgBox) lgBox.addEventListener("toggle", function () { var lg = $("apLog"); if (!lgBox.open || lg.getAttribute("src") !== "about:blank") return; lg.setAttribute("src", lg.getAttribute("data-src"));
@@ -1400,8 +1423,108 @@ body.embed .mxhead .adm{display:none}
     if ($("apWeak")) { if ((sp.weak || []).length) ranked("apWeak", sp.weak.map(function (r) { return { key: r.key, n: r.n }; }), { name: function (k) { return WEAKN[k] || k; }, top: 8 }); else $("apWeak").innerHTML = '<p class="muted small">Starts filling in as people answer questions on app versions from Nov 17 on.</p>'; }
     $("apVer").innerHTML = (sp.version || []).length ? sp.version.map(function (v) { return '<span>' + esc(v.key) + ' · ' + num(v.n) + '</span>'; }).join("") : '<span class="muted">No app versions yet</span>';
     drawProfile(d.profile);
-    ranked("apTabs", (d.tabs || []).filter(function (r) { return !/^(home|level_hub|gen_hub|[a-z]?levels|rxlevels)$/.test(r.key); }), { top: 8 });   /* menus left out: everyone opens them (owner, Nov 24 2026) */
-    ranked("apFeats", d.feats || [], { top: 8 });
+    drawPulse(d);
+  }
+
+
+  /* ---------- the four decision sections at the top of Usage (owner, Nov 29 2026) ----------
+     1 Executive pulse  2 When and where  3 What matters most  4 Struggle and health.
+     Data: usageDaily rows (appMetrics daily[]: q, c, fq, fc, minutes, sessions, md, xs), weekday x hour totals (d.heat),
+     per-question totals (d.struggle, anonymous). The xs counters (screens, quizzes, body systems, actions, health) exist only
+     after people accept the Terms effective 2026-11-28, so those cards say so until they fill. */
+  function xg(r, k) { var o = r.xs; if (!o) return 0; k.split(".").forEach(function (p) { o = o && typeof o === "object" ? o[p] : 0; }); return typeof o === "number" ? o : 0; }
+  function xsum(a, k) { return a.reduce(function (t, r) { return t + xg(r, k); }, 0); }
+  function sumf(a, f) { return a.reduce(function (t, r) { return t + (f(r) || 0); }, 0); }
+  function drawPulse(d) {
+    var R = +$("apRange").value, all = d.daily, rows = all.slice(-R), prev = all.length >= 2 * R ? all.slice(-2 * R, -R) : null, unit = R + " days";
+    var wait = "Starts filling once people accept the updated Terms (2026-11-28).";
+    var avgDau = function (a) { return a && a.length ? sumf(a, function (r) { return r.dau; }) / a.length : null; };
+    var perSess = function (a) { var s0 = sumf(a, function (r) { return r.sessions; }); return s0 ? sumf(a, function (r) { return r.minutes; }) / s0 : null; };
+    var compl = function (a) { var st = xsum(a, "study.quiz.started"); return st ? 100 * xsum(a, "study.quiz.finished") / st : null; };
+    var ftry = function (a) { var f = sumf(a, function (r) { return r.fq; }); return f ? 100 * sumf(a, function (r) { return r.fc; }) / f : null; };
+    var r1 = function (v) { return v == null ? "—" : String(Math.round(v * 10) / 10); };
+    var dl = function (cur, pv) { return cur == null || !prev ? "" : delta(cur, pv, unit); };
+    var T = d.totals || {}, ad = avgDau(rows), ap = avgDau(prev), ps = perSess(rows), pp = prev ? perSess(prev) : null, cm = compl(rows), cp = prev ? compl(prev) : null, ft = ftry(rows), fp = prev ? ftry(prev) : null;
+    $("pzKpis").innerHTML = [
+      kpi("Daily active students", r1(ad), "avg", dl(ad, ap) || "Average people opening DrugBug per day", spark(rows, function (r) { return r.dau; })),
+      kpi("Weekly active students", num(T.active7 || 0), "", "Opened DrugBug in the last 7 days · " + num(T.active30 || 0) + " in the last 30"),
+      kpi("Active time per session", r1(ps), "min", dl(ps, pp) || "Minutes per visit"),
+      kpi("Quiz completion", cm == null ? "—" : r1(cm), cm == null ? "" : "%", cm == null ? wait : dl(cm, cp) || "Quizzes finished of those started"),
+      kpi("First-try accuracy", ft == null ? "—" : r1(ft), ft == null ? "" : "%", ft == null ? "No first-try answers in this range yet." : dl(ft, fp) || "Right the first time a question was seen")
+    ].join("");
+    /* trend: 30 days (or the selected range if shorter): study minutes against quizzes finished, each as a share of its own busiest day */
+    var t = all.slice(-Math.min(30, Math.max(R, 7))), hasFin = xsum(t, "study.quiz.finished") > 0;
+    var qv = function (r) { return hasFin ? xg(r, "study.quiz.finished") : r.q; }, mx1 = Math.max.apply(null, t.map(function (r) { return r.minutes; }).concat([1])), mx2 = Math.max.apply(null, t.map(qv).concat([1]));
+    $("pzTrendKey").innerHTML = '<span><i style="background:var(--s1)"></i>Study minutes</span> <span><i style="background:var(--s2)"></i>' + (hasFin ? "Quizzes finished" : "Questions answered (quiz finishes start counting with the 2026-11-28 Terms)") + '</span> · each line is scaled to its own busiest day (100%).';
+    timeChart("pzTrend", t.map(function (r) { return Object.assign({}, r, { _a: 100 * r.minutes / mx1, _b: 100 * qv(r) / mx2, _qv: qv(r) }); }), "line",
+      [{ v: function (r) { return r._a; }, c: "--s1" }, { v: function (r) { return r._b; }, c: "--s2" }],
+      { pct: true, label: "Study minutes and quizzes finished", tip: function (r) { return "<br>" + num(r.minutes) + " study minutes<br>" + num(r._qv) + (hasFin ? " quizzes finished" : " questions answered"); } });
+
+    /* 2 · minutes per screen, and the weekday x hour grid */
+    var SC = { quiz: "Quizzes and questions", drugs: "Drug reference", rush: "Bug Rush", scoreboard: "Scoreboard", games: "Games", cards: "Cards", calls: "Critical calls", other: "Everything else" };
+    var scr = Object.keys(SC).map(function (k) { return { key: k, n: Math.round(xsum(rows, "time.tab." + k) / 60) }; }).filter(function (r) { return r.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+    ranked("pzScreens", scr, { name: function (k) { return SC[k] || k; }, top: 8, c: "--s1" });
+    $("pzScreensNote").textContent = scr.length ? "Minutes of active use on each screen." : wait;
+    var H = d.heat && (R > 30 ? d.heat.d90 : d.heat.d30) || {}, hv = [], mxh = 0, DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    for (var wd = 0; wd < 7; wd++) { hv[wd] = []; for (var hr = 0; hr < 24; hr++) { var e0 = H[String(wd) + ("0" + hr).slice(-2)]; var mn = e0 ? Math.round(e0.sec / 60) : 0; hv[wd][hr] = mn; if (mn > mxh) mxh = mn; } }
+    $("pzHeatNote").textContent = "Minutes by weekday and hour on the student's own clock (" + (R > 30 ? "last 90" : "last 30") + " days). Darker = busier.";
+    if (!mxh) $("pzHeat").innerHTML = '<p class="muted small">Nothing yet.</p>';
+    else {
+      var cls = function (v) { return !v ? "" : v < mxh * .15 ? "c1" : v < mxh * .35 ? "c2" : v < mxh * .6 ? "c3" : v < mxh * .85 ? "c4" : "c5"; };
+      $("pzHeat").innerHTML = '<table class="hm" role="img" aria-label="Study minutes by weekday and hour"><thead><tr><th></th>' + [0, 3, 6, 9, 12, 15, 18, 21].map(function (h0) { return '<th colspan="3" style="text-align:left">' + (h0 === 0 ? "12a" : h0 < 12 ? h0 + "a" : h0 === 12 ? "12p" : (h0 - 12) + "p") + '</th>'; }).join("") + '</tr></thead><tbody>' +
+        hv.map(function (row, w) { return '<tr><th class="rl">' + DN[w] + '</th>' + row.map(function (v, h) { return '<td class="' + cls(v) + '" data-tt="' + DN[w] + " " + (h % 12 || 12) + (h < 12 ? "am" : "pm") + ": " + num(v) + ' min"></td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>';
+    }
+
+    /* 3 · quiz funnel, answers by mode, body systems, actions */
+    var st = xsum(rows, "study.quiz.started"), fi = xsum(rows, "study.quiz.finished"), fqn = sumf(rows, function (r) { return r.fq; }), fcn = sumf(rows, function (r) { return r.fc; });
+    var stg = [["Quizzes started", st], ["Quizzes finished", fi], ["First-try answers right", fcn]], top0 = Math.max(st, fi, 1);
+    $("pzFunnel").innerHTML = st || fi ? stg.map(function (f, i) { var lost = i && stg[i - 1][1] > 0 && i < 2 ? Math.round(100 * (stg[i - 1][1] - f[1]) / stg[i - 1][1]) : null;
+      return '<div class="fr"><div>' + f[0] + '</div><div class="fb"><i style="width:' + (f[1] ? Math.max(1.5, 100 * Math.min(f[1], top0) / top0) : 0) + '%"></i></div><div class="fv">' + num(f[1]) + (lost != null ? '<span>' + lost + '% dropped</span>' : '') + '</div></div>'; }).join("") +
+      '<p class="pznote">First-try answers right: ' + (fqn ? Math.round(100 * fcn / fqn) + "% of " + num(fqn) + " first tries" : "none yet") + '.</p>'
+      : '<p class="muted small">' + wait + '</p>' + (fqn ? '<p class="pznote">Meanwhile: ' + Math.round(100 * fcn / fqn) + '% of ' + num(fqn) + ' first-try answers were right.</p>' : '');
+    var MD = { std: "Questions", rush: "Bug Rush", proto: "Protocols", game: "Games" }, mrows = Object.keys(MD).map(function (k) { return { k: k, n: sumf(rows, function (r) { return (r.md && r.md[k] && r.md[k].n) || 0; }), c: sumf(rows, function (r) { return (r.md && r.md[k] && r.md[k].c) || 0; }) }; }).filter(function (m) { return m.n; });
+    var mmax = Math.max.apply(null, mrows.map(function (m) { return m.n; }).concat([1]));
+    $("pzModes").innerHTML = mrows.length ? mrows.map(function (m) { var pc = Math.round(100 * m.c / m.n);
+      return '<div class="fr"><div>' + MD[m.k] + '</div><div class="fb" data-tt="' + num(m.c) + ' right, ' + num(m.n - m.c) + ' wrong"><i style="width:' + Math.max(1.5, 100 * m.n / mmax) + '%;background:linear-gradient(90deg,var(--s3) ' + pc + '%,var(--s2) ' + pc + '%)"></i></div><div class="fv">' + num(m.n) + '<span>' + pc + '% right</span></div></div>'; }).join("") : '<p class="muted small">Nothing yet.</p>';
+    var SY = { airway: "Airway & RSI", resp: "Breathing & lungs", cardio: "Cardiology", shock: "Shock & pressors", blood: "Blood & clotting", neuro: "Neuro & seizures", pain: "Pain & sedation", endo: "Hormones & diabetes", bone: "Bones & muscle", gi: "Stomach & gut", renal: "Kidney", infect: "Infection", immune: "Immune & allergy", skin: "Skin" };
+    var sy = Object.keys(SY).map(function (k) { return { key: k, n: xsum(rows, "study.system." + k) }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
+    ranked("pzSystems", sy, { name: function (k) { return SY[k] || k; }, top: 8 });
+    if (!sy.length) $("pzSystems").innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">' + wait + '</p>';
+    var AC = { print: "Print", share: "Share", export: "Export", search: "Search" }, ac = Object.keys(AC).map(function (k) { return { key: k, n: xsum(rows, "action." + k) }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
+    ranked("pzActions", ac, { name: function (k) { return AC[k]; }, top: 6, c: "--s3" });
+    if (!ac.length) $("pzActions").innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">' + wait + '</p>';
+
+    /* 4 · health */
+    var HN = { "signin.password": "Sign-in: wrong password or email", "signin.network": "Sign-in: no connection", "signin.toomany": "Sign-in: too many tries", "signin.cancelled": "Sign-in: cancelled", "signin.other": "Sign-in: other", "net.timeout": "Network: timed out", "net.offline": "Network: offline" };
+    var he = Object.keys(HN).map(function (k) { return { key: k, n: xsum(rows, "health." + k) }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
+    ranked("pzHealth", he, { name: function (k) { return HN[k] || k; }, top: 8, c: "--s2" });
+    if (!he.length) $("pzHealth").innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">' + (d.xstatsOn === false ? "Switched off on the server." : wait) + '</p>';
+    drawScatter(d.struggle || []);
+  }
+  /* Struggle matrix: x = average seconds to answer, y = first-try miss %; quadrant lines at the middle of what is plotted (median dwell, 50% miss) */
+  function drawScatter(rows) {
+    var box = $("pzScatter"); if (!box) return; box.innerHTML = "";
+    if (!rows.length) { box.innerHTML = '<p class="muted small">No question has 20 timed answers yet. Answer times start counting with app 1.2.4 and later.</p>'; return; }
+    var W = Math.max(300, box.clientWidth || 600), H = 340, L = 44, Rm = 12, T = 12, B = 38, iw = W - L - Rm, ih = H - T - B;
+    var xs = rows.map(function (r) { return r.dwell; }).sort(function (a, b) { return a - b; }), xmax = Math.max(30, Math.ceil(Math.max.apply(null, xs) / 10) * 10), xmid = xs[Math.floor(xs.length / 2)];
+    var X = function (v) { return L + iw * v / xmax; }, Y = function (v) { return T + ih - ih * v / 100; };
+    var svg = el("svg", { width: W, height: H, class: "sct", role: "img", "aria-label": "Questions by average answer time and first-try miss rate" }, box);
+    [0, 25, 50, 75, 100].forEach(function (g) { el("line", { x1: L, x2: W - Rm, y1: Y(g), y2: Y(g), stroke: g ? cssv("--grid") : cssv("--axis"), "stroke-width": 1 }, svg); el("text", { x: L - 6, y: Y(g) + 3.5, "text-anchor": "end" }, svg).textContent = g + "%"; });
+    for (var gx = 0; gx <= xmax; gx += xmax <= 60 ? 10 : 30) el("text", { x: X(gx), y: H - 20, "text-anchor": "middle" }, svg).textContent = gx + "s";
+    el("text", { x: L + iw / 2, y: H - 4, "text-anchor": "middle" }, svg).textContent = "Average time to answer";
+    var yl = el("text", { x: 12, y: T + ih / 2, "text-anchor": "middle", transform: "rotate(-90 12 " + (T + ih / 2) + ")" }, svg); yl.textContent = "First-try miss rate";
+    el("rect", { x: X(xmid), y: T, width: W - Rm - X(xmid), height: Y(50) - T, fill: cssv("--s2"), "fill-opacity": .08 }, svg);
+    el("line", { x1: X(xmid), x2: X(xmid), y1: T, y2: T + ih, stroke: cssv("--axis"), "stroke-dasharray": "4 4" }, svg); el("line", { x1: L, x2: W - Rm, y1: Y(50), y2: Y(50), stroke: cssv("--axis"), "stroke-dasharray": "4 4" }, svg);
+    el("text", { x: W - Rm - 6, y: T + 16, "text-anchor": "end", class: "qd" }, svg).textContent = "Slow and often missed";
+    el("text", { x: L + 6, y: T + 16, class: "qd" }, svg).textContent = "Quick but missed";
+    el("text", { x: W - Rm - 6, y: T + ih - 6, "text-anchor": "end", class: "qd" }, svg).textContent = "Slow but right";
+    el("text", { x: L + 6, y: T + ih - 6, class: "qd" }, svg).textContent = "Fine";
+    var QT = {}; qbank().then(function (qb) { QT = qb || {}; }).catch(function () {});
+    rows.forEach(function (r) {
+      var hot = r.dwell >= xmid && r.miss >= 50, c = el("circle", { cx: X(Math.min(r.dwell, xmax)), cy: Y(r.miss), r: Math.max(3, Math.min(8, 2 + Math.sqrt(r.n) / 3)), fill: cssv(hot ? "--s2" : "--s1"), "fill-opacity": hot ? .8 : .5, stroke: cssv("--surface"), "stroke-width": 1 }, svg);
+      c.addEventListener("mousemove", function (e) { var q = QT[r.id]; tipShow(e, "<b>" + (q ? esc(String(q[0]).slice(0, 140)) + (String(q[0]).length > 140 ? "…" : "") : esc(r.id)) + "</b><br>" + r.miss + "% missed" + (r.ft ? " on the first try" : "") + " · " + r.dwell + " s average · " + num(r.n) + " answers"); });
+      c.addEventListener("mouseleave", tipHide);
+    });
   }
 
   /* ---------- owner overview ---------- */
