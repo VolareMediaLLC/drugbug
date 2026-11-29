@@ -600,20 +600,12 @@ var LIFE = (function () {
   return L;
 })();
 window.DrugBugLifecycle = function (state) {
-  /* "inactive" (Control Center, Face ID, a call banner, a purchase sheet) and "background" stop the usage clock after banking the time so far;
-     "active" and "foreground" start it again from now, so the gap is never counted (owner, Nov 29 2026) */
-  try {
-    if (state === "inactive" || state === "background") { if (typeof usgActCredit === "function") usgActCredit(); if (typeof USG !== "undefined") USG.paused = true; }
-    else if (state === "active" || state === "foreground") { if (typeof USG !== "undefined") { USG.paused = false; USG.lastAct = Date.now(); } }
-    if (state === "inactive" || state === "active") return;   /* brief interruptions: animations carry on, only the usage clock stops */
-  } catch (e) {}
   try {
     if (state === "background") {
       if (LIFE.bg) return; LIFE.bg = true;
       /* the Bug Rush patient monitor's numbers tick on a timer, not a frame */
       if (typeof PV !== "undefined" && PV.timer) { clearInterval(PV.timer); PV.timer = 0; }
       if (typeof flushProg === "function") flushProg();   /* iOS may not wake us again before it reclaims the app */
-      try { if (typeof usgFlush === "function") usgFlush(true); } catch (e1) {}
     } else if (state === "foreground") {
       if (!LIFE.bg) return; LIFE.bg = false;
       if (typeof MONS !== "undefined") MONS.prev = -1;   /* no catch-up burst of monitor beeps */
@@ -1097,11 +1089,11 @@ function viewHome() {
    '</section>';
   if (hvOn()) {
     /* the new Home (owner, Nov 28 2026): Continue card, three numbers, today's 5-min DrugBug, then what was here before */
-    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + loginCard() + xAskCard() + homeTip() +
+    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + loginCard() + homeTip() +
       (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + homeSearch() + lookup + homeRoutes(mini) +
       (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
   }
-  return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + xAskCard() + homeTip() +
+  return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + homeTip() +
    heroHTML() + loginCard() +
    homeStart() + homeProgress() + (typeof trialBanner === "function" ? trialBanner() : '') +
    lookup + homeRoutes(mini) + (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
@@ -2152,7 +2144,6 @@ function nrStart(qs) {
   var st = nrState();
   var dupK = {}; qs = qs.filter(function (q) { var k = q && q.q ? qkey(q) : null; if (!k) return true; if (dupK[k]) return false; dupK[k] = 1; return true; });   /* never the same question twice in one quiz */
   st.qs = qs.map(mixItem);
-  try { usgX("qz", "s_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {}
   st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
 }
 function nrScore(st) { var c = 0; st.qs.forEach(function (x, i) { if (nrRight(x, st.ans[i])) c++; }); return c; }
@@ -2520,7 +2511,7 @@ function trialMoment(st, total, pct) {
 document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-trialno]"); if (!t) return; store("trialSnooze", Date.now() + TRIAL_SNOOZE); var box = t.closest(".trialmo"); if (box) box.remove(); });
 function nrDone(st) {
   var total = st.qs.length, correct = nrScore(st), pct = Math.round(100 * correct / total), secs = Math.round((st.end - st.start) / 1000);
-  if (!st.saved) { try { usgX("qz", "c_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {} st.saved = true; addScore({ id: "t" + st.start, ts: st.end, route: curRoute(), lvl: st.filter === "all" ? (S.view === "gen" ? "all" : S.level) : st.filter, n: total, correct: correct, pct: pct, mode: st.mode, secs: secs }); }
+  if (!st.saved) { st.saved = true; addScore({ id: "t" + st.start, ts: st.end, route: curRoute(), lvl: st.filter === "all" ? (S.view === "gen" ? "all" : S.level) : st.filter, n: total, correct: correct, pct: pct, mode: st.mode, secs: secs }); }
   var by = {};
   st.qs.forEach(function (x, i) { var k = x.q.reg && RQ_DOM[x.q.cat] ? "d:" + x.q.cat : x.q.lv; by[k] = by[k] || [0, 0]; by[k][1]++; if (nrRight(x, st.ans[i])) by[k][0]++; });
   var missed = st.qs.map(function (x, i) { return { x: x, a: st.ans[i] }; }).filter(function (m) { return !nrRight(m.x, m.a); });
@@ -2692,7 +2683,7 @@ function fullView(d, tier) {
 function openSheet(id, list) {
   if (typeof drugLocked === "function" && drugLocked(id)) return openPaywall(nameOf(id), drugTier(id));
   S.sheet = { id: id, list: list || S.sheet && S.sheet.list || [id] };
-  try { usgFeat("drug_page"); usgXDrug(id); } catch (e) {}
+  try { usgFeat("drug_page"); } catch (e) {}
   if (sheet.hidden) S.sheetFrom = document.activeElement;
   S.full = SET().fullDefault; drawSheet(); sheet.hidden = false; document.body.style.overflow = "hidden"; app.setAttribute("aria-hidden", "true");
   var p = $(".panel", sheet); if (p) { p.scrollTop = 0; p.focus(); }
@@ -5301,7 +5292,7 @@ function revSave(k, el) {
   R.sent = false; R.err = ""; saveProg();
   fnCall("qrRate", { gift: Prog.d.reviewer.id, id: k, d: R.d || null, v: R.v || null, nr: null, more: R.v === "off" && R.more && R.more.length ? R.more : null, rel: R.v === "off" ? (R.rel || null) : null, weak: R.weak && R.weak.length ? R.weak : null, where: R.v === "off" ? (S.level || q.lv || "") : null, s: R.s || null, lv: q.lv || (S.level || "") })
     .then(function () { if (R.sSending) { R.sSending = false; R.sOk = true; R.sOkAt = Date.now(); try { var tz = document.createElement("div"); tz.className = "toast"; tz.setAttribute("role", "status"); tz.textContent = "Suggestion sent. Thank you!"; document.body.appendChild(tz); setTimeout(function () { tz.remove(); }, 3500); } catch (x) {} } var first = !R.counted; R.sent = true; R.counted = true; R.err = ""; saveProg(); if (first && EVS && !EVS.exempt) { EVS.thisWeek = (EVS.thisWeek || 0) + 1; evSaveLocal(); } revRedraw(k); if (typeof ANA !== "undefined") { ANA.at = 0; ADM_T = 0; setTimeout(admStats, 1200); } if (/^qp/.test(k)) setTimeout(function () { pilFetch(true); }, 1500); })
-    .catch(function (e) { var m = (e && e.message) || ""; if (R.sSending) { R.sSending = false; R.sOk = false; R.sErr = m === "offline" ? "Not sent: no internet." : "Not sent: " + (m || "something went wrong") + "."; } if (/agreement/i.test(m)) { EVS = Object.assign(EVS || {}, { signed: false }); evAgreeOpen(); } else if (/status ended/i.test(m)) { evStatusLoad(true); } R.err = m === "offline" ? "Not saved: no internet" : "Not saved: " + (m || "try again"); revRedraw(k); });
+    .catch(function (e) { var m = (e && e.message) || ""; if (R.sSending) { R.sSending = false; R.sOk = false; R.sErr = m === "offline" ? "Not sent: no internet." : "Not sent: " + (m || "something went wrong") + "."; } if (/agreement/i.test(m)) { EVS = Object.assign(EVS || {}, { signed: false }); evAgreeOpen(); } else if (/status ended/i.test(m)) { evStatusLoad(true); } if (/not a question reviewer|belongs to another account/i.test(m)) { /* stale reviewer flag on an account the server doesn't know as a reviewer: drop it so the panel stops showing */ Prog.d.reviewer = null; R.err = ""; saveProg(); try { if (typeof render === "function") render(); } catch (x) {} return; } R.err = m === "offline" ? "Not saved: no internet" : "Not saved: " + (m || "try again"); revRedraw(k); });
   revRedraw(k);
 }
 function revRedraw(k) {
@@ -8285,7 +8276,6 @@ function rushScore(save, ok, n) {
 function rushStart(R) {
   var p = rushPick(); if (!p) return false;
   R.n++; R.cur = { k: p.k, id: p.id }; S.mega = null; S.scen = null; R.call = null;
-  if (R.n === 1) { try { usgXRush(0); } catch (e0) {} }
   if (p.k === "mega") { if (!megaNew(p.id)) return false; }
   else if (p.k === "scen") S.scen = { id: p.id };
   else R.call = { id: p.id, i: 0, ans: null, right: 0 };
@@ -9674,7 +9664,7 @@ function savePs() {
 }
 
 /* ---------- Legal: terms, privacy, disclaimers, agreement gate, safety labels, moderation, data deletion ---------- */
-var LEGAL_V = "2026-11-20", PRIVACY_EFF = "2026-11-29", COMPANY = "Volare Media LLC", CONTACT = DB.PROTOCOL_EMAIL;
+var LEGAL_V = "2026-11-20", COMPANY = "Volare Media LLC", CONTACT = DB.PROTOCOL_EMAIL;
 var NONAFF = "DrugBug is not affiliated with or endorsed by any examination, certification or professional organization named in DrugBug.";
 var LG = { owner: false, blocked: [], mod: null };
 function eduBanner(short) {
@@ -9822,7 +9812,7 @@ function footer() {
 }
 
 /* legal pages */
-function L(h, ps) { return '<h2>' + h + '</h2>' + ps.filter(function (p) { return p != null; }).map(function (p) { return typeof p === "string" && /^<(h3|ol)>/.test(p) ? p : Array.isArray(p) ? '<ul>' + p.filter(function (x) { return x != null; }).map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul>' : '<p>' + p + '</p>'; }).join(""); }
+function L(h, ps) { return '<h2>' + h + '</h2>' + ps.filter(function (p) { return p != null; }).map(function (p) { return Array.isArray(p) ? '<ul>' + p.filter(function (x) { return x != null; }).map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul>' : '<p>' + p + '</p>'; }).join(""); }
 var LEGAL_PAGES = {
   /* Generated from work/legal2/src.py (counsel-revised, Nov 11 2026), the same source as the website pages and the
      Word files sent for legal review. Edit the source, not these strings. */
@@ -9851,7 +9841,7 @@ var LEGAL_PAGES = {
   }],
   privacy: ["Privacy Policy", function () {
     return L("Who we are", ["Volare Media LLC (\"Volare,\" \"we,\" or \"us\") operates DrugBug, the medication study app and website at drugbugapp.com. This policy explains how we handle personal information when you use DrugBug in the United States, including on the web and in the iPhone app. Some features and purchase options are available only on certain platforms."]) +
-      L("Information we collect and why", ["Device and study information. DrugBug can be used without an account. It stores settings, study progress, a saved study list, score history, virtual items and an agreement record on your device or in your browser. Certain features send information to our systems using a device, account or class identifier. We use this information to operate the features you use, maintain access and protect the service. When you accept the Terms, we record the version, date and time, and your device or account identifier on our systems to maintain a record of acceptance.", "Optional accounts. When you create an account by email or use Sign in with Apple, we receive an account identifier and email address, which may be an Apple private relay address. We store study data so you can sync it across devices and use account features. Firebase Authentication handles email/password authentication. Apple handles your Apple Account credentials. We use the account and entitlement information to administer the one-time, seven-day Pro access for new accounts. The offer does not require payment details and does not renew.", "Basic study statistics. When you accept the Terms, DrugBug records basic study statistics under a randomly generated device identifier (and a one-way code made from your account, if you are signed in, so one person on several devices counts once). These are limited to: active days, approximate time in the app each day and the hours of the day you use it (US Central time, worked out by our server from when the app checks in; your device’s time zone is not collected), number of sessions, counts of questions answered and answered correctly, first difficulty ratings you choose to give, your study path and level, your plan (free, Plus or Pro, and whether it is paid through the App Store, the website, a trial or a code), app version and device type, and your weakest broad study subject from a fixed list of body systems. We do not record which medicines or questions you study or which sections you open (apart from the optional expanded study analytics described below, which you choose separately), your age, your time zone or location, or any information about your own health, and we do not use these statistics to infer anything about your health. Separately, the app sends anonymous answer totals for each question: the question’s ID, how many times it was answered and how many times it was answered correctly. These are sent in their own request, at a different time, with no device identifier, account, account code or any other information about you. They are added to running totals for all users together, used only to set question difficulty and to find unclear questions, and are not linked to you or to any device. Evaluators: if you use an evaluator code, we record, with your name and evaluator code, your time in DrugBug and on grading screens, the questions you view, your ratings, votes, comments and question changes, and your activity counts, and Volare Media LLC sees these records. Everyone else: if you do not use an evaluator code, these statistics are not tied to your name or email. They are kept under the random device identifier (and, if you are signed in, the one-way account code), and we do not use them to identify you. Study subjects related to behavioral health, substance use, reproductive health and cancer are never recorded. We use the statistics to understand how DrugBug is used, measure upgrades and improve study content. A random identifier can distinguish one device from another, so we treat device-level statistics as potentially identifiable even when a name or email is absent. We delete or aggregate device-level statistics within 24 months after collection. These statistics are part of using DrugBug under the Terms of Use. Use Delete all my data in Settings, Your data, or contact us to request deletion of stored statistics associated with your device, where we can locate them.", "<h3>Optional Expanded Study Analytics (Version 4)</h3>", "Separately from the basic study statistics, DrugBug offers an optional choice to share expanded study analytics. It is off unless you choose Share. You are asked once, on the \u201cHelp improve DrugBug\u201d card on the Home screen, which has equal Share and Don\u2019t share buttons, and you can change your choice at any time in Settings, Your analytics. If you do not choose Share, none of the following is collected.", "When you choose Share, DrugBug also counts these four categories:", "<ol><li>Screen and feature activity. Active time spent on each screen or tab (the clock stops while the app is inactive, in the background or hidden), Bug Rush runs started and calls finished, and Print, Share or Export taps.</li><li>Quiz completion rates. Counts of quizzes started and finished, by mode (practice and exam-style).</li><li>Body-system study categories. The number of drug reference pages opened, grouped strictly by broad body-system category, such as cardiology or airway. We never log which specific medications you view, and we never record any search you type.</li><li>App reliability and error types. Categorized sign-in failure types (for example, a failed sign-in or a connection problem while signing in) and network timeouts or connection failures. We count the kind of problem only, never its message, your email or your password.</li></ol>", "These counters are stored strictly as daily aggregate totals for all users together. They are not saved under your name, your account or your device\u2019s record, so they are not linked to your personal identity or to a device record. Each report travels with the same random device code as the basic statistics, only so that our existing limits and exclusions can be applied, and the expanded counters themselves are not saved under it. Because they are only added into daily totals, earlier counts cannot be traced back to you to be removed. If you turn sharing off in Settings, Your analytics, collection stops immediately and anything counted but not yet sent is cleared. A copy of your own counters stays on your device so you can see exactly what is counted on the Your analytics screen. We never record your name, anything you type, a medicine\u2019s name, a question\u2019s text, or any information about your own health.", "Purchases. On the website, Stripe processes subscription and stick-pack purchases. Apple processes purchases made through the App Store. We use the purchase and subscription records made available to us, such as the plan, its status and renewal or expiration date, or the pack purchased, to provide access, administer billing and handle purchase support. The payment provider handles your full payment card number. It may collect other information under its own privacy policy.", "Agency Challenge. The Agency Challenge is optional and needs basic study statistics turned on. If you join, we store the agency you pick, the nickname and department you choose, and your answer counts and points for the current week and in total, under your account or guest identifier. Other DrugBug users see your nickname, department, points and accuracy on your agency board, and your agency’s combined points on the state board. If you share a challenge link, the person who opens it sees your nickname, department, agency and points. We use this information to run the boards, prevent abuse and review reported nicknames. Leave the challenge in the app to delete your nickname and points. If you turn on Agency Challenge notifications in the iPhone app, we store the notification token Apple assigns to your device and use it only to tell you when someone passes you on your agency’s board, through Apple’s push notification service. Turn this off in the Agency Challenge or in iPhone Settings. Listed agencies are not affiliated with DrugBug and do not endorse it, and the boards are not a measure of anyone’s job performance.", "Codes. For codes that require named redemption, such as gift, access, evaluator, school or agency license, and protocol codes, we collect your full name and associate it with the redemption and, where applicable, your account. We use that information to verify eligibility, administer access and prevent misuse. A student class key does not ask for your name. An institutional license or protocol code can be a named code even if it is supplied by a school or agency.", "Evaluator records. When enrollment is available, if you submit an evaluator application, we collect your name, email, credentials or role, years of experience, workplace and the information you choose to provide so we can evaluate and respond to the application. Evaluator records may include an evaluator code, typed signature, agreement choices and version, date and time, question ratings and votes, comments, questions viewed, activity counts, and time spent in DrugBug and on grading screens while using an evaluator code. We use records from the program to administer participation, maintain agreement records and review and improve study content. Other users may see an aggregate difficulty rating or a content review indicator. We will seek permission before publicly crediting an evaluator by name.", "Instructors and organization contacts. We collect an instructor's name, work or account email, school or agency, classes, class key labels, nickname approvals and class results. Instructors can sign in with email/password or Google. If you contact us about the instructor pilot or an organizational package, we receive the details you provide, such as your name, organization, work email, optional phone number and message. We use these records to manage accounts and classes, respond and prepare a quote when requested.", "Support and feedback. If you email us or submit an error report, feedback or a protocol request, we receive the information you choose to send and any reply address the form or email supplies. We use it to respond, resolve issues, assess requests and improve DrugBug. Do not include patient data, another person's personal information or any document you are unauthorized to share.", "Technical information. Our hosting and service providers receive standard information needed to serve the app or site, such as an IP address when a page loads. We use local storage and similar technology to remember settings, maintain sessions and run features. Optional usage statistics measure activity within DrugBug across sessions. We do not sell personal information in exchange for money. DrugBug does not collect the Apple advertising identifier (IDFA) and does not track you across other companies’ apps and websites as Apple defines tracking. Some state privacy laws may treat the ad measurement described below as “sharing” personal information or as targeted advertising. You can turn it off at any time, as described below. DrugBug does not change its practices in response to browser Do Not Track signals.", "Ad measurement in the iPhone app. Starting with version 1.2.2, the DrugBug iPhone app includes the Meta Platforms software development kit (Meta SDK) so we can measure whether our ads on Facebook and Instagram lead people to install and open DrugBug. The Meta SDK sends Meta app events, such as app installs, app opens and App Store purchase events (the product and price), with technical information such as the app version, device model, operating system version, IP address and an identifier the Meta SDK creates for the app on your device. We turned off the Meta SDK’s collection of the Apple advertising identifier, and the app does not ask permission to track you. We do not send Meta your name, email address, study progress, scores or answers. Meta may use this information to measure our ads and to help show our ads to people likely to be interested, under its own privacy policy. You can turn this off in the app under Settings, Account & privacy, Ad measurement. When it is off, the app stops sending these app events to Meta. Apple may still report anonymous, combined install counts to Meta through its SKAdNetwork system, which does not identify you or your device. The DrugBug website does not use the Meta SDK or a Meta pixel."]) +
+      L("Information we collect and why", ["Device and study information. DrugBug can be used without an account. It stores settings, study progress, a saved study list, score history, virtual items and an agreement record on your device or in your browser. Certain features send information to our systems using a device, account or class identifier. We use this information to operate the features you use, maintain access and protect the service. When you accept the Terms, we record the version, date and time, and your device or account identifier on our systems to maintain a record of acceptance.", "Optional accounts. When you create an account by email or use Sign in with Apple, we receive an account identifier and email address, which may be an Apple private relay address. We store study data so you can sync it across devices and use account features. Firebase Authentication handles email/password authentication. Apple handles your Apple Account credentials. We use the account and entitlement information to administer the one-time, seven-day Pro access for new accounts. The offer does not require payment details and does not renew.", "Basic study statistics. When you accept the Terms, DrugBug records basic study statistics under a randomly generated device identifier (and a one-way code made from your account, if you are signed in, so one person on several devices counts once). These are limited to: active days, approximate time in the app each day and the hours of the day you use it (US Central time, worked out by our server from when the app checks in; your device’s time zone is not collected), number of sessions, counts of questions answered and answered correctly, first difficulty ratings you choose to give, your study path and level, your plan (free, Plus or Pro, and whether it is paid through the App Store, the website, a trial or a code), app version and device type, and your weakest broad study subject from a fixed list of body systems. We do not record which medicines, questions or sections you study, your age, your time zone or location, or any information about your own health, and we do not use these statistics to infer anything about your health. Separately, the app sends anonymous answer totals for each question: the question’s ID, how many times it was answered and how many times it was answered correctly. These are sent in their own request, at a different time, with no device identifier, account, account code or any other information about you. They are added to running totals for all users together, used only to set question difficulty and to find unclear questions, and are not linked to you or to any device. Evaluators: if you use an evaluator code, we record, with your name and evaluator code, your time in DrugBug and on grading screens, the questions you view, your ratings, votes, comments and question changes, and your activity counts, and Volare Media LLC sees these records. Everyone else: if you do not use an evaluator code, these statistics are not tied to your name or email. They are kept under the random device identifier (and, if you are signed in, the one-way account code), and we do not use them to identify you. Study subjects related to behavioral health, substance use, reproductive health and cancer are never recorded. We use the statistics to understand how DrugBug is used, measure upgrades and improve study content. A random identifier can distinguish one device from another, so we treat device-level statistics as potentially identifiable even when a name or email is absent. We delete or aggregate device-level statistics within 24 months after collection. These statistics are part of using DrugBug under the Terms of Use. Use Delete all my data in Settings, Your data, or contact us to request deletion of stored statistics associated with your device, where we can locate them.", "Purchases. On the website, Stripe processes subscription and stick-pack purchases. Apple processes purchases made through the App Store. We use the purchase and subscription records made available to us, such as the plan, its status and renewal or expiration date, or the pack purchased, to provide access, administer billing and handle purchase support. The payment provider handles your full payment card number. It may collect other information under its own privacy policy.", "Agency Challenge. The Agency Challenge is optional and needs basic study statistics turned on. If you join, we store the agency you pick, the nickname and department you choose, and your answer counts and points for the current week and in total, under your account or guest identifier. Other DrugBug users see your nickname, department, points and accuracy on your agency board, and your agency’s combined points on the state board. If you share a challenge link, the person who opens it sees your nickname, department, agency and points. We use this information to run the boards, prevent abuse and review reported nicknames. Leave the challenge in the app to delete your nickname and points. If you turn on Agency Challenge notifications in the iPhone app, we store the notification token Apple assigns to your device and use it only to tell you when someone passes you on your agency’s board, through Apple’s push notification service. Turn this off in the Agency Challenge or in iPhone Settings. Listed agencies are not affiliated with DrugBug and do not endorse it, and the boards are not a measure of anyone’s job performance.", "Codes. For codes that require named redemption, such as gift, access, evaluator, school or agency license, and protocol codes, we collect your full name and associate it with the redemption and, where applicable, your account. We use that information to verify eligibility, administer access and prevent misuse. A student class key does not ask for your name. An institutional license or protocol code can be a named code even if it is supplied by a school or agency.", "Evaluator records. When enrollment is available, if you submit an evaluator application, we collect your name, email, credentials or role, years of experience, workplace and the information you choose to provide so we can evaluate and respond to the application. Evaluator records may include an evaluator code, typed signature, agreement choices and version, date and time, question ratings and votes, comments, questions viewed, activity counts, and time spent in DrugBug and on grading screens while using an evaluator code. We use records from the program to administer participation, maintain agreement records and review and improve study content. Other users may see an aggregate difficulty rating or a content review indicator. We will seek permission before publicly crediting an evaluator by name.", "Instructors and organization contacts. We collect an instructor's name, work or account email, school or agency, classes, class key labels, nickname approvals and class results. Instructors can sign in with email/password or Google. If you contact us about the instructor pilot or an organizational package, we receive the details you provide, such as your name, organization, work email, optional phone number and message. We use these records to manage accounts and classes, respond and prepare a quote when requested.", "Support and feedback. If you email us or submit an error report, feedback or a protocol request, we receive the information you choose to send and any reply address the form or email supplies. We use it to respond, resolve issues, assess requests and improve DrugBug. Do not include patient data, another person's personal information or any document you are unauthorized to share.", "Technical information. Our hosting and service providers receive standard information needed to serve the app or site, such as an IP address when a page loads. We use local storage and similar technology to remember settings, maintain sessions and run features. Optional usage statistics measure activity within DrugBug across sessions. We do not sell personal information in exchange for money. DrugBug does not collect the Apple advertising identifier (IDFA) and does not track you across other companies’ apps and websites as Apple defines tracking. Some state privacy laws may treat the ad measurement described below as “sharing” personal information or as targeted advertising. You can turn it off at any time, as described below. DrugBug does not change its practices in response to browser Do Not Track signals.", "Ad measurement in the iPhone app. Starting with version 1.2.2, the DrugBug iPhone app includes the Meta Platforms software development kit (Meta SDK) so we can measure whether our ads on Facebook and Instagram lead people to install and open DrugBug. The Meta SDK sends Meta app events, such as app installs, app opens and App Store purchase events (the product and price), with technical information such as the app version, device model, operating system version, IP address and an identifier the Meta SDK creates for the app on your device. We turned off the Meta SDK’s collection of the Apple advertising identifier, and the app does not ask permission to track you. We do not send Meta your name, email address, study progress, scores or answers. Meta may use this information to measure our ads and to help show our ads to people likely to be interested, under its own privacy policy. You can turn this off in the app under Settings, Account & privacy, Ad measurement. When it is off, the app stops sending these app events to Meta. Apple may still report anonymous, combined install counts to Meta through its SKAdNetwork system, which does not identify you or your device. The DrugBug website does not use the Meta SDK or a Meta pixel."]) +
       L("Classes and organization programs", ["A class key identifies your activity to the instructor using a class alias such as \"Student 07.\" Your instructor can see question and accuracy counts by medication, drug class, body system, question style, study mode and drill topic, as well as the missed question identifiers, the answers you selected and when you last studied. Free-text responses are excluded from the class performance report. An instructor may be able to identify you through a separate key sheet the instructor maintains or other information available to the instructor. Do not send a class roster or a key sheet to DrugBug.", "Class scoreboards are on for new classes unless the school or agency turns them off. Where a class scoreboard is on, classmates can see the top 10 and their own place, shown under the class alias or an instructor-approved nickname with scores, accuracy, weekly results and rankings. You can leave the class scoreboard at any time under My class; your instructor still receives your class results. Joining a class removes any public leaderboard entry you have. You appear on a class scoreboard only after you choose to join it. Agency protocol competitions may display team names, team rankings and individual rankings to participants. Choose a nickname that does not identify you or another student. Class prizes may be saved to your device or account. The public leaderboard and interschool competitions are currently disabled.", "We use class records to provide and administer the authorized class features. When we handle student records on behalf of a school under a written agreement, we follow the school's authorized instructions and the applicable agreement and law. Contact your instructor or school for access to or correction of school-controlled records. You may also contact us for help directing a request. Leaving a class, closing an account and deleting a class are separate actions. Records held by a school or instructor are subject to that organization's policies and applicable law."]) +
       L("Who receives information", [["Service providers receive the information needed for the services they provide. We require third parties to which we provide app user data for processing on our behalf to protect that data to at least the standard described in this policy and required by Apple's App Review Guidelines. Google Firebase and Google Cloud process account, study and device information to provide authentication, database hosting and server functions. GitHub Pages receives web request information to deliver the website. Google's Gmail service receives messages and reply information when you email our contact address. Use that address for general inquiries and to initiate a privacy request. Do not send identifiable patient information or school-controlled records to that address. Google or Apple handles the relevant sign-in information when you choose its sign-in service. Apple also handles app distribution and App Store purchases. Stripe handles website purchases. Apple, Stripe and other providers may also process information for their own services under their own privacy policies."], ["Instructors, classmates and participants may receive class or competition information as described above. We do not display named redemption records or account emails on class scoreboards."], ["We may disclose relevant information to comply with law, valid legal process or a lawful government request, or to investigate fraud, address a security issue or protect rights or safety. If Volare is involved in a proposed or completed sale, reorganization or similar transaction, we may disclose information as needed for that transaction subject to appropriate confidentiality and applicable law."]]) +
       L("Patient information and personal health details", ["DrugBug is for education. The saved list is for medications you are studying. Do not use it to record a person's medication regimen or to check for interactions. Do not submit identifiable patient information, personal symptoms, diagnoses, medical records or other personal health details through any feature, form or message. If you believe you sent this information in error, contact us without repeating the information in your request."]) +
@@ -9888,7 +9878,7 @@ var LEGAL_PAGES = {
 function legalView() {
   var k = LEGAL_PAGES[S.legal] ? S.legal : "terms", pg = LEGAL_PAGES[k];
   var c = (agreeRec() ? topbar() : '') + '<div class="legal"><button class="linkish" data-act="legalback">Back</button><div class="chips subtabs">' + Object.keys(LEGAL_PAGES).map(function (x) { return '<button class="chip" data-legal="' + x + '" aria-pressed="' + (x === k) + '">' + esc(LEGAL_PAGES[x][0]) + '</button>'; }).join("") + '</div>';
-  c += '<header class="pagehead"><h1>' + esc(pg[0]) + '</h1>' + (k !== "data" ? '<p class="muted small">Volare Media LLC · Effective ' + (k === "privacy" ? PRIVACY_EFF : LEGAL_V) + '</p>' : '') + '</header><article class="legaltext">' + pg[1]() + '</article></div>';
+  c += '<header class="pagehead"><h1>' + esc(pg[0]) + '</h1>' + (k !== "data" ? '<p class="muted small">Volare Media LLC · Effective ' + LEGAL_V + '</p>' : '') + '</header><article class="legaltext">' + pg[1]() + '</article></div>';
   return c;
 }
 function openLegal(k) { if (S.view !== "legal") S.legalBack = { view: S.view, tab: S.tab, level: S.level }; S.legal = k; S.delState = null; if (S.sheet) closeSheet(); S.view = "legal"; render(); window.scrollTo(0, 0); }
@@ -11310,13 +11300,11 @@ printv.addEventListener("click", function (e) {
   if (act.indexOf("d:") === 0) { PR.detail = act.slice(2); PR.msg = ""; setSet("printDetail", PR.detail); return drawPrint(); }
   if (act === "es") return;
   if (act === "print") {
-    usgX("ax", "print");
     var ph = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.print;
     if (ph) { try { ph.postMessage({ title: prTitle(), html: '<!doctype html><html><head><meta charset="utf-8"><style>' + PRINT_CSS + '</style></head><body>' + printDoc() + '</body></html>' }); } catch (err) { PR.msg = "Could not open printing."; drawPrint(); } return; }
     try { window.print(); } catch (err) { PR.msg = "Printing is blocked here. Use Download as HTML, then print that file."; drawPrint(); } return; }
-  if (act === "dl") { usgX("ax", "export"); return downloadPrint(); }
+  if (act === "dl") return downloadPrint();
   if (act === "pdf") {
-    usgX("ax", "export");
     var pdfh = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pdf;
     var full = '<!doctype html><html><head><meta charset="utf-8"><style>' + PRINT_CSS + '</style></head><body>' + printDoc() + '</body></html>';
     var fname = "DrugBug-" + PR.mode + "-" + prDetail() + "-" + new Date().toISOString().slice(0, 10) + ".pdf";
@@ -11336,7 +11324,7 @@ var APP_VERSION = "1.2.4", APP_DATE = "2026-11-20"; try { window.__dbVer = (wind
    correct, L.E.A.R.N cards, plan, route, level, version and platform. Described in the Privacy
    Policy (effective 2026-11-05) and agreed to on the welcome screen. Settings > Account & privacy
    > Share usage statistics turns it off and deletes this device's record (functions/usage.js). */
-var USG = { inc: null, tab: "", lastAct: Date.now(), sentAt: 0, busy: false, sessSent: false, paused: false };   /* paused: the iPhone says the app is inactive or in the background (DrugBugLifecycle), so no time is credited (owner, Nov 29 2026) */
+var USG = { inc: null, tab: "", lastAct: Date.now(), sentAt: 0, busy: false, sessSent: false };
 function usgNew() { return { q: 0, c: 0, learn: 0, sec: 0, tabs: {}, feats: {}, dr: {}, qa: {} }; }
 USG.inc = usgNew();
 /* the owner's own devices never count in the metrics (owner, Nov 5 2026): once the owner account signs
@@ -11362,7 +11350,7 @@ function usgOwner() {
    OB/women's health and cancer). Never a medicine, a question, a section, an age, a location or anything about the person's
    own health (Washington My Health My Data Act). It is described in the Terms and Privacy Policy, on by default once the
    new Terms are accepted, and can be turned off in Settings. Someone who chose "Do not share" before keeps that choice. */
-var STATS_V = 4;   /* 4 = the expanded study analytics choice (xstats, below). Basic statistics stay part of the Terms. */
+var STATS_V = 3;
 function statsRec() { var r = store("statsOpt"); return r && (r.v === STATS_V || (r.v === 2 && !r.on)) ? r : null; }
 /* no on/off choice (owner, Nov 17 2026: "we can remove the option. Lets just include it in our new terms and conditions"):
    basic study statistics are part of the Terms, so they are on for everyone who has accepted the 2026-11-17 Terms. */
@@ -11500,116 +11488,6 @@ function assentLog(rec) {
   } catch (e) { assentLog.busy = false; }
 }
 setTimeout(function () { try { if ((store("assentPend") || []).length) assentLog(); } catch (e) {} }, 6000);
-/* ---------- EXPANDED STUDY ANALYTICS (owner, Nov 29 2026) ----------
-   A second, separate choice (store "xstats" = { on, v: STATS_V, ts, src }), asked once on Home with equal Share / Don't share buttons and
-   changeable any time in Settings > Account > Your analytics. Nothing here is queued or sent unless usgOn() (the Terms and the basic
-   statistics gate) AND the person chose Share. Only fixed keys and numbers ever leave the device: no text typed by the person, no medicine
-   names (drug sheets are grouped into the same broad body systems as "weakest subject", which leave out behavioral health, toxicology,
-   OB and cancer), no question text. Turning it off drops what is waiting to be sent. Counted: seconds on each screen (paused while the app is
-   inactive, in the background or hidden), drug sheets opened by body system, quizzes started and finished, Bug Rush runs and calls finished,
-   print, share and export taps, and sign-in and network problems by kind. A copy of every counter is kept on this device for the
-   "Your analytics" screen (store "myX"). */
-function usgXNew() { return { dw: {}, ds: {}, ax: {}, qz: {}, rs: [0, 0], er: {} }; }
-USG.x = usgXNew(); USG.dwMs = {};
-function xRec() { var r = store("xstats"); return r && r.v === STATS_V ? r : null; }
-function usgXOn() { try { var r = xRec(); return !!(r && r.on === true) && usgOn(); } catch (e) { return false; } }
-function myX() { var m = store("myX"); return m && typeof m === "object" ? m : { dw: {}, ds: {}, ax: {}, qz: {}, rs: [0, 0], er: {}, since: Date.now() }; }
-function xSet(on, src) {
-  store("xstats", { on: !!on, v: STATS_V, ts: Date.now(), src: src || "settings" });
-  if (!on) {
-    USG.x = usgXNew(); USG.dwMs = {};
-    try { var P = store("usgPend"); if (P && P.data) { delete P.data.x; if (P.data.optin) P.data.optin.x = 0; store("usgPend", P); } } catch (e) {}
-  } else { try { USG.sessSent = false; } catch (e2) {} }
-}
-/* seconds on the screen being used: the same screen key as the section counter, never anything typed */
-function usgScreenKey() {
-  var k = S.view === "level" || S.view === "gen" ? (S.tab && S.tab !== "hub" ? S.tab : S.view + "_hub") : S.view;
-  return usgKey(k);
-}
-function usgDwell(add) {
-  if (!usgXOn() || USG.paused) return;
-  var k = usgScreenKey(); if (!k || k === "admin" || k === "legal") return;
-  USG.dwMs[k] = (USG.dwMs[k] || 0) + add;
-}
-function usgX(g, k, n) {
-  try {
-    if (!usgXOn()) return;
-    k = usgKey(k); if (!k || !USG.x[g]) return; n = n || 1;
-    USG.x[g][k] = (USG.x[g][k] || 0) + n;
-    var m = myX(); m[g] = m[g] || {}; m[g][k] = (m[g][k] || 0) + n; store("myX", m);
-  } catch (e) {}
-}
-function usgXRush(i) {
-  try { if (!usgXOn()) return; USG.x.rs[i] = (USG.x.rs[i] || 0) + 1; var m = myX(); m.rs = m.rs || [0, 0]; m.rs[i] = (m.rs[i] || 0) + 1; store("myX", m); } catch (e) {}
-}
-function usgXDrug(id) {
-  try { if (!usgXOn() || typeof sysOfDrug !== "function") return; var k = (sysOfDrug(id) || [])[0]; usgX("ds", USG_WEAK_OK[k] ? k : "other", 1); } catch (e) {}
-}
-function usgXSignin(e) {
-  var c = String((e && (e.code || e.message)) || "");
-  if (/cancel|closed-by-user|popup-closed|user-cancelled/i.test(c)) return;   /* choosing not to sign in is not a problem */
-  usgX("er", /network|timeout|unavailable|offline/i.test(c) ? "signin_net" : "signin_fail", 1);
-}
-function usgXNet(e) {
-  var c = String((e && (e.status || e.message || e.name)) || "");
-  if (/^offline$/i.test(c)) return;   /* not signed in: nothing went wrong */
-  if (/DEADLINE|timeout|timed out|AbortError/i.test(c)) usgX("er", "net_timeout", 1);
-  else if (/UNAVAILABLE|Failed to fetch|NetworkError|Load failed|network/i.test(c)) usgX("er", "net_fail", 1);
-}
-function usgXHas() {
-  try { if (!usgXOn()) return false; var X = USG.x; return !!(Object.keys(USG.dwMs).some(function (k) { return USG.dwMs[k] >= 1000; }) || Object.keys(X.ds).length || Object.keys(X.ax).length || Object.keys(X.qz).length || X.rs[0] || X.rs[1] || Object.keys(X.er).length); } catch (e) { return false; }
-}
-/* take what is waiting (and no more than the server accepts) out of the counters; dwell seconds keep their leftover milliseconds */
-function usgXTake() {
-  var X = USG.x, out = { dw: {}, ds: X.ds, ax: X.ax, qz: X.qz, rs: X.rs, er: X.er }, any = false, m = null;
-  Object.keys(USG.dwMs).slice(0, 40).forEach(function (k) {
-    var sec = Math.min(Math.floor(USG.dwMs[k] / 1000), 1800); if (sec < 1) return;
-    USG.dwMs[k] -= sec * 1000; out.dw[k] = sec; any = true;
-    try { m = m || myX(); m.dw = m.dw || {}; m.dw[k] = (m.dw[k] || 0) + sec; } catch (e) {}
-  });
-  if (m) store("myX", m);
-  ["ds", "ax", "qz", "er"].forEach(function (g) { if (Object.keys(out[g]).length) any = true; else delete out[g]; });
-  if (out.rs[0] || out.rs[1]) any = true; else delete out.rs;
-  if (!Object.keys(out.dw).length) delete out.dw;
-  USG.x = usgXNew();
-  return any ? out : null;
-}
-/* the one-time choice, on Home after the tour (owner, Nov 29 2026) */
-function xAskCard() {
-  if (!usgOn() || xRec() || (typeof tourDone === "function" && !tourDone())) return "";
-  return '<div class="xask" role="region" aria-label="Study analytics choice"><h3>Help improve DrugBug</h3>' +
-    '<p>Optional. Would you like DrugBug to count a few more things about how you study? It is off until you choose, and you can change your mind any time in Settings, Account, Your analytics.</p>' +
-    '<ul><li>How long you spend on each screen</li><li>Which body systems your drug sheets are in (never the medicine’s name)</li><li>Quizzes you start and finish, and Bug Rush runs</li><li>How often you print, share or export</li><li>Sign-in and connection problems</li></ul>' +
-    '<p class="small">Never your name, anything you type, a medicine’s name, or anything about your own health.</p>' +
-    '<div class="xbtns"><button class="btn" data-xs="yes">Share</button><button class="btn" data-xs="no">Don’t share</button></div>' +
-    '<button class="linkish small" data-xs="see">See exactly what is counted</button></div>';
-}
-document.addEventListener("click", function (e) {
-  var t = e.target.closest && e.target.closest("[data-xs]"); if (!t) return;
-  var v = t.getAttribute("data-xs");
-  if (v === "see") { S.setTab = "privacy"; go("settings"); return; }
-  xSet(v === "yes", "prompt"); render();
-});
-document.addEventListener("change", function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute("data-xtog")) { xSet(t.checked, "settings"); render(); } });
-function xLabel(k) { var L = { home: "Main menu", registry: "Medications", tools: "Study tools", diseases: "Disease Lab", calls: "Critical Calls", scene: "On Scene", rush: "Bug Rush", scenarios: "Scenarios", prep: "Exam prep", session: "Study sessions", anatomy: "Anatomy", cards: "Cards", terrarium: "Terrarium", stats: "Scoreboard", settings: "Settings", level_hub: "Level menu", gen_hub: "BugDex menu", gen: "BugDex", level: "Level", learn: "Learn", practice: "Practice", easy: "Easy Learn", beginner: "Beginner", everyday: "Everyday Health", classes: "Classes" }; return L[k] || String(k).replace(/_/g, " ").replace(/^./, function (c) { return c.toUpperCase(); }); }
-var XSYS = { airway: "Airway & RSI", resp: "Breathing & lungs", cardio: "Cardiology", shock: "Shock & pressors", blood: "Blood & clotting", neuro: "Neuro & seizures", pain: "Pain & sedation", endo: "Diabetes & endocrine", bone: "Bones & joints", gi: "GI & nausea", renal: "Fluids, electrolytes & kidneys", infect: "Infection", immune: "Allergy & immune", skin: "Skin", other: "Other" };
-function xAnalyticsView() {
-  var r = xRec(), on = !!(r && r.on), m = myX(), n0 = function (o) { return Object.keys(o || {}).reduce(function (t, k) { return t + (o[k] || 0); }, 0); };
-  var c = '<div class="anX"><h4>Expanded study analytics</h4>' +
-    '<label class="xtog"><input type="checkbox" data-xtog="1"' + (on ? ' checked' : '') + '> <span>Share expanded study analytics' + (r ? ' <small>(you chose ' + (on ? 'Share' : 'Don’t share') + ' on ' + new Date(r.ts).toLocaleDateString() + ')</small>' : ' <small>(not chosen yet)</small>') + '</span></label>' +
-    '<p class="small">When this is on, DrugBug also counts the items below. They are sent with the same random device code as the basic statistics, as numbers only. Turning it off stops them and drops anything waiting to be sent.</p>';
-  if (on) {
-    var dw = Object.keys(m.dw || {}).sort(function (a, b) { return m.dw[b] - m.dw[a]; }).slice(0, 6);
-    c += '<div class="anList">' +
-      '<div><span>Time on each screen</span><b>' + (dw.length ? dw.map(function (k) { return esc(xLabel(k)) + ' ' + Math.max(1, Math.round(m.dw[k] / 60)) + ' min'; }).join(' · ') : 'Nothing yet') + '</b></div>' +
-      '<div><span>Drug sheets by body system</span><b>' + (n0(m.ds) ? Object.keys(m.ds).sort(function (a, b) { return m.ds[b] - m.ds[a]; }).map(function (k) { return esc(XSYS[k] || k) + ' ' + m.ds[k]; }).join(' · ') : 'Nothing yet') + '</b></div>' +
-      '<div><span>Quizzes started / finished</span><b>' + (((m.qz.s_practice || 0) + (m.qz.s_exam || 0))) + ' / ' + (((m.qz.c_practice || 0) + (m.qz.c_exam || 0))) + '</b></div>' +
-      '<div><span>Bug Rush runs started / calls finished</span><b>' + ((m.rs || [0, 0])[0] || 0) + ' / ' + ((m.rs || [0, 0])[1] || 0) + '</b></div>' +
-      '<div><span>Print / share / export</span><b>' + ((m.ax || {}).print || 0) + ' / ' + ((m.ax || {}).share || 0) + ' / ' + ((m.ax || {}).export || 0) + '</b></div>' +
-      '<div><span>Sign-in and connection problems</span><b>' + n0(m.er) + '</b></div></div>';
-  } else c += '<ul class="small"><li>Seconds on each screen (not while the app is inactive or in the background)</li><li>Drug sheets opened, grouped by broad body system, never by medicine</li><li>Quizzes started and finished, and Bug Rush runs and calls finished</li><li>Print, share and export taps</li><li>Sign-in and connection problems, by kind</li></ul>';
-  return c + '<p class="muted small">Never recorded here: your name, anything you type, a medicine’s name, a question’s text, or anything about your own health.</p></div>';
-}
 function usgForget() {
   var d = store("did"); if (!d) return;
   try { fetch(usgUrl("usageForget"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { did: d } }) }).catch(function () {}); } catch (e) {}
@@ -11623,7 +11501,7 @@ function myStats() { var m = store("myStats"); if (!m || typeof m !== "object") 
 function myStatAdd(k, n) { try { var m = myStats(); m[k] = (m[k] || 0) + n; store("myStats", m); } catch (e) {} }
 setTimeout(function () { myStatAdd("sess", 1); }, 3000);
 setInterval(function () {
-  if (document.visibilityState !== "visible" || USG.paused || !usgOn()) return;
+  if (document.visibilityState !== "visible" || !usgOn()) return;
   if (Date.now() - USG.sentAt >= 60000) usgFlush(false);
 }, 15000);
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { usgActCredit(); USG.lastAct = Date.now(); usgFlush(true); } else { USG.lastAct = Date.now(); } });
@@ -11928,7 +11806,6 @@ function myAnalyticsView() {
   c += '<p class="small">' + (typeof evIsEval === "function" && evIsEval() ? '<b>You use an evaluator code</b>, so DrugBug records, with your name and evaluator code: your time in the app and on grading screens, the questions you view, and your ratings, comments and question changes. Volare Media LLC sees these records.' : '<b>Not tied to your name or email.</b> Only evaluators’ activity is recorded with their name and evaluator code.') + '</p>';
   c += '<p class="small">These numbers are sent with a random device code to help improve DrugBug, as described in the Terms. To have your statistics deleted, use <b>Delete all my data</b> in Settings, Account.</p>';
   c += '<p class="muted small">Counting since ' + new Date(m.since || Date.now()).toLocaleDateString() + ' on this device. See the <button class="linkish" data-legal="privacy">Privacy Policy</button> for details.</p>';
-  c += xAnalyticsView();
   return c;
 }
 function settingsView() {
@@ -15652,7 +15529,7 @@ function pwGate() {
   /* Only brand-new accounts see this screen, so signing out here cannot cost anyone an older account's status; progress is saved first. */
   el.querySelector("#pwgOut").onclick = function () { var bo = el.querySelector("#pwgOut"); bo.disabled = true; try { if (typeof flushProg === "function") flushProg(); } catch (x) {} setTimeout(function () { ACCT.api.signOut().then(function () { try { accClearLocal(); } catch (x) {} el.remove(); location.reload(); }, function () { bo.disabled = false; }); }, 800); };
 }
-function accFail(e) { try { usgXSignin(e); } catch (e0) {} ACCT.busy = false; ACCT.msg = ACCT.api ? ACCT.api.error(e) : "Something went wrong."; render(); }
+function accFail(e) { ACCT.busy = false; ACCT.msg = ACCT.api ? ACCT.api.error(e) : "Something went wrong."; render(); }
 /* ===== The quiet offer (owner, Nov 1 2026) =====
    Accounts are optional and the app never asks on arrival: someone looking up a drug mid-shift should
    get the drug, not a sign-up wall. But optional should not mean invisible. Without an account the
@@ -34883,7 +34760,7 @@ function fnCall(name, data) {
   if (/^group(Redeem|Report|SetName|PrizeClaim|Board|BoardOpt|Seat|Boost)$/.test(name)) { var sk = seatSecret(name === "groupRedeem" || name === "groupSeat"); if (sk) { data = Object.assign({}, data || {}, { seat: sk }); } }
   var base = (window.DRUGBUG_CONFIG || {}).functionsUrl;
   if (!base || typeof ACCT === "undefined" || !ACCT || !ACCT.api || typeof ACCT.api.token !== "function") return Promise.reject(new Error("offline"));
-  var FP = ACCT.api.token().then(function (tok) {
+  return ACCT.api.token().then(function (tok) {
     if (!tok) throw new Error("offline");
     return fetch(base.replace(/\/$/, "") + "/" + name, {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
@@ -34895,8 +34772,6 @@ function fnCall(name, data) {
     if (j && j.error) { var e = new Error(j.error.message || "error"); e.status = j.error.status; e.details = j.error.details || null; throw e; }
     return j ? j.result : null;
   });
-  FP.then(null, function (e) { try { usgXNet(e); } catch (e2) {} });   /* a side channel for the error counter; the caller still gets the same rejection */
-  return FP;
 }
 
 /* DB-TAMU-4X9-B7K, typed any old way */
@@ -35362,7 +35237,6 @@ agxPane.addEventListener("click", function (e) {
   if (a === "statson") { statsSet(true, "agency"); AGX.msg = ""; agxDraw(); try { render(); } catch (e5) {} return; }
   if (a === "chclose") { store("agxCh", null); AGX.ch = null; return agxDraw(); }
   if (a === "challenge") {
-    usgX("ax", "share");
     var D2 = AGX.data, link = "https://drugbugapp.com/app/?agxch=" + D2.agency.id + "." + D2.me.mid;
     var ctx = "I challenge you on DrugBug! I\u2019m studying for " + D2.agency.name + " with " + num0(D2.me.pts) + " points this week. Pick your agency or hospital and try to beat me: " + link;
     try { if (navigator.share) return navigator.share({ text: ctx }).catch(function () {}); } catch (e6) {}
@@ -35376,7 +35250,6 @@ agxPane.addEventListener("click", function (e) {
   if (a === "leave") { if (!AGX.leaveAsk) { AGX.leaveAsk = true; return agxDraw(); } AGX.leaveAsk = false;
     return fnCall("agencyLeave", {}).then(agxOk).then(function () { store("agxJoined", null); store("agxq", null); AGX.data = { member: false }; AGX.msg = "You left the Agency Challenge. Your nickname and points were removed."; AGX.err = false; agxDraw(true); }).catch(function (e2) { agxFail(e2, "leave"); }); }
   if (a === "recruit") {
-    usgX("ax", "share");
     var txt = "I’m studying for " + (AGX.data && AGX.data.agency ? AGX.data.agency.name : "our agency") + " in the DrugBug Agency Challenge. Join our team: https://drugbugapp.com";
     try { if (navigator.share) return navigator.share({ text: txt }).catch(function () {}); } catch (e3) {}
     try { navigator.clipboard.writeText(txt).then(function () { AGX.msg = "Invite copied. Paste it in a text or your group chat."; AGX.err = false; agxDraw(); }); } catch (e4) { AGX.msg = txt; agxDraw(); }
@@ -35629,7 +35502,7 @@ function evRemoved() {
    DrugBug is on screen and was touched in the last 2 minutes, the same rule the usage statistics use, and separately the
    ticks when a question's grading panel is on screen. Sent every 2 minutes and when the app goes to the background. */
 var EVT = { sec: 0, gsec: 0, sentAt: Date.now(), busy: false };
-function evTimed() { return !USG.paused && evIsEval() && EVS && EVS.signed && EVS.v === EVAG_V && !EVS.removed; }
+function evTimed() { return evIsEval() && EVS && EVS.signed && EVS.v === EVAG_V && !EVS.removed; }
 function evTimeFlush(force) {
   if (EVT.busy || !EVT.sec || typeof fnCall !== "function" || !Prog.d.reviewer) return;
   if (!force && Date.now() - EVT.sentAt < 120000) return;
@@ -40905,13 +40778,11 @@ function qpFetch() {
 var ACT = { ms: 0, seat: 0, lastSess: Date.now() };
 function usgActCredit() {
   try {
-    if (USG.paused) return;
     var now = Date.now(), gap = now - (USG.lastAct || now);
     if (document.visibilityState !== "visible" || gap <= 0) return;
     if (gap > 30 * 60000) USG.sessSent = false;   /* back after 30 minutes away: a new session */
     var add = Math.min(gap, 180000);
     ACT.ms += add; ACT.seat += add;
-    usgDwell(add);
     if (agreeRec()) { ACT.my = (ACT.my || 0) + add; if (ACT.my >= 15000) { var s = Math.floor(ACT.my / 1000); ACT.my -= s * 1000; myStatAdd("sec", s); } }
   } catch (e) {}
 }
@@ -40974,7 +40845,6 @@ function usgRid() { var a = "abcdefghijklmnopqrstuvwxyz0123456789", s = ""; try 
   rushScore = function (save, ok, n) {
     var R = S.rush, fresh = R && R.cur && !R.cur.scored;
     var r = rushScore0.apply(this, arguments);
-    try { if (fresh && n > 0) usgXRush(1); } catch (e1) {}
     try { if (fresh && usgOn() && n > 0) { var e = USG.inc.md.rush || (USG.inc.md.rush = [0, 0]); e[0] += n; e[1] += Math.min(ok, n); } } catch (e2) {}
     return r;
   };
@@ -40996,17 +40866,15 @@ usgFlush = function (leaving) {
   var P = store("usgPend");
   if (P && P.data) { if (leaving || Date.now() - USG.sentAt >= 16000) { USG.sentAt = Date.now(); send(P); } return; }
   var I = USG.inc, s = Math.floor(ACT.ms / 1000); ACT.ms -= s * 1000; I.sec = s;
-  var has = I.q || I.learn || I.sec >= 1 || Object.keys(I.md).length || (I.rr && I.rr[0]) || Object.keys(usgRates()).length || usgXHas();
+  var has = I.q || I.learn || I.sec >= 1 || Object.keys(I.md).length || (I.rr && I.rr[0]) || Object.keys(usgRates()).length;
   if (!has && USG.sessSent) { ACT.ms += s * 1000; return; }
   if (!leaving && Date.now() - USG.sentAt < 16000) { ACT.ms += s * 1000; return; }
   var rc = (typeof routeCtx === "function" && routeCtx()) || "", d = new Date(), why = usgInternal();
   var data = { did: usgDid(), bid: usgDid() + "-" + usgSeq(), sv: 2, plat: NATIVE ? "ios" : "web", tier: (function () { try { return tier(); } catch (e) { return "free"; } })(),
-    route: rc || "other", level: S.view === "level" ? usgKey(S.level) : "", ver: APP_VERSION, pid: usgPid(), pay: usgPay(), weak: usgWeak(), optin: { v: 3, ts: (store("agree") || {}).ts || Date.now(), basic: 1, x: 0 },
+    route: rc || "other", level: S.view === "level" ? usgKey(S.level) : "", ver: APP_VERSION, pid: usgPid(), pay: usgPay(), weak: usgWeak(), optin: { v: 3, ts: (store("agree") || {}).ts || Date.now(), basic: 1 },
     lh: d.getHours(), ldw: d.getDay(), inc: { q: I.q, c: I.c, sec: I.sec, sess: USG.sessSent ? 0 : 1, fq: I.fq, fc: I.fc, md: I.md, rr: I.rr || undefined }, rate: usgRates() };
   if (why) data.int = why;
   if (usgNoCount()) data.nocount = true;
-  /* expanded study analytics: only with the person's own Share choice (xstats), and never for internal devices */
-  try { var xo = !why && usgXOn() ? usgXTake() : null; if (xo) { data.x = xo; data.optin.x = STATS_V; } } catch (ex) {}
   if (!why) qtStash2(I.qa, I.qx);
   var pend = { data: data, rate: data.rate };
   store("usgPend", pend);
