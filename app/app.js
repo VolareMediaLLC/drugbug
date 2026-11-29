@@ -68,7 +68,7 @@ var T = [
  ["Contraindications", "ci", ["Absolute Contraindications","Relative Contraindications"]],
  ["Warnings / Precautions", "wp", ["Major Warnings","Boxed Warning","Important Precautions"]],
  ["Dosing", "dose", ["Adult Dose","Pediatric Dose","Weight-Based Dose","Maximum Dose","Repeat Dose","Infusion Dose","Renal Dose Adjustment","Hepatic Dose Adjustment"]],
- ["Administration", "adm", ["Routes","IV","IO","IM","IN","PO","SQ","Nebulized","Other","Administration Rate","Dilution / Preparation","Compatible Fluids","Special Administration Instructions"]],
+ ["Administration", "adm", ["Routes","IV","IO","IM","Intranasal","PO","Subcut","Nebulized","Other","Administration Rate","Dilution / Preparation","Compatible Fluids","Special Administration Instructions"]],
  ["Pharmacokinetics", "pk", ["Onset","Peak","Duration","Half-Life","Metabolism","Elimination","Protein Binding"]],
  ["Side Effects", "se", ["Common Side Effects","Serious Side Effects","Life-Threatening Adverse Effects"]],
  ["Drug Interactions", "di", ["Major Drug Interactions","Drug Classes to Avoid","Food Interactions","Alcohol Interaction","Important Combination Effects"]],
@@ -2219,7 +2219,7 @@ function caseItems(c) {
 }
 function nrWithCases(qs, allowed) {
   /* registry tests: roughly one whole call for every 10 questions, each kept in order as one block */
-  var cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }), qs);
+  var cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length && caseLive(c); }), qs);
   /* nursing: case studies from your own department first (Nov 14 2026) */
   try { var cu = nurseCtx() && typeof myUnit === "function" ? myUnit(S.level) : null; if (cu) cases.sort(function (a, b) { return (b.unit === cu) - (a.unit === cu); }); } catch (e) {}
   var want = qs.length >= 8 ? Math.max(1, Math.round(qs.length / (nurseCtx() ? 25 : 10))) : 0, blocks = [], used = 0;
@@ -2238,7 +2238,7 @@ function qScen(q) { return q.cj || q.cs || QSCEN_RX.test(q.q); }
 function nrCompose(pool, n, allowed, adaptive) {
   var anyF = (pool || []).filter(qFront).length >= n, pick = function (L, k) { if (k <= 0) return []; var r = adaptive ? adaptivePick(L, k) : qPick(L, k); return anyF ? r.filter(qFront) : r; }   /* a slice of the quiz with no fresh question left lends its place to another slice, never to a repeat */;
   var target = Math.round(n * CJ_SHARE);
-  var blocks = [], used = 0, cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }), pool);
+  var blocks = [], used = 0, cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length && caseLive(c); }), pool);
   var wantCalls = n >= 8 ? Math.max(1, Math.round(n / 20)) : 0;
   for (var i = 0; i < cases.length && blocks.length < wantCalls; i++) { var it = caseItems(cases[i]); if (used + it.length > target) continue; blocks.push(it); used += it.length; }
   var cjPool = pool.filter(function (q) { return q.cj; }), other = pool.filter(function (q) { return !q.cj; });
@@ -3580,7 +3580,9 @@ window.DrugBugBack = function () { return appBack() === true; };
 // Every monograph is a record of named fields. The 17-section grid the older views use (d.s) is derived from the record.
 var SEED_TS = DB.SEED_TS || 0;
 function camel(s) { return s.replace(/\(.*?\)/g, "").replace(/[^A-Za-z0-9]+(.)/g, function (_, c) { return c.toUpperCase(); }).replace(/[^A-Za-z0-9]/g, "").replace(/^./, function (c) { return c.toLowerCase(); }); }
-var KEYS = T.map(function (t) { return t[2].map(function (lab) { return t[1] + "." + camel(lab); }); });
+/* Sprint 4: these two routes are labelled in full (ISMP: no "IN" or "SQ"); their saved keys stay adm.iN and adm.sQ so stored edits still match */
+var KEYLAB = { "Intranasal": "IN", "Subcut": "SQ" };
+var KEYS = T.map(function (t) { return t[2].map(function (lab) { return t[1] + "." + camel(KEYLAB[lab] || lab); }); });
 var KEYLABEL = {}; T.forEach(function (t, si) { t[2].forEach(function (lab, fi) { KEYLABEL[KEYS[si][fi]] = lab; }); });
 function sToFields(s) { var f = {}; KEYS.forEach(function (sec, si) { sec.forEach(function (k, fi) { var v = s[si] && s[si][fi]; if (v) f[k] = v; }); }); return f; }
 function fieldsToS(f) { return KEYS.map(function (sec) { return sec.map(function (k) { return f[k] || ""; }); }); }
@@ -3608,7 +3610,10 @@ function visibleIds(ids) { return ids.filter(function (id) { return !hidden(id);
 
 // stable question ids so database edits can target bundled questions
 function hashStr(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-function qid(q) { return q.id || (q.id = "q" + hashStr(q.lv + "|" + q.q)); }
+/* DB.QPIN (Sprint 4): a question whose wording was edited keeps the id it had before, so saved progress, reports and class dashboards still match it. { "<level>|<new stem>": "<old id>" } */
+/* a case marked pilot:1 (Sprint 4 NGN unfolding cases) shows only to the owner and evaluators until the flag is removed after clinical review */
+function caseLive(c) { return !c.pilot || (typeof isReviewer === "function" && isReviewer()); }
+function qid(q) { return q.id || (q.id = (DB.QPIN && DB.QPIN[q.lv + "|" + q.q]) || "q" + hashStr(q.lv + "|" + q.q)); }
 /* ---------- the owner's question rules (Nov 5 2026) ----------
    1. A select-all question can never have every option correct.
    2. No "stop the medication" questions (stop, hold, withhold or discontinue as the answer).
@@ -3736,7 +3741,7 @@ var DX = [
   ["Adult dosing", function (d) { return joinLab(d, [["", "dose.adultDose"], ["Maximum", "dose.maximumDose"], ["Repeat", "dose.repeatDose"], ["Infusion", "dose.infusionDose"]]); }],
   ["Pediatric dosing", function (d) { return joinLab(d, [["", "dose.pediatricDose"], ["Weight-based", "dose.weightBasedDose"]]); }],
   ["Routes", function (d) { return F2(d, "adm.routes"); }],
-  ["Administration", function (d) { return joinLab(d, [["IV", "adm.iV"], ["IO", "adm.iO"], ["IM", "adm.iM"], ["IN", "adm.iN"], ["PO", "adm.pO"], ["SQ", "adm.sQ"], ["Nebulized", "adm.nebulized"], ["Other", "adm.other"], ["Rate", "adm.administrationRate"], ["Preparation", "adm.dilutionPreparation"], ["Compatible fluids", "adm.compatibleFluids"], ["Special instructions", "adm.specialAdministrationInstructions"]]); }],
+  ["Administration", function (d) { return joinLab(d, [["IV", "adm.iV"], ["IO", "adm.iO"], ["IM", "adm.iM"], ["Intranasal", "adm.iN"], ["PO", "adm.pO"], ["Subcut", "adm.sQ"], ["Nebulized", "adm.nebulized"], ["Other", "adm.other"], ["Rate", "adm.administrationRate"], ["Preparation", "adm.dilutionPreparation"], ["Compatible fluids", "adm.compatibleFluids"], ["Special instructions", "adm.specialAdministrationInstructions"]]); }],
   ["Onset", function (d) { return F2(d, "pk.onset"); }],
   ["Peak", function (d) { return F2(d, "pk.peak"); }],
   ["Duration", function (d) { return F2(d, "pk.duration"); }],
@@ -8448,7 +8453,7 @@ function rushPool() {
     /* RN: calls from the picked specialties; nursing student (or nothing picked) gets every RN call */
     var us = ck === "rn" && typeof myUnits === "function" ? myUnits("rn") : [], all = ck !== "rn" || !us.length || nSchoolOn();
     (DB.CASES || []).forEach(function (c) {
-      if (al.indexOf(c.lv) < 0 || !c.steps.length || !nolac(c)) return;
+      if (al.indexOf(c.lv) < 0 || !c.steps.length || !nolac(c) || !caseLive(c)) return;
       if (c.lv === "rn" && !all && us.indexOf(c.unit) < 0) return;
       P.push({ k: "call", id: c.id });
       if (c.lv === "rn" && all && us.indexOf(c.unit) >= 0) P.push({ k: "call", id: c.id });   /* your own departments come up twice as often */
@@ -10843,7 +10848,7 @@ var ES_UI = {
 "Scope lists follow the National EMS Scope of Practice Model with common state additions. Your state or agency may differ.": "Las listas siguen el Modelo Nacional de Alcance de Práctica de EMS con adiciones estatales comunes. Su estado o agencia puede ser diferente.",
 "Nursing: choose your license": "Enfermería: elija su licencia",
 "Does not give medications in most states. Learns the common resident meds so you know what to watch for and what to report to the nurse.": "En la mayoría de los estados no administra medicamentos. Aprende los medicamentos comunes de los residentes para saber qué vigilar y qué reportar a la enfermera.",
-"Gives oral, SQ, IM, inhaled and topical meds, checks hold parameters, and reinforces teaching. PN licensure–style pharmacology.": "Administra medicamentos orales, SC, IM, inhalados y tópicos, revisa los parámetros para retener dosis y refuerza la enseñanza. Farmacología estilo examen de licencia PN.",
+"Gives oral, subcut, IM, inhaled and topical meds, checks hold parameters, and reinforces teaching. PN licensure–style pharmacology.": "Administra medicamentos orales, SC, IM, inhalados y tópicos, revisa los parámetros para retener dosis y refuerza la enseñanza. Farmacología estilo examen de licencia PN.",
 "Full hospital pharmacology: IV push and drips, high-alert meds, critical care, L&D and ED. RN licensure–style pharmacology.": "Farmacología hospitalaria completa: IV directo e infusiones, medicamentos de alto riesgo, cuidados críticos, parto y urgencias. Farmacología estilo examen de licencia RN.",
 "Nursing scope varies by state nurse practice act and facility policy. CNAs give medications only where state law and certification (such as medication aide) allow.": "El alcance de enfermería varía según la ley de práctica de cada estado y la política del centro. Los CNA administran medicamentos solo donde la ley estatal y la certificación (como auxiliar de medicamentos) lo permiten.",
 "Medical school: choose your year": "Escuela de medicina: elija su año",
@@ -19090,7 +19095,7 @@ var FM_SKILLS = [
   ["asm", "Respiration", "Assess and support breathing"], ["cls", "Respiration", "Vented chest seal and needle decompression"], ["cmc", "Respiration", "Supplemental oxygen"], ["cpp", "Respiration", "Automated ventilation, finger and tube thoracostomy"],
   ["asm", "Circulation", "Recognize hemorrhagic shock"], ["cmc", "Circulation", "IV and IO access, fluid warming, whole blood, plasma and red cells, TXA and calcium"],
   ["asm", "Hypothermia and head injury", "Hypothermia prevention and recognizing a head injury"], ["cls", "Hypothermia and head injury", "Active warming devices and AVPU mental status"], ["cmc", "Hypothermia and head injury", "Head injury treatment, including hypertonic saline for herniation signs"],
-  ["cls", "Pain", "Combat Wound Medication Pack (acetaminophen, meloxicam, suzetrigine)"], ["cmc", "Pain", "Ketamine (IM, IN, IV/IO), intranasal esketamine, ondansetron, naloxone, local lidocaine"], ["cpp", "Pain", "Procedural (dissociative) ketamine sedation, midazolam for emergence reactions, ACLS drugs"],
+  ["cls", "Pain", "Combat Wound Medication Pack (acetaminophen, meloxicam, suzetrigine)"], ["cmc", "Pain", "Ketamine (IM, intranasal, IV/IO), intranasal esketamine, ondansetron, naloxone, local lidocaine"], ["cpp", "Pain", "Procedural (dissociative) ketamine sedation, midazolam for emergence reactions, ACLS drugs"],
   ["cls", "Antibiotics", "Oral antibiotics (cefadroxil or cephalexin)"], ["cmc", "Antibiotics", "IV, IO or IM ceftriaxone"],
   ["asm", "Wounds and burns", "Stop the burning process, burn dressings, rigid eye shield"], ["cmc", "Wounds and burns", "Burn fluid resuscitation, visual acuity check, wound care and stump dressing"],
   ["asm", "Splinting", "Fracture assessment"], ["cls", "Splinting", "Extremity splinting"], ["cmc", "Splinting", "Traction splinting"],
@@ -42395,7 +42400,7 @@ function nclexQuotas(m, MX) {
       /* case studies: one for every 25 questions, from 20 questions up, never more than about a quarter of the test */
       var blocks = [], used = 0, allowed = nrLevelsFor(ctxKey());
       if (n >= 20) {
-        var cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length; }), pool), wantC = Math.max(1, Math.round(n / 25)), capC = Math.ceil(n * 0.26);
+        var cases = caseQueue((DB.CASES || []).filter(function (c) { return allowed.indexOf(c.lv) >= 0 && c.steps.length && caseLive(c); }), pool), wantC = Math.max(1, Math.round(n / 25)), capC = Math.ceil(n * 0.26);
         for (var i = 0; i < cases.length && blocks.length < wantC; i++) { var it = caseItems(cases[i]); if (used + it.length > capC) continue; blocks.push(it); used += it.length; }
       }
       var m = Math.max(0, n - used), Q = nclexQuotas(m, NCLEX_RN_PLAN);
