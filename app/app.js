@@ -808,7 +808,7 @@ function topbar() {
     try { newAnn = typeof ANN !== "undefined" && ANN.items && ANN.items.length > 0 && ANN.latest > (store("annSeen") || 0); } catch (e1) {}
     var pill = fun ? '<button class="tbpill tbsticks' + (iap ? ' hasplus' : '') + '" data-goshop="1" data-shopf="sticks" aria-label="' + sn + ' sticks. Get more sticks" title="Get Sticks">' + stickIcon(18) + '<strong>' + sn.toLocaleString() + '</strong>' + (iap ? '<span class="tbplus" aria-hidden="true">+</span>' : '') + '</button>' : '';
     var avIn = fun ? myBugArt("tbavart", null, hol0 ? holWear(hol0) : null, myStage(), true) : '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"/></svg>';
-    var av = '<button class="tbav' + (fun ? '' : ' plain') + (S.menu ? ' on' : '') + '" data-act="tbmenu" aria-haspopup="menu" aria-expanded="' + !!S.menu + '" aria-label="Your menu: search, music, settings and more' + (newAnn ? ' (updates waiting)' : '') + '"><span class="tbavin">' + avIn + '</span>' + (newAnn ? '<i class="tbdot" aria-hidden="true"></i>' : '') + '</button>';
+    var av = '<button class="tbav' + (fun ? '' : ' plain') + (S.menu ? ' on' : '') + '" data-act="tbmenu" aria-haspopup="menu" aria-expanded="' + !!S.menu + '" aria-label="Your menu: search, music and more' + (newAnn ? ' (updates waiting)' : '') + '"><span class="tbavin">' + avIn + '</span>' + (newAnn ? '<i class="tbdot" aria-hidden="true"></i>' : '') + '</button>';
     var gsvg = (gearBtn().match(/<svg[\s\S]*?<\/svg>/) || [""])[0];   /* Settings in plain sight (owner, Nov 29 2026: "I am not seeing settings without searching for it") */
     var gear = '<button class="tbgear" data-go="settings" aria-label="Settings" title="Settings"' + (S.view === "settings" ? ' aria-current="page"' : '') + '>' + gsvg + '<span class="tbgl">Settings</span></button>';
     c += '</nav><span class="spacer"></span><div class="tbacts">' + pill + gear + av + '</div>' + (S.menu ? tbMenuHTML(extra) : '') + '</div>';
@@ -843,7 +843,7 @@ function hvHeroData() {
    search bar). One tap opens the code box in Settings (codesGo), which also explains the iPhone app and class keys. */
 function homeCodeCard() {
   return '<div class="hcode"><span class="hcodei" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5zm6 1v2h2V8zm0 3v2h2v-2zm0 3v2h2v-2z"/></svg></span>' +
-    '<span class="hcodet"><b>Have a code or class key?</b><span>Gift, school, agency and evaluator codes, and class keys from your instructor.</span></span>' +
+    '<span class="hcodet"><b>Have a code or class key?</b><span>Gift, school and agency codes, and class keys from your instructor.</span></span>' +
     '<button class="btn small" data-act="codesgo">Enter it</button></div>';
 }
 /* the bold card at the top of Home: the track you are on, how far along it is, and one big way back in */
@@ -947,7 +947,7 @@ function tbMenuHTML(extra) {
   var g = ""; try { g = gearBtn().replace('class="theme-btn gear"', 'class="theme-btn tbmi gear"').replace("</svg></button>", "</svg><span>Settings</span></button>"); } catch (e2) {}
   return '<div class="tbmenu" role="menu">' + (tc ? '<div class="tbmhead">' + tc + '</div>' : '') + (typeof vaPills === "function" ? vaPills() : '') +
     '<button class="theme-btn tbmi" data-act="gsearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M16 16l4.500 4.500" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg><span>Search</span></button>' +
-    (fun ? '<button class="theme-btn tbmi musicbtn" data-act="music" aria-pressed="' + muOn() + '" aria-label="Background music"><span class="tbmic">' + muIcon() + '</span><span>Music</span></button>' : '') + g +
+    (fun ? '<button class="theme-btn tbmi musicbtn" data-act="music" aria-pressed="' + muOn() + '" aria-label="Background music"><span class="tbmic">' + muIcon() + '</span><span>Music</span></button>' : '') +
     (typeof staffBtn === "function" ? staffBtn() : '') + extra + (typeof stxBtn === "function" ? stxBtn() : '') + '<button class="theme-btn tbmi" data-idea="1"><span>Send an idea</span></button></div>';
 }
 
@@ -2423,13 +2423,10 @@ function regCompose(pool, n, adaptive) {
    instead of a web page, because App Store rules (3.1.1) don't allow pointing people to other ways to unlock the app. */
 function creatorNote() {
   if (store("cnote1")) return "";
-  var web = !(typeof NATIVE !== "undefined" && NATIVE);
   return '<aside class="cnote" role="note"><button class="cnx" type="button" data-act="cnoteclose" aria-label="Close the note">&times;</button>' +
     '<p class="cnk">A note from the creator</p>' +
     '<p>Thanks for studying with DrugBug. The questions are in good shape, but I am working around the clock to balance them and make them more relevant to your specialty. New questions and fixes go out all the time.</p>' +
     '<p class="cnsig">Adam, Paramedic, FP-C</p>' +
-    (web ? '<a class="cncta" href="../evaluate.html" target="_blank" rel="noopener">Request to be a question evaluator and use DrugBug free &rarr;</a>'
-         : '<a class="cncta" href="mailto:VolareMediaLLC@gmail.com?subject=Question%20evaluator">Want to help shape the questions? Request to be a question evaluator &rarr;</a>') +
     '</aside>';
 }
 /* the flight exams build on the ground ones, so Flight Paramedic and Flight Nurse exam-style decks
@@ -3325,10 +3322,6 @@ document.addEventListener("click", function (e) {
       store(masteredKey(), m); f.flipped = false; return render();
     case "shuffle": S.fc.deck = shuffle(S.fc.deck); S.fc.i = 0; S.fc.flipped = false; return render();
     case "resetfc": store(masteredKey(), {}); return render();
-  }
-  if (t.id === "themeBtn") {
-    var r = document.documentElement, cur2 = r.getAttribute("data-theme"), dark = cur2 ? cur2 === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    r.setAttribute("data-theme", dark ? "light" : "dark"); store("theme", dark ? "light" : "dark");
   }
 });
 document.addEventListener("submit", function (e) {
@@ -8890,7 +8883,8 @@ var DEC = { key: "", end: 0, secs: 0, iv: 0, onEnd: null, hid: 0, readEnd: 0 };
 /* owner, Nov 16 2026: "for high acuity calls we want 15 seconds. For red calls 17 seconds. for yellow 19 and for green 21".
    That countdown starts once there has been time to read the story, the question and the answers (about 3 words a second),
    so everyone still has enough time to read before the clock runs. */
-var DEC_ACU = { critical: 14, red: 15, yellow: 16, green: 18 };
+/* Nov 29 2026: about 20% to 25% more time (3 to 4 seconds) so a scenario can be read comfortably on a phone: was 14, 15, 16 and 18 */
+var DEC_ACU = { critical: 17, red: 18, yellow: 19, green: 22 };
 function decSecs(acu, text, wrongs, extra) {
   var w = String(text || "").replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
   return { read: 0, decide: DEC_ACU[acu] || 15 };
@@ -10571,16 +10565,16 @@ var OB_QUICK = [
   ["rx", "pharmacist", "Pharmacist", "NAPLEX, therapy choices, dosing and counseling."]
 ];
 function quickOn() {
-  try { return needRole() && !S.obRedo && !S.obClassic && !(S.obStep > 1) && !/[?&](path|key)=/.test(window.__DBQ || ""); } catch (e) { return false; }
+  try { return needRole() || !!S.obRedo; } catch (e) { return false; }   /* the one-tap list is the only path picker (Nov 29 2026): first run and "change my path" in Settings */
 }
 function quickView() {
   /* the Medical School track is one level now (DB.MLEVELS[0]); use whatever it is called */
   var rows = OB_QUICK.map(function (r) { return r[0] === "md" ? ((DB.MLEVELS || [])[0] ? [r[0], DB.MLEVELS[0].key, r[2], r[3]] : null) : r; }).filter(Boolean);
-  return '<div class="gate obgate obquick"><h1>What do you do?</h1>' +
+  return '<div class="gate obgate obquick"><h1>' + (S.obRedo ? "Switch your track" : "What do you do?") + '</h1>' +
     '<p>Studying for an exam or working in the field, either way. Tap one and you are in. You can change it any time in Settings.</p>' +
     '<div class="qslist">' + rows.map(function (r) { return '<button class="qsbtn" data-obquick="' + r[0] + ':' + r[1] + '"><strong>' + esc(r[2]) + '</strong><span>' + esc(r[3]) + '</span></button>'; }).join("") + '</div>' +
-    '<div class="obfoot"><button class="linkish" data-obskip="1">Skip for now</button></div>' +
-    '<div class="obkeybox"><button class="linkish" data-obkey="1">' + (S.obKey ? 'Hide' : 'Have a class key from your instructor?') + '</button></div></div>';
+    '<div class="obfoot"><button class="linkish" data-obskip="1">' + (S.obRedo ? 'Cancel' : 'Skip for now') + '</button></div>' +
+    (S.obRedo ? '' : ((S.obKey == null && /[?&]key=1\b/.test(window.__DBQ || "")) ? (S.obKey = 1, '') : '') + '<div class="obkeybox"><button class="linkish" data-obkey="1">' + (S.obKey ? 'Hide' : 'Have a class key from your instructor?') + '</button>' + (S.obKey ? '<p class="muted small">Your class already has its level, so you can skip choosing one.</p>' + clJoinForm("ob") : '') + '</div>') + '</div>';
 }
 function obQuick(route, lv) {
   Prog.d.interests = [route]; S.obSel = {}; S.obSel[route] = 1;
@@ -10619,7 +10613,6 @@ function obView() {
 }
 function obClick(t, a) {
   if (a.obquick) { var qp = String(a.obquick).split(":"); obQuick(qp[0], qp[1]); return true; }
-  if (a.obclassic) { S.obClassic = 1; render(); return true; }
   if (a.obkey) { S.obKey = !S.obKey; render(); return true; }
   if (a.obtog) {
     if (LZ.suppress) return true;                      /* that was a drag, not a tap */
@@ -12253,7 +12246,7 @@ function settingsView() {
     setRow("Drug pages open in", "", setOpts("fullDefault", s.fullDefault ? "1" : "0", [["0", "Simple view"], ["1", "Full record"]])) +
     (NATIVE ? setRow("Daily reminder", "A notification once a day to come learn and collect your daily sticks.", setTog("remind", s.remind !== false, "Daily reminder") + (s.remind ? ' <input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time">' : '')) : "") +
     (!NATIVE ? setRow("Daily reminder", "Add a daily reminder to your phone's calendar to come learn and collect your sticks. Pick a time, then open the file it saves.", '<input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time"> <button class="btn small ghost" data-act="remindcal">Add to my calendar</button>') : "") +
-    setRow("Weird Drug Wednesday", (NATIVE ? "A strange-but-true drug fact every Wednesday as a notification. " : "A strange-but-true drug fact every Wednesday. ") + "Education only.", setTog("weird", s.weird !== false, "Weird Drug Wednesday") + (NATIVE && s.weird !== false ? ' <input class="pinput" type="time" data-setsel="weirdAt" value="' + esc(s.weirdAt || "12:00") + '" aria-label="Weird Drug Wednesday time">' : '') + ' <button class="btn small ghost" data-wdw="show">See this week\'s fact</button>') +
+    setRow("Weird Drug Wednesday", (NATIVE ? "A strange-but-true drug fact every Wednesday as a notification. " : "A strange-but-true drug fact every Wednesday. ") + "Education only.", setTog("weird", s.weird !== false, "On") + (NATIVE && s.weird !== false ? ' <input class="pinput" type="time" data-setsel="weirdAt" value="' + esc(s.weirdAt || "12:00") + '" aria-label="Weird Drug Wednesday time">' : '') + ' <button class="btn small ghost" data-wdw="show">See this week\'s fact</button>') +
     setRow("What\u2019s New", "See what changed in this version.", '<button class="btn small ghost" data-wn="open">Read it</button>') +
     setRow("App tour", "See the quick welcome tour again.", '<button class="btn small ghost" data-tour="again">Show the tour</button>') +
     setRow("Drug updates", OTA.data && OTA.data.news && OTA.data.news.length ? "Updated from FDA labeling " + otaDay(OTA.data.ts) + ". DrugBug checks for new drug data each time you open it." : "DrugBug checks for new drug data each time you open it.", OTA.data && OTA.data.news && OTA.data.news.length ? '<button class="btn small ghost" data-ota-news="1">See what\'s new</button>' : '') +
@@ -34852,7 +34845,12 @@ function studentTry(raw, win, fail, rest) {
     store("disc", { code: r.code, student: { name: nm, school: sc }, text: r.text, at: Date.now() });
     var mo = r.months || 4, rate = "$" + ((999 - (r.centsOff || 400)) / 100).toFixed(2);
     win("Student code saved: your " + rate + "/month Pro rate is good for " + mo + " months, then Pro is the standard $9.99/month. It comes off when you pick DrugBug Pro billed monthly on this website. Heading to Paramedic school next? Have your program request a student code at sales@drugbugapp.com.");
-  }).catch(function (e) { var m = (e && e.message) || ""; fail(m === "offline" ? "This code needs an internet connection. Connect and try again in a moment." : /account|sign in|many/i.test(m) ? m : "Could not check that code right now. Try again in a moment."); });
+  }).catch(function (e) {
+    var m = (e && e.message) || "";
+    if (m === "offline") return fail("This code needs an internet connection. Connect and try again in a moment.");
+    if (/account|sign in|many/i.test(m)) return fail(m);
+    rest();   /* the student-code check could not answer (for example the server is not updated yet): try the other kinds of code instead of stopping here */
+  });
 }
 function codeOther2(raw) {
   var code = agpNorm(raw);
