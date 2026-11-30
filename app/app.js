@@ -10133,8 +10133,8 @@ function legalView() {
   c += '<header class="pagehead"><h1>' + esc(pg[0]) + '</h1>' + (k !== "data" ? '<p class="muted small">Volare Media LLC · Effective ' + (k === "privacy" ? PRIVACY_EFF : LEGAL_V) + '</p>' : '') + '</header><article class="legaltext">' + pg[1]() + '</article></div>';
   return c;
 }
-function openLegal(k) { if (S.view !== "legal") S.legalBack = { view: S.view, tab: S.tab, level: S.level }; S.legal = k; S.delState = null; if (S.sheet) closeSheet(); S.view = "legal"; render(); window.scrollTo(0, 0); }
-function legalBack() { var b = S.legalBack || { view: "home" }; S.view = b.view === "legal" ? "home" : b.view; if (b.tab) S.tab = b.tab; if (b.level) S.level = b.level; render(); window.scrollTo(0, 0); }
+function openLegal(k, fromPw) { if (!fromPw) S.pwReturn = null; if (S.view !== "legal") S.legalBack = { view: S.view, tab: S.tab, level: S.level }; S.legal = k; S.delState = null; if (S.sheet) closeSheet(); S.view = "legal"; render(); window.scrollTo(0, 0); }
+function legalBack() { var b = S.legalBack || { view: "home" }; S.view = b.view === "legal" ? "home" : b.view; if (b.tab) S.tab = b.tab; if (b.level) S.level = b.level; render(); window.scrollTo(0, 0); var pr = S.pwReturn; S.pwReturn = null; if (pr && typeof openPaywall === "function") try { openPaywall(pr.why, pr.need); } catch (e) {} }   /* opened from the purchase screen: Back returns to it */
 
 /* ---------- take a copy with you ----------
    Built from what is on this device, which after a sync is the same as what is in the account.
@@ -13697,6 +13697,13 @@ var PLAN_PERKS = {
         "Exam prep over all 2,000+: NREMT-style, NCLEX-style and Step-style practice tests, select-all and put-in-order questions, and Exam mode",
         "Brain Games, Bug Rush calls and codes, and the study tools on any drug in the app"]
 };
+/* Terms of Use (EULA) and Privacy Policy on the purchase screen (App Review 3.1.2, Nov 30 2026). On the iPhone they open the in-app pages, never a new
+   window: a target="_blank" link can do nothing inside the app's WKWebView. The paywall closes, the page opens, and Back brings the paywall back. */
+function pwLegalRow() {
+  var site = CFG.site || "";
+  if (NATIVE || !site) return '<div class="pwrow pwlegal"><button class="linkish" data-pw="legal" data-k="terms">Terms of Use (EULA)</button><button class="linkish" data-pw="legal" data-k="privacy">Privacy Policy</button></div>';
+  return '<div class="pwrow pwlegal"><a href="' + esc(site) + '/terms.html" target="_blank" rel="noopener">Terms of Use (EULA)</a><a href="' + esc(site) + '/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div>';
+}
 function drawPaywall() {
   if (!PRO.open) return;
   var site = CFG.site || "", cur = tier();
@@ -13729,6 +13736,7 @@ function drawPaywall() {
     });
     if (PRO.busy) c += '<p class="muted small" role="status">Opening checkout…</p>';
     if (PRO.msg) c += '<div class="presult" role="alert">' + esc(PRO.msg) + '</div>';
+    c += pwLegalRow();
     c += '<div class="pwrow">' + (subActive() && !NATIVE ? '<button class="linkish" data-pw="wmanage">Manage or cancel your subscription</button>' : '') + '' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button><button class="linkish" data-act="codesgo">Have a class key or another code?</button>' : '<button class="linkish" data-act="codesgo">Have a code or class key?</button>') + '</div>';
     c += '<p class="muted small">DrugBug Free stays free forever: every tool in the app, over about 40 common medications.</p>';
     /* website checkout disclosure, counsel wording (Nov 11 2026), before Stripe collects billing details */
@@ -13747,6 +13755,7 @@ function drawPaywall() {
     } else if (!NATIVE) c += '<p class="muted small">US prices: ' + esc(P.m) + ' / month or ' + esc(P.y) + ' / year.</p>';
     c += '</section>';
   });
+  c += pwLegalRow();   /* Terms of Use (EULA) and Privacy Policy, directly under the plan buttons */
   if (PRO.busy) c += '<p class="muted small" role="status">Talking to the App Store…</p>';
   if (PRO.msg) c += '<div class="presult" role="alert">' + esc(PRO.msg) + '</div>';
   c += '<p class="muted small">DrugBug Free stays free forever: about 40 common medications, flashcards for those drugs, the daily 5-minute DrugBug, the Small Sickness Guide, Normal Vitals &amp; Labs, and a free preview of the Wormhole and the Disease Lab.</p>';
@@ -13755,8 +13764,8 @@ function drawPaywall() {
   /* codes are redeemed in one place only, Settings > Account (owner, Nov 5 2026) */
   /* iPhone checkout disclosure, counsel wording (Nov 11 2026) */
   if (NATIVE && trialEligible()) c += '<p class="muted small pwfine"><strong>Free trial:</strong> Pro Yearly includes a 7-day free trial for eligible Apple Accounts (one per account). When the trial ends, your Apple Account is charged the yearly price shown unless you cancel at least 24 hours before the trial ends. Cancel in Settings, then your name, then Subscriptions.</p>';
-  c += '<p class="muted small pwfine">Your Apple Account is charged when you confirm. This subscription renews automatically unless you cancel at least 24 hours before the current period ends. To manage or cancel it, open Settings, tap your name, then tap Subscriptions. Request App Store refunds through Apple, subject to applicable law. Plus and Pro are in one subscription group; when a change takes effect and what you are charged are shown on Apple\'s purchase screen. For adult study only; not for patient care.' +
-    (site ? ' <a href="' + esc(site) + '/terms.html" target="_blank" rel="noopener">Terms of Use</a> · <a href="' + esc(site) + '/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' : ' <button class="linkish" data-legal="terms">Terms of Use</button> · <button class="linkish" data-legal="privacy">Privacy Policy</button>') + '</p>';
+  c += '<p class="muted small pwfine">Payment is charged to your Apple Account when you confirm the purchase. The subscription renews automatically unless you cancel it at least 24 hours before the end of the current period, and your account is charged for the renewal within 24 hours before the period ends, at the price shown for that plan. You can manage or cancel it in your App Store account settings after purchase: open Settings, tap your name, then tap Subscriptions. Request App Store refunds through Apple, subject to applicable law. Plus and Pro are in one subscription group; when a change takes effect and what you are charged are shown on Apple\'s purchase screen. For adult study only; not for patient care.' +
+    ' <button class="linkish" data-pw="legal" data-k="terms">Terms of Use (EULA)</button> · <button class="linkish" data-pw="legal" data-k="privacy">Privacy Policy</button></p>';
   pwdlg.innerHTML = c + '</div>'; translateDom(pwdlg);
 }
 function applyCode(code) {
@@ -13817,6 +13826,7 @@ document.addEventListener("click", function (e) {
   var t = e.target.closest("[data-pw]"); if (!t) { if (e.target === pwdlg) closePaywall(); return; }
   var a = t.getAttribute("data-pw");
   if (a === "close") return closePaywall();
+  if (a === "legal") { var lk = t.getAttribute("data-k") === "privacy" ? "privacy" : "terms"; S.pwReturn = { why: PRO.why, need: PRO.need }; closePaywall(); openLegal(lk, true); return; }
   if (a === "open") return openPaywall("");
   if (a === "buy") { PRO.busy = true; PRO.msg = ""; drawPaywall(); clearTimeout(PRO.busyT); PRO.busyT = setTimeout(function () { if (PRO.busy) { PRO.busy = false; PRO.msg = "No answer from the store yet. Try again in a moment."; drawPaywall(); } }, 60000); if (!storeCall("buy", { id: t.getAttribute("data-pid") })) { PRO.busy = false; PRO.msg = "Purchases work in the DrugBug iPhone app."; drawPaywall(); } return; }
   if (a === "wbuy") { if (!PRO.rauth) return; if (typeof subBuy === "function") subBuy(t.getAttribute("data-plan")); return; }
