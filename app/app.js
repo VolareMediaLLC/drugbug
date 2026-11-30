@@ -7626,6 +7626,14 @@ function permDraw(y, dark, light, big) {
   return out;
 }
 
+/* WEEKLY EXCLUSIVE BUGS (owner, Nov 30 2026): tier A Top Players prizes, never sold (prize/retired/hidden keep them out of the store until won). */
+BUGS.push(
+  { id: "wx-obsidian-mantis", name: "Obsidian Executioner Mantis", body: "mantis", c: ["#27272a", "#09090b", "#dc2626"], head: "#18181b", ink: "#000000", eyes: "rage", glow: "#ef4444", dark: true, rar: "legendary", price: 0, prize: "weekly", prizeWk: "Weekly Top Players prize", retired: true, hidden: true, wx: 1, blurb: "A shadow with blades. Black as volcanic glass, with eyes that burn red. Won only on the weekly Top Players board." },
+  { id: "wx-frost-titan", name: "Frost Titan Rhino", body: "rhino", c: ["#bae6fd", "#0c4a6e", "#f0f9ff"], head: "#7dd3fc", horn: "#e0f2fe", ink: "#082f49", eyes: "glow", glow: "#22d3ee", rar: "legendary", price: 0, prize: "weekly", prizeWk: "Weekly Top Players prize", retired: true, hidden: true, wx: 1, blurb: "Carved from glacier ice, with a frosted horn and a cold cyan stare. Won only on the weekly Top Players board." },
+  { id: "wx-solar-scarab", name: "Solar Flare Scarab", body: "scarab", c: ["#f59e0b", "#7c2d12", "#fde68a"], ink: "#451a03", pat: "gems", eyes: "glow", glow: "#f97316", rar: "legendary", price: 0, prize: "weekly", prizeWk: "Weekly Top Players prize", retired: true, hidden: true, wx: 1, blurb: "A shell of molten gold that rolls the sun across the sky. Won only on the weekly Top Players board." },
+  { id: "wx-venom-scorpion", name: "Venom Queen Scorpion", body: "scorpion", c: ["#22c55e", "#052e16", "#bef264"], ink: "#022c22", eyes: "rage", glow: "#84cc16", acc: ["crown"], dark: true, rar: "legendary", price: 0, prize: "weekly", prizeWk: "Weekly Top Players prize", retired: true, hidden: true, wx: 1, blurb: "Queen of the desert, crowned in gold, with a sting that glows toxic green. Won only on the weekly Top Players board." },
+  { id: "wx-storm-dragonfly", name: "Storm Lord Dragonfly", body: "dragonfly", c: ["#4338ca", "#1e1b4b", "#c7d2fe"], ink: "#1e1b4b", eyes: "fierce", glow: "#facc15", acc: ["bolt"], rar: "legendary", price: 0, prize: "weekly", prizeWk: "Weekly Top Players prize", retired: true, hidden: true, wx: 1, blurb: "Rides the front edge of the storm with lightning in its wings. Won only on the weekly Top Players board." }
+);
 var ITEMS = [
   /* Perms. The bugs have hair now. (owner, Oct 30 2026)
      Drawn as a ring of curls around the head, which sits at 100,y with r=30.
@@ -7965,6 +7973,160 @@ ITEMS.push(
         '<circle cx="158" cy="102" r="4.500" fill="#f5c542" stroke="#a16207" stroke-width="1.500"/><path d="M161 101 l5 2 l-5 1.500Z" fill="#b45309"/><circle cx="159" cy="101" r="1" fill="#1c1917"/>'; } }
 );
 (function () { try { var st = document.createElement("style"); st.textContent = ".hvfeat{border-color:#d4a017!important}.hvfx{display:flex;gap:12px;align-items:center}.hvfxart{flex:0 0 104px;width:104px}.hvfxart svg{width:104px;height:auto}.hvfx p{margin:4px 0}"; document.head.appendChild(st); } catch (e) {} })();
+/* WEEKLY EXCLUSIVES (owner, Nov 30 2026: "30 brand-new, freshly created bugs, costumes/outfits, and staffs so the weekly prize rotation isn't
+   just pulling from existing items"). Won only on the weekly Top Players board (server: functions/catalog/prizes.json, weeklyrewards.js),
+   never sold: it.prize keeps them out of the shop until won. wx: 1 marks them for tools/prizes-build.js. Every piece is drawn from the same
+   anchors as the rest of the wardrobe (hatY for hats, the eye line y for faces, oy for outfits, x 158-170 for the right hand, x 34-42 for the
+   left hand), so it sits on every bug body. A batch guide for making more lives in drugbug-server tools/generate-weekly-cosmetics.md. */
+var WX_PRIZE = { prize: "weekly", prizeWk: "Weekly Top Players prize", price: 0, wx: 1 };
+function wxItem(o) { return Object.assign({}, WX_PRIZE, o); }
+ITEMS.push(
+  /* ---- Shogun (tier A outfit) ---- */
+  wxItem({ id: "wxkabuto", name: "Shogun Kabuto", slot: "hat", draw: function (y) { var t = hatY(y);
+    return '<path d="M62 ' + (t + 14) + ' Q60 ' + (t + 34) + ' 70 ' + (t + 40) + ' L80 ' + (t + 22) + 'Z M138 ' + (t + 14) + ' Q140 ' + (t + 34) + ' 130 ' + (t + 40) + ' L120 ' + (t + 22) + 'Z" fill="#7f1d1d" stroke="#1c1917" stroke-width="2"/>' +
+      '<path d="M64 ' + (t + 16) + ' Q64 ' + (t - 22) + ' 100 ' + (t - 24) + ' Q136 ' + (t - 22) + ' 136 ' + (t + 16) + 'Z" fill="#991b1b" stroke="#1c1917" stroke-width="2.5"/>' +
+      '<path d="M70 ' + (t - 2) + ' Q100 ' + (t - 10) + ' 130 ' + (t - 2) + ' M66 ' + (t + 8) + ' Q100 ' + (t) + ' 134 ' + (t + 8) + '" stroke="#d4a017" stroke-width="2" fill="none"/>' +
+      '<path d="M100 ' + (t - 18) + ' Q80 ' + (t - 38) + ' 70 ' + (t - 62) + ' Q88 ' + (t - 44) + ' 100 ' + (t - 26) + ' Q112 ' + (t - 44) + ' 130 ' + (t - 62) + ' Q120 ' + (t - 38) + ' 100 ' + (t - 18) + 'Z" fill="#f5c542" stroke="#a16207" stroke-width="1.8"/>' +
+      '<circle cx="100" cy="' + (t - 18) + '" r="4.500" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.200"/>'; } }),
+  wxItem({ id: "wxmenpo", name: "Shogun Menpo Mask", slot: "face", draw: function (y) {
+    return '<path d="M74 ' + (y + 10) + ' Q100 ' + (y + 4) + ' 126 ' + (y + 10) + ' Q124 ' + (y + 34) + ' 100 ' + (y + 40) + ' Q76 ' + (y + 34) + ' 74 ' + (y + 10) + 'Z" fill="#292524" stroke="#0c0a09" stroke-width="2"/>' +
+      '<path d="M84 ' + (y + 20) + ' Q92 ' + (y + 15) + ' 99 ' + (y + 21) + ' M101 ' + (y + 21) + ' Q108 ' + (y + 15) + ' 116 ' + (y + 20) + '" stroke="#f1f5f9" stroke-width="2.600" fill="none" stroke-linecap="round"/>' +
+      '<path d="M90 ' + (y + 29) + ' h20" stroke="#78716c" stroke-width="1.600"/><path d="M92 ' + (y + 33) + ' h16" stroke="#78716c" stroke-width="1.400"/>'; } }),
+  wxItem({ id: "wxdoarmor", name: "Shogun Lamellar Armor", slot: "outfit", draw: function (y) { var o = oy(y), s = '<path d="M60 ' + (104 + o) + ' Q100 ' + (96 + o) + ' 140 ' + (104 + o) + ' L152 ' + (196 + o) + ' Q100 ' + (204 + o) + ' 48 ' + (196 + o) + 'Z" fill="#7f1d1d" stroke="#1c1917" stroke-width="2.500"/>', r;
+    for (r = 0; r < 6; r++) s += '<path d="M' + (58 - r) + ' ' + (122 + r * 13 + o) + ' Q100 ' + (128 + r * 13 + o) + ' ' + (142 + r) + ' ' + (122 + r * 13 + o) + '" stroke="#d4a017" stroke-width="1.600" fill="none"/>';
+    return s + '<path d="M100 ' + (100 + o) + ' V' + (200 + o) + '" stroke="#1c1917" stroke-width="1.500" stroke-dasharray="2 5"/><path d="M66 ' + (106 + o) + ' Q100 ' + (122 + o) + ' 134 ' + (106 + o) + '" stroke="#1c1917" stroke-width="4" fill="none"/>'; } }),
+  wxItem({ id: "wxkatana", name: "Shogun Katana", slot: "held", draw: function () {
+    return '<path d="M162 206 L166 178" stroke="#1c1917" stroke-width="6" stroke-linecap="round"/><path d="M163 200 l2 -14" stroke="#d4a017" stroke-width="1.400" stroke-dasharray="2 2"/>' +
+      '<ellipse cx="166.500" cy="176" rx="7" ry="2.500" fill="#d4a017" stroke="#78350f" stroke-width="1.200"/><path d="M166.500 174 Q170 130 162 86 L160 88 Q166 130 164 174Z" fill="#e5e7eb" stroke="#64748b" stroke-width="1.200"/>'; } }),
+  /* ---- Viking Jarl (tier A outfit) ---- */
+  wxItem({ id: "wxjarlhelm", name: "Jarl's Horned Helm", slot: "hat", draw: function (y) { var t = hatY(y);
+    return '<path d="M70 ' + (t + 6) + ' Q56 ' + (t - 10) + ' 52 ' + (t - 36) + ' Q66 ' + (t - 18) + ' 78 ' + (t - 6) + 'Z M130 ' + (t + 6) + ' Q144 ' + (t - 10) + ' 148 ' + (t - 36) + ' Q134 ' + (t - 18) + ' 122 ' + (t - 6) + 'Z" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/>' +
+      '<path d="M66 ' + (t + 14) + ' Q66 ' + (t - 22) + ' 100 ' + (t - 24) + ' Q134 ' + (t - 22) + ' 134 ' + (t + 14) + 'Z" fill="#9ca3af" stroke="#374151" stroke-width="2.500"/>' +
+      '<path d="M100 ' + (t - 24) + ' V' + (t + 14) + ' M66 ' + (t + 2) + ' H134" stroke="#78350f" stroke-width="3"/><path d="M96 ' + (t + 14) + ' h8 v22 q-4 4 -8 0Z" fill="#9ca3af" stroke="#374151" stroke-width="1.800"/>'; } }),
+  wxItem({ id: "wxjarlbeard", name: "Jarl's Braided Beard", slot: "face", draw: function (y) {
+    return '<path d="M76 ' + (y + 9) + ' Q76 ' + (y + 30) + ' 100 ' + (y + 36) + ' Q124 ' + (y + 30) + ' 124 ' + (y + 9) + ' Q112 ' + (y + 20) + ' 100 ' + (y + 17) + ' Q88 ' + (y + 20) + ' 76 ' + (y + 9) + 'Z" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>' +
+      [92, 108].map(function (x) { return '<path d="M' + x + ' ' + (y + 34) + ' q-4 6 0 12 q4 6 0 12" stroke="#c2410c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="' + x + '" cy="' + (y + 59) + '" r="3" fill="#d4a017" stroke="#78350f" stroke-width="1"/>'; }).join(""); } }),
+  wxItem({ id: "wxjarlmail", name: "Jarl's Fur Cloak and Mail", slot: "outfit", draw: function (y) { var o = oy(y), s = '<path d="M60 ' + (106 + o) + ' Q100 ' + (98 + o) + ' 140 ' + (106 + o) + ' L152 ' + (196 + o) + ' Q100 ' + (204 + o) + ' 48 ' + (196 + o) + 'Z" fill="#6b7280" stroke="#374151" stroke-width="2.500"/>', r, c;
+    for (r = 0; r < 7; r++) for (c = 0; c < 8; c++) s += '<circle cx="' + (64 + c * 10 + (r % 2) * 5) + '" cy="' + (124 + r * 10 + o) + '" r="3" fill="none" stroke="#d1d5db" stroke-width="1"/>';
+    return s + '<path d="M54 ' + (110 + o) + ' Q100 ' + (132 + o) + ' 146 ' + (110 + o) + ' Q140 ' + (98 + o) + ' 100 ' + (104 + o) + ' Q60 ' + (98 + o) + ' 54 ' + (110 + o) + 'Z" fill="#a16207" stroke="#713f12" stroke-width="2"/>' +
+      '<path d="M60 ' + (108 + o) + ' l4 6 l4 -6 l4 6 l4 -6 l4 6 M120 ' + (108 + o) + ' l4 6 l4 -6 l4 6 l4 -6 l4 6" stroke="#713f12" stroke-width="1.400" fill="none"/><path d="M58 ' + (160 + o) + ' Q100 ' + (168 + o) + ' 142 ' + (160 + o) + '" stroke="#78350f" stroke-width="6" fill="none"/>'; } }),
+  wxItem({ id: "wxjarlaxe", name: "Jarl's Bearded Axe", slot: "held", draw: function () {
+    return '<path d="M160 206 L164 96" stroke="#78350f" stroke-width="5" stroke-linecap="round"/><path d="M164 100 Q182 96 186 112 Q180 128 170 132 L164 124 Q172 116 164 108Z" fill="#cbd5e1" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M162 140 h6 M161 160 h6" stroke="#d4a017" stroke-width="2.500"/>'; } }),
+  /* ---- Pharaoh (tier A outfit) ---- */
+  wxItem({ id: "wxnemes", name: "Pharaoh's Nemes", slot: "hat", draw: function (y) { var t = hatY(y), s = '<path d="M64 ' + (t + 18) + ' Q66 ' + (t - 20) + ' 100 ' + (t - 22) + ' Q134 ' + (t - 20) + ' 136 ' + (t + 18) + ' L146 ' + (t + 70) + ' L126 ' + (t + 70) + ' L122 ' + (t + 24) + ' L78 ' + (t + 24) + ' L74 ' + (t + 70) + ' L54 ' + (t + 70) + 'Z" fill="#f5c542" stroke="#1e3a8a" stroke-width="2.200"/>', i;
+    for (i = 0; i < 6; i++) s += '<path d="M' + (58 + i * 2) + ' ' + (t + 30 + i * 7) + ' l16 0 M' + (126 + i) + ' ' + (t + 30 + i * 7) + ' l16 0 M' + (70 + i * 3) + ' ' + (t - 12 + i * 6) + ' Q100 ' + (t - 16 + i * 6) + ' ' + (130 - i * 3) + ' ' + (t - 12 + i * 6) + '" stroke="#1e40af" stroke-width="2.600" fill="none"/>';
+    return s + '<path d="M70 ' + (t + 22) + ' H130" stroke="#d4a017" stroke-width="4"/><path d="M100 ' + (t - 20) + ' q-6 -8 0 -16 q6 4 3 10 l-3 6Z" fill="#d4a017" stroke="#78350f" stroke-width="1.400"/><circle cx="100" cy="' + (t - 30) + '" r="1.400" fill="#dc2626"/>'; } }),
+  wxItem({ id: "wxpharbeard", name: "Pharaoh's Ceremonial Beard", slot: "face", draw: function (y) {
+    return '<path d="M94 ' + (y + 22) + ' h12 l-2 30 q-4 6 -8 0Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.600"/><path d="M95 ' + (y + 30) + ' h10 M95 ' + (y + 38) + ' h10 M96 ' + (y + 46) + ' h8" stroke="#f5c542" stroke-width="2"/>'; } }),
+  wxItem({ id: "wxusekh", name: "Pharaoh's Usekh Collar and Kilt", slot: "outfit", draw: function (y) { var o = oy(y), s = '<path d="M64 ' + (150 + o) + ' Q100 ' + (156 + o) + ' 136 ' + (150 + o) + ' L148 ' + (198 + o) + ' Q100 ' + (206 + o) + ' 52 ' + (198 + o) + 'Z" fill="#fafaf9" stroke="#a8a29e" stroke-width="2"/><path d="M100 ' + (156 + o) + ' L92 ' + (200 + o) + ' H108Z" fill="#f5c542" stroke="#a16207" stroke-width="1.400"/>', k, cols = ["#f5c542", "#2563eb", "#dc2626", "#16a34a"];
+    for (k = 0; k < 4; k++) s += '<path d="M' + (64 - k * 4) + ' ' + (106 + o) + ' Q100 ' + (124 + k * 8 + o) + ' ' + (136 + k * 4) + ' ' + (106 + o) + '" stroke="' + cols[k] + '" stroke-width="5" fill="none"/>';
+    return s + '<path d="M60 ' + (150 + o) + ' Q100 ' + (158 + o) + ' 140 ' + (150 + o) + '" stroke="#d4a017" stroke-width="4" fill="none"/>'; } }),
+  wxItem({ id: "wxcrook", name: "Pharaoh's Crook", slot: "held", draw: function () {
+    var s = '<path d="M162 206 L164 104 Q164 88 176 88 Q188 88 186 100" stroke="#1e3a8a" stroke-width="6" fill="none" stroke-linecap="round"/>', i;
+    for (i = 0; i < 8; i++) s += '<path d="M' + (160.500 + i * 0.250) + ' ' + (196 - i * 12) + ' h6" stroke="#f5c542" stroke-width="3"/>';
+    return s; } }),
+  /* ---- Lady with the Lamp (tier A outfit, medical) ---- */
+  wxItem({ id: "wxnursecap", name: "Nightingale Nurse's Cap", slot: "hat", draw: function (y) { var t = hatY(y);
+    return '<path d="M70 ' + (t + 12) + ' Q72 ' + (t - 12) + ' 100 ' + (t - 14) + ' Q128 ' + (t - 12) + ' 130 ' + (t + 12) + ' Q100 ' + (t + 4) + ' 70 ' + (t + 12) + 'Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>' +
+      '<path d="M76 ' + (t + 10) + ' Q100 ' + (t + 2) + ' 124 ' + (t + 10) + '" stroke="#e2e8f0" stroke-width="3" fill="none"/><path d="M96 ' + (t - 8) + ' h8 v4 h4 v8 h-4 v4 h-8 v-4 h-4 v-8 h4Z" fill="#dc2626"/>'; } }),
+  wxItem({ id: "wxnursecape", name: "Nightingale Cape and Apron", slot: "outfit", draw: function (y) { var o = oy(y);
+    return '<path d="M58 ' + (104 + o) + ' Q100 ' + (94 + o) + ' 142 ' + (104 + o) + ' L156 ' + (190 + o) + ' Q100 ' + (176 + o) + ' 44 ' + (190 + o) + 'Z" fill="#1e3a8a" stroke="#172554" stroke-width="2.500"/>' +
+      '<path d="M140 ' + (110 + o) + ' L152 ' + (186 + o) + ' M60 ' + (110 + o) + ' L48 ' + (186 + o) + '" stroke="#dc2626" stroke-width="4"/>' +
+      '<path d="M78 ' + (116 + o) + ' H122 L128 ' + (200 + o) + ' Q100 ' + (206 + o) + ' 72 ' + (200 + o) + 'Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/><path d="M80 ' + (140 + o) + ' Q100 ' + (146 + o) + ' 120 ' + (140 + o) + '" stroke="#cbd5e1" stroke-width="2" fill="none"/>'; } }),
+  wxItem({ id: "wxnightlamp", name: "Lady with the Lamp Lantern", slot: "held", draw: function () {
+    return '<path d="M164 206 L164 160" stroke="#78350f" stroke-width="3"/><path d="M164 160 q-10 -6 -14 -18" stroke="#78350f" stroke-width="2" fill="none"/>' +
+      '<g class="ia-pulse"><circle cx="152" cy="128" r="20" fill="#fde68a" opacity=".25"/></g><path d="M142 116 h20 l-2 26 h-16Z" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>' +
+      '<path d="M140 116 Q152 104 164 116 M144 142 h16 l-3 6 h-10Z" fill="#b45309" stroke="#78350f" stroke-width="1.600"/><path d="M152 122 q-4 6 0 12 q4 -6 0 -12Z" fill="#f97316"/>'; } }),
+  /* ---- Spartan Hoplite (tier A outfit) ---- */
+  wxItem({ id: "wxhoplitehelm", name: "Hoplite Crested Helmet", slot: "hat", draw: function (y) { var t = hatY(y);
+    return '<path d="M64 ' + (t + 16) + ' Q62 ' + (t - 20) + ' 100 ' + (t - 22) + ' Q138 ' + (t - 20) + ' 136 ' + (t + 16) + ' L132 ' + (t + 40) + ' L116 ' + (t + 36) + ' L116 ' + (t + 18) + ' L84 ' + (t + 18) + ' L84 ' + (t + 36) + ' L68 ' + (t + 40) + 'Z" fill="#b45309" stroke="#78350f" stroke-width="2.500"/>' +
+      '<path d="M98 ' + (t + 18) + ' h4 v18 h-4Z" fill="#b45309" stroke="#78350f" stroke-width="1.400"/><path d="M72 ' + (t - 14) + ' Q100 ' + (t - 66) + ' 128 ' + (t - 14) + ' Q100 ' + (t - 40) + ' 72 ' + (t - 14) + 'Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>' +
+      '<path d="M80 ' + (t - 20) + ' Q100 ' + (t - 52) + ' 120 ' + (t - 20) + '" stroke="#fca5a5" stroke-width="1.400" fill="none" stroke-dasharray="3 3"/>'; } }),
+  wxItem({ id: "wxhoplitearmor", name: "Hoplite Bronze Cuirass", slot: "outfit", draw: function (y) { var o = oy(y), s = '<path d="M62 ' + (104 + o) + ' Q100 ' + (96 + o) + ' 138 ' + (104 + o) + ' L142 ' + (162 + o) + ' Q100 ' + (170 + o) + ' 58 ' + (162 + o) + 'Z" fill="#d97706" stroke="#78350f" stroke-width="2.500"/>', i;
+    for (i = 0; i < 9; i++) s += '<rect x="' + (58 + i * 9.500) + '" y="' + (164 + o) + '" width="8" height="30" rx="2" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.200"/>';
+    return s + '<path d="M80 ' + (118 + o) + ' Q90 ' + (130 + o) + ' 99 ' + (118 + o) + ' M101 ' + (118 + o) + ' Q110 ' + (130 + o) + ' 120 ' + (118 + o) + ' M100 ' + (124 + o) + ' V' + (160 + o) + ' M84 ' + (144 + o) + ' Q100 ' + (150 + o) + ' 116 ' + (144 + o) + '" stroke="#92400e" stroke-width="2" fill="none"/>'; } }),
+  wxItem({ id: "wxhopliteshield", name: "Hoplite Lambda Shield", slot: "left", draw: function () {
+    return '<circle cx="40" cy="146" r="30" fill="#b45309" stroke="#78350f" stroke-width="3"/><circle cx="40" cy="146" r="24" fill="#dc2626" stroke="#f59e0b" stroke-width="2.500"/>' +
+      '<path d="M28 160 L40 130 L52 160" stroke="#fde68a" stroke-width="5" fill="none" stroke-linejoin="round"/>'; } }),
+  wxItem({ id: "wxhoplitespear", name: "Hoplite Spear", slot: "held", draw: function () {
+    return '<path d="M161 206 L167 82" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><path d="M167.500 60 Q174 76 168 88 L165 88 Q160 76 167.500 60Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.600"/>'; } })
+);
+ITEMS.push(
+  /* ---- tier B: staffs and weapons ---- */
+  wxItem({ id: "wxasclepius", name: "Rod of Asclepius", slot: "left", draw: function () {
+    return '<path d="M38 198 L36 78" stroke="#78350f" stroke-width="5" stroke-linecap="round"/><path d="M36 182 q-12 -8 0 -16 q12 -8 0 -16 q-12 -8 0 -16 q12 -8 0 -16 q-12 -8 0 -16 q10 -4 12 -14" stroke="#16a34a" stroke-width="4.500" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="48" cy="82" rx="5" ry="3.500" fill="#16a34a" stroke="#14532d" stroke-width="1.200"/><circle cx="49.500" cy="81" r="1" fill="#000"/>'; } }),
+  wxItem({ id: "wxcaduceus", name: "Golden Caduceus", slot: "held", draw: function () {
+    return '<path d="M164 206 L164 92" stroke="#d4a017" stroke-width="4.500" stroke-linecap="round"/><path d="M164 188 q-12 -10 0 -20 q12 -10 0 -20 q-12 -10 0 -20 q12 -10 0 -20 M164 188 q12 -10 0 -20 q-12 -10 0 -20 q12 -10 0 -20 q-12 -10 0 -20" stroke="#0f766e" stroke-width="3" fill="none"/>' +
+      '<path d="M164 96 Q150 82 140 88 Q148 96 160 98Z M164 96 Q178 82 188 88 Q180 96 168 98Z" fill="#f5f5f4" stroke="#a8a29e" stroke-width="1.400"/><circle cx="164" cy="90" r="4.500" fill="#f5c542" stroke="#a16207" stroke-width="1.200"/>'; } }),
+  wxItem({ id: "wxthunderspear", name: "Thunderbolt Spear", slot: "held", draw: function () {
+    return '<path d="M161 206 L167 96" stroke="#334155" stroke-width="4" stroke-linecap="round"/><g class="ia-pulse"><path d="M170 54 L158 80 L166 80 L160 100 L178 72 L170 72 L176 54Z" fill="#facc15" stroke="#a16207" stroke-width="1.600" stroke-linejoin="round"/><circle cx="168" cy="78" r="16" fill="#fde047" opacity=".25"/></g>'; } }),
+  wxItem({ id: "wxshockpaddle", name: "Shock Paddle", slot: "held", draw: function () {
+    return '<path d="M156 206 Q174 186 166 160" stroke="#dc2626" stroke-width="2.500" fill="none" stroke-dasharray="5 3"/><rect x="158" y="118" width="14" height="44" rx="5" fill="#f97316" stroke="#9a3412" stroke-width="2"/>' +
+      '<rect x="150" y="104" width="30" height="16" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><g class="ia-pulse"><path d="M162 96 l4 -10 l-6 0 l6 -12" stroke="#38bdf8" stroke-width="2.600" fill="none" stroke-linecap="round"/></g><circle cx="165" cy="132" r="3" fill="#fde047"/>'; } }),
+  wxItem({ id: "wxphoenixstaff", name: "Phoenix Staff", slot: "left", draw: function () {
+    return '<path d="M40 198 L36 92" stroke="#7c2d12" stroke-width="5" stroke-linecap="round"/><g class="ia-pulse"><path d="M36 94 Q20 76 28 52 Q32 66 36 60 Q38 44 48 36 Q44 56 52 64 Q56 54 58 50 Q62 78 36 94Z" fill="#f97316" stroke="#c2410c" stroke-width="1.800"/>' +
+      '<path d="M36 88 Q28 74 34 62 Q38 70 42 64 Q46 76 36 88Z" fill="#fde047"/></g>'; } }),
+  wxItem({ id: "wxfrostscepter", name: "Frost Scepter", slot: "held", draw: function () {
+    return '<path d="M162 206 L165 108" stroke="#0c4a6e" stroke-width="5" stroke-linecap="round"/><g class="ia-pulse"><path d="M166 66 L176 90 L166 112 L156 90Z" fill="#bae6fd" stroke="#0284c7" stroke-width="2" stroke-linejoin="round"/><path d="M166 66 V112 M156 90 H176" stroke="#e0f2fe" stroke-width="1.400"/><circle cx="166" cy="90" r="20" fill="#7dd3fc" opacity=".2"/></g>' +
+      '<path d="M156 112 l20 0" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>'; } }),
+  wxItem({ id: "wxmoonsickle", name: "Moon Sickle Staff", slot: "left", draw: function () {
+    return '<path d="M40 198 L36 86" stroke="#312e81" stroke-width="5" stroke-linecap="round"/><path d="M50 52 Q20 58 30 90 Q36 70 50 64 Q40 60 50 52Z" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/><circle cx="36" cy="88" r="4" fill="#a5b4fc" stroke="#4338ca" stroke-width="1.200"/>' +
+      starShape(56, 74, 3.500, "#fde047"); } }),
+  wxItem({ id: "wxdragonbone", name: "Dragon Bone Staff", slot: "left", draw: function () {
+    return '<path d="M40 198 L37 92" stroke="#e7e5e4" stroke-width="6" stroke-linecap="round"/><path d="M40 198 L37 92" stroke="#a8a29e" stroke-width="1.400" stroke-dasharray="6 10"/>' +
+      '<path d="M24 86 Q22 66 37 60 Q52 66 50 86 L44 92 L30 92Z" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/><path d="M26 66 l-8 -10 M48 66 l8 -10" stroke="#78716c" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="76" r="3.500" fill="#dc2626"/><circle cx="42" cy="76" r="3.500" fill="#dc2626"/><path d="M32 88 v4 M37 88 v4 M42 88 v4" stroke="#78716c" stroke-width="1.400"/>'; } }),
+  wxItem({ id: "wxsyringelance", name: "Syringe Lance", slot: "held", draw: function () {
+    return '<path d="M158 206 L160 186 M150 186 h20" stroke="#64748b" stroke-width="4" stroke-linecap="round"/><rect x="155" y="112" width="14" height="74" rx="3" fill="#e0f2fe" fill-opacity=".85" stroke="#0369a1" stroke-width="2"/>' +
+      '<rect x="157" y="150" width="10" height="34" fill="#22c55e" opacity=".8"/><path d="M157 126 h6 M157 138 h6 M157 150 h6 M157 162 h6 M157 174 h6" stroke="#0369a1" stroke-width="1.200"/><path d="M162 112 V78" stroke="#94a3b8" stroke-width="2"/>'; } }),
+  wxItem({ id: "wxrosescepter", name: "Thorned Rose Scepter", slot: "held", draw: function () {
+    return '<path d="M162 206 Q168 160 164 108" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M165 180 l6 -3 M163 160 l-6 -3 M166 140 l6 -3 M164 124 l-6 -3" stroke="#15803d" stroke-width="2"/>' +
+      '<path d="M164 132 q12 -2 14 -12 q-8 2 -14 12Z" fill="#16a34a"/><circle cx="164" cy="98" r="13" fill="#be123c" stroke="#881337" stroke-width="2"/><path d="M158 96 q6 -8 12 0 q-6 6 -12 0Z M156 102 q8 6 16 0" stroke="#fda4af" stroke-width="1.600" fill="none"/>'; } }),
+  /* ---- tier C: cosmetics ---- */
+  wxItem({ id: "wxravenmantle", name: "Raven Feather Mantle", slot: "back", draw: function () { var s = "", i, a;
+    for (i = 0; i < 6; i++) { a = i * 9; s += '<path d="M84 ' + (116 + i * 3) + ' Q' + (50 - a / 2) + ' ' + (70 + a) + ' ' + (16 + i * 3) + ' ' + (88 + a) + ' Q' + (46 - i) + ' ' + (104 + a) + ' 84 ' + (126 + i * 3) + 'Z M116 ' + (116 + i * 3) + ' Q' + (150 + a / 2) + ' ' + (70 + a) + ' ' + (184 - i * 3) + ' ' + (88 + a) + ' Q' + (154 + i) + ' ' + (104 + a) + ' 116 ' + (126 + i * 3) + 'Z" fill="' + (i % 2 ? "#312e81" : "#1e1b4b") + '" stroke="#818cf8" stroke-width="1.300"/>'; }
+    return s + '<path d="M40 96 Q60 100 80 118 M160 96 Q140 100 120 118" stroke="#6366f1" stroke-width="1.200" opacity=".7" fill="none"/>'; } }),
+  wxItem({ id: "wxcirclet", name: "Jeweled Circlet", slot: "hat", draw: function (y) { var t = hatY(y);
+    return '<path d="M66 ' + (t + 18) + ' Q100 ' + (t + 4) + ' 134 ' + (t + 18) + '" stroke="#f5c542" stroke-width="5" fill="none"/><path d="M66 ' + (t + 18) + ' Q100 ' + (t + 4) + ' 134 ' + (t + 18) + '" stroke="#a16207" stroke-width="1.200" fill="none"/>' +
+      '<path d="M100 ' + (t - 6) + ' l7 10 l-7 8 l-7 -8Z" fill="#7c3aed" stroke="#4c1d95" stroke-width="1.400"/><circle cx="82" cy="' + (t + 11) + '" r="3" fill="#0ea5e9"/><circle cx="118" cy="' + (t + 11) + '" r="3" fill="#0ea5e9"/><circle cx="98" cy="' + (t) + '" r="1.200" fill="#fff"/>'; } }),
+  wxItem({ id: "wxmasquerade", name: "Golden Masquerade Mask", slot: "face", draw: function (y) {
+    return '<path d="M70 ' + (y - 6) + ' Q84 ' + (y - 18) + ' 100 ' + (y - 6) + ' Q116 ' + (y - 18) + ' 130 ' + (y - 6) + ' Q128 ' + (y + 12) + ' 112 ' + (y + 12) + ' Q104 ' + (y + 10) + ' 100 ' + (y + 4) + ' Q96 ' + (y + 10) + ' 88 ' + (y + 12) + ' Q72 ' + (y + 12) + ' 70 ' + (y - 6) + 'Z" fill="#f5c542" stroke="#a16207" stroke-width="2"/>' +
+      '<ellipse cx="88" cy="' + (y + 1) + '" rx="7" ry="5" fill="#1c1917"/><ellipse cx="112" cy="' + (y + 1) + '" rx="7" ry="5" fill="#1c1917"/><path d="M130 ' + (y - 8) + ' Q146 ' + (y - 28) + ' 142 ' + (y - 40) + ' Q138 ' + (y - 24) + ' 128 ' + (y - 12) + 'Z" fill="#a855f7" stroke="#6b21a8" stroke-width="1.400"/>'; } }),
+  wxItem({ id: "wxghostflame", name: "Ghost Flame Aura", slot: "fx", draw: function () {
+    return '<g class="ia-pulse">' + [[34, 150, 1], [166, 146, 1], [30, 96, 0.800], [170, 92, 0.800]].map(function (f) { var x = f[0], y = f[1], k = f[2];
+      return '<path d="M' + x + ' ' + y + ' q' + (-10 * k) + ' ' + (-14 * k) + ' 0 ' + (-30 * k) + ' q' + (3 * k) + ' ' + (10 * k) + ' ' + (8 * k) + ' ' + (12 * k) + ' q' + (6 * k) + ' ' + (10 * k) + ' ' + (-8 * k) + ' ' + (18 * k) + 'Z" fill="#67e8f9" opacity=".75" stroke="#0891b2" stroke-width="1.200"/>'; }).join("") + '</g>'; } }),
+  wxItem({ id: "wxicecrown", name: "Ice Crystal Crown", slot: "hat", draw: function (y) { var t = hatY(y);
+    return '<path d="M68 ' + (t + 16) + ' L72 ' + (t - 6) + ' L82 ' + (t + 6) + ' L90 ' + (t - 22) + ' L100 ' + (t + 2) + ' L110 ' + (t - 22) + ' L118 ' + (t + 6) + ' L128 ' + (t - 6) + ' L132 ' + (t + 16) + 'Z" fill="#bae6fd" stroke="#0284c7" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M90 ' + (t - 22) + ' V' + (t + 10) + ' M110 ' + (t - 22) + ' V' + (t + 10) + '" stroke="#e0f2fe" stroke-width="1.400"/><path d="M68 ' + (t + 16) + ' H132" stroke="#0369a1" stroke-width="3"/>'; } }),
+  wxItem({ id: "wxlunawings", name: "Luna Moth Wings", slot: "back", draw: function () {
+    return '<path d="M84 118 Q40 60 18 86 Q20 116 82 128Z M116 118 Q160 60 182 86 Q180 116 118 128Z" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>' +
+      '<path d="M82 128 Q50 150 52 186 Q66 166 86 136Z M118 128 Q150 150 148 186 Q134 166 114 136Z" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>' +
+      '<circle cx="46" cy="96" r="7" fill="#fde68a" stroke="#a16207" stroke-width="1.400"/><circle cx="154" cy="96" r="7" fill="#fde68a" stroke="#a16207" stroke-width="1.400"/><path d="M84 118 L30 90 M116 118 L170 90" stroke="#86efac" stroke-width="1.200"/>'; } }),
+  wxItem({ id: "wxheartbeat", name: "Heartbeat Aura", slot: "fx", draw: function () {
+    return '<g class="ia-pulse"><path d="M14 64 H40 l6 -14 l8 30 l6 -22 l4 6 H76" stroke="#ef4444" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M124 64 H140 l6 -14 l8 30 l6 -22 l4 6 H186" stroke="#ef4444" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g>' + heartShape(32, 150, 6, "#f43f5e") + heartShape(168, 150, 6, "#f43f5e"); } }),
+  wxItem({ id: "wxtricorn", name: "Tricorn Hat", slot: "hat", draw: function (y) { var t = hatY(y);
+    return '<path d="M60 ' + (t + 10) + ' Q100 ' + (t - 34) + ' 140 ' + (t + 10) + ' Q120 ' + (t + 2) + ' 100 ' + (t + 14) + ' Q80 ' + (t + 2) + ' 60 ' + (t + 10) + 'Z" fill="#1c1917" stroke="#000" stroke-width="2"/>' +
+      '<path d="M62 ' + (t + 9) + ' Q80 ' + (t + 1) + ' 100 ' + (t + 13) + ' Q120 ' + (t + 1) + ' 138 ' + (t + 9) + '" stroke="#d4a017" stroke-width="2.200" fill="none"/><circle cx="100" cy="' + (t - 6) + '" r="4" fill="#f5f5f4" stroke="#a8a29e" stroke-width="1.200"/>'; } }),
+  wxItem({ id: "wxonimask", name: "Oni Mask", slot: "face", draw: function (y) {
+    return '<path d="M72 ' + (y - 12) + ' Q100 ' + (y - 24) + ' 128 ' + (y - 12) + ' Q132 ' + (y + 20) + ' 100 ' + (y + 34) + ' Q68 ' + (y + 20) + ' 72 ' + (y - 12) + 'Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>' +
+      '<path d="M78 ' + (y - 14) + ' L72 ' + (y - 32) + ' L86 ' + (y - 18) + 'Z M122 ' + (y - 14) + ' L128 ' + (y - 32) + ' L114 ' + (y - 18) + 'Z" fill="#fef3c7" stroke="#92400e" stroke-width="1.400"/>' +
+      '<path d="M80 ' + (y - 4) + ' Q88 ' + (y - 10) + ' 96 ' + (y - 2) + ' Q88 ' + (y + 4) + ' 80 ' + (y - 4) + 'Z M120 ' + (y - 4) + ' Q112 ' + (y - 10) + ' 104 ' + (y - 2) + ' Q112 ' + (y + 4) + ' 120 ' + (y - 4) + 'Z" fill="#fde047" stroke="#000" stroke-width="1.200"/>' +
+      '<path d="M84 ' + (y + 18) + ' Q100 ' + (y + 12) + ' 116 ' + (y + 18) + ' Q100 ' + (y + 28) + ' 84 ' + (y + 18) + 'Z" fill="#000"/><path d="M88 ' + (y + 17) + ' l3 6 l3 -6 M106 ' + (y + 17) + ' l3 6 l3 -6" fill="#fff"/>'; } }),
+  wxItem({ id: "wxfireflies", name: "Firefly Swarm", slot: "fx", draw: function () {
+    return '<g class="ia-pulse">' + [[26, 70], [44, 120], [30, 170], [172, 72], [158, 118], [176, 166], [100, 40]].map(function (p) {
+      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="#fef08a" opacity=".28"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.200" fill="#facc15" stroke="#a16207" stroke-width=".8"/>'; }).join("") + '</g>'; } })
+);
+/* the five full outfits, each one tier A prize (server catalog: kind "items") */
+var WX_SETS = {
+  shogun: { name: "Shogun outfit", items: ["wxkabuto", "wxmenpo", "wxdoarmor", "wxkatana"] },
+  jarl: { name: "Viking Jarl outfit", items: ["wxjarlhelm", "wxjarlbeard", "wxjarlmail", "wxjarlaxe"] },
+  pharaoh: { name: "Pharaoh outfit", items: ["wxnemes", "wxpharbeard", "wxusekh", "wxcrook"] },
+  nightingale: { name: "Lady with the Lamp outfit", items: ["wxnursecap", "wxnursecape", "wxnightlamp"] },
+  hoplite: { name: "Spartan Hoplite outfit", items: ["wxhoplitehelm", "wxhoplitearmor", "wxhopliteshield", "wxhoplitespear"] }
+};
 var PRIZE_SETS = { plague: { name: "Plague Doctor outfit", items: ["plaguehat", "plaguemask", "plaguecoat", "plaguecane"] }, pupienus: { name: "Pupienus (Roman Emperor) outfit", items: ["pupwreath", "pupbeard", "puptoga", "pupscepter"] } };
 var ITEMS_BY = {}; ITEMS.forEach(function (it) { ITEMS_BY[it.id] = it; });
 var SLOTS = [["outfit", "Outfits"], ["hair", "Perms & Hair"], ["hat", "Hats"], ["face", "Eyewear"], ["neck", "Neck"], ["back", "Back"], ["left", "Other hand"], ["held", "In hand"], ["fx", "Effects"]];
@@ -42875,9 +43037,9 @@ function nclexQuotas(m, MX) {
       var L = Z.pool.filter(function (x) { return x && x.tier === r[0]; }); if (!L.length) return "";
       return '<div class="hvpoolrow"><b>' + r[1] + '</b> <span class="muted small">' + r[2] + '</span><div class="hvpoolit">' + L.map(function (x) {
         var b = x.kind === "bugid" && typeof bugById === "function" ? bugById(x.bug || x.id) : null, art = b && b.id === (x.bug || x.id) ? '<span class="hvpoolart" aria-hidden="true">' + bugArt(b) + '</span>' : "";
-        return '<span class="chip static' + (b && b.id === (x.bug || x.id) ? '" data-pzlore="' + esc(b.id) + '" role="button" tabindex="0"' : '"') + '>' + art + esc(x.name || "") + '</span>';
+        return '<span class="chip static' + (x.x ? ' hvpoolx' : '') + (b && b.id === (x.bug || x.id) ? '" data-pzlore="' + esc(b.id) + '" role="button" tabindex="0"' : '"') + (x.x ? ' title="Weekly exclusive: never sold"' : '') + '>' + art + (x.x ? '<b aria-label="Weekly exclusive">★</b> ' : '') + esc(x.name || "") + '</span>';
       }).join("") + '</div></div>';
-    }).join("") + '<p class="muted small">The prizes under the podium come from these. A winner who already owns theirs gets the next one in the same row.</p></details>';
+    }).join("") + (Z.pool.some(function (x) { return x && x.x; }) ? '<p class="muted small">★ Weekly exclusive: made only for this board and never sold in the store.</p>' : '') + '<p class="muted small">The prizes under the podium come from these. A winner who already owns theirs gets the next one in the same row.</p></details>';
   }
   function hnPlPrizes(D) {
     var T = (D && D.tiers) || store("agxTiers") || {}, K = (T.players && T.players.sticks) || [1000, 500, 300], L = rwLive(), G = L && L.players;
