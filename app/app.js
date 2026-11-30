@@ -1323,7 +1323,7 @@ function homeProgress() {
   return '<section class="progcard" aria-label="Your progress">' +
     '<div class="pstat"><span class="pk">Level</span><strong>' + L.lv + '</strong><span class="pbar" aria-hidden="true"><i style="width:' + pct + '%"></i></span><span class="pm">' + (L.need - L.into) + ' XP to level ' + (L.lv + 1) + '</span></div>' +
     '<div class="pstat"><span class="pk">Streak</span><strong>' + liveStreak() + '</strong><span class="pm">day' + (liveStreak() === 1 ? '' : 's') + ' in a row</span></div>' +
-    (typeof funOn === "function" && !funOn() ? '' : '<button class="pstat" data-goshop="1"><span class="pk">Your bug</span><strong>' + esc(stageName(st)) + '</strong><span class="pm">' + (nx ? esc(stageName(st + 1)) + ' at level ' + nx : 'Fully grown') + '</span></button>') +
+    (typeof funOn === "function" && !funOn() ? '' : '<button class="pstat" data-goshop="1"><span class="pk">Your bug</span><strong>' + esc(stageName(st)) + '</strong><span class="pm">' + (nx ? esc(stageName(st + 1)) + ' at bug level ' + nx : 'Fully grown') + '</span></button>') +
     '</section>';
 }
 function homeTip() {
@@ -2290,6 +2290,12 @@ function nrStart(qs) {
   try { usgX("qz", "s_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {}
   st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
 }
+function nrAnswered(st) { var n = 0; (st && st.qs || []).forEach(function (x, i) { if (st.ans && st.ans[i] != null) n++; }); return n; }
+function nrEarlyHTML(st, total, nAns) {
+  if (!nAns || st.i >= total - 1 && nAns >= total) return "";
+  if (st.earlyAsk) return '<div class="earlyask" role="group" aria-label="Submit now"><p class="small"><strong>Submit now?</strong> You answered ' + nAns + ' of ' + total + '. Only those are graded; the other ' + (total - nAns) + ' stay new for later quizzes.</p><button class="btn" data-act="nrearlygo">Submit and see my score</button><button class="btn ghost" data-act="nrearlyno">Keep going</button></div>';
+  return '<button class="btn ghost" data-act="nrearly">Submit now</button>';
+}
 function nrScore(st) { var c = 0; st.qs.forEach(function (x, i) { if (nrRight(x, st.ans[i])) c++; }); return c; }
 function fmtTime(sec) { var m = Math.floor(sec / 60), s2 = sec % 60; return m + ":" + (s2 < 10 ? "0" : "") + s2; }
 function fmtDate(ts) { var d = new Date(ts); return (d.getMonth() + 1) + "/" + d.getDate() + "/" + String(d.getFullYear()).slice(2) + " " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
@@ -2339,6 +2345,23 @@ Object.assign(RQ_DOM, { moc: "Management of care", sic: "Safety & infection cont
 var RQ_MIX_RN = { moc: .18, sic: .13, hpm: .09, psy: .09, bcc: .09, pharm: .16, rrp: .12, phys: .14 };
 var RQ_MIX_PN = { moc: .21, sic: .13, hpm: .09, psy: .12, bcc: .1, pharm: .13, rrp: .12, phys: .1 };
 var RQ_MIX_CNA = { bcc: .3, sic: .25, psy: .15, moc: .15, rrp: .15 };
+/* NREMT EMT test plan (owner, Nov 30 2026: "this is the percent that EMT questions need to show up from that area"):
+   Primary Assessment 39-43%, Patient Treatment and Transport 20-24%, Scene Size-up and Safety 15-19%, Operations 10-14%,
+   Secondary Assessment 5-9%. An EMT registry quiz takes the middle of each range (secondary rounded up so the shares add to 100%).
+   Each question's domain is q.nd: set by hand on newer items (data10.js), otherwise its topic, otherwise the keyword rules below. */
+var NREMT_DOM = { pa: "Primary assessment", tt: "Treatment & transport", ss: "Scene size-up & safety", op: "Operations", sa: "Secondary assessment" };
+var NREMT_EMT_MIX = { pa: .41, tt: .22, ss: .17, op: .12, sa: .08 };
+var ND_TOPIC = { opqrst: "sa", sample: "sa", dcapbtls: "sa", vitals: "sa", gcs: "pa", airway: "pa", shock: "pa", scene: "ss", ops: "op" };
+function emtDomainOf(q) {
+  var t = ((q.q || "") + " " + (q.a || "")).toLowerCase();
+  if (/opqrst|\bsample\b|dcap/.test(t)) return "sa";
+  if (/scene (is )?(safe|size|unsafe)|size-up|hazard|downed (power )?line|power line|ppe\b|personal protective|gloves|body substance|standard precautions|dispatched to|on arrival|as you arrive|you arrive at|nature of (the )?illness|additional (resources|units)|how many patients|number of patients|crime scene|hazmat|hazardous material|fumes|gas leak|violent|weapon|gun\b|police|law enforcement|traffic|extrication|stay clear|retreat|cigarette|smoking near|open flame/.test(t)) return "ss";
+  if (/ambulance|lights and siren|siren|driv(e|ing) |radio|incident command|command post|triage|start triage|mass[- ]casualty|\bmci\b|refus|consent|abandon|negligen|hipaa|confidential|document|patient care report|\bpcr\b|hand-?off|report to (the )?(hospital|receiving)|medical direction|online medical|standing order|protocol(s)? (allow|say)|scope of practice|lift(ing)?\b|stretcher|stair chair|power grip|landing zone|helicopter|air medical|decontaminat|cleaning the|disinfect|duty to act|advance directive|dnr|do not resuscitate|mandatory report|abuse|neglect/.test(t)) return "op";
+  if (/opqrst|sample history|\bsample\b|dcap|history of|past medical|medications does|allerg(y|ies) (to|history)|last oral|events leading|blood pressure (is|of|reading)|pulse pressure|respiratory rate (is|of)|vital signs?|pulse oximet|spo2 reading|capillary refill|skin (color|signs)|pupils?|palpat|ausculat|ausculta|breath sounds|lung sounds|physical exam|secondary assessment|focused (exam|assessment)|reassess|detailed exam|blood glucose (level|reading)|glucometer|which findings|findings (suggest|are|that suggest|consistent)|crackles|wheez|rhonchi|stridor is|skin is|what do(es)? .{0,40} (indicate|suggest)|most reliably (separates|distinguishes)/.test(t)) return "sa";
+  if (/give |administer|assist (the patient )?with (his|her|their) |aspirin|nitroglycerin|epinephrine|auto-injector|oral glucose|albuterol|inhaler|naloxone|activated charcoal|splint|traction|sling|bandage|dressing|occlusive|cool (the|water)|burn care|deliver(y|ing) (the|a) (baby|infant)|newborn|umbilical|placenta|transport (to|destination)|trauma center|stroke center|position (for transport|of comfort)|recovery position|immobiliz|spinal motion restriction|backboard|cervical collar|cpap|restrain|frozen|frostbite|rewarm|cool(ing)? (him|her|the patient)|ice packs|remove (him|her) from the (heat|cold)/.test(t)) return "tt";
+  return "pa";   /* airway, breathing, circulation, bleeding, shock, responsiveness and priority: the primary assessment */
+}
+function emtDomain(q) { if (!q) return "pa"; if (!q.nd) q.nd = ND_TOPIC[q.topic] || emtDomainOf(q); return q.nd; }
 function rqMix() { if (!nurseCtx() || S.level === "flightrn") return RQ_MIX; return S.level === "cna" ? RQ_MIX_CNA : S.level === "lvn" ? RQ_MIX_PN : RQ_MIX_RN; }
 /* Department weighting (owner, Nov 14 2026: "research the most common case for each nurse field and most common medication ... an algorithm
    with what percent the more common medications and cases should show up in"). Sources: HCUP statistical briefs #277, #281, #286, #299,
@@ -2427,7 +2450,14 @@ function deptTopCases(u) { var P = DEPT_PROF[u]; return P ? P.cases.slice().sort
 
 function regCompose(pool, n, adaptive) {
   var anyF = (pool || []).filter(qFront).length >= n, pick = function (L, k) { if (k <= 0) return []; var r = adaptive ? adaptivePick(L, k) : qPick(L, k); return anyF ? r.filter(qFront) : r; }   /* a slice of the quiz with no fresh question left lends its place to another slice, never to a repeat */, out = [];
-  var MX = rqMix(); Object.keys(MX).forEach(function (d) { out = out.concat(pick(pool.filter(function (q) { return q.cat === d; }), Math.round(n * MX[d]))); });
+  var emtPlan = typeof ctxKey === "function" && ctxKey() === "emt";   /* the EMT deck follows the NREMT EMT test plan's domains */
+  var MX = emtPlan ? NREMT_EMT_MIX : rqMix(), key = emtPlan ? function (q) { return emtDomain(q); } : function (q) { return q.cat; };
+  /* how many from each area: the whole share, then the leftover places drawn in proportion to the fractions, so over many quizzes
+     the mix matches the plan exactly (plain rounding gave a 20-question EMT quiz 10% secondary assessment instead of 8%) */
+  var ks = Object.keys(MX), cnt = {}, left = n, frac = [];
+  ks.forEach(function (d) { var x = n * MX[d]; cnt[d] = Math.floor(x); left -= cnt[d]; frac.push([d, x - cnt[d]]); });
+  while (left > 0 && frac.length) { var tot = frac.reduce(function (t, f) { return t + f[1]; }, 0), r = Math.random() * (tot || 1), j = 0; for (; j < frac.length - 1 && r > frac[j][1]; j++) r -= frac[j][1]; cnt[frac[j][0]]++; frac.splice(j, 1); left--; }
+  ks.forEach(function (d) { out = out.concat(pick(pool.filter(function (q) { return key(q) === d && out.indexOf(q) < 0; }), cnt[d])); });
   if (out.length < n) out = out.concat(pick(pool.filter(function (q) { return out.indexOf(q) < 0; }), n - out.length));
   return shuffle(out.slice(0, n));
 }
@@ -2471,7 +2501,7 @@ function nrPrep() {
     if (st2.total) {
       var pct = Math.round(st2.done / st2.total * 100);
       c += '<div class="seenbar"><div class="seenhead"><strong>' + st2.done.toLocaleString() + ' of ' + st2.total.toLocaleString() + ' answered</strong><span class="muted small">' + st2.left.toLocaleString() + ' you have not seen yet</span></div>' + (function () { if (!freeSample()) return ""; var all = fullCount(function () { return seenStats().total; }); return all > st2.total ? '<p class="seenpro">Pro adds <b>' + (all - st2.total).toLocaleString() + '</b> more questions here. <span class="promore" role="button" tabindex="0" data-freepro="questions">See Pro</span></p>' : ""; })() +
-        '<div class="seenmeter"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="seenmeter"><i style="width:' + pct + '%"></i></div>' + deckLine() +
         (st2.left ? '<button class="chip" data-act="nrfresh" aria-pressed="' + !!S.nrFresh + '">Only questions I have not seen</button>' : '<p class="muted small">You have been through every question at this level. Starting over will repeat them.</p>') +
         '</div>';
     }
@@ -2530,6 +2560,15 @@ function roleBank() {
   } catch (e) {}
   if (S.nr) { S.nr.kind = k0; S.nr.filter = f0; }
   return out;
+}
+/* this deck's round (Nov 30 2026): how many of its questions are still new before it starts over */
+function deckLine() {
+  try {
+    var st = S.nr || {}, pool = nrPool(st.filter), r0 = deckRound(nrDeckKey(st)), seen = {}, n = 0, done = 0;
+    pool.forEach(function (q) { if (!q || !q.q) return; var k = qkey(q); if (seen[k]) return; seen[k] = 1; n++; if (seenInRound(k, r0)) done++; });
+    if (!n) return "";
+    return '<p class="muted small deckround">This deck: <b>' + (n - done).toLocaleString() + '</b> of ' + n.toLocaleString() + ' questions still new' + (r0 ? ' this round' : '') + '. You only get repeats after every one of them.</p>';
+  } catch (e) { return ""; }
 }
 function seenStats(pool) {
   pool = pool || roleBank();
@@ -2627,9 +2666,13 @@ function nrQuiz(st) {
   c += '<div class="actions">';
   if (q.t && st.mode === "practice" && picked == null) c += '<button class="btn" data-act="nrsubmit"' + (nrSelReady(st, x) ? "" : " disabled") + '>Check answer</button>';
   if (st.i > 0) c += '<button class="btn ghost" data-act="nrprev">\u2190 Previous question</button>'; /* available in practice as well as exam (owner, Oct 29 2026) */
-  if (q.t && st.mode === "practice" && picked == null) {}
-  else if (st.i < total - 1) c += '<button class="btn" data-act="nrnext"' + (picked == null ? " disabled" : "") + (nk ? autoGo(nk) : '') + '>Next question</button>';
-  else c += '<button class="btn" data-act="nrfinish"' + (picked == null ? " disabled" : "") + (nk ? autoGo(nk) : '') + '>See my score</button>';
+  /* finish whenever you like (owner, Nov 30 2026): a question can be skipped, "Submit now" grades only what you answered, and
+     unanswered questions stay new for later quizzes */
+  var nAns = nrAnswered(st);
+  if (q.t && st.mode === "practice" && picked == null) { if (st.i < total - 1) c += '<button class="btn ghost" data-act="nrnext">Skip</button>'; }
+  else if (st.i < total - 1) c += '<button class="btn' + (picked == null ? ' ghost' : '') + '" data-act="nrnext"' + (picked != null && nk ? autoGo(nk) : '') + '>' + (picked == null ? 'Skip' : 'Next question') + '</button>';
+  else c += '<button class="btn" data-act="nrfinish"' + (nAns ? "" : " disabled") + (picked != null && nk ? autoGo(nk) : '') + '>See my score</button>';
+  c += nrEarlyHTML(st, total, nAns);
   return c + '</div></section>';
 }
 /* the Pro Yearly 7-day free trial, offered at a good moment (owner, Nov 16 2026): right after a quiz of 5 or more
@@ -2651,21 +2694,23 @@ function trialMoment(st, total, pct) {
 }
 document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-trialno]"); if (!t) return; store("trialSnooze", Date.now() + TRIAL_SNOOZE); var box = t.closest(".trialmo"); if (box) box.remove(); });
 function nrDone(st) {
-  var total = st.qs.length, correct = nrScore(st), pct = Math.round(100 * correct / total), secs = Math.round((st.end - st.start) / 1000);
-  if (!st.saved) { try { usgX("qz", "c_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {} st.saved = true; addScore({ id: "t" + st.start, ts: st.end, route: curRoute(), lvl: st.filter === "all" ? (S.view === "gen" ? "all" : S.level) : st.filter, n: total, correct: correct, pct: pct, mode: st.mode, secs: secs }); }
+  /* graded out of the questions actually answered (owner, Nov 30 2026); skipped and unreached ones are not wrong and stay new */
+  var of = st.qs.length, total = nrAnswered(st), correct = nrScore(st), pct = total ? Math.round(100 * correct / total) : 0, secs = Math.round((st.end - st.start) / 1000);
+  if (!total) return '<section class="result"><p class="resmsg">You did not answer any questions, so there is no score. They are all still new for your next quiz.</p><div class="actions"><button class="btn" data-act="nrnew">New test</button></div></section>';
+  if (!st.saved) { try { usgX("qz", "c_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {} st.saved = true; addScore({ id: "t" + st.start, ts: st.end, route: curRoute(), lvl: st.filter === "all" ? (S.view === "gen" ? "all" : S.level) : st.filter, n: total, of: of, correct: correct, pct: pct, mode: st.mode, secs: secs }); }
   var by = {};
-  st.qs.forEach(function (x, i) { var k = x.q.reg && RQ_DOM[x.q.cat] ? "d:" + x.q.cat : x.q.lv; by[k] = by[k] || [0, 0]; by[k][1]++; if (nrRight(x, st.ans[i])) by[k][0]++; });
-  var missed = st.qs.map(function (x, i) { return { x: x, a: st.ans[i] }; }).filter(function (m) { return !nrRight(m.x, m.a); });
+  st.qs.forEach(function (x, i) { if (st.ans[i] == null) return; var k = x.q.reg && x.q.lv === "emt" && ctxKey() === "emt" ? "n:" + emtDomain(x.q) : x.q.reg && RQ_DOM[x.q.cat] ? "d:" + x.q.cat : x.q.lv; by[k] = by[k] || [0, 0]; by[k][1]++; if (nrRight(x, st.ans[i])) by[k][0]++; });
+  var missed = st.qs.map(function (x, i) { return { x: x, a: st.ans[i] }; }).filter(function (m) { return m.a != null && !nrRight(m.x, m.a); });
   var msg = pct >= 85 ? "Excellent. You know this material." : pct >= 70 ? "Solid. You're on track." : pct >= 50 ? "Getting there. Review the misses below." : "Keep studying. Start with the BugDex.";
-  var pb = perfectBonus(st, total, correct) || st.perfectPaid;
-  var c = '<section class="result"><div class="bigscore ' + (pct >= 70 ? "good" : pct >= 50 ? "mid" : "low") + '"><span class="pct">' + pct + '%</span><span>' + correct + ' of ' + total + ' correct · ' + fmtTime(secs) + '</span></div><p class="resmsg">' + msg + '</p>' + (pb ? '<p class="presult good">Perfect score bonus: <strong>+' + PERFECT_BONUS + ' sticks</strong></p>' : '') + trialMoment(st, total, pct);
+  var pb = perfectBonus(st, total === of ? total : 0, correct) || st.perfectPaid;   /* the perfect bonus needs every question answered */
+  var c = '<section class="result"><div class="bigscore ' + (pct >= 70 ? "good" : pct >= 50 ? "mid" : "low") + '"><span class="pct">' + pct + '%</span><span>' + correct + ' of ' + total + ' correct' + (total < of ? ' · ' + total + ' of ' + of + ' answered' : '') + ' · ' + fmtTime(secs) + '</span></div><p class="resmsg">' + msg + '</p>' + (pb ? '<p class="presult good">Perfect score bonus: <strong>+' + PERFECT_BONUS + ' sticks</strong></p>' : '') + trialMoment(st, total, pct);
   if (nurseCtx()) { var SK = { assess: "Assessment", teach: "Teaching", labs: "Labs", interact: "Interactions", adverse: "Side effects", notify: "When to report", vitals: "Vital signs" }, sk = {}, du = typeof myUnit === "function" ? myUnit(S.level) : null, dp = [0, 0];
-    st.qs.forEach(function (x, i) { var ok = nrRight(x, st.ans[i]), k = x.q.cat; if (SK[k] && !x.q.reg) { sk[k] = sk[k] || [0, 0]; sk[k][1]++; if (ok) sk[k][0]++; } if (du && (x.q.unit === du || deptHas(du, x.q) || x.q.cs && (DB.CASES || []).some(function (cc) { return cc.id === x.q.cs && cc.unit === du; }))) { dp[1]++; if (ok) dp[0]++; } });
+    st.qs.forEach(function (x, i) { if (st.ans[i] == null) return; var ok = nrRight(x, st.ans[i]), k = x.q.cat; if (SK[k] && !x.q.reg) { sk[k] = sk[k] || [0, 0]; sk[k][1]++; if (ok) sk[k][0]++; } if (du && (x.q.unit === du || deptHas(du, x.q) || x.q.cs && (DB.CASES || []).some(function (cc) { return cc.id === x.q.cs && cc.unit === du; }))) { dp[1]++; if (ok) dp[0]++; } });
     var skk = Object.keys(sk); if (skk.length) { var weak = skk.filter(function (k) { return sk[k][1] >= 2 && sk[k][0] / sk[k][1] < 0.6; }); c += '<p class="small muted" style="margin:10px 0 4px"><strong>By skill</strong>' + (weak.length ? ' &middot; work on: ' + esc(weak.map(function (k) { return SK[k].toLowerCase(); }).join(", ")) : '') + '</p><div class="chips">' + skk.map(function (k) { return '<span class="chip static">' + SK[k] + ': ' + sk[k][0] + '/' + sk[k][1] + '</span>'; }).join("") + '</div>'; }
     if (du && dp[1] && typeof unitObj === "function") c += '<p class="small muted" style="margin:6px 0 0">' + esc(unitObj(du).name) + ' questions: <strong>' + dp[0] + ' of ' + dp[1] + '</strong> right</p>'; }
-  if (nurseCtx()) { var cjb = {}; st.qs.forEach(function (x, i) { var k = cjStep(x.q); cjb[k] = cjb[k] || [0, 0]; cjb[k][1]++; if (nrRight(x, st.ans[i])) cjb[k][0]++; });
+  if (nurseCtx()) { var cjb = {}; st.qs.forEach(function (x, i) { if (st.ans[i] == null) return; var k = cjStep(x.q); cjb[k] = cjb[k] || [0, 0]; cjb[k][1]++; if (nrRight(x, st.ans[i])) cjb[k][0]++; });
     c += '<div class="cjres"><p class="small"><strong>Clinical judgment' + (nclexName() ? ' (NCLEX)' : '') + '</strong></p>' + CJ_STEPS.map(function (s, i) { var v = cjb[s[0]]; if (!v) return ''; var p = Math.round(100 * v[0] / v[1]); return '<div class="cjrow cj-' + s[0] + '"><span>' + (i + 1) + '. ' + esc(s[1]) + '</span><i><b style="width:' + p + '%"></b></i><em>' + v[0] + '/' + v[1] + '</em></div>'; }).join("") + '</div>'; }
-  c += '<div class="chips">' + Object.keys(by).map(function (k) { return '<span class="chip static">' + (k.indexOf("d:") === 0 ? RQ_DOM[k.slice(2)] : NRLV[k]) + ': ' + by[k][0] + '/' + by[k][1] + '</span>'; }).join("") + '</div>';
+  c += '<div class="chips">' + Object.keys(by).map(function (k) { return '<span class="chip static">' + (k.indexOf("n:") === 0 ? NREMT_DOM[k.slice(2)] : k.indexOf("d:") === 0 ? RQ_DOM[k.slice(2)] : NRLV[k]) + ': ' + by[k][0] + '/' + by[k][1] + '</span>'; }).join("") + '</div>';
   c += '<div class="actions"><button class="btn" data-act="nrnew">New test</button>' + (missed.length ? '<button class="btn ghost" data-act="nrmissed">Practice my ' + missed.length + ' misses</button>' : '') + '</div>';
   if (missed.length) c += '<details class="sec" open><summary>Review what you missed (' + missed.length + ')</summary><div class="fields">' + missed.map(function (m) {
     return '<div class="miss">' + (m.x.q.cs ? '<p class="muted small"><strong>' + esc(m.x.q.csTitle) + ', part ' + m.x.q.part + ':</strong> ' + esc(m.x.q.story) + '</p>' : '') + '<p class="qstem small">' + esc(m.x.q.q) + '</p><p><span class="pill low">Your answer</span> ' + esc(nrAnsText(m.x, m.a)) + '</p><p><span class="pill good">Correct</span> ' + esc(m.x.q.a) + '</p><p class="muted">' + esc(m.x.q.x) + qCite(m.x.q) + '</p>' + (m.x.q.d && DB.drugs[m.x.q.d] ? '<button class="linkish" data-drug="' + m.x.q.d + '">Review ' + esc(DB.drugs[m.x.q.d].name) + '</button>' : '') + '</div>';
@@ -3288,11 +3333,16 @@ document.addEventListener("click", function (e) {
     case "nrmore": S.nrMore = !(S.nrMore || S.exEdit); S.exEdit = false; return render();
     case "exclear": if (Prog.d.exam) delete Prog.d.exam[examKey()]; S.exEdit = false; saveProg(); return render();
     case "cnoteclose": store("cnote1", 1); return render();
-    case "nrstart": var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : qPick(pl0, st0.n); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), st0.n); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } nrStart(pk0); render(); return window.scrollTo(0, 0);
+    case "nrstart": var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; deckBegin(nrDeckKey(st0)); deckCheck(pl0); if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : qPick(pl0, st0.n); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), st0.n); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } pk0 = deckFix(pk0, pl0); deckEnd(); nrStart(pk0); render(); return window.scrollTo(0, 0);
     case "autostay": AUTO.stay = AUTO.key; autoCancel(); render(); return;
     case "nrnext": S.nr.i++; render(); return window.scrollTo(0, 0);
     case "nrprev": S.nr.i--; render(); return window.scrollTo(0, 0);
-    case "nrfinish": S.nr.end = Date.now(); S.nr.phase = "done"; if (S.nr.mode === "exam") { S.nr.rec = S.nr.rec || {}; S.nr.qs.forEach(function (x, i) { if (!S.nr.rec[i] && S.nr.ans[i] != null) { S.nr.rec[i] = 1; record(x.q, nrRight(x, S.nr.ans[i]), null, S.nr.ans[i]); } }); setTimeout(toastAch, 300); } render(); return window.scrollTo(0, 0);
+    case "nrfinish": S.nr.end = Date.now(); S.nr.phase = "done"; S.nr.earlyAsk = false; if (S.nr.mode === "exam") { S.nr.rec = S.nr.rec || {}; S.nr.qs.forEach(function (x, i) { if (!S.nr.rec[i] && S.nr.ans[i] != null) { S.nr.rec[i] = 1; record(x.q, nrRight(x, S.nr.ans[i]), null, S.nr.ans[i]); } }); setTimeout(toastAch, 300); } render(); return window.scrollTo(0, 0);
+    case "nrearly": if (S.nr) { S.nr.earlyAsk = true; render(); } return;
+    case "nrearlyno": if (S.nr) { S.nr.earlyAsk = false; render(); } return;
+    case "nrearlygo": if (!S.nr || !nrAnswered(S.nr)) return; S.nr.earlyAsk = false; S.nr.early = true;
+      if (S.sess && S.sess.steps && S.sess.steps[S.sess.i] === "quiz") return sessNext();   /* a guided session moves on to its next step */
+      S.nr.end = Date.now(); S.nr.phase = "done"; if (S.nr.mode === "exam") { S.nr.rec = S.nr.rec || {}; S.nr.qs.forEach(function (x, i) { if (!S.nr.rec[i] && S.nr.ans[i] != null) { S.nr.rec[i] = 1; record(x.q, nrRight(x, S.nr.ans[i]), null, S.nr.ans[i]); } }); setTimeout(toastAch, 300); } render(); return window.scrollTo(0, 0);
     case "sessnext": return sessNext();
     case "rushnext": clearInterval(MC.timer); clearTimeout(MC.adv); LM.cv = null; S.mega = null; S.scen = null; if (S.rush) S.rush.cur = null; render(); return window.scrollTo(0, 0);
     case "rushend": clearInterval(MC.timer); clearTimeout(MC.adv); LM.cv = null; S.mega = null; S.scen = null; if (S.rush) S.rush.ended = true; render(); return window.scrollTo(0, 0);
@@ -4088,6 +4138,7 @@ function dayDiff(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date
 var PROG_SYNC_MS = 20000;
 function saveProg() {
   hapProg();
+  try { if (typeof bugSync === "function") bugSync(); } catch (e) {}
   if (typeof stageCheck === "function") stageCheck();
   store("progress", Prog.d); Prog.dirty = true;
   if (!Prog.db || !Prog.uid || Prog.timer || Prog.permErr) return;   /* a write the server refuses for good is not retried until the app comes back or goes online */
@@ -4113,6 +4164,7 @@ function progRetryNow() {
 }
 function mergeProg(remote) {
   if (!remote || !remote.drugs) return;
+  try { if (typeof bugSync === "function") bugSync(); } catch (e) {}   /* XP earned here goes to this device's bug before anything changes */
   var L = Prog.d, R = Object.assign(blankProg(), remote);
   Object.keys(R.drugs).forEach(function (id) { var a = L.drugs[id], b = R.drugs[id]; if (!a || (b.last || 0) > (a.last || 0)) L.drugs[id] = b; });
   Object.keys(R.calc).forEach(function (k) { var a = L.calc[k], b = R.calc[k]; if (!a || b.n > a.n) L.calc[k] = b; });
@@ -4177,6 +4229,20 @@ function mergeProg(remote) {
     Object.keys(R.login.d || {}).forEach(function (k) { L.login.d[k] = 1; });
     Object.keys(R.login.got || {}).forEach(function (k) { if (!L.login.got[k] || R.login.got[k] < L.login.got[k]) L.login.got[k] = R.login.got[k]; });
   }
+  /* each bug's own growth (Nov 30 2026): the higher XP of the two copies. A copy from before per-bug growth (no bugsV) means
+     every bug it owned was at that copy's overall XP, so they start there; nobody loses a stage by syncing an old device. */
+  if (R.bugs && typeof R.bugs === "object") Object.keys(R.bugs).forEach(function (id) { var r = R.bugs[id]; if (r && r.xp > 0 && (!L.bugs || !L.bugs[id] || (L.bugs[id].xp || 0) < r.xp)) bugSet(L, id, r.xp); });
+  if (!R.bugsV) bugSeed(L, R.xp || 0, bugOwnedIds(R));
+  if (R.stageSeenBy && typeof R.stageSeenBy === "object") { L.stageSeenBy = L.stageSeenBy || {}; Object.keys(R.stageSeenBy).forEach(function (id) { L.stageSeenBy[id] = Math.max(L.stageSeenBy[id] || 0, R.stageSeenBy[id] || 0); }); }
+  L.bugsV = 1; L.bugXpAt = L.xp || 0; L.bugXpFor = bugIdNow();
+  /* answered questions from both devices (Nov 30 2026: "no repeats" has to hold on the iPhone and the website alike). Before this,
+     a device that already had its own lists kept them and never learned what was answered on the other one. */
+  if (R.seen && typeof R.seen === "object") { L.seen = L.seen || {}; Object.keys(R.seen).forEach(function (k) { L.seen[k] = Math.max(L.seen[k] || 0, R.seen[k] || 0); }); }
+  /* a missed count goes down again when the question is later answered right, so it follows whichever device answered it last */
+  if (R.miss && typeof R.miss === "object" || R.qx) { var LQ = L.qx || {}, RQ = R.qx || {}, RM = R.miss || {}; L.miss = L.miss || {};
+    Object.keys(RQ).concat(Object.keys(RM)).forEach(function (k) { var rt = (RQ[k] || [])[1] || 0, lt = (LQ[k] || [])[1] || 0; if (rt > lt || (!lt && RM[k])) { if (RM[k]) L.miss[k] = RM[k]; else delete L.miss[k]; } }); }
+  if (R.qx && typeof R.qx === "object") { L.qx = L.qx || {}; Object.keys(R.qx).forEach(function (k) { var a = L.qx[k], b = R.qx[k]; if (!Array.isArray(b)) return; if (!Array.isArray(a)) { L.qx[k] = b.slice(); return; } L.qx[k] = [Math.max(a[0] || 0, b[0] || 0), Math.max(a[1] || 0, b[1] || 0), (b[1] || 0) > (a[1] || 0) ? b[2] : a[2]]; }); }
+  if (R.deckReset && typeof R.deckReset === "object") { L.deckReset = L.deckReset || {}; Object.keys(R.deckReset).forEach(function (k) { L.deckReset[k] = Math.max(L.deckReset[k] || 0, R.deckReset[k] || 0); }); }   /* each deck's round: the later start */   /* the overall XP from the other device is already in its own bug */
   Object.keys(R).forEach(function (k) { if (L[k] === undefined) L[k] = R[k]; });
 }
 /* The account is linked (Prog.db / Prog.uid set, so saves go to the cloud) only AFTER its saved progress has been read and merged.
@@ -4288,8 +4354,47 @@ function caseQueue(list, pool) {
 }
 function qxSec(ts) { return Math.floor((ts - 1577836800000) / 1000); }
 function qxMs(x) { return x ? x[1] * 1000 + 1577836800000 : 0; }
+/* ---------- No repeats until a deck is used up (owner, Nov 30 2026) ----------
+   "every question is brand new until the user has gone through 100% of the questions in that pool". A deck is the level plus the
+   deck type plus the question set (QDECK, set while a quiz or a guided session is being built). Inside a deck, a question is "seen
+   this round" when it was answered after the deck's round began (Prog.d.deckReset[deck], synced with the rest of the progress;
+   the answer times are the existing Prog.d.qx). Unseen-this-round questions always come first; seen ones only fill a quiz when
+   fewer unseen are left than it needs. Missed questions no longer come back after 20 minutes here (they do in Missed and Weak
+   review, which are built without a deck). When every question in the deck has been answered this round, a new round begins. */
+var QDECK = null;
+function deckBegin(key) { QDECK = { key: key, checked: false }; }
+function deckEnd() { QDECK = null; }
+function deckRound(key) { var R = (Prog.d && Prog.d.deckReset) || {}; return R[key] || 0; }
+function seenInRound(k, r0) { var P = Prog.d || {}, x = (P.qx || {})[k]; if (x) return qxMs(x) >= r0; return !!(P.seen || {})[k] && !r0; }
+/* a new round for this deck once every question in it has been answered this round (deckReset[deck] = now) */
+function deckCheck(pool) {
+  if (!QDECK || QDECK.checked) return; QDECK.checked = true;
+  var r0 = deckRound(QDECK.key), any = false, all = true;
+  (pool || []).forEach(function (q) { if (!q || !q.q) return; any = true; if (all && !seenInRound(qkey(q), r0)) all = false; });
+  if (any && all && Prog.d) { Prog.d.deckReset = Prog.d.deckReset || {}; Prog.d.deckReset[QDECK.key] = Date.now(); }
+}
+/* after the composers' balancing: any question seen this round is swapped for an unseen one that was left out, while any remain */
+function deckFix(picks, pool) {
+  if (!QDECK || !picks || !picks.length) return picks;
+  var r0 = deckRound(QDECK.key), have = {}; picks.forEach(function (q) { if (q && q.q) have[qkey(q)] = 1; });
+  var spare = qQueue(pool).filter(function (q) { return q && q.q && !q.cs && !have[qkey(q)] && !seenInRound(qkey(q), r0); });
+  return picks.map(function (q) { if (spare.length && q && q.q && !q.cs && seenInRound(qkey(q), r0)) { var r = spare.shift(); have[qkey(r)] = 1; return r; } return q; });
+}
+/* the Practice/Test deck: level + deck type (drug or registry) + question set */
+function nrDeckKey(st) { return (typeof ctxKey === "function" ? ctxKey() : "gen") + ":" + (st && st.kind === "reg" ? "reg" : "drug") + (st && st.filter && st.filter !== "all" ? ":" + st.filter : ""); }
 function qQueue(pool, w) {
   var now = Date.now(), P = Prog.d || {}, SN = P.seen || {}, M = P.miss || {}, X = P.qx || {}, seenId = {}, rows = [];
+  if (QDECK) {   /* inside a deck: unseen this round first, then the rest oldest first; no 20-minute comeback for missed questions */
+    deckCheck(pool); var r0 = deckRound(QDECK.key);
+    (pool || []).forEach(function (q) {
+      var k = qkey(q); if (seenId[k]) return; seenId[k] = 1;
+      var x = X[k], wt = w ? Math.max(w(q), 1e-6) : 1;
+      if (!seenInRound(k, r0)) rows.push({ q: q, t: 0, k: Math.pow(Math.random(), 1 / wt) });
+      else rows.push({ q: q, t: 1, k: (x ? x[1] : 0) * 1e6 + (x && x[2] ? x[2] % 1e6 : 0) + Math.random() });
+    });
+    rows.sort(function (a, b) { return a.t - b.t || (a.t === 0 ? b.k - a.k : a.k - b.k); });
+    return rows.map(function (r) { return r.q; });
+  }
   (pool || []).forEach(function (q) {
     var k = qkey(q); if (seenId[k]) return; seenId[k] = 1;
     var x = X[k], last = qxMs(x), miss = M[k] || 0, wt = w ? Math.max(w(q), 1e-6) : 1, tier, key;
@@ -4305,7 +4410,8 @@ function qQueue(pool, w) {
 function qPick(pool, k, w) { return k <= 0 ? [] : qQueue(pool, w).slice(0, k); }
 /* in the front of the queue: never answered, or missed and past its cool-down */
 function qFront(q) {
-  var k = qkey(q), P = Prog.d || {}; if (!(P.seen || {})[k]) return true;
+  var k = qkey(q), P = Prog.d || {}; if (QDECK) return !seenInRound(k, deckRound(QDECK.key));
+  if (!(P.seen || {})[k]) return true;
   var m = (P.miss || {})[k] || 0, x = (P.qx || {})[k]; return !!m && (!x || Date.now() - qxMs(x) >= QCOOL);
 }
 /* the difficulty mix may swap questions only among ones not answered yet; once the front of the queue is used up (a quiz holding an answered question), it leaves the order alone */
@@ -4597,6 +4703,11 @@ function pickScenario(prefer) {
 function startSession(kind, opt) {
   try { usgFeat("quiz_" + kind); } catch (e) {}
   opt = opt || {};
+  /* guided sessions keep their own decks too; Missed, Weak and marked-question review show what you have answered on purpose (no deck) */
+  deckEnd(); if (["daily", "class", "nbug", "assign", "unit", "sys", "field", "acls"].indexOf(kind) >= 0) deckBegin((typeof ctxKey === "function" ? ctxKey() : "gen") + ":s:" + kind + (opt.g != null ? ":" + opt.g : "") + (opt.cat ? ":" + opt.cat : "") + (opt.unit != null ? ":" + opt.unit : ""));
+  try { return startSessionInner(kind, opt); } finally { deckEnd(); }
+}
+function startSessionInner(kind, opt) {
   var pool = basePool(), qs = [], steps = ["quiz", "review", "done"], title = "", sub = "", sc = null, drug = opt.drug || null;
   if (kind === "daily") {
     var goal = SET().dailyGoal; qs = adaptivePick(pool, goal);
@@ -4664,17 +4775,19 @@ function sessNext() {
   if (step === "done") finishSession();
   render(); window.scrollTo(0, 0);
 }
-function missedDrugs() { var st = S.nr; if (!st || !st.qs) return []; var out = []; st.qs.forEach(function (x, i) { if (st.ans[i] !== x.q.a && x.q.d && out.indexOf(x.q.d) < 0) out.push(x.q.d); }); return out; }
-function sessScore() { var st = S.nr; if (!st || !st.qs) return null; var c = nrScore(st); return { c: c, n: st.qs.length, pct: Math.round(100 * c / st.qs.length) }; }
+function missedDrugs() { var st = S.nr; if (!st || !st.qs) return []; var out = []; st.qs.forEach(function (x, i) { if (st.ans[i] != null && st.ans[i] !== x.q.a && x.q.d && out.indexOf(x.q.d) < 0) out.push(x.q.d); }); return out; }   /* skipped questions are not misses (Nov 30 2026) */
+function sessScore() { var st = S.nr; if (!st || !st.qs) return null; var c = nrScore(st), n = nrAnswered(st); return { c: c, n: n, of: st.qs.length, pct: n ? Math.round(100 * c / n) : 0 }; }   /* out of the questions answered (Nov 30 2026) */
 function finishSession() {
   var ss = S.sess, sc = sessScore();
   ss.result = sc;
-  if (ss.kind === "daily") ss.streakSaved = completeDaily();
+  /* submitted early (Nov 30 2026): the score counts what was answered, but streaks, challenges and the perfect bonus need every question */
+  var full = !!sc && sc.n >= sc.of; ss.partial = !!sc && !full;
+  if (ss.kind === "daily") ss.streakSaved = full ? completeDaily() : false;
   if (ss.kind === "assign" && sc) saveAssignResult(ss.opt, sc, missedDrugs());
-  if (ss.kind === "class" && ss.opt.chal && sc && sc.pct >= 80 && !Prog.d.chal[today()]) { Prog.d.chal[today()] = ss.opt.g; Prog.d.xp += 50; earn(10); ss.chalDone = true; checkAch(); saveProg(); }
+  if (ss.kind === "class" && ss.opt.chal && full && sc.pct >= 80 && !Prog.d.chal[today()]) { Prog.d.chal[today()] = ss.opt.g; Prog.d.xp += 50; earn(10); ss.chalDone = true; checkAch(); saveProg(); }
   if (ss.kind === "sys" && sc && typeof sysSave === "function") sysSave(ss.opt.sys, sc);
-  if (sc) ss.perfect = perfectBonus(ss, sc.n, sc.c);
-  if (sc && sc.n >= 5) addScore({ id: "s" + (S.nr.start || Date.now()), ts: Date.now(), route: curRoute(), lvl: S.view === "gen" ? "all" : S.level, n: sc.n, correct: sc.c, pct: sc.pct, mode: ss.kind === "daily" ? "daily" : "practice", secs: Math.round((Date.now() - (S.nr.start || Date.now())) / 1000) });
+  if (sc) ss.perfect = perfectBonus(ss, full ? sc.n : 0, sc.c);
+  if (sc && sc.n >= 5) addScore({ id: "s" + (S.nr.start || Date.now()), ts: Date.now(), route: curRoute(), lvl: S.view === "gen" ? "all" : S.level, n: sc.n, of: sc.of, correct: sc.c, pct: sc.pct, mode: ss.kind === "daily" ? "daily" : "practice", secs: Math.round((Date.now() - (S.nr.start || Date.now())) / 1000) });
   setTimeout(toastAch, 300);
   if (typeof rateMaybe === "function" && ss.kind !== "class" && ss.kind !== "assign") rateMaybe(sc);
   if (typeof accAskMaybe === "function") accAskMaybe(2600);
@@ -4730,7 +4843,8 @@ function doneView() {
   var c = '<div class="learncard done">';
   if (ss.kind === "daily") c += '<h2>' + (ss.streakSaved ? "Daily DrugBug complete" : "Done again today") + '</h2>' + (funOn() ? '<p class="big">' + liveStreak() + '-day streak</p>' : '');
   else c += '<h2>Session complete</h2>';
-  if (sc) c += '<p>' + sc.c + ' of ' + sc.n + ' correct (' + sc.pct + '%)</p>';
+  if (sc) c += '<p>' + sc.c + ' of ' + sc.n + ' correct (' + sc.pct + '%)' + (ss.partial ? ' · you answered ' + sc.n + ' of ' + sc.of : '') + '</p>';
+  if (ss.partial && ss.kind === "daily") c += '<p class="muted small">Answer all ' + sc.of + ' questions to count today toward your streak. The ones you skipped are still new.</p>';
   if (ss.chalDone) c += '<p><strong>Daily challenge complete.</strong> +50 XP, +10 sticks</p>';
   if (ss.perfect) c += '<p class="presult good">Perfect score bonus: <strong>+' + PERFECT_BONUS + ' sticks</strong></p>';
   if (funOn()) c += '<p class="muted">+' + gained + ' XP · ' + stickTag(sticks()) + ' sticks · Level ' + lv.lv + ' (' + lv.into + ' of ' + lv.need + ' XP to the next level)</p>';
@@ -6209,7 +6323,27 @@ function fitG(body, slot, hy, svg) {
 var STAGE_LV = [1, 5, 10, 20, 35];
 var STAGE_NAMES = ["Hatchling", "Rookie", "Adult", "Veteran", "Legend"];
 function stageForLv(lv) { var st = 1; for (var i = 0; i < STAGE_LV.length; i++) if (lv >= STAGE_LV[i]) st = i + 1; return st; }
-function myStage() { return stageForLv(xpLevel((Prog.d && Prog.d.xp) || 0).lv); }
+/* EACH BUG GROWS ON ITS OWN (owner, Nov 30 2026). Every owned bug keeps its own XP, level and stage in
+   Prog.d.bugs = { bugId: { xp, lv, st } } (lv and st are always worked out again from xp). Only the bug you have
+   equipped grows: whatever raises your overall XP (questions, scenarios, calcs, the daily DrugBug, challenges, games)
+   also goes to the bug that was equipped when you earned it (bugXpFor). Your overall XP and player level are unchanged.
+   Migration (bugsV 1): every bug you owned before this started at your overall XP, so no bug went down a stage;
+   bugs you get afterwards start as Hatchlings. Syncing keeps each bug's higher XP (mergeProg). */
+function bugIdNow() { return Prog.d && owned(Prog.d.avatar) ? Prog.d.avatar : "starter"; }
+function bugXP(id) { var r = Prog.d && Prog.d.bugs && Prog.d.bugs[id]; return (r && r.xp) || 0; }
+function bugSet(P, id, xp) { P.bugs = P.bugs || {}; var lv = xpLevel(xp).lv; P.bugs[id] = { xp: xp, lv: lv, st: stageForLv(lv) }; }
+function bugSeed(P, xp, ids) { ids.forEach(function (id) { var r = P.bugs && P.bugs[id]; if (!r || (r.xp || 0) < xp) bugSet(P, id, xp); }); }
+function bugOwnedIds(P) { return ["starter"].concat((P && P.owned) || []).filter(function (x, i, a) { return x && a.indexOf(x) === i; }); }
+function bugSync() {
+  var P = Prog.d; if (!P) return; var xp = P.xp || 0;
+  if (!P.bugsV) { bugSeed(P, xp, bugOwnedIds(P)); P.bugsV = 1; P.bugXpAt = xp; P.bugXpFor = bugIdNow(); return; }
+  var d = xp - (P.bugXpAt || 0), to = P.bugXpFor && owned(P.bugXpFor) ? P.bugXpFor : bugIdNow();
+  if (d > 0) bugSet(P, to, bugXP(to) + d);
+  P.bugXpAt = xp; P.bugXpFor = bugIdNow();
+}
+function bugLevel(id) { bugSync(); return xpLevel(bugXP(id)); }
+function bugStage(id) { return stageForLv(bugLevel(id).lv); }
+function myStage() { try { return bugStage(bugIdNow()); } catch (e) { return stageForLv(xpLevel((Prog.d && Prog.d.xp) || 0).lv); } }
 function stageName(st) { return (typeof lang === "function" && lang() === "es") ? ["Cría", "Novato", "Adulto", "Veterano", "Leyenda"][st - 1] : STAGE_NAMES[st - 1]; }
 var LARVA = { wasp: 1, beetle: 1, stag: 1, scarab: 1, ant: 1, bee: 1, longhorn: 1, hercules: 1, rhino: 1, firefly: 1 };
 var WINGED = { wasp: 1, cricket: 1, butterfly: 1, moth: 1, dragonfly: 1, bee: 1, cicada: 1, firefly: 1 };
@@ -7190,7 +7324,7 @@ function shopView() {
   c += '<div class="pickhead"><h3>' + (lang() === "es" ? "Tienda de insectos" : "Bug Store") + '</h3></div>';
   c += '<div class="segs">' + [["all", "All bugs"], ["mine", "My bugs"], ["dark", "Dark collection"]].map(function (x) { return '<button class="seg" data-shopmine="' + x[0] + '" aria-checked="' + (bf === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
   var list = shopBugs().filter(function (b) { return bf === "all" || (bf === "mine" ? owned(b.id) : !!b.dark); });
-  c += '<p class="muted small">' + (lang() === "es" ? "Los insectos se muestran adultos. El tuyo crece con tu nivel: ahora es " + esc(stageName(myStage())) + "." : "Bugs are shown fully grown. Yours grows with your level. Right now: " + esc(stageName(myStage())) + ".") + '</p>';
+  c += '<p class="muted small">' + (lang() === "es" ? "Los insectos se muestran adultos. Cada uno crece por su cuenta mientras lo llevas equipado: el tuyo es " + esc(stageName(myStage())) + "." : "Bugs are shown fully grown. Each of yours grows on its own while it is equipped. Right now: " + esc(stageName(myStage())) + ".") + '</p>';
   function bugCard(b) {
     var own = owned(b.id), eq = me.id === b.id, can = bal >= b.price, pend = S.shopBuy === b.id;
     var act = eq ? '<span class="eqd">Equipped</span>' : own ? '<button class="btn small" data-equip="' + b.id + '">Equip</button>' :
@@ -7202,7 +7336,7 @@ function shopView() {
       pend ? '<button class="btn small" data-buyok="' + b.id + '">Buy for ' + b.price + '</button><button class="btn small ghost" data-buyno="1">Cancel</button>' :
       '<button class="btn small' + (can ? '' : ' ghost') + '" data-buy="' + b.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Buy' : 'Need ' + (b.price - bal) + ' more') + '</button>';
     if (b.secret && !own) return '<div class="bugcard secret hvlk r-' + b.rar + '" data-bugid="' + b.id + '"><span class="secsil">' + bugArt(b, "", { mood: "happy" }) + '</span><strong>???</strong><span class="rar">Secret</span><span class="muted small">Won in a funny way</span><div class="bact"><span class="muted small">Locked</span></div></div>';
-    return '<div class="bugcard r-' + b.rar + (eq ? " eq" : "") + (own ? "" : " hvlk") + '" data-bugid="' + b.id + '"' + (B3_READY ? ' data-bug3d="' + b.id + '" title="Tap to see ' + esc(b.name) + ' in 3D"' : '') + '>' + bugArt(b) + (B3_READY ? '<span class="b3tag">3D</span>' : '') + '<strong>' + esc(b.name) + '</strong>' + (b.secret && b.won ? '<span class="muted small secwon">' + esc(b.won) + '</span>' : '') + (isTrophy(b) ? trophyTag() : '<span class="rar">' + RARITY[b.rar] + '</span>') + (own ? '<span class="muted small">Owned</span>' : b.admin ? '<span class="muted small">Administrator only</span>' : b.login ? '<span class="muted small">Daily login prize</span>' : b.king ? '<span class="muted small">Collection king</span>' : !b.price ? '<span class="muted small">Free</span>' : b.unlock ? '<span class="muted small">Free when unlocked</span>' : stickTag(b.price) + (b.season && inSeason(b) ? '<span class="muted small">Until the end of ' + MONTHS[b.season[1]] + '</span>' : '')) + '<div class="bact">' + act + '</div></div>';
+    return '<div class="bugcard r-' + b.rar + (eq ? " eq" : "") + (own ? "" : " hvlk") + '" data-bugid="' + b.id + '"' + (B3_READY ? ' data-bug3d="' + b.id + '" title="Tap to see ' + esc(b.name) + ' in 3D"' : '') + '>' + bugArt(b) + (B3_READY ? '<span class="b3tag">3D</span>' : '') + '<strong>' + esc(b.name) + '</strong>' + (b.secret && b.won ? '<span class="muted small secwon">' + esc(b.won) + '</span>' : '') + (isTrophy(b) ? trophyTag() : '<span class="rar">' + RARITY[b.rar] + '</span>') + (own ? '<span class="muted small">Owned · ' + esc(stageName(bugStage(b.id))) + ' · Lv ' + bugLevel(b.id).lv + '</span>' : b.admin ? '<span class="muted small">Administrator only</span>' : b.login ? '<span class="muted small">Daily login prize</span>' : b.king ? '<span class="muted small">Collection king</span>' : !b.price ? '<span class="muted small">Free</span>' : b.unlock ? '<span class="muted small">Free when unlocked</span>' : stickTag(b.price) + (b.season && inSeason(b) ? '<span class="muted small">Until the end of ' + MONTHS[b.season[1]] + '</span>' : '')) + '<div class="bact">' + act + '</div></div>';
   }
   var TIERS = [["admin", "Administrator only", "Just for you"], ["starter", "Starter", "Free"], ["common", "Common", "300–800 sticks"], ["rare", "Rare", "1,200–2,000 sticks"], ["epic", "Epic", "2,800–4,800 sticks"], ["legendary", "Legendary", "7,000–12,000 sticks"], ["seasonal", "Seasonal", "2,400 sticks, only in season"], ["earned", "Earned by mastery", "Free when you unlock them"]];
   function tierOf(b) { return b.secret ? "secret" : b.admin ? "admin" : b.king ? "king" : b.login ? "login" : b.id === "starter" || b.grub || b.free ? "starter" : b.rar; }
@@ -7285,7 +7419,7 @@ function terrariumView() {
 
 /* ---------- Growth progress and the "your bug grew" moment ---------- */
 function stageLine() {
-  var es = lang() === "es", st = myStage(), L = xpLevel(Prog.d.xp || 0), nx = STAGE_LV[st] || 0, pct = 100;
+  var es = lang() === "es", st = myStage(), L = bugLevel(bugIdNow()), nx = STAGE_LV[st] || 0, pct = 100;
   if (nx) { var lo = STAGE_LV[st - 1], span = nx - lo; pct = Math.max(4, Math.min(100, Math.round(((L.lv - lo) + L.into / L.need) / span * 100))); }
   return '<div class="stageline"><span class="stchip st' + st + '">' + (es ? "Etapa " : "Stage ") + st + ' · ' + esc(stageName(st)) + '</span>' +
     (nx ? '<div class="stbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + (es ? "Crecimiento" : "Growth") + '"><i style="width:' + pct + '%"></i></div><span class="muted small">' + (es ? "Crece a " + esc(stageName(st + 1)) + " en el nivel " + nx : "Grows into " + esc(stageName(st + 1)) + " at level " + nx) + '</span>' : '<span class="muted small">' + (es ? "Etapa final. Tu insecto está completamente crecido." : "Final stage. Your bug is fully grown.") + '</span>') + '</div>';
@@ -7296,18 +7430,18 @@ var STAGE_NEW = {
 };
 var evodlg = document.createElement("div"); evodlg.id = "evodlg"; evodlg.className = "sheet rsheet"; evodlg.hidden = true; document.body.appendChild(evodlg);
 function stageCheck() {
-  if (!Prog.d) return; var st = myStage(), seen = Prog.d.stageSeen;
-  if (!seen) { Prog.d.stageSeen = st; return; }
+  if (!Prog.d) return; var id = bugIdNow(), st = myStage(), sb = Prog.d.stageSeenBy = Prog.d.stageSeenBy || {}, seen = sb[id];   /* per bug (Nov 30 2026) */
+  if (!seen) { sb[id] = st; return; }   /* first look at this bug (or right after the move to per-bug growth): no pop-up */
   if (st <= seen) return;
   if ((typeof needDisc === "function" && needDisc()) || (typeof tourDone === "function" && !tourDone())) return; /* shown later, after the start-up notice and tour */
-  Prog.d.stageSeen = st; setTimeout(function () { if (studyingNow()) HOLD.push(function () { showEvolve(st); }); else showEvolve(st); }, 700);
+  sb[id] = st; setTimeout(function () { if (studyingNow()) HOLD.push(function () { showEvolve(st); }); else showEvolve(st); }, 700);
 }
 function showEvolve(st) {
-  var es = lang() === "es", b = myBug(), nx = STAGE_LV[st];
+  var es = lang() === "es", b = myBug(), nx = STAGE_LV[st];   /* nx: the bug's own level for the next stage */
   evodlg.innerHTML = '<div class="panel pwpanel evopanel" role="dialog" aria-modal="true" aria-label="' + (es ? "Tu insecto creció" : "Your bug grew") + '" tabindex="-1"><p class="wdwkick">' + (es ? "¡Tu insecto creció!" : "Your bug grew!") + '</p>' +
     '<div class="evoart"><div class="evofrom">' + myBugArt("", null, null, st - 1) + '</div><span class="evoarrow" aria-hidden="true">→</span><div class="evoto">' + myBugArt("big", "joy", null, st) + '</div></div>' +
     '<h2>' + esc(b.name) + (es ? " ahora es " : (st === 3 ? " is now an " : " is now a ")) + esc(stageName(st)) + '</h2><p>' + STAGE_NEW[es ? "es" : "en"][st - 1] + '</p>' +
-    (nx ? '<p class="muted small">' + (es ? "Siguiente etapa: " + esc(stageName(st + 1)) + " en el nivel " + nx + "." : "Next stage: " + esc(stageName(st + 1)) + " at level " + nx + ".") + '</p>' : '') +
+    (nx ? '<p class="muted small">' + (es ? "Siguiente etapa: " + esc(stageName(st + 1)) + " en el nivel " + nx + " de tu insecto." : "Next stage: " + esc(stageName(st + 1)) + " at bug level " + nx + ".") + '</p>' : '') +
     '<div class="btnrow"><button class="btn" data-evo="shop">' + (es ? "Ver en el Terrario" : "See it in the Terrarium") + '</button><button class="btn ghost" data-evo="close">' + (es ? "¡Genial!" : "Nice!") + '</button></div></div>';
   evodlg.hidden = false; var p = evodlg.querySelector(".panel"); if (p) p.focus();
 }
@@ -7383,7 +7517,7 @@ document.addEventListener("click", function (e) { var t = e.target.closest && e.
 function xpAtLevel(lv) { var x = 0; for (var l = 1; l < lv; l++) x += 100 + (l - 1) * 50; return x; }
 function growNudge(maxXp) {
   if (!Prog.d) return null; var st = myStage(), nx = STAGE_LV[st]; if (!nx) return null;
-  var left = xpAtLevel(nx) - (Prog.d.xp || 0); if (left <= 0 || left > (maxXp || 150)) return null;
+  var left = xpAtLevel(nx) - bugXP(bugIdNow()); if (left <= 0 || left > (maxXp || 150)) return null;
   var es = lang() === "es", b = myBug(), nm = stageName(st + 1);
   return { left: left, text: es ? "¡A tu " + b.name + " le faltan " + left + " XP para convertirse en " + nm + "!" : "Your " + b.name + " is " + left + " XP from becoming " + (/^[AEIOU]/.test(nm) ? "an " : "a ") + nm + "!" };
 }
@@ -12326,7 +12460,7 @@ function latestUpdate() {
   return t ? fmtDate(t).split(/,|\s/)[0] : APP_DATE;
 }
 function resetProgress() {
-  var o = Prog.d, keep = { earned: o.earned, spent: o.spent, owned: o.owned, avatar: o.avatar, avatarTs: o.avatarTs, style: o.style, styles: o.styles, marks: o.marks, lbName: o.lbName, agree: o.agree };
+  var o = Prog.d, keep = { earned: o.earned, spent: o.spent, owned: o.owned, avatar: o.avatar, avatarTs: o.avatarTs, style: o.style, styles: o.styles, marks: o.marks, lbName: o.lbName, agree: o.agree, bugs: o.bugs, bugsV: o.bugsV, stageSeenBy: o.stageSeenBy, bugXpAt: 0 };   /* your bugs keep their own growth (Nov 30 2026) */
   Prog.d = Object.assign(blankProg(), keep); Prog.d.week = weekKey(); Prog.d.weekBase = 0;
   Scores.items = []; saveLocal(); if (typeof pushScoresToDb === "function") pushScoresToDb();
   try { Object.keys(localStorage).forEach(function (k) { if (/^drugbug:(mastered|scen):/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
@@ -42466,7 +42600,7 @@ function ngnPseudo(it) { return { ngn: it, id: it.id, lv: "rn", reg: true, cat: 
     c += ngnChart(it) + '<p class="ngstem"><b>' + esc(it.stem) + '</b></p>' + ngnItemHtml(it);
     if (!done) return c + '<p class="small muted">' + esc(NGN_RULE[it.type]) + '</p><div class="actions"><button class="btn" data-ngsubmit="1"' + (ngnReady(it, NG.sel) ? "" : " disabled") + '>Submit</button>' + (st.i > 0 ? '<button class="btn ghost" data-act="nrprev">← Previous question</button>' : '') + '</div></section>';
     c += '<div class="explain ' + (a && a.sc === a.mx ? "ok" : "bad") + '"><strong>' + (a ? a.sc : 0) + " of " + (a ? a.mx : ngnMax(it)) + (a && a.mx === 1 ? " point" : " points") + '</strong>' + (NG.earn ? ' <span class="earned">' + stkLine(NG.earn, NG.earn * STK_PTS) + '</span>' : '') + '<br><span class="small">' + esc(NGN_RULE[it.type]) + (a && a.sc !== a.mx ? " Full credit counts as correct in your score." : "") + '</span></div>';
-    c += '<div class="actions">' + (st.i > 0 ? '<button class="btn ghost" data-act="nrprev">← Previous question</button>' : '') + (st.i < total - 1 ? '<button class="btn" data-act="nrnext">Next question</button>' : '<button class="btn" data-act="nrfinish">See my score</button>') + '</div>';
+    c += '<div class="actions">' + (st.i > 0 ? '<button class="btn ghost" data-act="nrprev">← Previous question</button>' : '') + (st.i < total - 1 ? '<button class="btn" data-act="nrnext">Next question</button>' : '<button class="btn" data-act="nrfinish">See my score</button>') + nrEarlyHTML(st, total, nrAnswered(st)) + '</div>';
     return c + '</section>';
   };
 })();
@@ -42613,7 +42747,7 @@ function nclexQuotas(m, MX) {
     HN.busy = true; HN.err = "";
     /* prizes waiting, also for people not on a team: asked once so "You won" can show on this page (owner, Nov 26 2026) */
     if (!AGX.data && !AGX.busy && !HN.rwAsked) { HN.rwAsked = true; fnCall("agencyBoard", { av: agxMyAv(), feat: 1 }).then(agxOk).then(function (r) { if (AGX.data) return; try { agxAcceptCheck(r); } catch (e) {} AGX.data = r; AGX.at = Date.now(); store("agxJoined", r.member ? 1 : null); store("agxRw", r.rewards && r.rewards.length ? r.rewards.length : null); if (S.view === "stats") render(); }).catch(function () {}); }
-    fnCall("agencyTier", { tier: "national" }).then(agxOk).then(function (r) {
+    fnCall("agencyTier", { tier: "national", top: 10 }).then(agxOk).then(function (r) {   /* top: 10 = the public Top 10, your own place comes in "you" (Nov 30 2026) */
       HN.busy = false; HN.data = r; HN.at = Date.now(); if (r.rewardsLive) RWL.tier = r.rewardsLive; plNickSync(r.you); if (r.tiers) try { store("agxTiers", r.tiers); } catch (e) {}
       if (S.view === "stats") render();
     }).catch(function (e) { HN.busy = false; HN.failAt = Date.now(); HN.err = e && e.message === "offline" ? "The National board needs an internet connection." : "Couldn’t load the National board."; if (S.view === "stats") render(); });
@@ -42733,6 +42867,18 @@ function nclexQuotas(m, MX) {
   function hnGuest() { try { if (typeof acctUI === "function" && !acctUI()) return false; return !!(ACCT.api && !(ACCT.api.state() || {}).signedIn); } catch (e) { return false; } }
   /* Top Players prizes under each step, like National (owner, Nov 26 2026: "give 1000 sticks to the top player each week 500
      for second and 300 for third place. Show below like nationals"). The amounts come from the server. */
+  /* this week's 30-item prize pool (Nov 30 2026): 10 for each podium place, drawn by the server every Monday */
+  function hnPool(Z) {
+    if (!Z || !Z.pool || !Z.pool.length) return "";
+    var rows = [["A", "1st place", "rare bugs and full outfits"], ["B", "2nd place", "staffs, weapons and held items"], ["C", "3rd place", "cosmetics"]];
+    return '<details class="hvpool"' + (HN.poolOpen ? ' open' : '') + '><summary data-hnpool="1">This week’s prize pool (' + Z.pool.length + ')</summary>' + rows.map(function (r) {
+      var L = Z.pool.filter(function (x) { return x && x.tier === r[0]; }); if (!L.length) return "";
+      return '<div class="hvpoolrow"><b>' + r[1] + '</b> <span class="muted small">' + r[2] + '</span><div class="hvpoolit">' + L.map(function (x) {
+        var b = x.kind === "bugid" && typeof bugById === "function" ? bugById(x.bug || x.id) : null, art = b && b.id === (x.bug || x.id) ? '<span class="hvpoolart" aria-hidden="true">' + bugArt(b) + '</span>' : "";
+        return '<span class="chip static' + (b && b.id === (x.bug || x.id) ? '" data-pzlore="' + esc(b.id) + '" role="button" tabindex="0"' : '"') + '>' + art + esc(x.name || "") + '</span>';
+      }).join("") + '</div></div>';
+    }).join("") + '<p class="muted small">The prizes under the podium come from these. A winner who already owns theirs gets the next one in the same row.</p></details>';
+  }
   function hnPlPrizes(D) {
     var T = (D && D.tiers) || store("agxTiers") || {}, K = (T.players && T.players.sticks) || [1000, 500, 300], L = rwLive(), G = L && L.players;
     return [["legendary", "1st place"], ["epic", "2nd place"], ["rare", "3rd place"]].map(function (x, i) {
@@ -42748,6 +42894,7 @@ function nclexQuotas(m, MX) {
     if (!P.length) c += '<p class="muted small">Nobody has points yet this week. Answer a few questions and you’re on the board.</p>';
     else c += bigPodium(P, function (r) { return r.nick; }, function (r) { return r.agency || ""; }, function (r) { return r.pts; }, function (r) { return r.me; }, hnPlPrizes(D), "p") +
       '<p class="muted small">' + (rwHasOther("players") ? 'The top 3 players each week win the prizes above, on a team or not. Sticks are cut to the share that matches your percent right that week; bugs and outfits are not.' : 'The top 3 players each week win sticks, on a team or not. You keep the share that matches your percent right that week.') + '</p>';
+    c += hnPool(D.prizes);
     if (P.length > 3) c += '<ol class="clboard axboard hvnpl" start="4">' + P.slice(3, 10).map(function (r) {
       return '<li class="' + (r.me ? "me" : "") + (r.aid ? ' axclick" data-hnag="' + esc(r.aid) + '" data-hnname="' + esc(r.agency) + '" tabindex="0" role="button"' : '"') + '><span class="clrk">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me) +
         '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.agency ? '<small class="axsub">' + esc(r.agency) + (r.state ? " · " + esc(r.state) : "") + '</small>' : '') + '</span>' +
@@ -42755,7 +42902,7 @@ function nclexQuotas(m, MX) {
     }).join("") + '</ol>';
     /* your own place, only for you, when you're below the top 10 */
     var mine = (D.players || []).filter(function (r) { return r.me; })[0], myRank = mine ? mine.rank : Y && Y.rank;
-    if (myRank && myRank > 10) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
+    if (myRank && myRank > 10) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + (Y && Y.of ? '<small class="axsub">#' + num0(myRank) + ' of ' + num0(Y.of) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
     if (!agxScores() && !jn && !(Y && Y.nick)) c += '<div class="hvsme"><div><b>Get on the board</b><span>Pick a nickname and every right answer counts.</span></div></div><button class="btn hvsjoin" data-plnick="1">Pick a nickname</button>';
     if (!jn) c += '<div class="hvsme"><div><b>Join a team</b><span>Your hospital, EMS agency, fire department or school. Your points count for your team and you can win team prizes.</span></div></div><button class="btn ' + (agxScores() ? '' : 'ghost ') + 'hvsjoin" data-openagency="1">Join a team</button>';
     /* a Top Players-only nickname can be taken off the board (owner, Nov 25 2026: a second account had made a duplicate) */
@@ -42763,6 +42910,8 @@ function nclexQuotas(m, MX) {
     return c + '</section>';
   }
   document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-plnick]"); if (!t) return; e.preventDefault(); plNickPrompt(true); });
+  /* the prize pool stays open (or closed) across redraws */
+  document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-hnpool]"); if (!t) return; var d = t.parentNode; HN.poolOpen = !(d && d.open); });
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-plrm]"); if (!t) return; e.preventDefault();
     if (t.getAttribute("data-plrm") !== "2") { t.setAttribute("data-plrm", "2"); t.textContent = "Tap again to remove " + (store("plNick") || "your nickname") + " and this week\u2019s points"; return; }
