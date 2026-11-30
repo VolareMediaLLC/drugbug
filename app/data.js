@@ -190,7 +190,7 @@ DB.addRQ = function (text) {
   text.split("\n").forEach(function (l) {
     l = l.trim(); if (!l || l.indexOf("|") < 0 || l.indexOf("//") === 0) return;
     var f = l.split("|").map(function (x) { return x.trim(); });
-    if (f[0] === "S" && f.length === 9) { DB.RQ.push({ reg: 1, lv: f[1], cat: f[2], d: "", q: f[3], a: f[4], w: [f[5], f[6], f[7]], x: f[8] }); return; }
+    if (f[0] === "S" && (f.length === 9 || f.length === 10)) { var it0 = { reg: 1, lv: f[1], cat: f[2], d: "", q: f[3], a: f[4], w: [f[5], f[6], f[7]], x: f[8] }; if (f[9]) { var tp = f[9].split(":"); it0.topic = tp[0]; if (tp[1]) it0.nd = tp[1]; } DB.RQ.push(it0); return; }   /* optional 10th field: topic, or topic:NREMT domain (Nov 30 2026) */
     if (f[0] === "M" && f.length === 6) {
       var parts = f[4].split(";;").map(function (x) { return x.trim(); }).filter(Boolean), it = { reg: 1, t: "multi", lv: f[1], cat: f[2], d: "", q: f[3], x: f[5], w: [] };
       it.opts = parts.map(function (p) { return p.replace(/^[+-]\s*/, ""); }); it.ok = parts.filter(function (p) { return p.charAt(0) === "+"; }).map(function (p) { return p.replace(/^\+\s*/, ""); }); it.a = it.ok.join("; ");

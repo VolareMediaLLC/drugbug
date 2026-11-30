@@ -2345,6 +2345,23 @@ Object.assign(RQ_DOM, { moc: "Management of care", sic: "Safety & infection cont
 var RQ_MIX_RN = { moc: .18, sic: .13, hpm: .09, psy: .09, bcc: .09, pharm: .16, rrp: .12, phys: .14 };
 var RQ_MIX_PN = { moc: .21, sic: .13, hpm: .09, psy: .12, bcc: .1, pharm: .13, rrp: .12, phys: .1 };
 var RQ_MIX_CNA = { bcc: .3, sic: .25, psy: .15, moc: .15, rrp: .15 };
+/* NREMT EMT test plan (owner, Nov 30 2026: "this is the percent that EMT questions need to show up from that area"):
+   Primary Assessment 39-43%, Patient Treatment and Transport 20-24%, Scene Size-up and Safety 15-19%, Operations 10-14%,
+   Secondary Assessment 5-9%. An EMT registry quiz takes the middle of each range (secondary rounded up so the shares add to 100%).
+   Each question's domain is q.nd: set by hand on newer items (data10.js), otherwise its topic, otherwise the keyword rules below. */
+var NREMT_DOM = { pa: "Primary assessment", tt: "Treatment & transport", ss: "Scene size-up & safety", op: "Operations", sa: "Secondary assessment" };
+var NREMT_EMT_MIX = { pa: .41, tt: .22, ss: .17, op: .12, sa: .08 };
+var ND_TOPIC = { opqrst: "sa", sample: "sa", dcapbtls: "sa", vitals: "sa", gcs: "pa", airway: "pa", shock: "pa", scene: "ss", ops: "op" };
+function emtDomainOf(q) {
+  var t = ((q.q || "") + " " + (q.a || "")).toLowerCase();
+  if (/opqrst|\bsample\b|dcap/.test(t)) return "sa";
+  if (/scene (is )?(safe|size|unsafe)|size-up|hazard|downed (power )?line|power line|ppe\b|personal protective|gloves|body substance|standard precautions|dispatched to|on arrival|as you arrive|you arrive at|nature of (the )?illness|additional (resources|units)|how many patients|number of patients|crime scene|hazmat|hazardous material|fumes|gas leak|violent|weapon|gun\b|police|law enforcement|traffic|extrication|stay clear|retreat|cigarette|smoking near|open flame/.test(t)) return "ss";
+  if (/ambulance|lights and siren|siren|driv(e|ing) |radio|incident command|command post|triage|start triage|mass[- ]casualty|\bmci\b|refus|consent|abandon|negligen|hipaa|confidential|document|patient care report|\bpcr\b|hand-?off|report to (the )?(hospital|receiving)|medical direction|online medical|standing order|protocol(s)? (allow|say)|scope of practice|lift(ing)?\b|stretcher|stair chair|power grip|landing zone|helicopter|air medical|decontaminat|cleaning the|disinfect|duty to act|advance directive|dnr|do not resuscitate|mandatory report|abuse|neglect/.test(t)) return "op";
+  if (/opqrst|sample history|\bsample\b|dcap|history of|past medical|medications does|allerg(y|ies) (to|history)|last oral|events leading|blood pressure (is|of|reading)|pulse pressure|respiratory rate (is|of)|vital signs?|pulse oximet|spo2 reading|capillary refill|skin (color|signs)|pupils?|palpat|ausculat|ausculta|breath sounds|lung sounds|physical exam|secondary assessment|focused (exam|assessment)|reassess|detailed exam|blood glucose (level|reading)|glucometer|which findings|findings (suggest|are|that suggest|consistent)|crackles|wheez|rhonchi|stridor is|skin is|what do(es)? .{0,40} (indicate|suggest)|most reliably (separates|distinguishes)/.test(t)) return "sa";
+  if (/give |administer|assist (the patient )?with (his|her|their) |aspirin|nitroglycerin|epinephrine|auto-injector|oral glucose|albuterol|inhaler|naloxone|activated charcoal|splint|traction|sling|bandage|dressing|occlusive|cool (the|water)|burn care|deliver(y|ing) (the|a) (baby|infant)|newborn|umbilical|placenta|transport (to|destination)|trauma center|stroke center|position (for transport|of comfort)|recovery position|immobiliz|spinal motion restriction|backboard|cervical collar|cpap|restrain|frozen|frostbite|rewarm|cool(ing)? (him|her|the patient)|ice packs|remove (him|her) from the (heat|cold)/.test(t)) return "tt";
+  return "pa";   /* airway, breathing, circulation, bleeding, shock, responsiveness and priority: the primary assessment */
+}
+function emtDomain(q) { if (!q) return "pa"; if (!q.nd) q.nd = ND_TOPIC[q.topic] || emtDomainOf(q); return q.nd; }
 function rqMix() { if (!nurseCtx() || S.level === "flightrn") return RQ_MIX; return S.level === "cna" ? RQ_MIX_CNA : S.level === "lvn" ? RQ_MIX_PN : RQ_MIX_RN; }
 /* Department weighting (owner, Nov 14 2026: "research the most common case for each nurse field and most common medication ... an algorithm
    with what percent the more common medications and cases should show up in"). Sources: HCUP statistical briefs #277, #281, #286, #299,
@@ -2433,7 +2450,14 @@ function deptTopCases(u) { var P = DEPT_PROF[u]; return P ? P.cases.slice().sort
 
 function regCompose(pool, n, adaptive) {
   var anyF = (pool || []).filter(qFront).length >= n, pick = function (L, k) { if (k <= 0) return []; var r = adaptive ? adaptivePick(L, k) : qPick(L, k); return anyF ? r.filter(qFront) : r; }   /* a slice of the quiz with no fresh question left lends its place to another slice, never to a repeat */, out = [];
-  var MX = rqMix(); Object.keys(MX).forEach(function (d) { out = out.concat(pick(pool.filter(function (q) { return q.cat === d; }), Math.round(n * MX[d]))); });
+  var emtPlan = typeof ctxKey === "function" && ctxKey() === "emt";   /* the EMT deck follows the NREMT EMT test plan's domains */
+  var MX = emtPlan ? NREMT_EMT_MIX : rqMix(), key = emtPlan ? function (q) { return emtDomain(q); } : function (q) { return q.cat; };
+  /* how many from each area: the whole share, then the leftover places drawn in proportion to the fractions, so over many quizzes
+     the mix matches the plan exactly (plain rounding gave a 20-question EMT quiz 10% secondary assessment instead of 8%) */
+  var ks = Object.keys(MX), cnt = {}, left = n, frac = [];
+  ks.forEach(function (d) { var x = n * MX[d]; cnt[d] = Math.floor(x); left -= cnt[d]; frac.push([d, x - cnt[d]]); });
+  while (left > 0 && frac.length) { var tot = frac.reduce(function (t, f) { return t + f[1]; }, 0), r = Math.random() * (tot || 1), j = 0; for (; j < frac.length - 1 && r > frac[j][1]; j++) r -= frac[j][1]; cnt[frac[j][0]]++; frac.splice(j, 1); left--; }
+  ks.forEach(function (d) { out = out.concat(pick(pool.filter(function (q) { return key(q) === d && out.indexOf(q) < 0; }), cnt[d])); });
   if (out.length < n) out = out.concat(pick(pool.filter(function (q) { return out.indexOf(q) < 0; }), n - out.length));
   return shuffle(out.slice(0, n));
 }
@@ -2675,7 +2699,7 @@ function nrDone(st) {
   if (!total) return '<section class="result"><p class="resmsg">You did not answer any questions, so there is no score. They are all still new for your next quiz.</p><div class="actions"><button class="btn" data-act="nrnew">New test</button></div></section>';
   if (!st.saved) { try { usgX("qz", "c_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {} st.saved = true; addScore({ id: "t" + st.start, ts: st.end, route: curRoute(), lvl: st.filter === "all" ? (S.view === "gen" ? "all" : S.level) : st.filter, n: total, of: of, correct: correct, pct: pct, mode: st.mode, secs: secs }); }
   var by = {};
-  st.qs.forEach(function (x, i) { if (st.ans[i] == null) return; var k = x.q.reg && RQ_DOM[x.q.cat] ? "d:" + x.q.cat : x.q.lv; by[k] = by[k] || [0, 0]; by[k][1]++; if (nrRight(x, st.ans[i])) by[k][0]++; });
+  st.qs.forEach(function (x, i) { if (st.ans[i] == null) return; var k = x.q.reg && x.q.lv === "emt" && ctxKey() === "emt" ? "n:" + emtDomain(x.q) : x.q.reg && RQ_DOM[x.q.cat] ? "d:" + x.q.cat : x.q.lv; by[k] = by[k] || [0, 0]; by[k][1]++; if (nrRight(x, st.ans[i])) by[k][0]++; });
   var missed = st.qs.map(function (x, i) { return { x: x, a: st.ans[i] }; }).filter(function (m) { return m.a != null && !nrRight(m.x, m.a); });
   var msg = pct >= 85 ? "Excellent. You know this material." : pct >= 70 ? "Solid. You're on track." : pct >= 50 ? "Getting there. Review the misses below." : "Keep studying. Start with the BugDex.";
   var pb = perfectBonus(st, total === of ? total : 0, correct) || st.perfectPaid;   /* the perfect bonus needs every question answered */
@@ -2686,7 +2710,7 @@ function nrDone(st) {
     if (du && dp[1] && typeof unitObj === "function") c += '<p class="small muted" style="margin:6px 0 0">' + esc(unitObj(du).name) + ' questions: <strong>' + dp[0] + ' of ' + dp[1] + '</strong> right</p>'; }
   if (nurseCtx()) { var cjb = {}; st.qs.forEach(function (x, i) { if (st.ans[i] == null) return; var k = cjStep(x.q); cjb[k] = cjb[k] || [0, 0]; cjb[k][1]++; if (nrRight(x, st.ans[i])) cjb[k][0]++; });
     c += '<div class="cjres"><p class="small"><strong>Clinical judgment' + (nclexName() ? ' (NCLEX)' : '') + '</strong></p>' + CJ_STEPS.map(function (s, i) { var v = cjb[s[0]]; if (!v) return ''; var p = Math.round(100 * v[0] / v[1]); return '<div class="cjrow cj-' + s[0] + '"><span>' + (i + 1) + '. ' + esc(s[1]) + '</span><i><b style="width:' + p + '%"></b></i><em>' + v[0] + '/' + v[1] + '</em></div>'; }).join("") + '</div>'; }
-  c += '<div class="chips">' + Object.keys(by).map(function (k) { return '<span class="chip static">' + (k.indexOf("d:") === 0 ? RQ_DOM[k.slice(2)] : NRLV[k]) + ': ' + by[k][0] + '/' + by[k][1] + '</span>'; }).join("") + '</div>';
+  c += '<div class="chips">' + Object.keys(by).map(function (k) { return '<span class="chip static">' + (k.indexOf("n:") === 0 ? NREMT_DOM[k.slice(2)] : k.indexOf("d:") === 0 ? RQ_DOM[k.slice(2)] : NRLV[k]) + ': ' + by[k][0] + '/' + by[k][1] + '</span>'; }).join("") + '</div>';
   c += '<div class="actions"><button class="btn" data-act="nrnew">New test</button>' + (missed.length ? '<button class="btn ghost" data-act="nrmissed">Practice my ' + missed.length + ' misses</button>' : '') + '</div>';
   if (missed.length) c += '<details class="sec" open><summary>Review what you missed (' + missed.length + ')</summary><div class="fields">' + missed.map(function (m) {
     return '<div class="miss">' + (m.x.q.cs ? '<p class="muted small"><strong>' + esc(m.x.q.csTitle) + ', part ' + m.x.q.part + ':</strong> ' + esc(m.x.q.story) + '</p>' : '') + '<p class="qstem small">' + esc(m.x.q.q) + '</p><p><span class="pill low">Your answer</span> ' + esc(nrAnsText(m.x, m.a)) + '</p><p><span class="pill good">Correct</span> ' + esc(m.x.q.a) + '</p><p class="muted">' + esc(m.x.q.x) + qCite(m.x.q) + '</p>' + (m.x.q.d && DB.drugs[m.x.q.d] ? '<button class="linkish" data-drug="' + m.x.q.d + '">Review ' + esc(DB.drugs[m.x.q.d].name) + '</button>' : '') + '</div>';
