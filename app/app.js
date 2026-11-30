@@ -673,6 +673,19 @@ window.DrugBugMemoryWarning = function () {
   try { DB._ncache = {}; DB._mcache = null; DB._acache = {}; } catch (e) {}
   try { ALT_CACHE = {}; SYS_CACHE = {}; } catch (e) {}
 };
+/* Other audio on the iPhone (owner, Nov 30 2026): the app wrapper calls DrugBugExternalAudio(true) when Spotify, Apple Music, CarPlay or a podcast starts and
+   (false) when it stops, and once on load with the state at that moment. While it is true, background music stays off and cannot auto-start, the page's
+   audio session is "ambient" (effects mix in and never take the audio focus), and the silent keep-alive element is released. Short effects still play if
+   effects are on in Settings. When it ends, music comes back only if the person has not turned music off. */
+var EXT_AUDIO = false;
+window.DrugBugExternalAudio = function (playing) {
+  var was = EXT_AUDIO; EXT_AUDIO = playing === true || playing === 1 || playing === "true" || playing === "1";
+  try {
+    if (EXT_AUDIO) { clearTimeout(MU.pvT); MU.preview = null; MU.forced = false; muStop(); audSilentStop(); muSession(); }
+    else if (was) { muSession(); if (MU.armed && muOn() && !MU.routeHold) muStart(); }
+    if (S.mupop && typeof render === "function") render();
+  } catch (e) {}
+};
 window.DrugBugAudioRoute = function (reason) {
   if (reason !== "unplugged") return;
   try {
@@ -12539,11 +12552,36 @@ function muCtx() {
    playback, which plays through the switch like a video does. Only while music is playing. */
 /* playback while the app has sound switched on (music or effects), so sound effects and level
    transitions are heard with the switch on too; back to the browser's default when both are off */
-function muSession() { try { if (navigator.audioSession) { var s0 = typeof SET === "function" ? SET() : {}; navigator.audioSession.type = (s0.sfx || (typeof muOn === "function" && muOn())) ? "playback" : "auto"; } } catch (e) {} }
+/* Audio focus (owner, Nov 30 2026): "playback" is non-mixing, so it cut off CarPlay, Spotify and phone music the moment DrugBug opened. Now the page is "playback" only while
+   DrugBug's own music is really playing and no other audio is; every other time (effects only, music off, music paused, or external audio playing) it is "ambient",
+   which mixes with other apps and never takes the focus. */
+function muSession(on) {
+  try { if (navigator.audioSession) navigator.audioSession.type = ((typeof on === "boolean" ? on : !!MU.playing) && !EXT_AUDIO) ? "playback" : "ambient"; } catch (e) {}
+  try { muMedia(); } catch (e) {}
+}
+/* Car, Bluetooth and lock-screen controls (owner, Nov 30 2026): registered only while DrugBug's own music is playing and no other audio is. Otherwise the
+   metadata and every handler are cleared, so DrugBug never takes the car stereo's controls from Apple Music or Spotify. */
+var MS_ON = false, MS_ACTS = ["play", "pause", "stop", "previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"];
+function muMedia() {
+  var ms = navigator.mediaSession; if (!ms) return;
+  var want = !!(MU && MU.playing) && !EXT_AUDIO;
+  if (want && !MS_ON) {
+    MS_ON = true;
+    try { if (typeof MediaMetadata === "function") ms.metadata = new MediaMetadata({ title: "DrugBug", artist: "DrugBug", album: "Bug music" }); } catch (e) {}
+    var noop = function () {};
+    ["play", "previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"].forEach(function (a) { try { ms.setActionHandler(a, noop); } catch (e) {} });
+    ["pause", "stop"].forEach(function (a) { try { ms.setActionHandler(a, function () { try { if (MU.playing) muStop(); } catch (e) {} try { ms.playbackState = "paused"; } catch (e) {} }); } catch (e) {} });
+  } else if (!want && MS_ON) {
+    MS_ON = false;
+    try { ms.metadata = null; } catch (e) {}
+    MS_ACTS.forEach(function (a) { try { ms.setActionHandler(a, null); } catch (e) {} });
+  }
+  try { ms.playbackState = want ? "playing" : "none"; } catch (e) {}
+}
 function muStart(force) {
-  if ((!muOn() && !force) || document.hidden) return;
+  if ((!muOn() && !force) || document.hidden || EXT_AUDIO) return;   /* other audio is playing: music stays off, even a preview */
   if (MU.routeHold && !force) return;   /* paused when headphones came out */
-  muSession();
+  muSession(true);
   try {
     var c = muCtx(); if (!c) return;
     if (c.state !== "running") { var pr = c.resume(); if (pr && pr.then) pr.then(function () { if (MU.playing) { MU.nextT = Math.max(MU.nextT, c.currentTime + 0.05); } }).catch(function () {}); }
@@ -12551,7 +12589,7 @@ function muStart(force) {
     clearInterval(MU.timer);
     MU.master.gain.cancelScheduledValues(c.currentTime); MU.master.gain.setValueAtTime(0.0001, c.currentTime); MU.master.gain.linearRampToValueAtTime(muVol(), c.currentTime + 0.4);
     MU.nextT = c.currentTime + 0.1; MU.playing = true;
-    MU.timer = setInterval(muTick, 250); muTick();
+    MU.timer = setInterval(muTick, 250); muTick(); muMedia();
   } catch (e) { MU.playing = false; clearInterval(MU.timer); MU.timer = null; }
 }
 function muStop() {
@@ -12599,7 +12637,7 @@ window.addEventListener("pageshow", function () { if (MU.armed && !document.hidd
    a tap on iPhones), and the music starts again where it should. The iPhone app also tells us when its
    sound session comes back (window.DrugBugAudio.wake, from AudioKeeper in the app). */
 var AUDH = { lastT: -1, stuck: 0, rebuild: false, n: 0 };
-function audWanted() { var s0 = SET(); return s0.sfx !== false || muOn(); }
+function audWanted() { var s0 = SET(); return s0.sfx !== false || (muOn() && !EXT_AUDIO); }
 function audRebuild() {
   AUDH.n++; AUDH.stuck = 0; AUDH.lastT = -1; AUDH.rebuild = false;
   try { var old = AUD.ctx; AUD.ctx = null; if (old && old.state !== "closed") { var cp = old.close(); if (cp && cp.catch) cp.catch(function () {}); } } catch (e) { AUD.ctx = null; }
@@ -12628,9 +12666,10 @@ setInterval(function () {
 /* iPhone Safari before iOS 17 has no audioSession setting: a silent looping media element started from a tap
    makes the page "media playback", so the ring/silent switch does not mute the music and effects */
 var AUD_SIL = null;
+function audSilentStop() { try { if (AUD_SIL) { AUD_SIL.pause(); AUD_SIL.removeAttribute("src"); AUD_SIL.load(); } } catch (e) {} AUD_SIL = null; }
 function audSilentUnlock() {
   try {
-    if (AUD_SIL || navigator.audioSession || NATIVE || !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent + (navigator.maxTouchPoints > 1 ? " Mobile" : ""))) return;
+    if (EXT_AUDIO || AUD_SIL || navigator.audioSession || NATIVE || !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent + (navigator.maxTouchPoints > 1 ? " Mobile" : ""))) return;
     var n = 8000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, str) { for (var i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
     w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
     var bin = "", u = new Uint8Array(b); for (var i = 0; i < u.length; i++) bin += String.fromCharCode(u[i]);
@@ -12654,6 +12693,7 @@ function muPop() {
   if (!S.mupop) return "";
   var on = muOn() && !MU.routeHold, v = muLevel();
   return '<div class="mupop" role="dialog" aria-label="Music"><div class="murow"><strong>Background music</strong><button class="muswitch' + (on ? ' on' : '') + '" data-act="mutoggle" role="switch" aria-checked="' + on + '" aria-label="Background music"><span class="mustk" aria-hidden="true"><i></i></span><b>' + (on ? "On" : "Off") + '</b></button></div>' +
+    (EXT_AUDIO ? '<p class="muted small">Paused while another app is playing audio. Your music comes back when that stops.</p>' : '') +
     '<label class="muvol"><span>Track</span><select class="pinput" id="mutrack">' + muTrackOptions() + '</select></label><p class="muted small mumore">More tracks in the <button class="linkish" data-goshop="1" data-shopf="music">Terrarium Music shop</button></p>' +
     muListBox() + '<label class="muvol"><span>Volume</span><input type="range" min="0" max="100" step="5" id="muvol" value="' + v + '" aria-label="Music volume"><output id="muvolv">' + v + '%</output></label>' +
     '<div class="murow"><button class="btn small ghost" data-act="mupopclose">Done</button></div></div>';
@@ -42539,17 +42579,8 @@ function nclexQuotas(m, MX) {
     }
   }
 
-  /* car, Bluetooth and lock-screen controls */
-  try {
-    var ms = navigator.mediaSession;
-    if (ms) {
-      try { if (typeof MediaMetadata === "function") ms.metadata = new MediaMetadata({ title: "DrugBug", artist: "DrugBug", album: "Bug music" }); } catch (e) {}
-      var noop = function () {};
-      ["play", "previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"].forEach(function (a) { try { ms.setActionHandler(a, noop); } catch (e) {} });
-      ["pause", "stop"].forEach(function (a) { try { ms.setActionHandler(a, function () { try { if (MU.playing) muStop(); } catch (e) {} try { ms.playbackState = "paused"; } catch (e) {} }); } catch (e) {} });
-      setInterval(function () { try { ms.playbackState = MU.playing ? "playing" : "none"; } catch (e) {} }, 3000);
-    }
-  } catch (e) {}
+  /* car, Bluetooth and lock-screen controls: see muMedia (only while DrugBug's own music plays and nothing else does) */
+  try { setInterval(function () { try { muMedia(); } catch (e) {} }, 3000); } catch (e) {}
 })();
 
 
