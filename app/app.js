@@ -6604,6 +6604,78 @@ function v2Batch1(t, c) {
   }
   return s;
 }
+/* ---------- Unified style, batch 2 (Dec 1 2026): the winged bodies ----------
+   bee, wasp, moth, butterfly, cicada and mosquito. The same standard as the V2 dragonflies and beetles: heavier ink outlines, glossy highlights, veined
+   see-through wings, banded and seamed bodies. The head stays where it was and the body stays inside its BODYFIT torso. */
+var V2B2 = { bee: 1, wasp: 1, moth: 1, butterfly: 1, cicada: 1, mosquito: 1 };
+/* a see-through wing: a soft fill, an outline in the bug's own colour, veins fanning from the root, and a highlight */
+function v2Membrane(path, root, ends, c, op, hl) {
+  var v = ends.map(function (e) { return 'M' + root[0] + ' ' + root[1] + ' L' + e[0] + ' ' + e[1]; }).join(' ');
+  return '<path d="' + path + '" fill="' + c.c3 + '" fill-opacity="' + (op || .55) + '" stroke="' + c.ink + '" stroke-width="2.2" stroke-linejoin="round"/><path d="' + v + '" stroke="' + c.c1 + '" stroke-width="1.3" fill="none" opacity=".7" stroke-linecap="round"/>' +
+    (hl ? '<path d="' + hl + '" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".6"/>' : '');
+}
+function v2Batch2(t, c) {
+  var ink = c.ink, b = c.b, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = c.hy, id = c.id, st = c.st, BV = c.BV, W = c.W, s = '', k;
+  if (t === "bee") {
+    var bs = [1, 1.16, .82][BV % 3], bsy = [1, 1.04, 1.08][BV % 3], wl = '', lw = '';
+    wl = v2Membrane('M88 108 C74 76 40 84 32 100 C34 118 66 122 88 112Z', [88, 110], [[38, 92], [44, 104], [58, 108], [50, 96]], c, .55, 'M80 104 Q60 84 40 94');
+    if (st === 5) lw = v2Membrane('M90 124 C74 114 44 118 40 130 C46 142 76 140 90 130Z', [90, 128], [[46, 128], [60, 136]], c, .5, 'M82 126 Q64 120 48 128');
+    s += W(wl + v2Mir(wl) + lw + (lw ? v2Mir(lw) : ''), 100, 120);
+    if (st >= 4) s += '<path d="M94 184 L100 202 L106 184Z" fill="' + ink + '" stroke="' + ink + '" stroke-width="1.6" stroke-linejoin="round"/>';
+    s += bLegs(ink) + antennae(ink);
+    s += '<g transform="translate(' + (100 * (1 - bs)).toFixed(1) + ' ' + (142 * (1 - bsy)).toFixed(1) + ') scale(' + bs + ' ' + bsy + ')">' + v2Dome(c, 100, 142, 42, 46, {}) +
+      '<path d="M62 128 Q100 116 138 128 M60 152 Q100 140 140 152 M70 174 Q100 166 130 174" stroke="' + ink + '" stroke-width="9" fill="none"/><path d="M64 122 Q100 110 136 122" stroke="' + c3 + '" stroke-width="2" fill="none" opacity=".45"/></g>';
+    s += '<ellipse cx="100" cy="116" rx="24" ry="13" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M82 112 Q96 106 112 110" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>';
+    s += '<circle cx="100" cy="' + (hy + 2) + '" r="30" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2"/><path d="M80 ' + (hy + 2) + ' Q80 ' + (hy - 14) + ' 94 ' + (hy - 20) + '" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>';
+  } else if (t === "wasp") {
+    var hk = b.hornet ? 1.14 : b.slim ? .5 : 1, wf = b.wingC || c3, cw = { c1: c1, c3: wf, ink: ink };
+    var w1 = v2Membrane('M90 104 Q44 62 16 84 Q26 110 88 116Z', [88, 110], [[22, 84], [34, 92], [52, 100], [30, 88]], cw, .6, 'M84 102 Q54 76 26 84'), w2 = v2Membrane('M92 118 Q54 116 36 136 Q60 142 92 124Z', [90, 122], [[42, 136], [58, 130]], cw, .5, 'M86 120 Q60 120 44 134');
+    s += W(w1 + v2Mir(w1) + w2 + v2Mir(w2), 100, 118);
+    s += limbRim('<path d="M84 118 Q56 100 42 80 M80 128 Q50 132 30 124 M86 140 Q60 164 50 184 M116 118 Q144 100 158 80 M120 128 Q150 132 170 124 M114 140 Q140 164 150 184" stroke="' + ink + '" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', ink);
+    s += '<g transform="translate(' + (100 * (1 - hk)).toFixed(1) + ' 0) scale(' + hk + ' 1)"><path d="M100 132 C132 134 138 160 126 176 C118 186 108 188 100 190 C92 188 82 186 74 176 C62 160 68 134 100 132Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+      (b.nostripe ? '' : '<path d="M72 152 Q100 144 128 152 M72 168 Q100 160 128 168 M82 182 Q100 177 118 182" stroke="' + ink + '" stroke-width="7" fill="none"/>') + '<path d="M80 146 Q76 160 82 170" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".5"/><path d="M82 184 Q100 192 118 184" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round" opacity=".16"/></g>';
+    s += '<path d="M95 188 L100 199 L105 188Z" fill="' + ink + '" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="100" cy="132" rx="' + (b.slim ? 3 : 7) + '" ry="6" fill="' + ink + '"/>';
+    s += '<ellipse cx="100" cy="114" rx="' + (b.hornet ? 26 : b.slim ? 12 : 22) + '" ry="' + (b.slim ? 15 : 18) + '" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.6"/><path d="M86 108 Q100 102 114 108" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>';
+    s += limbRim('<path d="M90 50 Q84 34 72 28 Q64 26 60 32 M110 50 Q116 34 128 28 Q136 26 140 32" stroke="' + ink + '" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', ink);
+    s += v2Head(c, b.hornet ? 31 : b.slim ? 25 : 28, null, b.head || c1) + '<path d="M88 100 Q80 108 92 110 L94 104 M112 100 Q120 108 108 110 L106 104" stroke="' + ink + '" stroke-width="' + (b.hornet ? 5 : 4) + '" fill="' + ink + '" stroke-linejoin="round"/>';
+  } else if (t === "moth" || t === "butterfly") {
+    var mo = t === "moth", fw, hw, half, fwEnds, hwEnds;
+    if (mo) {
+      fw = v2Membrane('M96 104 L26 82 Q16 118 40 136 L96 132Z', [96, 118], [[30, 86], [22, 104], [26, 122], [44, 134]], { c1: c3, c3: F, ink: ink }, .96, 'M90 106 L38 90');
+      hw = v2Membrane('M96 134 L54 150 Q60 172 96 160Z', [96, 146], [[58, 154], [64, 166]], { c1: c3, c3: F, ink: ink }, .96, '');
+      half = fw + hw + '<circle cx="56" cy="112" r="10" fill="none" stroke="' + c3 + '" stroke-width="4"/><circle cx="56" cy="112" r="3.4" fill="' + ink + '"/>';
+    } else {
+      fw = v2Membrane('M96 110 Q50 52 24 74 Q10 104 40 122 Q60 132 96 124Z', [96, 118], [[30, 76], [20, 92], [28, 110], [52, 126]], { c1: c3, c3: F, ink: ink }, .96, 'M90 108 Q54 62 30 78');
+      hw = v2Membrane('M96 128 Q52 132 44 158 Q50 178 72 172 Q90 164 98 138Z', [97, 134], [[50, 150], [56, 166], [74, 168]], { c1: c3, c3: F, ink: ink }, .96, '');
+      half = fw + hw + '<circle cx="48" cy="92" r="9" fill="' + c3 + '" stroke="' + ink + '" stroke-width="1.8"/><circle cx="45" cy="89" r="2.6" fill="#fff" opacity=".8"/><circle cx="64" cy="156" r="6" fill="' + c3 + '" stroke="' + ink + '" stroke-width="1.6"/>';
+    }
+    var tail = '';
+    if (BV % 3 === 1 && st >= 3) tail = mo ? '<path d="M62 162 Q52 184 58 200 Q68 186 72 166Z" fill="' + F + '" stroke="' + ink + '" stroke-width="2.4"/>' : '<path d="M58 168 Q50 186 46 198 Q60 190 66 172Z" fill="' + F + '" stroke="' + ink + '" stroke-width="2.6"/>';
+    var inner = '';
+    if (st >= 4) inner = mo ? '<path d="M92 106 L34 88 Q26 116 44 130 L92 128Z" fill="none" stroke="' + c3 + '" stroke-width="3" opacity=".9"/>' : '<path d="M92 110 Q54 64 30 80 Q20 102 44 116 Q62 124 92 120Z" fill="none" stroke="' + c3 + '" stroke-width="3" opacity=".9"/>';
+    var gold = st === 5 ? '<path d="M60 166 Q50 196 40 200 Q58 194 70 172Z" fill="' + c2 + '" stroke="' + ink + '" stroke-width="3"/>' : '', eyeS = st === 5 ? '<circle cx="62" cy="98" r="11" fill="' + ink + '"/><circle cx="62" cy="98" r="7" fill="#ffc531"/><circle cx="59" cy="95" r="2.4" fill="#fff" opacity=".8"/>' : '';
+    var ws = gold + half + tail + inner + eyeS, wsAll = ws + v2Mir(ws);
+    if (BV % 3 === 2) wsAll = '<g transform="translate(100 120) scale(1.1 .9) translate(-100 -120)">' + wsAll + '</g>';
+    s += W(wsAll, 100, 120);
+    s += mo ? limbRim('<path d="M92 52 Q80 26 66 24 M108 52 Q120 26 134 24" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M84 40 l-6 -4 M80 33 l-6 -3 M116 40 l6 -4 M120 33 l6 -3" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/>', ink) : antennae(ink, true);
+    s += '<ellipse cx="100" cy="138" rx="' + (mo ? 15 : 11) + '" ry="42" fill="' + (mo ? c2 : ink) + '" stroke="' + ink + '" stroke-width="2.6"/><path d="M' + (mo ? 86 : 90) + ' 108 Q' + (mo ? 84 : 88) + ' 130 ' + (mo ? 88 : 91) + ' 150" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity="' + (mo ? .5 : .32) + '"/><path d="M90 126 H110 M90 142 H110 M92 158 H108" stroke="' + (mo ? ink : c3) + '" stroke-width="1.8" opacity=".4"/>';
+    s += v2Head(c, 26, null, mo ? c1 : ink);
+  } else if (t === "cicada") {
+    var cw1 = v2Membrane('M92 104 Q40 120 44 176 Q72 170 96 130Z', [92, 112], [[46, 150], [54, 168], [66, 156], [60, 134]], c, .6, 'M86 108 Q52 122 48 160');
+    s += W(cw1 + v2Mir(cw1), 100, 120) + bLegs(ink);
+    s += v2Dome(c, 100, 140, 30, 44, { seam: true, bands: 2, bw: 2, bo: .4 });
+    s += '<ellipse cx="100" cy="' + hy + '" rx="40" ry="26" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M70 ' + (hy - 6) + ' Q76 ' + (hy - 20) + ' 94 ' + (hy - 22) + '" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".5"/>';
+    [64, 136].forEach(function (x) { s += '<circle cx="' + x + '" cy="' + hy + '" r="10" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.4"/><circle cx="' + (x - 3) + '" cy="' + (hy - 3) + '" r="2.6" fill="#fff" opacity=".75"/>'; });
+  } else if (t === "mosquito") {
+    var mw = v2Membrane('M84 114 Q60 92 24 108 Q44 126 86 122Z', [84, 118], [[30, 108], [44, 112], [58, 108]], c, .55, 'M76 110 Q54 98 32 108');
+    s += W(mw + v2Mir(mw), 100, 118);
+    s += limbRim('<path d="M90 118 Q60 130 30 186 M110 118 Q140 130 170 186 M92 124 Q72 150 58 192 M108 124 Q128 150 142 192 M94 112 Q62 104 28 120 M106 112 Q138 104 172 120" stroke="' + ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="60" cy="152" r="2.6" fill="' + ink + '"/><circle cx="140" cy="152" r="2.6" fill="' + ink + '"/>', ink);
+    s += '<ellipse cx="100" cy="114" rx="16" ry="14" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M92 108 Q100 104 108 108" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>';
+    s += '<path d="M100 126 Q108 160 104 188 Q100 194 96 188 Q92 160 100 126Z" fill="' + F + '" stroke="' + ink + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M94 146 h12 M95 160 h10 M96 174 h8" stroke="' + c3 + '" stroke-width="2.4"/><path d="M96 130 Q94 150 97 170" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/>' + antennae(ink);
+    s += v2Head(c, 22) + '<path d="M100 ' + (hy + 20) + ' V' + (hy + 52) + '" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>';
+  }
+  return s;
+}
 /* stag beetle: large toothed mandibles that sweep out beside the head (clear of a hat) */
 function v2Mandibles(c, hy) {
   var ink = c.ink, c1 = c.c1, f = mixHex(c1, "#ffffff", .2), cl = limbDark(f) ? ' class="blf"' : '', m = '<path' + cl + ' d="M92 ' + (hy + 16) + ' C64 ' + (hy + 24) + ' 38 ' + (hy + 2) + ' 38 ' + (hy - 26) + ' C38 ' + (hy - 44) + ' 46 ' + (hy - 54) + ' 54 ' + (hy - 52) + ' C52 ' + (hy - 32) + ' 62 ' + (hy - 8) + ' 92 ' + (hy + 2) + 'Z" fill="' + f + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M54 ' + (hy - 52) + ' L44 ' + (hy - 64) + ' L60 ' + (hy - 56) + '" fill="' + f + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M52 ' + (hy - 30) + ' l-9 -3 l9 -7Z M58 ' + (hy - 12) + ' l-9 -1 l8 -7Z M70 ' + (hy + 0) + ' l-9 1 l7 -8Z" fill="' + ink + '"/><path d="M48 ' + (hy - 34) + ' Q44 ' + (hy - 8) + ' 66 ' + (hy + 10) + '" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>';
@@ -6747,6 +6819,9 @@ function bugArt(b, cls, opt) {
     else s += '<path d="M100 32 C58 40 56 110 66 150 C74 182 90 198 100 198 C110 198 126 182 134 150 C144 110 142 40 100 32Z" fill="#f4efe4" stroke="#d6cdb8" stroke-width="3"/><path d="M70 70 Q100 86 132 66 M66 104 Q100 120 136 100 M68 136 Q100 152 134 132 M74 166 Q100 180 126 164" stroke="#d6cdb8" stroke-width="2.5" fill="none"/><path d="M84 52 Q100 60 118 50" stroke="' + c1 + '" stroke-width="3" fill="none" opacity=".5"/>';
     hy = 100;
     if (!wear.face && mood === "happy") mood = "sleepy";
+  } else if (BUGART_V2 && V2B2[t] && t !== "chrysalis") {
+    s += v2Batch2(t, vc);
+    if (t === "bee") hy += 2;
   } else if (t === "butterfly" || t === "moth") {
     var wc = t === "moth" ? 'stroke="' + ink + '" stroke-width="2"' : 'stroke="' + ink + '" stroke-width="4"';
     var wm = "";
