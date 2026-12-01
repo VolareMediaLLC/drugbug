@@ -438,8 +438,23 @@ function antennae(c, curl) {
 }
 var BOOTED = 0, LAST_ERR = "";   /* the boot splash is replaced by the first real render (owner, Oct 30 2026) */
 var IMBUG = { pharmtech: { name: "Mortar Mantis", body: "mantis", c: ["#99f6e4", "#0d9488", "#f0fdfa"], acc: ["goggles"] }, pharmschool: { name: "Capsule Cricket", body: "cricket", c: ["#fda4af", "#e11d48", "#fff1f2"], acc: ["cap"] }, pharmacist: { name: "Apothecary Scarab", body: "scarab", c: ["#6ee7b7", "#047857", "#ecfdf5"], acc: ["bowtie"] }, pt: { name: "Gym Beetle", body: "beetle", c: ["#fdba74", "#ea580c", "#fff7ed"], acc: ["bandana"] }, slp: { name: "Echo Cricket", body: "cricket", c: ["#f9a8d4", "#db2777", "#fdf2f8"], acc: ["headset"] }, surg: { name: "Scalpel Scorpion", body: "scorpion", c: ["#99f6e4", "#0d9488", "#f0fdfa"], acc: ["mask", "cap"] }, anes: { name: "Ether Earwig", body: "stag", c: ["#a5b4fc", "#4338ca", "#eef2ff"], acc: ["mask", "goggles"] }, dent: { name: "Enamel Ant", body: "ant", c: ["#e0f2fe", "#0ea5e9", "#ffffff"], acc: ["mask", "goggles"] }, phleb: { name: "Vessel Vine-Borer", body: "caterpillar", c: ["#fca5a5", "#b91c1c", "#fef2f2"], acc: ["stetho"] }, ekg: { name: "Pulse Beetle", body: "firefly", c: ["#86efac", "#15803d", "#f0fdf4"], acc: ["stetho", "bolt"] }, cp: { name: "Armor Beetle", body: "beetle", c: ["#93c5fd", "#1d4ed8", "#eff6ff"], acc: ["stetho"] }, tccc: { name: "Hazmat Hornet", body: "wasp", c: ["#bef264", "#3f6212", "#f7fee7"], acc: ["tachelmet", "mask"] }, mh: { name: "Calm Cicada", body: "cicada", c: ["#c4b5fd", "#7c3aed", "#f5f3ff"], acc: ["headset"] }, diet: { name: "Garden Grasshopper", body: "grasshopper", c: ["#bef264", "#65a30d", "#f7fee7"], acc: ["leaf"] }, rrt: { name: "Breathing Bee", body: "bee", c: ["#7dd3fc", "#0284c7", "#f0f9ff"], acc: ["mask"] }, flightrn: { name: "Night Monarch", body: "butterfly", c: ["#f59e0b", "#7c2d12", "#fff7ed"], head: "#fb923c", ink: "#1c1917", wingC: "#fdba74", eyes: "fierce", acc: ["jethelmet", "aviscarf", "stetho"] }, rt: { name: "X-Ray Firefly", body: "firefly", c: ["#7dd3fc", "#0369a1", "#e0f2fe"], acc: ["goggles"] }, ct: { name: "Spiral Scarab", body: "scarab", c: ["#a5b4fc", "#4338ca", "#ffffff"], acc: ["headset"] }, mri: { name: "Magnet Moth", body: "moth", c: ["#c4b5fd", "#6d28d9", "#f5f3ff"], acc: ["bolt"] }, nm: { name: "Glow Worm", body: "caterpillar", c: ["#bef264", "#4d7c0f", "#ffffff"], acc: ["stars"] }, ir: { name: "Cath Cricket", body: "grasshopper", c: ["#5eead4", "#0f766e", "#ffffff"], acc: ["mask"] } };
+/* Role mascots in the unified style (Dec 1 2026): same names, colors and badges as the flat originals, now drawn by bugArt so they match every other bug. */
+var MASCOT = {
+  emt: { name: "Rookie Bug", body: "beetle", c: ["#52d98d", "#1fa863", "#b9f2d2"], head: "#4fd38a", ink: "#16804a", acc: ["halfhelm", "stars"] },
+  aemt: { name: "Beetle Medic", body: "beetle", c: ["#5aa2ff", "#1f5fc9", "#8cc0ff"], ink: "#173f86", acc: ["helmet", "stars"] },
+  paramedic: { name: "Siren Beetle", body: "scarab", c: ["#ff6b5c", "#b8211c", "#ffffff"], ink: "#7a1612", acc: ["helmet", "bolt"] },
+  flight: { name: "Sky Hornet", body: "wasp", slim: true, c: ["#a77bff", "#5426c4", "#ffd25e"], head: "#7f55e0", ink: "#1b1f4a", eyes: "fierce", acc: ["jethelmet", "aviscarf"] },
+  cna: { name: "Helper Ladybug", body: "ladybug", c: ["#ff6b6b", "#d42a3c", "#7fd1f0"], head: "#3b2a40", ink: "#2a1b2e", acc: ["cap"] },
+  lvn: { name: "Busy Bee", body: "bee", c: ["#ffd84a", "#f2a40c", "#e8f6ff"], head: "#ffd84a", ink: "#3a2a0c", acc: ["cap"] },
+  rn: { name: "Monarch Nurse", body: "butterfly", c: ["#ff9a3c", "#e2561a", "#ffffff"], head: "#3b2a24", ink: "#2a1a14", acc: ["cap"] },
+  ms1: { name: "Bookworm Scholar", body: "caterpillar", c: ["#7ee08a", "#2f9e57", "#ffffff"], ink: "#1d6b3a", acc: ["goggles"] },
+  ms3: { name: "Firefly Clerk", body: "firefly", c: ["#ffe066", "#ffb000", "#fff59d"], acc: ["stetho"] },
+  intern: { name: "Stag Beetle Doc", body: "stag", c: ["#4a5fd1", "#1e2a78", "#ffffff"], ink: "#141a4a", acc: ["stetho"] },
+  sage: { name: "Professor Sage", body: "scarab", c: ["#b665d6", "#6c2a92", "#2ccfcb"], head: "#d8a6ea", ink: "#4b1a66", acc: ["bowtie", "goggles"] }
+};
 function bugSVG(kind) {
   if (IMBUG[kind] && typeof bugArt === "function") return bugArt(IMBUG[kind], "bug", { mood: "happy" });
+  if (BUGART_V2 && MASCOT[kind] && typeof bugArt === "function") return bugArt(MASCOT[kind], "bug", { mood: "happy" });
   var id = "b" + (++uid), s = '<svg class="bug" viewBox="0 0 200 200" role="img" aria-label="' + ({ emt: "Rookie Bug", aemt: "Beetle Medic", paramedic: "Siren Beetle", flight: "Sky Hornet", sage: "Professor Sage, the wise bug", cna: "Helper Ladybug", lvn: "Busy Bee", rn: "Monarch Nurse", ms1: "Bookworm Scholar", ms3: "Firefly Clerk", intern: "Stag Beetle Doc", flightrn: "Night Monarch, the flight nurse bug" }[kind]) + '">';
   s += '<defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1">';
   if (kind === "emt") {
@@ -6513,6 +6528,67 @@ function v2Elytra(c, W, top, bot, iri) {
   return s;
 }
 function v2Pronotum(c) { return '<path d="M70 101 Q100 88 130 101 Q128 117 100 121 Q72 117 70 101Z" fill="' + c.c2 + '" stroke="' + c.ink + '" stroke-width="2.4"/><path d="M80 103 Q100 96 112 101" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>'; }
+/* ---------- Unified style, batch 3 (Dec 1 2026): ant, spider, stick insect, harvestman, centipede, scorpion ----------
+   Same recipe as batches 1-2 (heavy outline, dark lower rim, gloss, jointed limbs). Heads keep their old centre and radius, bodies stay in the BODYFIT torso. */
+var V2B3 = { ant: 1, spider: 1, stick: 1, harvestman: 1, centipede: 1, scorpion: 1 };
+function v2Batch3(t, c) {
+  var ink = c.ink, b = c.b, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = c.hy, BV = c.BV, st = c.st, s = '', k;
+  if (t === "ant") {
+    var av = BV % 4;
+    s += v2Legs(c, [[78, 120, 54, 112, 38, 96], [76, 138, 48, 144, 32, 138], [80, 156, 58, 176, 48, 194]]) + antennae(ink, true);
+    if (av === 1) s += v2Dome(c, 100, 160, 42, 34, { bands: 3, bandc: c2, bo: .5 }) + v2Dome(c, 100, 116, 17, 15, {});
+    else if (av === 2) s += v2Dome(c, 100, 164, 26, 28, { bands: 2 }) + '<circle cx="100" cy="136" r="7" fill="' + F + '" stroke="' + ink + '" stroke-width="2.4"/>' + v2Dome(c, 100, 114, 15, 20, {}) + '<path d="M88 104 l-8 -10 M112 104 l8 -10" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"/>';
+    else if (av === 3) s += '<path d="M70 150 Q72 128 100 130 Q128 128 130 150 Q128 176 100 196 Q72 176 70 150Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M84 146 Q86 136 98 136" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".55"/><path d="M80 158 Q100 166 120 158 M86 174 Q100 180 114 174" stroke="' + c2 + '" stroke-width="2.6" fill="none" opacity=".6"/>' + v2Dome(c, 100, 116, 20, 15, {});
+    else s += v2Dome(c, 100, 158, 34, 28, { bands: 2, bandc: c2, bo: .55 }) + v2Dome(c, 100, 116, 18, 16, {});
+    s += v2Head(c, 28);
+    s += '<path d="M84 ' + (hy + 20) + ' Q76 ' + (hy + 32) + ' 90 ' + (hy + 34) + ' M116 ' + (hy + 20) + ' Q124 ' + (hy + 32) + ' 110 ' + (hy + 34) + '" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  } else if (t === "spider") {
+    var hs = hy + 10, ly = '';
+    for (k = 0; k < 4; k++) { var yy = 112 + k * 16, a = 'M80 ' + (yy + 10) + ' Q50 ' + (yy - 20 + k * 6) + ' 24 ' + (yy + 6 + k * 8); ly += '<path d="' + a + '" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="' + (52 - k * 0) + '" cy="' + (yy - 8 + k * 4) + '" r="3" fill="' + ink + '"/><g transform="translate(200 0) scale(-1 1)"><path d="' + a + '" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="52" cy="' + (yy - 8 + k * 4) + '" r="3" fill="' + ink + '"/></g>'; }
+    s += limbRim(ly, ink) + v2Dome(c, 100, 148, 40, 38, { bands: 0 }) + '<path d="M100 126 l9 15 -9 15 -9 -15z" fill="' + c3 + '" stroke="' + ink + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M96 132 l3 -3" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>';
+    s += v2Head({ b: { head: c1 }, c1: c1, ink: ink, hy: hs }, 26);
+    s += '<path d="M90 ' + (hs + 22) + ' l-3 8 M110 ' + (hs + 22) + ' l3 8" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>';
+  } else if (t === "stick") {
+    var lg = c1, lgd = ink, sl = '';
+    sl += '<path d="M90 54 Q72 22 46 10 M110 54 Q128 22 154 10" stroke="' + lgd + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+    [[110, 54, 86, 24, 108], [138, 42, 136, 14, 166], [164, 52, 180, 32, 198]].forEach(function (L) {
+      [1, -1].forEach(function (m) {
+        var x0 = m > 0 ? 86 : 114, x1 = m > 0 ? L[1] : 200 - L[1], x2 = m > 0 ? L[3] : 200 - L[3], d = 'M' + x0 + ' ' + L[0] + ' L' + x1 + ' ' + L[2] + ' L' + x2 + ' ' + L[4];
+        sl += '<path d="' + d + '" stroke="' + lgd + '" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" stroke="' + lg + '" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".4" transform="translate(-1.2 -1.2)"/><circle cx="' + x1 + '" cy="' + L[2] + '" r="4" fill="' + lg + '" stroke="' + lgd + '" stroke-width="2.2"/>';
+      });
+    });
+    s += sl + '<path d="M80 108 Q80 96 100 96 Q120 96 120 108 L116 190 Q100 202 84 190Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M83 128 Q100 134 117 128 M84 150 Q100 156 116 150 M86 172 Q100 178 114 172" stroke="' + ink + '" stroke-width="2.6" fill="none" opacity=".55"/><path d="M86 112 Q84 150 88 186" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/><path d="M114 112 Q116 150 112 186" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".18"/>' + v2Head(c, 28);
+  } else if (t === "harvestman") {
+    var HL = [[-1, 0, 30, 18], [-1, 1, 40, 70], [-1, 2, 34, 120], [-1, 3, 22, 186], [1, 0, 170, 18], [1, 1, 160, 70], [1, 2, 166, 120], [1, 3, 178, 186]], hl = '';
+    HL.forEach(function (l) { var kx = 100 + l[0] * (40 + l[1] * 6), ky = 92 + l[1] * 14 - 34; hl += '<path d="M' + (100 + l[0] * 12) + ' ' + (116 + l[1] * 4) + ' Q' + kx + ' ' + ky + ' ' + l[2] + ' ' + l[3] + '" stroke="' + ink + '" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="' + kx + '" cy="' + ky + '" r="3" fill="' + ink + '"/>'; });
+    s += limbRim(hl, ink) + v2Dome(c, 100, 124, 30, 24, { bands: 2, bandc: c2, bo: .45 }) + v2Head(c, 24);
+  } else if (t === "centipede") {
+    var cp = [[100, 112, 16], [84, 128, 15], [74, 146, 14.5], [78, 165, 14], [96, 177, 13.5], [117, 178, 13], [136, 170, 12.5], [149, 155, 12], [154, 138, 11], [152, 121, 10]];
+    cp = cp.slice(0, st === 1 ? 5 : st === 2 ? 7 : 10);
+    var cleg = '', segS = '', n = cp.length;
+    cp.forEach(function (p, i) {
+      var a = cp[Math.max(0, i - 1)], q = cp[Math.min(n - 1, i + 1)], dx = q[0] - a[0], dy = q[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, tx = dx / L, ty = dy / L;
+      [-1, 1].forEach(function (sd) {
+        var x0 = p[0] + nx * sd * (p[2] - 4), y0 = p[1] + ny * sd * (p[2] - 4), x1 = p[0] + nx * sd * (p[2] + 9) - tx * 3, y1 = p[1] + ny * sd * (p[2] + 9) - ty * 3, x2 = x1 - tx * 5, y2 = y1 - ty * 5;
+        cleg += '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="1.8" fill="' + ink + '"/>';
+      });
+      if (i === n - 1) cleg += '<path d="M' + (p[0] + tx * 4).toFixed(1) + ' ' + (p[1] + ty * 4).toFixed(1) + ' q' + (tx * 14 + nx * 10).toFixed(1) + ' ' + (ty * 14 + ny * 10).toFixed(1) + ' ' + (tx * 22 + nx * 4).toFixed(1) + ' ' + (ty * 22 + ny * 4).toFixed(1) + ' M' + (p[0] + tx * 4).toFixed(1) + ' ' + (p[1] + ty * 4).toFixed(1) + ' q' + (tx * 14 - nx * 10).toFixed(1) + ' ' + (ty * 14 - ny * 10).toFixed(1) + ' ' + (tx * 22 - nx * 4).toFixed(1) + ' ' + (ty * 22 - ny * 4).toFixed(1) + '" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    });
+    for (var ci = n - 1; ci >= 0; ci--) {
+      var q2 = cp[ci];
+      segS += '<circle cx="' + q2[0] + '" cy="' + q2[1] + '" r="' + q2[2] + '" fill="' + (ci % 2 ? c2 : F) + '" stroke="' + ink + '" stroke-width="2.6"/>' +
+        '<path d="M' + (q2[0] - q2[2] * .62).toFixed(1) + ' ' + (q2[1] + q2[2] * .1).toFixed(1) + ' Q' + (q2[0] - q2[2] * .6).toFixed(1) + ' ' + (q2[1] - q2[2] * .55).toFixed(1) + ' ' + (q2[0] - q2[2] * .1).toFixed(1) + ' ' + (q2[1] - q2[2] * .66).toFixed(1) + '" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".55"/>';
+    }
+    s += limbRim(cleg, ink) + segS + '<path d="M84 ' + (hy + 22) + ' Q78 ' + (hy + 36) + ' 92 ' + (hy + 40) + ' M116 ' + (hy + 22) + ' Q122 ' + (hy + 36) + ' 108 ' + (hy + 40) + '" stroke="' + ink + '" stroke-width="6.4" fill="none" stroke-linecap="round"/><path d="M84 ' + (hy + 22) + ' Q78 ' + (hy + 36) + ' 92 ' + (hy + 40) + ' M116 ' + (hy + 22) + ' Q122 ' + (hy + 36) + ' 108 ' + (hy + 40) + '" stroke="' + (b.fang || c3) + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>' + antennae(ink, true) + v2Head(c, 28);
+  } else if (t === "scorpion") {
+    var cl = 'M76 120 Q40 110 34 84 M124 120 Q160 110 166 84', pin = 'M34 84 l-12 -8 M34 84 l-4 -14 M166 84 l12 -8 M166 84 l4 -14';
+    s += '<path d="' + cl + '" stroke="' + ink + '" stroke-width="11" fill="none" stroke-linecap="round"/><path d="' + pin + '" stroke="' + ink + '" stroke-width="10" stroke-linecap="round"/><path d="' + cl + '" stroke="' + c2 + '" stroke-width="7" fill="none" stroke-linecap="round"/><path d="' + pin + '" stroke="' + c2 + '" stroke-width="6" stroke-linecap="round"/><path d="M60 112 Q46 106 42 94" stroke="#fff" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round"/>' + bLegs(ink);
+    [[162, 126, 9], [160, 148, 10], [150, 168, 11], [132, 180, 12], [112, 178, 13]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M' + (p[0] - p[2] * .5) + ' ' + (p[1] - p[2] * .3) + ' q2 -' + (p[2] * .5) + ' ' + (p[2] * .5) + ' -' + (p[2] * .55) + '" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>'; });
+    s += '<path d="M162 118 q8 -14 -4 -22" stroke="' + ink + '" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M162 118 q8 -14 -4 -22" stroke="' + (b.c[2] || c3) + '" stroke-width="5.4" fill="none" stroke-linecap="round"/>' + v2Dome(c, 100, 140, 34, 40, { bands: 3, bandc: c2, bo: .45 }) + '<path d="M100 104 V176" stroke="' + ink + '" stroke-width="2" opacity=".35"/>' + v2Head(c, 27);
+  }
+  return s;
+}
 /* ---------- Unified style, batch 1 (Dec 1 2026): the armored, beetle-like bodies ----------
    hercules, longhorn, shield, bedbug, dung, asp, flea, tick, louse, roach and pillbug, drawn to the same standard as the BUGART_V2 beetles: a heavier ink
    outline, glossy highlights, a dark rim along the lower edge, plated and seamed shells, jointed limbs. Every one keeps the head where it was and stays
@@ -6601,6 +6677,78 @@ function v2Batch1(t, c) {
     s += '<path d="M54 160 Q50 104 100 98 Q150 104 146 160 Q140 194 100 196 Q60 194 54 160Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>';
     for (k = 0; k < 7; k++) { var yy = 112 + k * 12, w = 46 - Math.abs(k - 3) * 3.2; s += '<path d="M' + (100 - w) + ' ' + (yy + 4) + ' Q100 ' + (yy - 7) + ' ' + (100 + w) + ' ' + (yy + 4) + '" stroke="' + ink + '" stroke-width="2.4" fill="none" opacity=".7"/><path d="M' + (100 - w + 4) + ' ' + (yy + 1) + ' Q100 ' + (yy - 8) + ' ' + (100 + w - 4) + ' ' + (yy + 1) + '" stroke="' + c3 + '" stroke-width="1.8" fill="none" opacity=".45"/>'; }
     s += '<path d="M62 150 Q58 118 84 104" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/><path d="M62 178 Q100 200 140 176" stroke="#000" stroke-width="6" fill="none" stroke-linecap="round" opacity=".16"/><path d="M90 194 l-4 6 M100 196 v7 M110 194 l4 6" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>' + v2Head(c, 27, 24, b.head || c2);
+  }
+  return s;
+}
+/* ---------- Unified style, batch 2 (Dec 1 2026): the winged bodies ----------
+   bee, wasp, moth, butterfly, cicada and mosquito. The same standard as the V2 dragonflies and beetles: heavier ink outlines, glossy highlights, veined
+   see-through wings, banded and seamed bodies. The head stays where it was and the body stays inside its BODYFIT torso. */
+var V2B2 = { bee: 1, wasp: 1, moth: 1, butterfly: 1, cicada: 1, mosquito: 1 };
+/* a see-through wing: a soft fill, an outline in the bug's own colour, veins fanning from the root, and a highlight */
+function v2Membrane(path, root, ends, c, op, hl) {
+  var v = ends.map(function (e) { return 'M' + root[0] + ' ' + root[1] + ' L' + e[0] + ' ' + e[1]; }).join(' ');
+  return '<path d="' + path + '" fill="' + c.c3 + '" fill-opacity="' + (op || .55) + '" stroke="' + c.ink + '" stroke-width="2.2" stroke-linejoin="round"/><path d="' + v + '" stroke="' + c.c1 + '" stroke-width="1.3" fill="none" opacity=".7" stroke-linecap="round"/>' +
+    (hl ? '<path d="' + hl + '" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".6"/>' : '');
+}
+function v2Batch2(t, c) {
+  var ink = c.ink, b = c.b, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = c.hy, id = c.id, st = c.st, BV = c.BV, W = c.W, s = '', k;
+  if (t === "bee") {
+    var bs = [1, 1.16, .82][BV % 3], bsy = [1, 1.04, 1.08][BV % 3], wl = '', lw = '';
+    wl = v2Membrane('M88 108 C74 76 40 84 32 100 C34 118 66 122 88 112Z', [88, 110], [[38, 92], [44, 104], [58, 108], [50, 96]], c, .55, 'M80 104 Q60 84 40 94');
+    if (st === 5) lw = v2Membrane('M90 124 C74 114 44 118 40 130 C46 142 76 140 90 130Z', [90, 128], [[46, 128], [60, 136]], c, .5, 'M82 126 Q64 120 48 128');
+    s += W(wl + v2Mir(wl) + lw + (lw ? v2Mir(lw) : ''), 100, 120);
+    if (st >= 4) s += '<path d="M94 184 L100 202 L106 184Z" fill="' + ink + '" stroke="' + ink + '" stroke-width="1.6" stroke-linejoin="round"/>';
+    s += bLegs(ink) + antennae(ink);
+    s += '<g transform="translate(' + (100 * (1 - bs)).toFixed(1) + ' ' + (142 * (1 - bsy)).toFixed(1) + ') scale(' + bs + ' ' + bsy + ')">' + v2Dome(c, 100, 142, 42, 46, {}) +
+      '<path d="M62 128 Q100 116 138 128 M60 152 Q100 140 140 152 M70 174 Q100 166 130 174" stroke="' + ink + '" stroke-width="9" fill="none"/><path d="M64 122 Q100 110 136 122" stroke="' + c3 + '" stroke-width="2" fill="none" opacity=".45"/></g>';
+    s += '<ellipse cx="100" cy="116" rx="24" ry="13" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M82 112 Q96 106 112 110" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>';
+    s += '<circle cx="100" cy="' + (hy + 2) + '" r="30" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2"/><path d="M80 ' + (hy + 2) + ' Q80 ' + (hy - 14) + ' 94 ' + (hy - 20) + '" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>';
+  } else if (t === "wasp") {
+    var hk = b.hornet ? 1.14 : b.slim ? .5 : 1, wf = b.wingC || c3, cw = { c1: c1, c3: wf, ink: ink };
+    var w1 = v2Membrane('M90 104 Q44 62 16 84 Q26 110 88 116Z', [88, 110], [[22, 84], [34, 92], [52, 100], [30, 88]], cw, .6, 'M84 102 Q54 76 26 84'), w2 = v2Membrane('M92 118 Q54 116 36 136 Q60 142 92 124Z', [90, 122], [[42, 136], [58, 130]], cw, .5, 'M86 120 Q60 120 44 134');
+    s += W(w1 + v2Mir(w1) + w2 + v2Mir(w2), 100, 118);
+    s += limbRim('<path d="M84 118 Q56 100 42 80 M80 128 Q50 132 30 124 M86 140 Q60 164 50 184 M116 118 Q144 100 158 80 M120 128 Q150 132 170 124 M114 140 Q140 164 150 184" stroke="' + ink + '" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', ink);
+    s += '<g transform="translate(' + (100 * (1 - hk)).toFixed(1) + ' 0) scale(' + hk + ' 1)"><path d="M100 132 C132 134 138 160 126 176 C118 186 108 188 100 190 C92 188 82 186 74 176 C62 160 68 134 100 132Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+      (b.nostripe ? '' : '<path d="M72 152 Q100 144 128 152 M72 168 Q100 160 128 168 M82 182 Q100 177 118 182" stroke="' + ink + '" stroke-width="7" fill="none"/>') + '<path d="M80 146 Q76 160 82 170" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".5"/><path d="M82 184 Q100 192 118 184" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round" opacity=".16"/></g>';
+    s += '<path d="M95 188 L100 199 L105 188Z" fill="' + ink + '" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="100" cy="132" rx="' + (b.slim ? 3 : 7) + '" ry="6" fill="' + ink + '"/>';
+    s += '<ellipse cx="100" cy="114" rx="' + (b.hornet ? 26 : b.slim ? 12 : 22) + '" ry="' + (b.slim ? 15 : 18) + '" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.6"/><path d="M86 108 Q100 102 114 108" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>';
+    s += limbRim('<path d="M90 50 Q84 34 72 28 Q64 26 60 32 M110 50 Q116 34 128 28 Q136 26 140 32" stroke="' + ink + '" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', ink);
+    s += v2Head(c, b.hornet ? 31 : b.slim ? 25 : 28, null, b.head || c1) + '<path d="M88 100 Q80 108 92 110 L94 104 M112 100 Q120 108 108 110 L106 104" stroke="' + ink + '" stroke-width="' + (b.hornet ? 5 : 4) + '" fill="' + ink + '" stroke-linejoin="round"/>';
+  } else if (t === "moth" || t === "butterfly") {
+    var mo = t === "moth", fw, hw, half, fwEnds, hwEnds;
+    if (mo) {
+      fw = v2Membrane('M96 104 L26 82 Q16 118 40 136 L96 132Z', [96, 118], [[30, 86], [22, 104], [26, 122], [44, 134]], { c1: c3, c3: F, ink: ink }, .96, 'M90 106 L38 90');
+      hw = v2Membrane('M96 134 L54 150 Q60 172 96 160Z', [96, 146], [[58, 154], [64, 166]], { c1: c3, c3: F, ink: ink }, .96, '');
+      half = fw + hw + '<circle cx="56" cy="112" r="10" fill="none" stroke="' + c3 + '" stroke-width="4"/><circle cx="56" cy="112" r="3.4" fill="' + ink + '"/>';
+    } else {
+      fw = v2Membrane('M96 110 Q50 52 24 74 Q10 104 40 122 Q60 132 96 124Z', [96, 118], [[30, 76], [20, 92], [28, 110], [52, 126]], { c1: c3, c3: F, ink: ink }, .96, 'M90 108 Q54 62 30 78');
+      hw = v2Membrane('M96 128 Q52 132 44 158 Q50 178 72 172 Q90 164 98 138Z', [97, 134], [[50, 150], [56, 166], [74, 168]], { c1: c3, c3: F, ink: ink }, .96, '');
+      half = fw + hw + '<circle cx="48" cy="92" r="9" fill="' + c3 + '" stroke="' + ink + '" stroke-width="1.8"/><circle cx="45" cy="89" r="2.6" fill="#fff" opacity=".8"/><circle cx="64" cy="156" r="6" fill="' + c3 + '" stroke="' + ink + '" stroke-width="1.6"/>';
+    }
+    var tail = '';
+    if (BV % 3 === 1 && st >= 3) tail = mo ? '<path d="M62 162 Q52 184 58 200 Q68 186 72 166Z" fill="' + F + '" stroke="' + ink + '" stroke-width="2.4"/>' : '<path d="M58 168 Q50 186 46 198 Q60 190 66 172Z" fill="' + F + '" stroke="' + ink + '" stroke-width="2.6"/>';
+    var inner = '';
+    if (st >= 4) inner = mo ? '<path d="M92 106 L34 88 Q26 116 44 130 L92 128Z" fill="none" stroke="' + c3 + '" stroke-width="3" opacity=".9"/>' : '<path d="M92 110 Q54 64 30 80 Q20 102 44 116 Q62 124 92 120Z" fill="none" stroke="' + c3 + '" stroke-width="3" opacity=".9"/>';
+    var gold = st === 5 ? '<path d="M60 166 Q50 196 40 200 Q58 194 70 172Z" fill="' + c2 + '" stroke="' + ink + '" stroke-width="3"/>' : '', eyeS = st === 5 ? '<circle cx="62" cy="98" r="11" fill="' + ink + '"/><circle cx="62" cy="98" r="7" fill="#ffc531"/><circle cx="59" cy="95" r="2.4" fill="#fff" opacity=".8"/>' : '';
+    var ws = gold + half + tail + inner + eyeS, wsAll = ws + v2Mir(ws);
+    if (BV % 3 === 2) wsAll = '<g transform="translate(100 120) scale(1.1 .9) translate(-100 -120)">' + wsAll + '</g>';
+    s += W(wsAll, 100, 120);
+    s += mo ? limbRim('<path d="M92 52 Q80 26 66 24 M108 52 Q120 26 134 24" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M84 40 l-6 -4 M80 33 l-6 -3 M116 40 l6 -4 M120 33 l6 -3" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/>', ink) : antennae(ink, true);
+    s += '<ellipse cx="100" cy="138" rx="' + (mo ? 15 : 11) + '" ry="42" fill="' + (mo ? c2 : ink) + '" stroke="' + ink + '" stroke-width="2.6"/><path d="M' + (mo ? 86 : 90) + ' 108 Q' + (mo ? 84 : 88) + ' 130 ' + (mo ? 88 : 91) + ' 150" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity="' + (mo ? .5 : .32) + '"/><path d="M90 126 H110 M90 142 H110 M92 158 H108" stroke="' + (mo ? ink : c3) + '" stroke-width="1.8" opacity=".4"/>';
+    s += v2Head(c, 26, null, mo ? c1 : ink);
+  } else if (t === "cicada") {
+    var cw1 = v2Membrane('M92 104 Q40 120 44 176 Q72 170 96 130Z', [92, 112], [[46, 150], [54, 168], [66, 156], [60, 134]], c, .6, 'M86 108 Q52 122 48 160');
+    s += W(cw1 + v2Mir(cw1), 100, 120) + bLegs(ink);
+    s += v2Dome(c, 100, 140, 30, 44, { seam: true, bands: 2, bw: 2, bo: .4 });
+    s += '<ellipse cx="100" cy="' + hy + '" rx="40" ry="26" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M70 ' + (hy - 6) + ' Q76 ' + (hy - 20) + ' 94 ' + (hy - 22) + '" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".5"/>';
+    [64, 136].forEach(function (x) { s += '<circle cx="' + x + '" cy="' + hy + '" r="10" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.4"/><circle cx="' + (x - 3) + '" cy="' + (hy - 3) + '" r="2.6" fill="#fff" opacity=".75"/>'; });
+  } else if (t === "mosquito") {
+    var mw = v2Membrane('M84 114 Q60 92 24 108 Q44 126 86 122Z', [84, 118], [[30, 108], [44, 112], [58, 108]], c, .55, 'M76 110 Q54 98 32 108');
+    s += W(mw + v2Mir(mw), 100, 118);
+    s += limbRim('<path d="M90 118 Q60 130 30 186 M110 118 Q140 130 170 186 M92 124 Q72 150 58 192 M108 124 Q128 150 142 192 M94 112 Q62 104 28 120 M106 112 Q138 104 172 120" stroke="' + ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="60" cy="152" r="2.6" fill="' + ink + '"/><circle cx="140" cy="152" r="2.6" fill="' + ink + '"/>', ink);
+    s += '<ellipse cx="100" cy="114" rx="16" ry="14" fill="' + c2 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M92 108 Q100 104 108 108" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>';
+    s += '<path d="M100 126 Q108 160 104 188 Q100 194 96 188 Q92 160 100 126Z" fill="' + F + '" stroke="' + ink + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M94 146 h12 M95 160 h10 M96 174 h8" stroke="' + c3 + '" stroke-width="2.4"/><path d="M96 130 Q94 150 97 170" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/>' + antennae(ink);
+    s += v2Head(c, 22) + '<path d="M100 ' + (hy + 20) + ' V' + (hy + 52) + '" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>';
   }
   return s;
 }
@@ -6713,7 +6861,7 @@ function bugArt(b, cls, opt) {
   function W(m, cx, cy) {
     if (noWing) return "";
     var out = m;
-    if (st === 5 && !vivid) out += m.replace(/fill="[^"]*"/g, 'fill="url(#' + id + 'i)"').replace(/opacity="[^"]*"/g, "").replace(/stroke="[^"]*"/g, 'stroke="' + ink + '"').replace(/<(path|ellipse|circle) /g, '<$1 opacity=".38" ');
+    if (st === 5 && !vivid) out += m.replace(/fill="[^"]*"/g, 'fill="url(#' + id + 'i)"').replace(/ (?:fill-)?opacity="[^"]*"/g, "").replace(/stroke="[^"]*"/g, 'stroke="' + ink + '"').replace(/<(path|ellipse|circle) /g, '<$1 opacity=".38" ');
     if (wingK !== 1) out = '<g transform="translate(' + ((cx || 100) * (1 - wingK)).toFixed(1) + ' ' + ((cy || 116) * (1 - wingK)).toFixed(1) + ') scale(' + wingK + ')">' + out + '</g>';
     return out;
   }
@@ -6747,6 +6895,9 @@ function bugArt(b, cls, opt) {
     else s += '<path d="M100 32 C58 40 56 110 66 150 C74 182 90 198 100 198 C110 198 126 182 134 150 C144 110 142 40 100 32Z" fill="#f4efe4" stroke="#d6cdb8" stroke-width="3"/><path d="M70 70 Q100 86 132 66 M66 104 Q100 120 136 100 M68 136 Q100 152 134 132 M74 166 Q100 180 126 164" stroke="#d6cdb8" stroke-width="2.5" fill="none"/><path d="M84 52 Q100 60 118 50" stroke="' + c1 + '" stroke-width="3" fill="none" opacity=".5"/>';
     hy = 100;
     if (!wear.face && mood === "happy") mood = "sleepy";
+  } else if (BUGART_V2 && V2B2[t] && t !== "chrysalis") {
+    s += v2Batch2(t, vc);
+    if (t === "bee") hy += 2;
   } else if (t === "butterfly" || t === "moth") {
     var wc = t === "moth" ? 'stroke="' + ink + '" stroke-width="2"' : 'stroke="' + ink + '" stroke-width="4"';
     var wm = "";
@@ -6763,6 +6914,8 @@ function bugArt(b, cls, opt) {
     s += (t === "moth" ? '<path d="M92 52 Q80 26 66 24 M108 52 Q120 26 134 24" stroke="' + ink + '" stroke-width="3" fill="none"/><path d="M84 40 l-6 -4 M80 33 l-6 -3 M116 40 l6 -4 M120 33 l6 -3" stroke="' + ink + '" stroke-width="2"/>' : antennae(ink, true));
     s += '<ellipse cx="100" cy="138" rx="' + (t === "moth" ? 15 : 11) + '" ry="42" fill="' + (t === "moth" ? c2 : ink) + '"/>';
     s += '<circle cx="100" cy="' + hy + '" r="26" fill="' + (t === "moth" ? c1 : ink) + '"/>';
+  } else if (BUGART_V2 && V2B3[t]) {
+    s += v2Batch3(t, vc); if (t === "spider") hy += 10;
   } else if (BUGART_V2 && V2B1[t]) {
     s += v2Batch1(t, vc);
   } else if (BUGART_V2 && V2_FULL[t]) {
