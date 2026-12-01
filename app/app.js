@@ -6861,7 +6861,7 @@ function bugArt(b, cls, opt) {
   function W(m, cx, cy) {
     if (noWing) return "";
     var out = m;
-    if (st === 5 && !vivid) out += m.replace(/fill="[^"]*"/g, 'fill="url(#' + id + 'i)"').replace(/opacity="[^"]*"/g, "").replace(/stroke="[^"]*"/g, 'stroke="' + ink + '"').replace(/<(path|ellipse|circle) /g, '<$1 opacity=".38" ');
+    if (st === 5 && !vivid) out += m.replace(/fill="[^"]*"/g, 'fill="url(#' + id + 'i)"').replace(/ (?:fill-)?opacity="[^"]*"/g, "").replace(/stroke="[^"]*"/g, 'stroke="' + ink + '"').replace(/<(path|ellipse|circle) /g, '<$1 opacity=".38" ');
     if (wingK !== 1) out = '<g transform="translate(' + ((cx || 100) * (1 - wingK)).toFixed(1) + ' ' + ((cy || 116) * (1 - wingK)).toFixed(1) + ') scale(' + wingK + ')">' + out + '</g>';
     return out;
   }
