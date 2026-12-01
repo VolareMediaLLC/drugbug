@@ -6513,6 +6513,67 @@ function v2Elytra(c, W, top, bot, iri) {
   return s;
 }
 function v2Pronotum(c) { return '<path d="M70 101 Q100 88 130 101 Q128 117 100 121 Q72 117 70 101Z" fill="' + c.c2 + '" stroke="' + c.ink + '" stroke-width="2.4"/><path d="M80 103 Q100 96 112 101" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>'; }
+/* ---------- Unified style, batch 3 (Dec 1 2026): ant, spider, stick insect, harvestman, centipede, scorpion ----------
+   Same recipe as batches 1-2 (heavy outline, dark lower rim, gloss, jointed limbs). Heads keep their old centre and radius, bodies stay in the BODYFIT torso. */
+var V2B3 = { ant: 1, spider: 1, stick: 1, harvestman: 1, centipede: 1, scorpion: 1 };
+function v2Batch3(t, c) {
+  var ink = c.ink, b = c.b, c1 = c.c1, c2 = c.c2, c3 = c.c3, F = c.F, hy = c.hy, BV = c.BV, st = c.st, s = '', k;
+  if (t === "ant") {
+    var av = BV % 4;
+    s += v2Legs(c, [[78, 120, 54, 112, 38, 96], [76, 138, 48, 144, 32, 138], [80, 156, 58, 176, 48, 194]]) + antennae(ink, true);
+    if (av === 1) s += v2Dome(c, 100, 160, 42, 34, { bands: 3, bandc: c2, bo: .5 }) + v2Dome(c, 100, 116, 17, 15, {});
+    else if (av === 2) s += v2Dome(c, 100, 164, 26, 28, { bands: 2 }) + '<circle cx="100" cy="136" r="7" fill="' + F + '" stroke="' + ink + '" stroke-width="2.4"/>' + v2Dome(c, 100, 114, 15, 20, {}) + '<path d="M88 104 l-8 -10 M112 104 l8 -10" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"/>';
+    else if (av === 3) s += '<path d="M70 150 Q72 128 100 130 Q128 128 130 150 Q128 176 100 196 Q72 176 70 150Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M84 146 Q86 136 98 136" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".55"/><path d="M80 158 Q100 166 120 158 M86 174 Q100 180 114 174" stroke="' + c2 + '" stroke-width="2.6" fill="none" opacity=".6"/>' + v2Dome(c, 100, 116, 20, 15, {});
+    else s += v2Dome(c, 100, 158, 34, 28, { bands: 2, bandc: c2, bo: .55 }) + v2Dome(c, 100, 116, 18, 16, {});
+    s += v2Head(c, 28);
+    s += '<path d="M84 ' + (hy + 20) + ' Q76 ' + (hy + 32) + ' 90 ' + (hy + 34) + ' M116 ' + (hy + 20) + ' Q124 ' + (hy + 32) + ' 110 ' + (hy + 34) + '" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  } else if (t === "spider") {
+    var hs = hy + 10, ly = '';
+    for (k = 0; k < 4; k++) { var yy = 112 + k * 16, a = 'M80 ' + (yy + 10) + ' Q50 ' + (yy - 20 + k * 6) + ' 24 ' + (yy + 6 + k * 8); ly += '<path d="' + a + '" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="' + (52 - k * 0) + '" cy="' + (yy - 8 + k * 4) + '" r="3" fill="' + ink + '"/><g transform="translate(200 0) scale(-1 1)"><path d="' + a + '" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="52" cy="' + (yy - 8 + k * 4) + '" r="3" fill="' + ink + '"/></g>'; }
+    s += limbRim(ly, ink) + v2Dome(c, 100, 148, 40, 38, { bands: 0 }) + '<path d="M100 126 l9 15 -9 15 -9 -15z" fill="' + c3 + '" stroke="' + ink + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M96 132 l3 -3" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>';
+    s += v2Head({ b: { head: c1 }, c1: c1, ink: ink, hy: hs }, 26);
+    s += '<path d="M90 ' + (hs + 22) + ' l-3 8 M110 ' + (hs + 22) + ' l3 8" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>';
+  } else if (t === "stick") {
+    var lg = c1, lgd = ink, sl = '';
+    sl += '<path d="M90 54 Q72 22 46 10 M110 54 Q128 22 154 10" stroke="' + lgd + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+    [[110, 54, 86, 24, 108], [138, 42, 136, 14, 166], [164, 52, 180, 32, 198]].forEach(function (L) {
+      [1, -1].forEach(function (m) {
+        var x0 = m > 0 ? 86 : 114, x1 = m > 0 ? L[1] : 200 - L[1], x2 = m > 0 ? L[3] : 200 - L[3], d = 'M' + x0 + ' ' + L[0] + ' L' + x1 + ' ' + L[2] + ' L' + x2 + ' ' + L[4];
+        sl += '<path d="' + d + '" stroke="' + lgd + '" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" stroke="' + lg + '" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".4" transform="translate(-1.2 -1.2)"/><circle cx="' + x1 + '" cy="' + L[2] + '" r="4" fill="' + lg + '" stroke="' + lgd + '" stroke-width="2.2"/>';
+      });
+    });
+    s += sl + '<path d="M80 108 Q80 96 100 96 Q120 96 120 108 L116 190 Q100 202 84 190Z" fill="' + F + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M83 128 Q100 134 117 128 M84 150 Q100 156 116 150 M86 172 Q100 178 114 172" stroke="' + ink + '" stroke-width="2.6" fill="none" opacity=".55"/><path d="M86 112 Q84 150 88 186" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/><path d="M114 112 Q116 150 112 186" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".18"/>' + v2Head(c, 28);
+  } else if (t === "harvestman") {
+    var HL = [[-1, 0, 30, 18], [-1, 1, 40, 70], [-1, 2, 34, 120], [-1, 3, 22, 186], [1, 0, 170, 18], [1, 1, 160, 70], [1, 2, 166, 120], [1, 3, 178, 186]], hl = '';
+    HL.forEach(function (l) { var kx = 100 + l[0] * (40 + l[1] * 6), ky = 92 + l[1] * 14 - 34; hl += '<path d="M' + (100 + l[0] * 12) + ' ' + (116 + l[1] * 4) + ' Q' + kx + ' ' + ky + ' ' + l[2] + ' ' + l[3] + '" stroke="' + ink + '" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="' + kx + '" cy="' + ky + '" r="3" fill="' + ink + '"/>'; });
+    s += limbRim(hl, ink) + v2Dome(c, 100, 124, 30, 24, { bands: 2, bandc: c2, bo: .45 }) + v2Head(c, 24);
+  } else if (t === "centipede") {
+    var cp = [[100, 112, 16], [84, 128, 15], [74, 146, 14.5], [78, 165, 14], [96, 177, 13.5], [117, 178, 13], [136, 170, 12.5], [149, 155, 12], [154, 138, 11], [152, 121, 10]];
+    cp = cp.slice(0, st === 1 ? 5 : st === 2 ? 7 : 10);
+    var cleg = '', segS = '', n = cp.length;
+    cp.forEach(function (p, i) {
+      var a = cp[Math.max(0, i - 1)], q = cp[Math.min(n - 1, i + 1)], dx = q[0] - a[0], dy = q[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, tx = dx / L, ty = dy / L;
+      [-1, 1].forEach(function (sd) {
+        var x0 = p[0] + nx * sd * (p[2] - 4), y0 = p[1] + ny * sd * (p[2] - 4), x1 = p[0] + nx * sd * (p[2] + 9) - tx * 3, y1 = p[1] + ny * sd * (p[2] + 9) - ty * 3, x2 = x1 - tx * 5, y2 = y1 - ty * 5;
+        cleg += '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="1.8" fill="' + ink + '"/>';
+      });
+      if (i === n - 1) cleg += '<path d="M' + (p[0] + tx * 4).toFixed(1) + ' ' + (p[1] + ty * 4).toFixed(1) + ' q' + (tx * 14 + nx * 10).toFixed(1) + ' ' + (ty * 14 + ny * 10).toFixed(1) + ' ' + (tx * 22 + nx * 4).toFixed(1) + ' ' + (ty * 22 + ny * 4).toFixed(1) + ' M' + (p[0] + tx * 4).toFixed(1) + ' ' + (p[1] + ty * 4).toFixed(1) + ' q' + (tx * 14 - nx * 10).toFixed(1) + ' ' + (ty * 14 - ny * 10).toFixed(1) + ' ' + (tx * 22 - nx * 4).toFixed(1) + ' ' + (ty * 22 - ny * 4).toFixed(1) + '" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    });
+    for (var ci = n - 1; ci >= 0; ci--) {
+      var q2 = cp[ci];
+      segS += '<circle cx="' + q2[0] + '" cy="' + q2[1] + '" r="' + q2[2] + '" fill="' + (ci % 2 ? c2 : F) + '" stroke="' + ink + '" stroke-width="2.6"/>' +
+        '<path d="M' + (q2[0] - q2[2] * .62).toFixed(1) + ' ' + (q2[1] + q2[2] * .1).toFixed(1) + ' Q' + (q2[0] - q2[2] * .6).toFixed(1) + ' ' + (q2[1] - q2[2] * .55).toFixed(1) + ' ' + (q2[0] - q2[2] * .1).toFixed(1) + ' ' + (q2[1] - q2[2] * .66).toFixed(1) + '" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".55"/>';
+    }
+    s += limbRim(cleg, ink) + segS + '<path d="M84 ' + (hy + 22) + ' Q78 ' + (hy + 36) + ' 92 ' + (hy + 40) + ' M116 ' + (hy + 22) + ' Q122 ' + (hy + 36) + ' 108 ' + (hy + 40) + '" stroke="' + ink + '" stroke-width="6.4" fill="none" stroke-linecap="round"/><path d="M84 ' + (hy + 22) + ' Q78 ' + (hy + 36) + ' 92 ' + (hy + 40) + ' M116 ' + (hy + 22) + ' Q122 ' + (hy + 36) + ' 108 ' + (hy + 40) + '" stroke="' + (b.fang || c3) + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>' + antennae(ink, true) + v2Head(c, 28);
+  } else if (t === "scorpion") {
+    var cl = 'M76 120 Q40 110 34 84 M124 120 Q160 110 166 84', pin = 'M34 84 l-12 -8 M34 84 l-4 -14 M166 84 l12 -8 M166 84 l4 -14';
+    s += '<path d="' + cl + '" stroke="' + ink + '" stroke-width="11" fill="none" stroke-linecap="round"/><path d="' + pin + '" stroke="' + ink + '" stroke-width="10" stroke-linecap="round"/><path d="' + cl + '" stroke="' + c2 + '" stroke-width="7" fill="none" stroke-linecap="round"/><path d="' + pin + '" stroke="' + c2 + '" stroke-width="6" stroke-linecap="round"/><path d="M60 112 Q46 106 42 94" stroke="#fff" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round"/>' + bLegs(ink);
+    [[162, 126, 9], [160, 148, 10], [150, 168, 11], [132, 180, 12], [112, 178, 13]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + c1 + '" stroke="' + ink + '" stroke-width="2.4"/><path d="M' + (p[0] - p[2] * .5) + ' ' + (p[1] - p[2] * .3) + ' q2 -' + (p[2] * .5) + ' ' + (p[2] * .5) + ' -' + (p[2] * .55) + '" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>'; });
+    s += '<path d="M162 118 q8 -14 -4 -22" stroke="' + ink + '" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M162 118 q8 -14 -4 -22" stroke="' + (b.c[2] || c3) + '" stroke-width="5.4" fill="none" stroke-linecap="round"/>' + v2Dome(c, 100, 140, 34, 40, { bands: 3, bandc: c2, bo: .45 }) + '<path d="M100 104 V176" stroke="' + ink + '" stroke-width="2" opacity=".35"/>' + v2Head(c, 27);
+  }
+  return s;
+}
 /* ---------- Unified style, batch 1 (Dec 1 2026): the armored, beetle-like bodies ----------
    hercules, longhorn, shield, bedbug, dung, asp, flea, tick, louse, roach and pillbug, drawn to the same standard as the BUGART_V2 beetles: a heavier ink
    outline, glossy highlights, a dark rim along the lower edge, plated and seamed shells, jointed limbs. Every one keeps the head where it was and stays
@@ -6838,6 +6899,8 @@ function bugArt(b, cls, opt) {
     s += (t === "moth" ? '<path d="M92 52 Q80 26 66 24 M108 52 Q120 26 134 24" stroke="' + ink + '" stroke-width="3" fill="none"/><path d="M84 40 l-6 -4 M80 33 l-6 -3 M116 40 l6 -4 M120 33 l6 -3" stroke="' + ink + '" stroke-width="2"/>' : antennae(ink, true));
     s += '<ellipse cx="100" cy="138" rx="' + (t === "moth" ? 15 : 11) + '" ry="42" fill="' + (t === "moth" ? c2 : ink) + '"/>';
     s += '<circle cx="100" cy="' + hy + '" r="26" fill="' + (t === "moth" ? c1 : ink) + '"/>';
+  } else if (BUGART_V2 && V2B3[t]) {
+    s += v2Batch3(t, vc); if (t === "spider") hy += 10;
   } else if (BUGART_V2 && V2B1[t]) {
     s += v2Batch1(t, vc);
   } else if (BUGART_V2 && V2_FULL[t]) {
