@@ -19,7 +19,7 @@ const SIZES = [{ dir: "iphone-6.7in-1290x2796", w: 1290, h: 2796 }, { dir: "ipho
 
 /* ---------- the six slides, most eye-catching first ---------- */
 const SLIDES = [
-  { id: "01-hero", head: "Pharmacology That <em>Actually Sticks</em>", sub: "2,000+ plain-language & clinical med cards for EMS, Nursing, Med & Pharmacy.", seed: { avatar: "emperor-dragonfly", wear: { hat: "beanie" } }, go: [["tab", "menu"]] },
+  { id: "01-hero", head: "Pharmacology That <em>Actually Sticks</em>", sub: "2,100+ plain-language & clinical med cards for EMS, Nursing, Med & Pharmacy.", seed: { avatar: "emperor-dragonfly", wear: { hat: "beanie" } }, go: [["tab", "menu"]] },
   { id: "02-bug-rush", head: "Beat the Clock in <em>Bug Rush</em>", sub: "Real-time cardiac rhythms, high-acuity calls & NREMT/NCLEX-grade questions.", seed: { avatar: "emperor-dragonfly", wear: {} }, go: [["tab", "practice"], ["text", "^Bug Rush"], ["rushgo"]] },
   { id: "03-med-cards", head: "Plain English First. <em>Deep Science</em> When You Need It.", sub: "Switch between Professor Sage summaries, dosing, 3D molecules & The Wormhole.", seed: { avatar: "emperor-dragonfly", wear: {} }, go: [["tab", "learn"], ["text", "^BugDex"], ["text", "^All Medications"], ["drug", "Epinephrine"]] },
   { id: "04-terrarium", head: "Collect, Evolve & <em>Dress Your Bug</em>", sub: "Earn sticks as you study to unlock rare bugs and 140+ outfits in your Terrarium.", seed: { avatar: "sky-ace-wasp", wear: { outfit: "labcoat", neck: "stetho2", held: "coffee" }, owned: ["pond-dragonfly", "emperor-dragonfly", "free-mantis", "orchid-mantis", "sky-ace-wasp", "golden-return-stag", "glow-firefly"] }, go: [["tab", "terr"]] },
