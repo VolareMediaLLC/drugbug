@@ -443,6 +443,44 @@ details.mxlog>summary:after{content:"Show";float:right;font-size:13px;color:var(
 body.embed .mxhead .adm{display:none}
 @media (max-width:560px){.fun .fr{grid-template-columns:110px 1fr 80px}.kpi .kv{font-size:24px}}
 </style>
+<style id="proDash">
+/* ===== Owner Usage page: professional look (owner, Dec 2 2026: "clean up the graphs and color schemes ... more professional") =====
+   Navy and slate with ONE blue accent. Colour carries meaning and means the same thing on every chart:
+   blue = counted, slate = ESTIMATED, green = good, red = bad. Scoped to the Usage view; the class views and site pages are untouched. */
+body:has(#vApp:not(.hide)){--bg:#0b1220;--surface:#111a2b;--surface2:#16223a;--ink:#e7ecf4;--muted:#8d9bb2;--line:#22304a;--accent:#5a9be0;background:var(--bg)}
+#vApp{--surface:#111a2b;--surface2:#16223a;--ink:#e7ecf4;--muted:#8d9bb2;--line:#22304a;--accent:#5a9be0;--good:#3fb68b;--bad:#e5646a;--warn:#d6a24a;--track:#1b2842;
+  --s1:#4f93e0;--s2:#8ea3c0;--s3:#3fb68b;--grid:#1a2740;--axis:#71819b;--h1:#d3e4f8;--h2:#8fb9ea;--h3:#4f93e0;--h4:#2a6bb8;--h5:#184a86;--hq:#13203a;--hb:#6fb0f5;
+  font-feature-settings:"tnum" 1,"lnum" 1}
+@media (prefers-color-scheme:light){body:has(#vApp:not(.hide)){--bg:#f3f5f9;--surface:#fff;--surface2:#f1f4f9;--ink:#13203a;--muted:#5a6a84;--line:#d8dfea;--accent:#1f5fae}
+  #vApp{--surface:#fff;--surface2:#f1f4f9;--ink:#13203a;--muted:#5a6a84;--line:#d8dfea;--accent:#1f5fae;--good:#1c8a63;--bad:#c53b44;--warn:#9a6a14;--track:#e6ebf3;
+    --s1:#1f5fae;--s2:#7a8aa4;--s3:#1c8a63;--grid:#e6ebf3;--axis:#5a6a84;--h1:#e5eefa;--h2:#a9c7ec;--h3:#4f8fd6;--h4:#1f5fae;--h5:#123f78;--hq:#e8eef7;--hb:#1f5fae}}
+#vApp .mxhead h2{font-size:24px;font-weight:700;letter-spacing:-.015em}
+#vApp .mxhead .sub{max-width:80ch;line-height:1.45}
+#vApp .seg{border-radius:8px;background:var(--surface)}#vApp .seg button{border-radius:6px;font-weight:600}
+#vApp .seg button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:none}
+#vApp .mxctl .ghost,#vApp .mxctl .adm{border-radius:8px!important;background:var(--surface);color:var(--ink);font-weight:600}
+#vApp .mxctl .adm{color:var(--accent)}
+#apKpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+@media (max-width:760px){#apKpis{grid-template-columns:1fr 1fr}}@media (max-width:480px){#apKpis{grid-template-columns:1fr}}
+#vApp .kpi{border-radius:10px;padding:16px 18px 14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 6px 16px -12px rgba(0,0,0,.6)}
+#vApp .kpi .kl{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#vApp .kpi .kv{font-size:32px;font-weight:650;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
+#vApp .kpi .kv small{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
+#vApp .kpi .kd{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:8px}
+#vApp .kpi .kd b:not([class]){color:var(--ink);font-weight:650}
+#vApp .kdet{margin-top:8px;font-size:12px}#vApp .kdet summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}#vApp .kdet summary::-webkit-details-marker{display:none}#vApp .kdet summary:before{content:"+ ";font-weight:700}#vApp .kdet[open] summary:before{content:"– "}#vApp .kdet>*:not(summary){display:block;margin-top:6px}
+#vApp .mxsec{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin:34px 2px 12px}
+#vApp .mxc{border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:16px 18px;box-shadow:0 6px 16px -14px rgba(0,0,0,.6)}
+#vApp .mxc h3{font-size:14px;font-weight:650;letter-spacing:0;margin:0 0 2px;color:var(--ink)}
+#vApp .mxc .cs,#vApp .mxc p.cs{font-size:12.5px;color:var(--muted)}
+#vApp .pickh select.pickt{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;font-size:14px;font-weight:650}
+#vApp .pickh select.pickt:hover,#vApp .pickh select.pickt:focus{border-color:var(--accent)}
+#vApp .pickhint{color:var(--accent);font-weight:600}
+#vApp .lg,#vApp .legend{font-size:12px;color:var(--muted)}
+#vApp svg text{font-family:inherit;font-size:11px;fill:var(--axis)}
+#vApp .dlbar,#vApp .sbbar{border-radius:3px}
+#vApp .chips span{border-radius:6px;background:var(--surface2);border:1px solid var(--line)}
+</style>
 <div class="mx">
   <div class="mxhead">
     <div><h2>Usage</h2><div class="sub" id="apSub">Everyone using DrugBug, website and iPhone. One person counts once, even on several devices.</div></div>
@@ -1493,6 +1531,7 @@ body.embed .mxhead .adm{display:none}
     return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="M0,' + H + 'L' + p.join("L") + 'L' + W + ',' + H + 'Z" fill="var(--s1)" fill-opacity=".12"/><path d="M' + p.join("L") + '" fill="none" stroke="var(--s1)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>'; }
   function delta(cur, prev, unit) { if (prev == null) return ""; if (!prev && !cur) return '<span>no change</span>'; if (!prev) return '<b class="up">new</b> vs the ' + unit + ' before';
     var p = Math.round(100 * (cur - prev) / prev); return (p === 0 ? '<b>±0%</b>' : '<b class="' + (p > 0 ? "up" : "dn") + '">' + (p > 0 ? "▲ " : "▼ ") + Math.abs(p) + '%</b>') + ' vs the ' + unit + ' before'; }
+  function kdet(head, more) { return head + '<details class="kdet"><summary>How this is counted</summary>' + more + '</details>'; }
   function kpi(label, val, unit, sub, sp) { return '<div class="kpi"><div class="kl">' + esc(label) + '</div><div class="kv">' + val + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="kd">' + (sub || "") + '</div>' + (sp || "") + '</div>'; }
   var RK_OPEN = {};
   function ranked(id, rows, o) { o = o || {}; var box = $(id); if (!box) return; var tot = rows.reduce(function (s, r) { return s + r.n; }, 0), max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
@@ -1537,14 +1576,14 @@ body.embed .mxhead .adm{display:none}
       kpi("Days active per person", String(T.daysActivePerUser30 || 0), "of 30", "Among people active this month"),
       (function () { var B = d.est && d.est.boughtToday; if (!B) return "";
         /* who bought today, counted and estimated (owner, Nov 16 2026). App Store reports are ~2 days late, so they're not used here. */
-        var W = B.webWho || {}, ex = (W.owner || []).length || (W.trialing || []).length ? " · Website subscribers left out of this page: " + (W.owner || []).length + " owner account" + ((W.owner || []).length === 1 ? "" : "s") + ", " + (W.trialing || []).length + " free trial" + ((W.trialing || []).length === 1 ? "" : "s") + " (" + (W.owner || []).concat(W.trialing || []).map(function (x) { return x.id + " " + x.status; }).join(", ") + ")" : "";
-        return kpi("Bought today", num(B.counted), "", "New paying customers only, never renewals, once per person. " + num(B.apple) + " on iPhone (" + (B.appleExact != null ? "exact, from Apple's notifications" : "ESTIMATE from the app, Apple's notifications don't cover this day") + (B.appleExact != null && B.appEstimate !== B.appleExact ? "; the app-based estimate said " + num(B.appEstimate) : "") + "), " + num(B.web) + " on the website (exact, Stripe first payment)" + ex +
-          " · ESTIMATED about " + num(B.estimated) + " in all (not exact)" + " · Free trials started: " + num(B.trials) + (B.estTrials !== B.trials ? " counted, about " + num(B.estTrials) + " estimated" : "") +
-          " · Last 7 days: " + num(B.week.counted) + " counted, about " + num(B.week.estimated) + " estimated"); })(),
+        var W = B.webWho || {}, ex = (W.owner || []).length || (W.trialing || []).length ? " Website subscribers left out of this page: " + (W.owner || []).length + " owner account" + ((W.owner || []).length === 1 ? "" : "s") + ", " + (W.trialing || []).length + " free trial" + ((W.trialing || []).length === 1 ? "" : "s") + " (" + (W.owner || []).concat(W.trialing || []).map(function (x) { return x.id + " " + x.status; }).join(", ") + ")." : "";
+        return kpi("Bought today", num(B.counted), "", kdet(num(B.apple) + " iPhone · " + num(B.web) + " website" + (B.estimated !== B.counted ? " · about " + num(B.estimated) + " estimated" : "") + " · last 7 days: " + num(B.week.counted),
+          "New paying customers only: never renewals, once per person. iPhone: " + (B.appleExact != null ? "exact, from Apple's notifications" + (B.appEstimate !== B.appleExact ? " (the app-based estimate said " + num(B.appEstimate) + ")" : "") : "ESTIMATE from the app, because Apple's notifications don't cover this day") + ". Website: exact, the day of the first Stripe payment." + ex +
+          " Free trials started today: " + num(B.trials) + (B.estTrials !== B.trials ? " counted, about " + num(B.estTrials) + " estimated" : "") + ". Last 7 days: " + num(B.week.counted) + " counted, about " + num(B.week.estimated) + " estimated.")); })(),
       (function () { var P = (d.est && d.est.pay) || {}, pp = T.pay30 || {}, fp = (pp.free || 0) + (pp.code || 0);
         /* paid only: App Store and website subscribers. Codes, gifts, class seats and free trials are not counted (owner, Nov 16 2026) */
         var E = d.est || {};
-        if (E.exactPaid != null) return kpi("Paying customers", num(E.exactPaid), "", "Exact, everyone who pays right now: " + num(E.exactApple || 0) + " App Store (Apple report through " + (E.exactAsOf || "") + "), " + num(E.exactWeb || 0) + " website · Not counted: free trials, gift and evaluator codes, class seats · " + num(pp.trial || 0) + " on a free trial and " + num(fp) + " with free Pro seen in the app this month");
+        if (E.exactPaid != null) return kpi("Paying customers", num(E.exactPaid), "", kdet(num(E.exactApple || 0) + " App Store · " + num(E.exactWeb || 0) + " website", "Exact: everyone who pays right now. App Store from Apple's report through " + (E.exactAsOf || "") + ". Not counted: free trials, gift and evaluator codes, class seats. Seen in the app this month: " + num(pp.trial || 0) + " on a free trial and " + num(fp) + " with free Pro."));
         return kpi("Paying customers", num(T.paid30 || 0), "", "Counted in the last 30 days: " + num(pp.apple || 0) + " App Store, " + num(pp.web || 0) + " website" + (d.est && d.est.estPaid30 != null ? " · ESTIMATED about " + num(d.est.estPaid30) + " in all (not exact)" : "") + (T.webSubs != null ? " · " + T.webSubs + " website subscriptions (exact)" : "") + " · Not counted: " + num(pp.trial || 0) + " on a free trial, " + num(fp) + " with free Pro from a code or class" + (pp.unknown ? ", " + num(pp.unknown) + " on Plus/Pro from older app versions (not known if paid)" : "") + " · App Store Connect has the exact App Store number"); })()
     ].join("");
     var pl = function (n, w) { return num(n) + " " + w + (n === 1 ? "" : "s"); };
@@ -1556,12 +1595,12 @@ body.embed .mxhead .adm{display:none}
     var newExact = function (r, i) { return accFrom >= 0 && i >= accFrom ? (r.accepted || 0) : r.newUsers; };
     timeChart("chNew", rows.map(function (r, i) { return Object.assign({}, r, { _nx: newExact(r, i) }); }), "cols", [{ v: function (r) { return r._nx; }, c: "--s1" }], { label: "New people per day (exact)", tip: function (r) { return num(r._nx) + " new " + (r._nx === 1 ? "person" : "people") + (r.accepted ? " (accepted the Terms for the first time)" : " (chose Share; before the Terms log)"); } });
     var SR = d.est && d.est.shareRate ? d.est.shareRate / 100 : null, estOf = function (n) { return SR ? Math.round(n / SR) : null; };
-    timeChart("chBuy", rows, "line", [{ v: function (r) { return r.boughtN || 0; }, c: "--s1" }, { v: function (r) { return r.estBought != null ? r.estBought : null; }, c: "--s2" }], { label: "Bought per day: counted (blue) and ESTIMATED (orange)", tip: function (r) { return num(r.boughtN || 0) + " counted (" + num(r.boughtApple || 0) + " iPhone, " + num(r.boughtWeb || 0) + " website)" + (r.estBought != null ? "<br>About " + num(r.estBought) + " ESTIMATED (not exact)" : ""); } });
-    timeChart("chTrial", rows, "line", [{ v: function (r) { return r.trials || 0; }, c: "--s1" }, { v: function (r) { return r.estTrials != null ? r.estTrials : null; }, c: "--s2" }], { label: "Free trials started per day: counted (blue) and ESTIMATED (orange)", tip: function (r) { return num(r.trials || 0) + " counted" + (r.estTrials != null ? "<br>About " + num(r.estTrials) + " ESTIMATED (not exact)" : ""); } });
-    timeChart("chMin", rows, "line", [{ v: function (r) { return r.minutes || 0; }, c: "--s1" }].concat(SR ? [{ v: function (r) { return estOf(r.minutes || 0); }, c: "--s2" }] : []), { label: "Minutes studied per day: counted (blue) and ESTIMATED (orange)", tip: function (r) { return num(r.minutes || 0) + " min counted" + (SR ? "<br>About " + num(estOf(r.minutes || 0)) + " min ESTIMATED (not exact)" : "") + (r.dau ? "<br>" + (Math.round(10 * (r.minutes || 0) / r.dau) / 10) + " min per person" : ""); } });
-    timeChart("chSess", rows, "line", [{ v: function (r) { return r.sessions || 0; }, c: "--s1" }].concat(SR ? [{ v: function (r) { return estOf(r.sessions || 0); }, c: "--s2" }] : []), { label: "Sessions per day: counted (blue) and ESTIMATED (orange)", tip: function (r) { return num(r.sessions || 0) + " sessions counted" + (SR ? "<br>About " + num(estOf(r.sessions || 0)) + " ESTIMATED (not exact)" : ""); } });
+    timeChart("chBuy", rows, "line", [{ v: function (r) { return r.boughtN || 0; }, c: "--s1" }, { v: function (r) { return r.estBought != null ? r.estBought : null; }, c: "--s2" }], { label: "Bought per day: counted (blue) and ESTIMATED (grey)", tip: function (r) { return num(r.boughtN || 0) + " counted (" + num(r.boughtApple || 0) + " iPhone, " + num(r.boughtWeb || 0) + " website)" + (r.estBought != null ? "<br>About " + num(r.estBought) + " ESTIMATED (not exact)" : ""); } });
+    timeChart("chTrial", rows, "line", [{ v: function (r) { return r.trials || 0; }, c: "--s1" }, { v: function (r) { return r.estTrials != null ? r.estTrials : null; }, c: "--s2" }], { label: "Free trials started per day: counted (blue) and ESTIMATED (grey)", tip: function (r) { return num(r.trials || 0) + " counted" + (r.estTrials != null ? "<br>About " + num(r.estTrials) + " ESTIMATED (not exact)" : ""); } });
+    timeChart("chMin", rows, "line", [{ v: function (r) { return r.minutes || 0; }, c: "--s1" }].concat(SR ? [{ v: function (r) { return estOf(r.minutes || 0); }, c: "--s2" }] : []), { label: "Minutes studied per day: counted (blue) and ESTIMATED (grey)", tip: function (r) { return num(r.minutes || 0) + " min counted" + (SR ? "<br>About " + num(estOf(r.minutes || 0)) + " min ESTIMATED (not exact)" : "") + (r.dau ? "<br>" + (Math.round(10 * (r.minutes || 0) / r.dau) / 10) + " min per person" : ""); } });
+    timeChart("chSess", rows, "line", [{ v: function (r) { return r.sessions || 0; }, c: "--s1" }].concat(SR ? [{ v: function (r) { return estOf(r.sessions || 0); }, c: "--s2" }] : []), { label: "Sessions per day: counted (blue) and ESTIMATED (grey)", tip: function (r) { return num(r.sessions || 0) + " sessions counted" + (SR ? "<br>About " + num(estOf(r.sessions || 0)) + " ESTIMATED (not exact)" : ""); } });
     var hasQE = rows.some(function (r) { return r.estQ != null; });
-    timeChart("chPay", rows, "line", [{ v: function (r) { return r.paid; }, c: "--s1" }].concat(rows.some(function (r) { return r.estPaid != null; }) ? [{ v: function (r) { return r.estPaid; }, c: "--s2" }] : []), { label: "Paying customers per day (paid only, no codes or trials): paying people who opened DrugBug (blue) and all paying customers (orange)", tip: function (r) { if (r.paid == null && r.exactPaid == null) return "Not tracked on this day"; var p = r.pay || {}; return (r.paid != null ? num(r.paid) + " paying people opened DrugBug" + (r.pay ? " (" + num(p.apple || 0) + " App Store, " + num(p.web || 0) + " website)" : " (at most; free Pro from codes removed)") : "") + (r.exactPaid != null ? "<br>" + num(r.exactPaid) + " paying customers in all (" + num(r.exactApple || 0) + " App Store, " + num(r.exactWeb || 0) + " website)" : r.estPaid != null ? "<br>About " + num(r.estPaid) + " ESTIMATED (not exact)" : "") + ((p.trial || p.code || p.free) ? "<br>Not counted: " + num(p.trial || 0) + " trial, " + num((p.code || 0) + (p.free || 0)) + " free Pro" : ""); } });
+    timeChart("chPay", rows, "line", [{ v: function (r) { return r.paid; }, c: "--s1" }].concat(rows.some(function (r) { return r.estPaid != null; }) ? [{ v: function (r) { return r.estPaid; }, c: "--s2" }] : []), { label: "Paying customers per day (paid only, no codes or trials): paying people who opened DrugBug (blue) and all paying customers (grey)", tip: function (r) { if (r.paid == null && r.exactPaid == null) return "Not tracked on this day"; var p = r.pay || {}; return (r.paid != null ? num(r.paid) + " paying people opened DrugBug" + (r.pay ? " (" + num(p.apple || 0) + " App Store, " + num(p.web || 0) + " website)" : " (at most; free Pro from codes removed)") : "") + (r.exactPaid != null ? "<br>" + num(r.exactPaid) + " paying customers in all (" + num(r.exactApple || 0) + " App Store, " + num(r.exactWeb || 0) + " website)" : r.estPaid != null ? "<br>About " + num(r.estPaid) + " ESTIMATED (not exact)" : "") + ((p.trial || p.code || p.free) ? "<br>Not counted: " + num(p.trial || 0) + " trial, " + num((p.code || 0) + (p.free || 0)) + " free Pro" : ""); } });
     timeChart("chQ", rows, hasQE ? "line" : "cols", [{ v: function (r) { return r.q; }, c: "--s1" }].concat(hasQE ? [{ v: function (r) { return r.estQ; }, c: "--s2" }] : []), { label: "Questions answered per day", tip: function (r) { return num(r.q) + " questions counted" + (r.estQ != null ? " · about " + num(r.estQ) + " ESTIMATED" : "") + (r.accuracy != null ? "<br>" + r.accuracy + "% right" : "") + "<br>" + num(r.learn) + " L.E.A.R.N cards"; } });
     timeChart("chAcc", rows, "line", [{ v: function (r) { return r.q >= 10 ? r.accuracy : null; }, c: "--s3" }], { pct: true, label: "Accuracy per day", tip: function (r) { return r.q >= 10 ? r.accuracy + "% right of " + num(r.q) : "Fewer than 10 answers"; } });
     var ws = sum(rows, function (r) { return (r.plat || {}).web; }), is = sum(rows, function (r) { return (r.plat || {}).ios; }), both = ws + is;
@@ -1587,7 +1626,7 @@ body.embed .mxhead .adm{display:none}
         learn: { t: "L.E.A.R.N cards", n: "L.E.A.R.N cards studied each day.", s: CE(function (r) { return r.learn || 0; }) },
         buy: { t: "Bought", n: "New paying customers each day.", s: [{ v: function (r) { return r.boughtN || 0; }, c: "--s1" }, { v: function (r) { return r.estBought != null ? r.estBought : null; }, c: "--s2" }] },
         trial: { t: "Free trials started", n: "7-day free trials started each day.", s: [{ v: function (r) { return r.trials || 0; }, c: "--s1" }, { v: function (r) { return r.estTrials != null ? r.estTrials : null; }, c: "--s2" }] },
-        paid: { t: "Paying customers", n: "Paying people who opened DrugBug (blue) and all paying customers (orange).", s: [{ v: function (r) { return r.paid; }, c: "--s1" }, { v: function (r) { return r.estPaid; }, c: "--s2" }], leg: ["Opened DrugBug", "All paying"] },
+        paid: { t: "Paying customers", n: "Paying people who opened DrugBug (blue) and all paying customers (grey).", s: [{ v: function (r) { return r.paid; }, c: "--s1" }, { v: function (r) { return r.estPaid; }, c: "--s2" }], leg: ["Opened DrugBug", "All paying"] },
         ios: { t: "iPhone app users", n: "Devices using the iPhone app each day.", s: CE(function (r) { return (r.plat || {}).ios || 0; }) },
         web: { t: "Website users", n: "Devices using the website app each day.", s: CE(function (r) { return (r.plat || {}).web || 0; }) }
       };
