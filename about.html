@@ -8,7 +8,7 @@
 <meta property="og:title" content="About DrugBug"><meta property="og:description" content="Built by a Paramedic, FP-C: learn your meds by role, in plain language.">
 <meta property="og:url" content="https://drugbugapp.com/about.html"><meta property="og:image" content="https://drugbugapp.com/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="DrugBug: learn your meds by role. 2,000+ medications explained in plain language.">
+<meta property="og:image:alt" content="DrugBug: learn your meds by role. 2,100+ medications explained in plain language.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="About DrugBug">
 <meta name="twitter:description" content="Built by a Paramedic, FP-C: learn your meds by role, in plain language."><meta name="twitter:image" content="https://drugbugapp.com/og.png">
 <style>
@@ -110,9 +110,9 @@ footer .flinks{margin-top:10px}
 </div></section>
 <section class="contact"><h2>Get in touch</h2>
 <div class="ctgrid">
-<a class="ctcard" href="mailto:VolareMediaLLC@gmail.com"><b>Email us</b><span>VolareMediaLLC@gmail.com. We usually answer within 2 business days.</span></a>
+<a class="ctcard" href="mailto:sales@drugbugapp.com"><b>Email us</b><span>sales@drugbugapp.com. We usually answer within 2 business days.</span></a>
 <a class="ctcard" href="support.html"><b>Support</b><span>Restoring purchases, cancelling, codes, reporting an error.</span></a>
-<div class="ctcard"><b>Evaluators</b><span>Evaluator enrollment and grading are paused. If you have questions about an existing evaluator account, contact <a href="mailto:VolareMediaLLC@gmail.com">VolareMediaLLC@gmail.com</a>.</span></div>
+<div class="ctcard"><b>Evaluators</b><span>Evaluator enrollment and grading are paused. If you have questions about an existing evaluator account, contact <a href="mailto:sales@drugbugapp.com">sales@drugbugapp.com</a>.</span></div>
 <a class="ctcard" href="instructor/"><b>See the instructor demo</b><span>Click through a sample class dashboard.</span></a>
 </div>
 <div class="ctcard ctform" id="talk"><b>Bring DrugBug to your program</b><span>Leave your details and someone from our team will reach out with more information and pricing.</span>
@@ -136,10 +136,10 @@ if(d.name.length<2||d.org.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))
 $("tGo").disabled=true;m.textContent="Sending…";
 fetch("https://us-central1-drugbug-69d42.cloudfunctions.net/leadSubmit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:d})}).then(function(r){return r.json()}).then(function(j){
 if(j.error)throw new Error(j.error.message||"error");f.innerHTML='<p class="tmsg"><b>Thank you.</b> Someone from our team will contact you soon, usually within 2 business days.</p>';
-}).catch(function(er){$("tGo").disabled=false;m.className="tmsg err";m.textContent=/already/i.test(er.message)?er.message:"That didn't go through. Try again, or email VolareMediaLLC@gmail.com.";});});})();
+}).catch(function(er){$("tGo").disabled=false;m.className="tmsg err";m.textContent=/already/i.test(er.message)?er.message:"That didn't go through. Try again, or email sales@drugbugapp.com.";});});})();
 </script>
 </main>
 <footer><p>For adult study only. Do not use DrugBug for patient care or clinical decisions. No medical advice.</p>
 <p>DrugBug is not affiliated with or endorsed by any examination, certification or professional organization named in DrugBug.</p>
-<p>Built by a Paramedic, FP-C. &copy; Volare Media LLC &middot; <a href="mailto:VolareMediaLLC@gmail.com">VolareMediaLLC@gmail.com</a></p>
+<p>Built by a Paramedic, FP-C. &copy; Volare Media LLC &middot; <a href="mailto:sales@drugbugapp.com">sales@drugbugapp.com</a></p>
 <p class="flinks"><a href="about.html">About</a> &middot; <a href="protocols.html">Protocols &amp; packages</a> &middot; <a href="support.html">Support</a> &middot; <a href="trust.html">Trust &amp; procurement</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="disclaimers.html">Disclaimers</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="instructor/signin/">Instructor login</a></p></footer></div></body></html>

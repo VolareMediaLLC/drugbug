@@ -3129,7 +3129,7 @@ function render() {
      already moved on, so buttons did nothing and nothing explained why. Now it says so and offers
      a way out. (owner reported Flight Paramedic doing this, Oct 30 2026) */
   try {
-    html = ageBlocked() && S.view !== "legal" ? ageBlockView() : needDisc() ? discView() : !ok && S.view !== "legal" ? gateView() : S.view === "legal" ? legalView() : (typeof needFun === "function" && needFun()) ? funView() : (typeof needWelcome === "function" && needWelcome()) ? welcomeView() : needOnboard() ? obView() : S.view === "fire" && typeof fireView === "function" ? fireView() : S.view === "home" ? viewHome() : (S.view === "levels" || S.view === "flevels" || S.view === "nlevels" || S.view === "mlevels" || S.view === "ilevels" || S.view === "alevels" || S.view === "rxlevels") ? viewLevels() : S.view === "easy" ? viewEasy() : S.view === "learn" ? learnView() : S.view === "practice" ? practiceView() : S.view === "admin" ? viewAdmin() : S.view === "classes" ? classesView() : S.view === "settings" ? settingsView() : S.view === "stats" && typeof statsView === "function" ? statsView() : S.view === "terrarium" ? ((typeof funOn === "function" && !funOn()) ? (S.view = "home", viewHome()) : terrariumView()) : S.view === "everyday" ? evView() : S.view === "beginner" ? bgView() : S.view === "field" && typeof fieldView === "function" ? fieldView() : viewLevel();
+    html = ageBlocked() && S.view !== "legal" ? ageBlockView() : needDisc() && ok ? discView() : !ok && S.view !== "legal" ? gateView() : S.view === "legal" ? legalView() : (typeof needFun === "function" && needFun()) ? funView() : (typeof needWelcome === "function" && needWelcome()) ? welcomeView() : needOnboard() ? obView() : S.view === "fire" && typeof fireView === "function" ? fireView() : S.view === "home" ? viewHome() : (S.view === "levels" || S.view === "flevels" || S.view === "nlevels" || S.view === "mlevels" || S.view === "ilevels" || S.view === "alevels" || S.view === "rxlevels") ? viewLevels() : S.view === "easy" ? viewEasy() : S.view === "learn" ? learnView() : S.view === "practice" ? practiceView() : S.view === "admin" ? viewAdmin() : S.view === "classes" ? classesView() : S.view === "settings" ? settingsView() : S.view === "stats" && typeof statsView === "function" ? statsView() : S.view === "terrarium" ? ((typeof funOn === "function" && !funOn()) ? (S.view = "home", viewHome()) : terrariumView()) : S.view === "everyday" ? evView() : S.view === "beginner" ? bgView() : S.view === "field" && typeof fieldView === "function" ? fieldView() : viewLevel();
   } catch (err) {
     LAST_ERR = (err && (err.message || err)) + "";
     try { if (window.console) console.error("DrugBug render failed:", err); } catch (e) {}
@@ -3182,11 +3182,16 @@ document.addEventListener("click", function (e) {
   if (a.idea) return openIdeas(a.idea === "fm" ? "Field Medic: comment, request or thought" : "");
   if (a.goEdit) { closeSheet(); go("admin"); A().tab = "drugs"; A().form = recordOf(a.goEdit); return render(); }
   if (a.sess) {
-    if (a.sess !== "daily" && typeof PAYWALL !== "undefined" && PAYWALL && !isPro()) return openPaywall("Practice quizzes", "pro"); /* extra learning is Pro; the daily 5-min DrugBug stays free */
+    /* extra learning is Pro; the daily 5-min DrugBug stays free. One 10-question practice quiz a day is a free taste (Dec 2 2026): it starts
+       at once, and the plans open right after the score, not before the first question. */
+    var taste = false;
+    if (a.sess !== "daily" && typeof PAYWALL !== "undefined" && PAYWALL && !isPro()) { if (!tasteAvail()) return openPaywall("A second practice quiz today", "pro"); taste = true; }
     if (S.learn && S.learn.on) S.learn = null;   /* a quiz from inside a L.E.A.R.N run ends the run */
     if (sheet && !sheet.hidden) closeSheet();
     if (S.view !== "level" && S.view !== "gen") { var ll = store("lastLevel"); if (ll && levelObj(ll)) go("level", { level: ll }); else go("gen"); }
-    return startSession(a.sess, { drug: a.drugId, g: a.g != null ? +a.g : undefined, cat: a.cat, unit: a.unitq, sys: a.sys, chal: !!a.chal, n: a.chal ? 5 : 10 });
+    var sr = startSession(a.sess, { drug: a.drugId, g: a.g != null ? +a.g : undefined, cat: a.cat, unit: a.unitq, sys: a.sys, chal: !!a.chal, n: a.chal ? 5 : 10 });
+    if (taste && S.sess) { S.sess.taste = true; store("tasteDay", today()); }
+    return sr;
   }
   if (a.tool) {
     var tt = typeof toolTier === "function" ? toolTier(a.tool) : "pro";
@@ -3372,7 +3377,7 @@ document.addEventListener("click", function (e) {
     case "lbleave": delete Prog.d.lbName; saveProg(); if (Prog.db && Prog.uid && Prog.d.lbPid) Prog.db.doc("leaderboard/" + Prog.d.lbPid).delete().catch(function () {}); CL.lb = null; return render();
     case "protooff": store("protocol", null); DB._ncache = {}; return render();
     case "sessquit": return endSession();
-    case "sessagain": var so = S.sess; return startSession(so.kind, so.opt);
+    case "sessagain": var so = S.sess; if (so.kind !== "daily" && typeof PAYWALL !== "undefined" && PAYWALL && !isPro() && !tasteAvail()) return openPaywall("A second practice quiz today", "pro"); return startSession(so.kind, so.opt);
     case "srcjump": var sp = $("#srcpanel", sheet); if (sp) { sp.open = true; sp.scrollIntoView({ behavior: "smooth", block: "start" }); } return;
     case "nrfresh": S.nrFresh = !S.nrFresh; return render();
     case "nrquit": S.nr.phase = "setup"; return render();
@@ -4298,7 +4303,9 @@ function masteryPct(ids) { if (!ids.length) return 0; return Math.round(100 * id
 function xpLevel(xp) { var lv = 1, need = 100; while (xp >= need) { xp -= need; lv++; need = 100 + (lv - 1) * 50; } return { lv: lv, into: xp, need: need }; }
 
 /* recording answers */
-function record(q, ok, kind, pick) { try { revFloatFor(q); } catch (e) {} try { secAnswer(!!ok); } catch (e) {} try { recordInner(q, ok, kind, pick); } catch (e) { /* never let progress bookkeeping block the quiz from moving on */ try { console.warn("record", e); } catch (x) { } } }
+/* the first answered question (Dec 2 2026): the notification ask and the account prompt wait for it, so the first minute is spent learning */
+function hadFirstAnswer() { try { return !!store("firstAns") || !!(Prog && Prog.d && (Prog.d.answered || Prog.d.xp)); } catch (e) { return false; } }
+function record(q, ok, kind, pick) { try { if (!store("firstAns")) store("firstAns", Date.now()); } catch (e) {} try { revFloatFor(q); } catch (e) {} try { secAnswer(!!ok); } catch (e) {} try { recordInner(q, ok, kind, pick); } catch (e) { /* never let progress bookkeeping block the quiz from moving on */ try { console.warn("record", e); } catch (x) { } } }
 function recordInner(q, ok, kind, pick) {
   try { myStatAdd("q", 1); if (ok) myStatAdd("c", 1); } catch (e) {}
   if (typeof usgOn === "function" && usgOn()) { USG.inc.q++; if (ok) USG.inc.c++; if (false) { var ud = USG.inc.dr[q.d] || (USG.inc.dr[q.d] = [0, 0]); ud[0]++; if (ok) ud[1]++; } try { var qk = q && typeof qid === "function" ? qid(q) : ""; if (qk && /^q[a-z0-9]{3,20}$/.test(qk) && USG.inc.qa && (USG.inc.qa[qk] || Object.keys(USG.inc.qa).length < 200)) { var uq = USG.inc.qa[qk] || (USG.inc.qa[qk] = [0, 0]); uq[0]++; if (ok) uq[1]++; } } catch (e) {} }
@@ -4792,9 +4799,17 @@ function sessNext() {
 }
 function missedDrugs() { var st = S.nr; if (!st || !st.qs) return []; var out = []; st.qs.forEach(function (x, i) { if (st.ans[i] != null && st.ans[i] !== x.q.a && x.q.d && out.indexOf(x.q.d) < 0) out.push(x.q.d); }); return out; }   /* skipped questions are not misses (Nov 30 2026) */
 function sessScore() { var st = S.nr; if (!st || !st.qs) return null; var c = nrScore(st), n = nrAnswered(st); return { c: c, n: n, of: st.qs.length, pct: n ? Math.round(100 * c / n) : 0 }; }   /* out of the questions answered (Nov 30 2026) */
+/* the free daily taste (Dec 2 2026): one 10-question practice quiz a day for a free account; the plans open right after the score */
+function tasteAvail() { return store("tasteDay") !== today(); }
+function tasteWall(sc) {
+  if (isPro() || !(typeof PAYWALL !== "undefined" && PAYWALL)) return;
+  var s = S.sess; if (!s || !s.taste || S.view === "legal") return;
+  openPaywall("Unlimited practice quizzes", "pro", sc && sc.n ? "You got " + sc.c + " of " + sc.n + " (" + sc.pct + "%). Keep going with unlimited quizzes, Exam mode and every medication." : "Keep going with unlimited quizzes, Exam mode and every medication.");
+}
 function finishSession() {
   var ss = S.sess, sc = sessScore();
   ss.result = sc;
+  if (ss.taste && !isPro()) setTimeout(function () { try { if (S.sess === ss) tasteWall(sc); } catch (e) {} }, 1500);
   /* submitted early (Nov 30 2026): the score counts what was answered, but streaks, challenges and the perfect bonus need every question */
   var full = !!sc && sc.n >= sc.of; ss.partial = !!sc && !full;
   if (ss.kind === "daily") ss.streakSaved = full ? completeDaily() : false;
@@ -4809,7 +4824,8 @@ function finishSession() {
 }
 function endSession() { var back = S.prevTab || "hub"; S.sess = null; S.tab = back; S.nr = S.prepNr || null; S.prepNr = null; S.scen = null; render(); window.scrollTo(0, 0);
   /* the plans sheet, once, after the sticks have actually been earned (modules/welcome.js) */
-  if (typeof planMaybe === "function") setTimeout(planMaybe, 500); }
+  if (typeof planMaybe === "function") setTimeout(planMaybe, 500);
+  try { setTimeout(remindSync, 1500); } catch (e) {} }
 
 var STEPNAME = { learn: "Learn", quiz: "Questions", weak: "Weak areas", scen: "Clinical application", review: "Review", done: "Mastery" };
 function sessionView() {
@@ -10497,6 +10513,7 @@ function gateView() {
      question"): the 18+ confirmation is part of the agreement checkbox, and the optional age range sits with the
      usage statistics question. Apple's age signal still blocks minors on iPhone. */
   if (g.age === "minor") return c + '<div class="presult" role="alert">Sorry, DrugBug is for adults 18 and older only. Please close the app.</div></div>';
+  c += '<div class="disctext gdisc"><h2>Education only</h2>' + discBody() + '</div>';   /* first run: one screen for the notice and the Terms (owner, Dec 2 2026) */
   c += '<label class="chk gagree"><input type="checkbox" id="gok"' + (g.ok ? " checked" : "") + '> ' + (appleAdult ? '' : 'I am 18 or older, and ') + (appleAdult ? 'I agree' : 'I agree') + ' to the <button class="linkish" data-legal="terms">Terms of Use</button> and understand that DrugBug is for study only and may not be used for patient care. The <button class="linkish" data-legal="privacy">Privacy Policy</button> explains how DrugBug handles my information.</label>';
   c += '<p class="small gstatnote">To run and improve DrugBug, the app records basic study statistics: time in the app each day and the times of day you use it, questions answered and how many were right, your path and level, your plan, and your weakest study subject. It never records the medicines you study, your age, your location or anything about your own health. Evaluators: your time, grading and question changes are recorded with your name and evaluator code. Everyone else: these statistics aren’t tied to your name or email. They are part of the Terms.</p>';
   c += '<div class="actions"><button class="btn" data-act="gateok"' + (g.age && g.ok ? "" : " disabled") + '>Start learning</button></div>';
@@ -10535,6 +10552,7 @@ setTimeout(function () { ageCheck(false); }, 1200);
 function acceptGate() {
   var g = S.gate; if (!g || !g.ok || g.age !== "adult") return;
   var first = !store("agree") && !(Prog.d && Prog.d.agree);   /* first acceptance on this device, for the dashboard's new-people count */
+  S.discOk = true; store("discok", { v: LEGAL_V, av: APP_VERSION, dr: DISC_REV, ts: Date.now() });   /* the notice is on this same screen, so it is acknowledged with the Terms */
   var rec = { v: LEGAL_V, ts: Date.now(), age: g.age }; if (g.ageSrc) rec.ageSrc = g.ageSrc; store("agree", rec); rec = Object.assign({ first: first }, rec);
   statsSet(true, "terms");   /* basic statistics are part of the Terms (owner, Nov 17 2026) */
   store("ageAsk", 1);   /* the age range was offered on this screen, so the home card does not ask again */
@@ -10545,21 +10563,24 @@ function syncAgree() { if (!agreeRec() && Prog.d.agree && Prog.d.agree.v === LEG
 
 /* disclosure: shown every time the app is opened (cold start, and coming back after the app was in the background);
    the button unlocks after 5 seconds */
-var DISC_SECS = 5, DISC_AWAY = 15000;
+var DISC_SECS = 0, DISC_AWAY = 15000;   /* no forced wait (owner, Dec 2 2026); the button is live at once */
 /* The education-only notice is acknowledged once and then stays acknowledged (owner, Oct 31 2026).
    It is tied to LEGAL_V, so a change to the legal documents shows it once more. */
 var DISC_REV = 3;   /* bump to show the notice once more after its wording changes (2: the AI/FDA update line, Nov 5 2026) */
 function discRec() { var d = store("discok"); return d && d.v === LEGAL_V && d.av === APP_VERSION && (d.dr || 0) >= DISC_REV ? d : null; }   /* shown again after a legal change or an app update, never otherwise (owner, Nov 4 2026) */
+/* counsel wording (Nov 11 2026); shown on its own after a legal change or an app update, and inside the first-run agreement screen */
+function discBody() {
+  return '<p><strong>DrugBug is for adults 18 and older to study medications and practice with fictional scenarios.</strong> Do not use it to assess, diagnose or treat a real person, select or give a medication or dose, or make any other patient-care decision.</p>' +
+    '<p>DrugBug does not give medical advice or create a clinician-patient relationship. We use AI to help prepare some study content and identify changes in FDA labeling. Content can contain errors or lag behind the current label.</p>' +
+    '<p>For a personal health question, contact a licensed clinician or pharmacist. For an emergency in the United States, call 911.</p>';
+}
 function needDisc() { return !S.discOk && !discRec() && !window.__DRUGBUG_SKIP_DISC && S.view !== "legal"; }
 function discView() {
   if (!S.discT0) S.discT0 = Date.now();
   var left = Math.max(0, DISC_SECS - Math.floor((Date.now() - S.discT0) / 1000));
   if (left > 0 && !S.discTimer) S.discTimer = setInterval(discTick, 250);
   return '<div class="gate disc" role="alertdialog" aria-labelledby="disch" aria-describedby="discb"><div class="glogo">' + bugSVG("sage") + '</div><h1 id="disch">Education only</h1>' +
-    /* counsel wording (Nov 11 2026) */
-    '<div id="discb" class="disctext"><p><strong>DrugBug is for adults 18 and older to study medications and practice with fictional scenarios.</strong> Do not use it to assess, diagnose or treat a real person, select or give a medication or dose, or make any other patient-care decision.</p>' +
-    '<p>DrugBug does not give medical advice or create a clinician-patient relationship. We use AI to help prepare some study content and identify changes in FDA labeling. Content can contain errors or lag behind the current label.</p>' +
-    '<p>For a personal health question, contact a licensed clinician or pharmacist. For an emergency in the United States, call 911.</p></div>' +
+    '<div id="discb" class="disctext">' + discBody() + '</div>' +
     '<div class="actions"><button class="btn" id="discok" data-act="discok"' + (left > 0 ? ' disabled aria-disabled="true"' : '') + '>' + (left > 0 ? 'Please read (' + left + ')' : 'I understand') + '</button></div>' +
     '<p class="muted small">' + esc(NONAFF) + '</p></div>';
 }
@@ -12499,6 +12520,8 @@ function setSet(k, v) { var s = SET(); s[k] = v; store("settings", s); applySett
 function dueNow() { var D = (Prog.d && Prog.d.drugs) || {}, n = Date.now(); return Object.keys(D).filter(function (id) { return D[id].due && D[id].due <= n + 864e5; }).length; }
 function remindSync() {
   if (!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.remind)) return;
+  /* never asks for notifications before the Terms are accepted or on top of the notice, and not before the first answered question (owner, Dec 2 2026) */
+  if (!agreeRec() || needDisc() || !hadFirstAnswer() || S.sess) return;
   /* the same text repeats every day until the app is opened again, so it avoids counts that go stale */
   var s = SET(), at = String(s.remindAt || "19:00").split(":"), h = parseInt(at[0], 10), m = parseInt(at[1], 10), es = lang() === "es";
   var ex = (Prog.d.exam || {})[typeof examKey === "function" ? examKey() : ""], exd = ex ? new Date(ex + "T00:00:00") : null, exs = exd && exd > new Date() ? exd.toLocaleDateString(es ? "es" : "en-US", { month: "long", day: "numeric" }) : "";
@@ -14105,10 +14128,10 @@ function licenseActive() { var L = Prog.d.license; return !!(L && L.until && L.u
    StoreKit tells us per product whether this Apple Account is still eligible (product.trial). The old in-app
    "7 free days without payment" period was removed (Guideline 3.1.1). trialBegin() stays as a no-op for old callers. */
 /* No App Store free trial (owner, Nov 8 2026): even if an introductory offer is still set in App Store Connect, the plans
-   screen never advertises "7 days free". The only free Pro is the 3 days a brand-new account gets (accBonus). */
+   screen never advertises "7 days free". The only free Pro is the 7 days a brand-new account gets (accBonus). */
 /* Back on for the next iPhone update (owner, Nov 12 2026): a 1-week free trial on Pro Yearly only, run by Apple.
    The switch is App Store Connect: nothing here shows until an introductory offer exists on Pro Yearly AND StoreKit
-   says this Apple Account is eligible (product.trial). Monthly stays full price. The website's 3-day account Pro
+   says this Apple Account is eligible (product.trial). Monthly stays full price. The website's 7-day account Pro
    is unchanged and never runs in the iPhone app. Terms and paywall wording go to counsel first. */
 var SHOW_TRIAL = true;
 function trialBegin() {}
@@ -14248,7 +14271,19 @@ function trialOf(id) { var p = SHOW_TRIAL && NATIVE ? prodOf(id) : null; return 
 
 /* paywall dialog */
 var pwdlg = document.createElement("div"); pwdlg.id = "pwdlg"; pwdlg.className = "sheet rsheet"; pwdlg.hidden = true; document.body.appendChild(pwdlg);
-function openPaywall(why, need) { if (!PAYWALL) return; PRO.open = true; PRO.busy = false; clearTimeout(PRO.busyT); PRO.why = why || ""; PRO.need = need || "pro"; PRO.msg = ""; if (NATIVE) storeCall("products"); drawPaywall(); pwdlg.hidden = false; var p = $(".panel", pwdlg); if (p) p.focus(); }
+/* what a year costs per month, and what it saves against paying monthly (Dec 2 2026). The billed price stays the biggest line (App Review 3.1.2);
+   this is a smaller line under it. Works on StoreKit's localized strings ("$79.99", "79,99 €") and on the web's plain "$79.99". */
+function pwNum(s) { var m = String(s || "").match(/\d[\d.,\s]*\d|\d/); if (!m) return null; var x = m[0].replace(/\s/g, ""), c = x.lastIndexOf(","), d = x.lastIndexOf(".");
+  if (c >= 0 && d >= 0) x = c > d ? x.replace(/\./g, "").replace(",", ".") : x.replace(/,/g, ""); else if (c >= 0) x = /,\d{2}$/.test(x) ? x.replace(",", ".") : x.replace(/,/g, "");
+  var n = parseFloat(x); return isFinite(n) && n > 0 ? { n: n, raw: m[0], comma: c > d } : null; }
+function pwSave(mStr, yStr) {
+  var m = pwNum(mStr), y = pwNum(yStr); if (!m || !y) return "";
+  var per = y.n / 12, pct = Math.round((1 - y.n / (m.n * 12)) * 100); if (pct < 5) return "";
+  var txt = per.toFixed(2); if (y.comma) txt = txt.replace(".", ",");
+  return '<span class="pwsave">That is ' + esc(String(yStr).replace(y.raw, txt)) + ' a month · Save ' + pct + '%</span>';
+}
+function pwTrust() { return '<p class="pwtrust">' + (NATIVE ? 'Cancel any time in your Apple Account settings. Payment is handled securely by Apple.' : 'Cancel any time. Secure checkout by Stripe. No hidden fees.') + '</p>'; }
+function openPaywall(why, need, lead) { if (!PAYWALL) return; PRO.open = true; PRO.busy = false; clearTimeout(PRO.busyT); PRO.why = why || ""; PRO.lead = lead || ""; PRO.need = need || "pro"; PRO.msg = ""; if (NATIVE) storeCall("products"); drawPaywall(); pwdlg.hidden = false; var p = $(".panel", pwdlg); if (p) p.focus(); }
 function closePaywall() { PRO.open = false; pwdlg.hidden = true; pwdlg.innerHTML = ""; }
 var PLAN_PERKS = {
   plus: ["Every medication in DrugBug to read, search and save, on every route: BugDex, Prehospital, Nursing, Medical School and Imaging",
@@ -14259,7 +14294,7 @@ var PLAN_PERKS = {
          "The Wormhole deep dive on every drug, and the Disease Lab"],
   pro: ["Everything in Plus",
         "And the part Plus does not include: the drills run over every medication, not just the free ones",
-        "Exam prep over all 2,000+: NREMT-style, NCLEX-style and Step-style practice tests, select-all and put-in-order questions, and Exam mode",
+        "Exam prep over all 2,100+: NREMT-style, NCLEX-style and Step-style practice tests, select-all and put-in-order questions, and Exam mode",
         "Brain Games, Bug Rush calls and codes, and the study tools on any drug in the app"]
 };
 /* Terms of Use (EULA) and Privacy Policy on the purchase screen (App Review 3.1.2, Nov 30 2026). On the iPhone they open the in-app pages, never a new
@@ -14273,7 +14308,7 @@ function drawPaywall() {
   if (!PRO.open) return;
   var site = CFG.site || "", cur = tier();
   var c = '<div class="panel pwpanel" role="dialog" aria-modal="true" aria-label="DrugBug plans" tabindex="-1"><div class="navrow"><span class="spacer"></span><button class="iconbtn" data-pw="close">Close</button></div>';
-  c += '<div class="pwhead">' + myBugArt("pwbug", null, null, myStage()) + '<div><h2>DrugBug Plus and Pro</h2><p class="muted">' + (PRO.why ? esc(PRO.why) + ' is part of ' + TIER_NAME[PRO.need] + '. ' : '') + 'Your plan: ' + esc(proLabel()) + '</p></div></div>';
+  c += '<div class="pwhead">' + myBugArt("pwbug", null, null, myStage()) + '<div><h2>DrugBug Plus and Pro</h2><p class="muted">' + (PRO.lead ? '<strong>' + esc(PRO.lead) + '</strong> ' : PRO.why ? esc(PRO.why) + ' is part of ' + TIER_NAME[PRO.need] + '. ' : '') + 'Your plan: ' + esc(proLabel()) + '</p></div></div>';
   var canBuy = NATIVE && hasStore();
   /* Show the plans and the buttons whenever subscriptions are on for the web, WITHOUT first asking
      whether the backend is reachable. If it is not - Firebase blocked, offline, an ad blocker eating
@@ -14294,9 +14329,9 @@ function drawPaywall() {
       c += '<section class="pwtier pw-' + t + '"><h3>' + TIER_NAME[t] + (own ? ' <span class="pill good">Your plan</span>' : '') + '</h3>' +
         '<ul class="pwperks">' + PLAN_PERKS[t].map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join("") + '</ul>';
       if (!own) c += '<div class="pwplans">' +
-        '<button class="pwplan best" data-pw="wbuy" data-plan="' + t + '_annual"' + (PRO.busy || !PRO.rauth ? " disabled" : "") + '><span class="pwtag">Best value</span><strong>' + esc(P.y) + ' / year</strong><span>Billed yearly, renews automatically. Cancel any time.</span></button>' +
+        '<button class="pwplan best" data-pw="wbuy" data-plan="' + t + '_annual"' + (PRO.busy || !PRO.rauth ? " disabled" : "") + '><span class="pwtag">Best value</span><strong>' + esc(P.y) + ' / year</strong>' + pwSave(P.m, P.y) + '<span>Billed yearly, renews automatically. Cancel any time.</span></button>' +
         '<button class="pwplan" data-pw="wbuy" data-plan="' + t + '_monthly"' + (PRO.busy || !PRO.rauth ? " disabled" : "") + '><strong>' + esc(P.m) + ' / month</strong><span>Billed monthly, renews automatically. Cancel any time.</span></button>' +
-        '</div>';
+        '</div>' + pwTrust();
       c += '</section>';
     });
     if (PRO.busy) c += '<p class="muted small" role="status">Opening checkout…</p>';
@@ -14311,11 +14346,13 @@ function drawPaywall() {
     return;
   }
   if (!canBuy) c += '<div class="presult">' + (DEMO && webPass() ? 'Your access code has DrugBug Pro unlocked in this browser until ' + new Date(webPass().until).toLocaleDateString() + '. Plus and Pro are also sold at drugbugapp.com.' : DEMO ? 'This is the free preview. Plus and Pro are sold at drugbugapp.com, and will come to the DrugBug iPhone app as well.' : 'Plans are purchased in the DrugBug iPhone app.') + '</div>';
+  /* the free trial, spelled out so nobody fears a surprise charge (Dec 2 2026): only when Apple really offers it to this Apple Account */
+  if (canBuy && trialEligible()) { var ty = prodOf(PLANS.pro.annual); c += '<div class="pwtimeline" role="group" aria-label="How the free trial works"><strong>7 days free. No payment due today.</strong><ol><li><b>Today</b><span>Full Pro access, nothing charged</span></li><li><b>Day 6</b><span>Last day to cancel and pay nothing (24 hours before the trial ends)</span></li><li><b>Day 7</b><span>The trial ends and ' + esc(ty ? ty.price : PLANS.pro.y) + ' a year starts, unless you cancelled</span></li></ol><p>Cancel any time in your Apple Account settings.</p></div>'; }
   ["plus", "pro"].forEach(function (t) {
     var P = PLANS[t], pm = prodOf(P.monthly), py = prodOf(P.annual), m = pm ? pm.price : P.m, y = py ? py.price : P.y, own = PRO.store && PRO.tier === t;
     c += '<section class="pwtier pw-' + t + '"><h3>' + TIER_NAME[t] + (own ? ' <span class="pill good">Your plan</span>' : '') + '</h3><ul class="pwperks">' + PLAN_PERKS[t].map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join("") + '</ul>';
     if (canBuy && !own) {
-      if (pm || py) c += '<div class="pwplans">' + (py ? '<button class="pwplan best" data-pw="buy" data-pid="' + P.annual + '"' + (PRO.busy ? " disabled" : "") + '><span class="pwtag">' + ((SHOW_TRIAL && py.trial) ? '7 days free' : 'Best value') + '</span><strong>' + esc(y) + ' / year</strong><span>' + ((SHOW_TRIAL && py.trial) ? 'Free for 7 days, then ' + esc(y) + ' per year. Cancel at least 24 hours before the trial ends to avoid being charged.' : 'Billed yearly, renews automatically') + '</span></button>' : '') + (pm ? '<button class="pwplan" data-pw="buy" data-pid="' + P.monthly + '"' + (PRO.busy ? " disabled" : "") + '>' + ((SHOW_TRIAL && pm.trial) ? '<span class="pwtag">7 days free</span>' : '') + '<strong>' + esc(m) + ' / month</strong><span>' + ((SHOW_TRIAL && pm.trial) ? 'Free for 7 days, then ' + esc(m) + ' per month. Renews automatically unless cancelled.' : 'Billed monthly, renews automatically') + '</span></button>' : '') + '</div>';
+      if (pm || py) c += '<div class="pwplans">' + (py ? '<button class="pwplan best" data-pw="buy" data-pid="' + P.annual + '"' + (PRO.busy ? " disabled" : "") + '><span class="pwtag">' + ((SHOW_TRIAL && py.trial) ? '7 days free' : 'Best value') + '</span><strong>' + esc(y) + ' / year</strong>' + pwSave(m, y) + '<span>' + ((SHOW_TRIAL && py.trial) ? 'Free for 7 days, then ' + esc(y) + ' per year. Cancel at least 24 hours before the trial ends to avoid being charged.' : 'Billed yearly, renews automatically') + '</span></button>' : '') + (pm ? '<button class="pwplan" data-pw="buy" data-pid="' + P.monthly + '"' + (PRO.busy ? " disabled" : "") + '>' + ((SHOW_TRIAL && pm.trial) ? '<span class="pwtag">7 days free</span>' : '') + '<strong>' + esc(m) + ' / month</strong><span>' + ((SHOW_TRIAL && pm.trial) ? 'Free for 7 days, then ' + esc(m) + ' per month. Renews automatically unless cancelled.' : 'Billed monthly, renews automatically') + '</span></button>' : '') + '</div>' + pwTrust();
       else c += '<p class="muted small" role="status">Loading prices from the App Store… If this does not change, check your internet connection and reopen this screen.</p>';
     } else if (!NATIVE) c += '<p class="muted small">US prices: ' + esc(P.m) + ' / month or ' + esc(P.y) + ' / year.</p>';
     c += '</section>';
@@ -16481,7 +16518,7 @@ function accInit() {
 }
 var ACC_LOCAL = ["progress", "nrscores", "lastLevel", "nunit", "protocol", "reviewer"];
 function accClearLocal() { try { if (typeof walletClear === "function") walletClear(); if (typeof subClear === "function") subClear(); ACC_LOCAL.forEach(function (k) { localStorage.removeItem("drugbug:" + k); }); Object.keys(localStorage).forEach(function (k) { if (k.indexOf("drugbug:scen:") === 0) localStorage.removeItem(k); }); } catch (e) {} }
-/* Make an account, get 3 days of DrugBug Pro free (owner, Nov 5 2026; 24 hours became 3 days Nov 8). Only for a brand-new
+/* Make an account, get 7 days of DrugBug Pro free (owner, Nov 5 2026; 24 hours became 3 days Nov 8, then 7 days Nov 16). Only for a brand-new
    account, once: acctBonus is saved with the progress, so it syncs and a second claim is refused. */
 var ACC_BONUS_HRS = 168;   /* 7 days (owner, Nov 16 2026: "Website should not be three days, we changed it to 7 days"); was 3 days from Nov 8 */
 function accBonus() {
@@ -37504,6 +37541,7 @@ function welcomeDone() { return !!store("welcome"); }
 function welcomeFinish(flag) { store("welcome", 1); if (flag) store("accnudge", 1); render(); window.scrollTo(0, 0); }
 function needWelcome() {
   if (!agreeRec() || welcomeDone()) return false;
+  if (!hadFirstAnswer() || S.sess) return false;   /* the account prompt comes after the first answered question, never during a quiz (owner, Dec 2 2026) */
   if (S.view === "legal") return false;
   if (typeof needDisc === "function" && needDisc()) return false;
   if (!wzCanAccount()) return false;   /* backend not ready yet, absent, or already signed in */
@@ -37576,7 +37614,7 @@ function planOpen() {
     '<p class="muted">Every one of those came from answering something. Nothing in DrugBug is locked away from you \u2014 every test, game and scenario is already yours. What you buy is more medicine to point them at.</p>' +
     '<div class="wzplans">' +
       card("Free", "$0", "forever", ["Every tool in the app, nothing locked", "Tests, games, scenarios, flashcards", "Over about 40 core medications"], false) +
-      card("Plus", PLANS.plus.m + "/mo", PLANS.plus.y + " a year", ["All 2,000+ medications to read", "Every route: EMS, nursing, med school, imaging", "Drug families, labs, blood products"], false) +
+      card("Plus", PLANS.plus.m + "/mo", PLANS.plus.y + " a year", ["All 2,100+ medications to read", "Every route: EMS, nursing, med school, imaging", "Drug families, labs, blood products"], false) +
       card("Pro", PLANS.pro.m + "/mo", PLANS.pro.y + " a year", ["Everything in Plus", "Plus the drills over all of it", "Every test, game and scenario, every drug"], true) +
     '</div>' +
     '<p class="muted small">' + (NATIVE ? 'Charged to your Apple Account. Cancel any time in Settings.'

@@ -10465,7 +10465,7 @@ var PLAN_PERKS = {
          "The Wormhole deep dive on every drug, and the Disease Lab"],
   pro: ["Everything in Plus",
         "And the part Plus does not include: the drills run over every medication, not just the free ones",
-        "Exam prep over all 2,000+: NREMT-style, NCLEX-style, Step-style and Registry-style practice tests, select-all and put-in-order questions, and Exam mode",
+        "Exam prep over all 2,100+: NREMT-style, NCLEX-style, Step-style and Registry-style practice tests, select-all and put-in-order questions, and Exam mode",
         "Brain Games, scenarios, Megacode and the study tools on any drug in the app"]
 };
 function drawPaywall() {
@@ -32555,7 +32555,7 @@ function planOpen() {
     '<p class="muted">Every one of those came from answering something. Nothing in DrugBug is locked away from you \u2014 every test, game and scenario is already yours. What you buy is more medicine to point them at.</p>' +
     '<div class="wzplans">' +
       card("Free", "$0", "forever", ["Every tool in the app, nothing locked", "Tests, games, scenarios, flashcards", "Over about 40 core medications"], false) +
-      card("Plus", PLANS.plus.m + "/mo", PLANS.plus.y + " a year", ["All 2,000+ medications to read", "Every route: EMS, nursing, med school, imaging", "Drug families, labs, blood products"], false) +
+      card("Plus", PLANS.plus.m + "/mo", PLANS.plus.y + " a year", ["All 2,100+ medications to read", "Every route: EMS, nursing, med school, imaging", "Drug families, labs, blood products"], false) +
       card("Pro", PLANS.pro.m + "/mo", PLANS.pro.y + " a year", ["Everything in Plus", "Plus the drills over all of it", "Every test, game and scenario, every drug"], true) +
     '</div>' +
     '<p class="muted small">' + (NATIVE ? 'Charged to your Apple Account. Cancel any time in Settings.'
