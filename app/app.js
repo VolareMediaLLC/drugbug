@@ -12261,8 +12261,20 @@ function usgNoCount() {
      trial  Apple's free trial, not charged yet               code  an App Store offer code (free)
      free   Plus/Pro from a gift, evaluator, class or school seat, license, Field Medic code or the website account bonus
      ""     on the free plan */
+/* "expired" signal (owner, Dec 2 2026). The server keeps a stored apple/web pay for 7 days against a bare "none" so a slow StoreKit
+   start can't look like a cancellation, and only believes the end of a plan at once when the app says so. This is that statement,
+   made only when StoreKit has DEFINITIVELY answered "no active subscription" for a phone that had reported a paid App Store plan:
+   the answer carries no error and a product list (StoreKit reached the App Store, so an offline launch or a slow start never counts),
+   and the phone had earlier been told pro:true on a full-price plan (not a free trial or offer code). It is sent until a report
+   with it reaches the server, then forgotten. A later pro:true cancels it. */
+function usgPayTrack(d) {
+  if (!NATIVE || !d || typeof d.pro !== "boolean" || d.error) return;
+  if (d.pro) { if (!d.intro && !d.offer) store("payApple", { at: Date.now(), exp: d.expires || 0 }); store("payEnd", 0); return; }
+  if (d.products && d.products.length > 0 && store("payApple") && !store("payEnd")) store("payEnd", Date.now());
+}
 function usgPay() {
   try {
+    if (NATIVE && !PRO.store && store("payApple") && store("payEnd")) return "expired";
     if (NATIVE && PRO.store) return PRO.intro ? "trial" : PRO.offer ? "code" : "apple";
     if (typeof subActive === "function" && subActive()) return SUB.status === "trialing" ? "trial" : "web";
     return tier() !== "free" ? "free" : "";
@@ -14050,6 +14062,7 @@ window.DrugBugStore = {
   onUpdate: function (d) {
     d = d || {};
     if (typeof d.pro === "boolean") { PRO.store = d.pro; PRO.tier = d.tier || (d.pro ? "pro" : "free"); PRO.expires = d.expires || 0; PRO.offer = d.offer || ""; PRO.intro = !!d.intro; }
+    try { usgPayTrack(d); } catch (e) {}
     if (d.products) PRO.products = d.products;
     PRO.busy = false; clearTimeout(PRO.busyT);
     if (PRO.restoring && !d.error && typeof d.pro === "boolean") { PRO.restoring = false; PRO.msg = tier() !== "free" ? "Restored: " + TIER_NAME[tier()] + " is active." : "No active subscription was found for this account."; }
@@ -41988,7 +42001,7 @@ usgFlush = function (leaving) {
     USG.busy = true;
     var done = function (ok, status) {
       USG.busy = false;
-      if (ok) { if (pend.rate) { var pd = store("qratePend") || {}; Object.keys(pend.rate).forEach(function (k) { delete pd[k]; }); store("qratePend", pd); } store("usgPend", null); }
+      if (ok) { if (pend.data && pend.data.pay === "expired") { try { store("payApple", 0); store("payEnd", 0); } catch (e) {} } if (pend.rate) { var pd = store("qratePend") || {}; Object.keys(pend.rate).forEach(function (k) { delete pd[k]; }); store("qratePend", pd); } store("usgPend", null); }
       else if (status === 400) store("usgPend", null);   /* the server will never take this one */
     };
     try { fetch(usgUrl("usagePing"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: pend.data }), keepalive: !!leaving }).then(function (r) { done(r.ok, r.status); }, function () { done(false, 0); }); }
