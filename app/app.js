@@ -12272,11 +12272,21 @@ function usgPayTrack(d) {
   if (d.pro) { if (!d.intro && !d.offer) store("payApple", { at: Date.now(), exp: d.expires || 0 }); store("payEnd", 0); return; }
   if (d.products && d.products.length > 0 && store("payApple") && !store("payEnd")) store("payEnd", Date.now());
 }
+/* The same statement for a website plan (Stripe). Only the SERVER's copy of subs/{uid} counts (never the on-device cache, never a
+   missing document), it must show the plan's paid period has now run out, and this phone must earlier have seen that same account on
+   a paid (not trial) plan. A plan that is only set to cancel at the end of the period still has time left, so it stays paid until then. */
+function usgPayTrackWeb(fromCache, has, d, until) {
+  if (fromCache || !has) return;
+  var now = Date.now();
+  if (until > now) { if (d.status !== "trialing") store("payWeb", { at: now, until: until }); store("payEndWeb", 0); return; }
+  if (store("payWeb") && !store("payEndWeb")) store("payEndWeb", now);
+}
 function usgPay() {
   try {
     if (NATIVE && !PRO.store && store("payApple") && store("payEnd")) return "expired";
     if (NATIVE && PRO.store) return PRO.intro ? "trial" : PRO.offer ? "code" : "apple";
     if (typeof subActive === "function" && subActive()) return SUB.status === "trialing" ? "trial" : "web";
+    if (store("payWeb") && store("payEndWeb")) return "expired";
     return tier() !== "free" ? "free" : "";
   } catch (e) { return ""; }
 }
@@ -35721,6 +35731,7 @@ function subWatch(db, uid) {
       var until = Number(d.until) || 0;
       if (fromCache && (!has || until < SUB.until)) return;
 
+      try { usgPayTrackWeb(fromCache, has, d, until); } catch (e) {}
       var wasTier = subTier(), first = !SUB.loaded;
       var same = until === SUB.until && (d.tier || "") === SUB.tier && (d.status || "") === SUB.status && (d.cancelAt || 0) === SUB.cancelAt;
       if (same && !first) return;                 /* nothing changed: do not re-render */
@@ -42001,7 +42012,7 @@ usgFlush = function (leaving) {
     USG.busy = true;
     var done = function (ok, status) {
       USG.busy = false;
-      if (ok) { if (pend.data && pend.data.pay === "expired") { try { store("payApple", 0); store("payEnd", 0); } catch (e) {} } if (pend.rate) { var pd = store("qratePend") || {}; Object.keys(pend.rate).forEach(function (k) { delete pd[k]; }); store("qratePend", pd); } store("usgPend", null); }
+      if (ok) { if (pend.data && pend.data.pay === "expired") { try { store("payApple", 0); store("payEnd", 0); store("payWeb", 0); store("payEndWeb", 0); } catch (e) {} } if (pend.rate) { var pd = store("qratePend") || {}; Object.keys(pend.rate).forEach(function (k) { delete pd[k]; }); store("qratePend", pd); } store("usgPend", null); }
       else if (status === 400) store("usgPend", null);   /* the server will never take this one */
     };
     try { fetch(usgUrl("usagePing"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: pend.data }), keepalive: !!leaving }).then(function (r) { done(r.ok, r.status); }, function () { done(false, 0); }); }
