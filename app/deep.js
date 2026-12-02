@@ -3,7 +3,6 @@
    older snapshot, which meant about 9 MB of text was downloaded and parsed before the home screen could draw.
    app.js now fetches this file the first time a Wormhole page (or the Control Center review list) needs it, through deepLoad()
    in app.js: one loader for the website and for the iPhone app (drugbug://app/deep.js). Do NOT add it to index.html.
-   beta.html loads it up front because beta.js predates the loader.
    Blocks are kept in the order the startup files used to run them (data3, data4, data5), then the compounds that only the
    old copy of this file had, so Object.keys(DB.DEEP) comes out in the same order as before. */
 DB.DEEP = DB.DEEP || {};
