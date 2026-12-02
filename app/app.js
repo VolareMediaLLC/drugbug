@@ -13334,7 +13334,7 @@ function muSilence() {   /* a tiny silent wav, used only to unlock the two eleme
 function muSlotFree(E) {
   if (!E) return; clearTimeout(E.fadeT);
   try { E.a.pause(); } catch (e) {}
-  try { E.a.onended = null; E.a.removeAttribute("src"); E.a.load(); } catch (e) {}   /* clearing the src and calling load() is what lets iOS release the media */
+  try { E.a.onended = null; E.a.ontimeupdate = null; E.a.onplaying = null; E.a.onerror = null; E.a.onloadedmetadata = null; E.a.ondurationchange = null; E.a.removeAttribute("src"); E.a.load(); } catch (e) {}   /* clearing the src and calling load() is what lets iOS release the media */
   if (E.url) { try { URL.revokeObjectURL(E.url); } catch (e) {} E.url = null; }
   try { E.g.gain.cancelScheduledValues(0); E.g.gain.value = 0; } catch (e) {}
   E.f = null;
@@ -13399,26 +13399,34 @@ function muPeekNext() {
   if (muMode() === "shuffle") { var o = L.filter(function (id) { return id !== cur; }); return o[Math.floor(Math.random() * o.length)]; }
   return L[(i + 1) % L.length];
 }
-function muFile(T) {
+/* "Repeat this song" without a gap (Dec 2 2026): a media element's own loop leaves a small silence at the loop point on some iOS versions, so a repeated song is
+   crossfaded into itself instead. A few seconds before the end the idle element loads the same file, and when the end is ~1.2 s away it fades in while the old
+   one fades out, exactly like a change of song. */
+var LOOP_XF = 1.2, LOOP_PRE = 8;
+function muFile(T, again) {
   /* a track whose download or playback failed once used to stay silent for the whole session; retry it (owner, Nov 8 2026) */
-  if (MU.file && MU.file.id === T.id && MU.file.ctx === MU.ctx && !(MU.file.failed && Date.now() - MU.file.failed > 4000)) return;
-  muFileStop();
+  if (!again && MU.file && MU.file.id === T.id && MU.file.ctx === MU.ctx && !(MU.file.failed && Date.now() - MU.file.failed > 4000)) return;
+  var prev = MU.file, pre = again && prev && prev.pre && prev.pre.E && prev.pre.E.f === prev.pre.mark ? prev.pre : null, shared = null;
+  if (again && prev && prev.slot) { shared = prev.slot.url || null; prev.slot.url = null; }   /* the blob (iPhone app) passes to the repeat, so freeing the old element cannot cut it off */
+  if (prev) prev.pre = null;
+  muFileStop(again ? LOOP_XF : MU_XF);
   var c = MU.ctx, f = { id: T.id, ctx: c }; MU.file = f;
-  var E = muSlot(); if (!E) { f.failed = Date.now(); return; }
-  E.f = f; f.slot = E;
-  var a = E.a, lvl = muNormOf(T), xf = MU.lastEnd && Date.now() - MU.lastEnd < 6000 ? MU_XF : 0.8, started = false;
+  var E = pre ? pre.E : muSlot(); if (!E) { f.failed = Date.now(); return; }
+  E.f = f; f.slot = E; if (shared) E.url = shared;
+  var a = E.a, lvl = muNormOf(T), xf = again ? LOOP_XF : (MU.lastEnd && Date.now() - MU.lastEnd < 6000 ? MU_XF : 0.8), started = false;
   var fail = function () { if (f.failed) return; f.failed = Date.now(); AUD.music = "fail"; if (MU.file !== f) muSlotFree(E); };
-  muUrlFor(T).then(function (u) {
-    if (MU.file !== f) { if (u.blob) { try { URL.revokeObjectURL(u.url); } catch (e) {} } return; }
+  var src = pre ? Promise.resolve({ url: pre.url, blob: !!shared, ready: true }) : again && shared ? Promise.resolve({ url: shared, blob: true }) : muUrlFor(T);
+  src.then(function (u) {
+    if (MU.file !== f) { if (u.blob && !again) { try { URL.revokeObjectURL(u.url); } catch (e) {} } return; }
     E.url = u.blob ? u.url : null;
-    a.loop = !muListOn(); a.volume = 1; a.muted = false;
+    a.loop = false; a.volume = 1; a.muted = false;
     try { var oc = new URL(u.url, location.href).origin; if (oc !== location.origin && oc !== "null") a.crossOrigin = "anonymous"; else a.removeAttribute("crossorigin"); } catch (e) {}
     var begin = function () {
       if (started || MU.file !== f) return; started = true;
       /* the fade-in starts when the sound really starts, so a slow start can never leave the start of a song silent or cut off */
       var now = c.currentTime; E.g.gain.cancelScheduledValues(now);
       try { E.g.gain.setValueAtTime(0.0001, now); E.g.gain.setValueCurveAtTime(muCurve(0, lvl), now, xf); } catch (e) { E.g.gain.setValueAtTime(lvl, now); }
-      f.src = a; f.g = E.g; f.lvl = lvl; f.t0 = now; f.el = a; AUD.music = "ok"; danceStart(f);
+      f.src = a; f.g = E.g; f.lvl = lvl; f.t0 = now; f.el = a; AUD.music = "ok"; if (!again) danceStart(f);
       try { if (T.bpm) document.documentElement.style.setProperty("--beatdur", (60 / T.bpm).toFixed(3) + "s"); } catch (e) {}
     };
     var timers = function () {
@@ -13429,14 +13437,33 @@ function muFile(T) {
       if (MU.nextId) { var nid = MU.nextId; MU.preT = setTimeout(function () { if (MU.file === f && MU.nextId === nid) muWarm(trackById(nid)); }, Math.max(0, (d - a.currentTime - MU_XF - 25) * 1000)); }
       clearTimeout(MU.advT); MU.advT = setTimeout(function () { if (MU.file === f && muListOn() && !f.adv) { f.adv = 1; muNext(); } }, Math.max(1000, (d - a.currentTime - MU_XF - 0.3) * 1000));
     };
-    a.onended = function () { if (MU.file === f && muListOn() && !f.adv) { f.adv = 1; muNext(); } };
+    /* the end of the song, in either mode: a playlist moves on, a repeat crossfades into itself. Checked ~4 times a second, with margin, and by "ended" as a last resort. */
+    a.ontimeupdate = function () {
+      var d = a.duration; if (MU.file !== f || !started || f.adv || !(isFinite(d) && d > 1)) return;
+      var left = d - a.currentTime;
+      if (muListOn()) { if (left <= MU_XF + 0.3) { f.adv = 1; muNext(); } return; }
+      if (left <= LOOP_PRE && !f.pre) muLoopPre(f, T);
+      if (left <= LOOP_XF + 0.4) { f.adv = 1; muFile(T, true); }
+    };
+    a.onended = function () { if (MU.file !== f || f.adv) return; f.adv = 1; if (muListOn()) muNext(); else muFile(T, true); };
     a.onerror = function () { if (a.getAttribute("src")) fail(); };
     a.onplaying = begin; a.onloadedmetadata = timers; a.ondurationchange = timers;
-    a.src = u.url; a.load();
+    if (!u.ready) { a.src = u.url; a.load(); }
     var pr = a.play(); if (pr && pr.catch) pr.catch(fail);
     setTimeout(function () { if (!started && MU.file === f && !f.failed) fail(); }, 15000);   /* never started: let muTick retry it */
     if (a.readyState >= 1) timers();
   }).catch(fail);
+}
+/* a few seconds before the end of a repeated song: the idle element loads the same file, silent, ready to take over */
+function muLoopPre(f, T) {
+  try {
+    if (f.pre || MU.file !== f || muListOn()) return;
+    var E = (MU.els || []).filter(function (x) { return !x.f; })[0]; if (!E) return;
+    var mark = { pre: true, id: T.id }; E.f = mark;
+    var url = f.slot.url || T.src, a = E.a; a.loop = false; a.onended = null; a.onplaying = null; a.ontimeupdate = null; a.onerror = null;
+    a.src = url; a.load();
+    f.pre = { E: E, url: url, mark: mark };
+  } catch (e) {}
 }
 /* your bug dances when a new song starts (owner, Nov 5 2026): only your own avatar, only for the
    first 16 beats of a track you just switched to. The phase comes from the audio clock of the
@@ -13501,7 +13528,7 @@ document.addEventListener("change", function (e) {
   if (t.id === "mumode") {
     Prog.d.muMode = t.value;
     if (t.value !== "one" && !(Prog.d.muList && Prog.d.muList.length)) Prog.d.muList = shownTracks().filter(function (x) { return ownsTrack(x.id); }).map(function (x) { return x.id; });
-    saveProg(); if (MU.file && MU.file.src) { try { MU.file.src.loop = !muListOn(); } catch (x) {} }
+    saveProg(); if (MU.file && MU.file.src) { MU.file.src.loop = false;   /* repeats crossfade into themselves instead of looping (muFile) */ }
     return render();
   }
   if (t.dataset && t.dataset.mulist) {
@@ -13509,22 +13536,25 @@ document.addEventListener("change", function (e) {
     if (t.checked) L.push(t.dataset.mulist);
     var order = TRACKS.map(function (x) { return x.id; }); L.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
     Prog.d.muList = L; saveProg();
-    if (MU.file && MU.file.src) { try { MU.file.src.loop = !muListOn(); } catch (x) {} }
+    if (MU.file && MU.file.src) { MU.file.src.loop = false;   /* repeats crossfade into themselves instead of looping (muFile) */ }
     if (t.checked && !MU.playing && muOn()) { MU.armed = true; muSync(); }
     return render();
   }
 });
-function muFileStop() {
+function muFileStop(xfOut) {
   danceStop();
   clearTimeout(MU.advT);
   var f = MU.file; MU.file = null; if (!f) return;
+  if (f.pre && f.pre.E && f.pre.E.f === f.pre.mark) { f.pre.E.url = null; muSlotFree(f.pre.E); }   /* a repeat that was being loaded ahead but not needed */
+  f.pre = null;
   var E = f.slot; if (!E) return;
   if (!f.src) { muSlotFree(E); return; }   /* never started: nothing to fade, just let go of it */
+  var len = xfOut || MU_XF;
   MU.lastEnd = Date.now();   /* a song that starts right after this one crossfades in */
-  try { var c = MU.ctx, now = c.currentTime, v = Math.max(0.0002, E.g.gain.value || f.lvl || 1); E.g.gain.cancelScheduledValues(now); E.g.gain.setValueAtTime(v, now); E.g.gain.setValueCurveAtTime(muCurve(v, 0), now + 0.01, MU_XF); } catch (e) {}
-  E.a.loop = false;
+  try { var c = MU.ctx, now = c.currentTime, v = Math.max(0.0002, E.g.gain.value || f.lvl || 1); E.g.gain.cancelScheduledValues(now); E.g.gain.setValueAtTime(v, now); E.g.gain.setValueCurveAtTime(muCurve(v, 0), now + 0.01, len); } catch (e) {}
+  E.a.loop = false; E.a.ontimeupdate = null;
   /* when the fade is done: pause, clear the src and call load(), so iOS frees the song */
-  clearTimeout(E.fadeT); E.fadeT = setTimeout(function () { if (E.f === f) muSlotFree(E); }, (MU_XF + 0.2) * 1000);
+  clearTimeout(E.fadeT); E.fadeT = setTimeout(function () { if (E.f === f) muSlotFree(E); }, (len + 0.2) * 1000);
 }
 
 /* ---------- Protocol submissions: link + photos saved in DrugBug; owner inbox with photo viewer ---------- */
