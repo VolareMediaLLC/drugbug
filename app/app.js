@@ -3190,7 +3190,7 @@ document.addEventListener("click", function (e) {
     if (sheet && !sheet.hidden) closeSheet();
     if (S.view !== "level" && S.view !== "gen") { var ll = store("lastLevel"); if (ll && levelObj(ll)) go("level", { level: ll }); else go("gen"); }
     var sr = startSession(a.sess, { drug: a.drugId, g: a.g != null ? +a.g : undefined, cat: a.cat, unit: a.unitq, sys: a.sys, chal: !!a.chal, n: a.chal ? 5 : 10 });
-    if (taste && S.sess) { S.sess.taste = true; store("tasteDay", today()); }
+    if (taste && S.sess) { S.sess.taste = true; store("tasteDay", today()); fnl("taste_started", {}); }
     return sr;
   }
   if (a.tool) {
@@ -4809,6 +4809,7 @@ function tasteWall(sc) {
 function finishSession() {
   var ss = S.sess, sc = sessScore();
   ss.result = sc;
+  if (ss.taste) fnl("taste_finished", {});
   if (ss.taste && !isPro()) setTimeout(function () { try { if (S.sess === ss) tasteWall(sc); } catch (e) {} }, 1500);
   /* submitted early (Nov 30 2026): the score counts what was answered, but streaks, challenges and the perfect bonus need every question */
   var full = !!sc && sc.n >= sc.of; ss.partial = !!sc && !full;
@@ -12513,7 +12514,11 @@ function remindSync() {
   var ex = (Prog.d.exam || {})[typeof examKey === "function" ? examKey() : ""], exd = ex ? new Date(ex + "T00:00:00") : null, exs = exd && exd > new Date() ? exd.toLocaleDateString(es ? "es" : "en-US", { month: "long", day: "numeric" }) : "";
   /* come learn and collect your sticks: on by default (owner, Nov 5 2026) */
   var body = es ? "Tu premio diario de palitos te espera. Entra, recógelo y aprende unos medicamentos." + (exs ? " Tu examen es el " + exs + "." : "") : "Your daily sticks are waiting. Come collect them and learn a few drugs to keep your streak going." + (exs ? " Your exam is on " + exs + "." : "");
-  window.webkit.messageHandlers.remind.postMessage({ on: s.remind !== false, hour: isNaN(h) ? 19 : h, minute: isNaN(m) ? 0 : m, title: es ? "Tus palitos de DrugBug te esperan" : "Your DrugBug sticks are waiting", body: body });
+  /* streak-aware (Dec 2 2026): someone on a streak is told about the streak. Worded so it stays true on later days, because the same text repeats until the app is opened. */
+  var stk = 0; try { stk = liveStreak() || 0; } catch (e2) {}
+  var title = es ? "Tus palitos de DrugBug te esperan" : "Your DrugBug sticks are waiting";
+  if (stk >= 2 && !es) { title = "Keep your DrugBug streak going"; body = "You were on a " + stk + "-day streak. Today's 5-minute DrugBug keeps it alive, and your daily sticks are waiting." + (exs ? " Your exam is on " + exs + "." : ""); }
+  window.webkit.messageHandlers.remind.postMessage({ on: s.remind !== false, hour: isNaN(h) ? 19 : h, minute: isNaN(m) ? 0 : m, title: title, body: body });
 }
 /* the website cannot send notifications on a schedule, so it offers a repeating calendar event
    with an alert instead; every phone and computer calendar understands the .ics file */
@@ -14092,8 +14097,9 @@ window.DrugBugStore = {
     else if (d.cancelled) PRO.msg = "";
     else if (d.pending) PRO.msg = "Your purchase is waiting for approval (for example Ask to Buy).";
     if (d.pro && PRO.open && !hasTier(PRO.need) && !d.error) PRO.msg = TIER_NAME[tier()] + " is active. This part needs " + TIER_NAME[PRO.need] + ".";
-    if (d.pro && PRO.open && hasTier(PRO.need)) { closePaywall(); PRO.msg = ""; S.proMsg = "Welcome to " + TIER_NAME[tier()] + "!"; }
+    if (d.pro && PRO.open && hasTier(PRO.need)) { PRO.done = true; fnl("purchase_done", { why: PRO.fw, plan: PRO.plan }); closePaywall(); PRO.msg = ""; S.proMsg = "Welcome to " + TIER_NAME[tier()] + "!"; }
     try { if (d.pro && d.intro) trialGift(); } catch (e) {}
+    try { if (d.pro && d.intro && typeof wdwSync === "function") setTimeout(wdwSync, 1200); } catch (e) {}   /* schedules the Day 5 trial reminder */
     render(); drawPaywall();
   }
 };
@@ -14258,6 +14264,25 @@ function trialOf(id) { var p = SHOW_TRIAL && NATIVE ? prodOf(id) : null; return 
 
 /* paywall dialog */
 var pwdlg = document.createElement("div"); pwdlg.id = "pwdlg"; pwdlg.className = "sheet rsheet"; pwdlg.hidden = true; document.body.appendChild(pwdlg);
+/* ---------- Purchase funnel counters (owner, Dec 2 2026) ----------
+   Daily totals only, sent to funnelPing (server file funnel.js): paywall shown and closed, plan tapped, checkout started, purchase done,
+   and the campaign a visit came from. No device id, account or person code goes with them, and they are sent only while basic study
+   statistics are on. The paywall trigger is one of a fixed list of labels: a medicine's name is NEVER sent (a drug paywall is just "medication"). */
+var FNL = { q: [], t: 0 };
+function fnlCapture() { try { var q = new URLSearchParams(String(window.__DBQ || location.search || "")), c = q.get("utm_campaign") || q.get("c") || q.get("via") || ""; if (c) store("camp", { c: String(c).slice(0, 40), ts: Date.now() }); } catch (e) {} }
+function fnlCamp() { try { var c = store("camp"); return c && c.c && Date.now() - (c.ts || 0) < 30 * 86400000 ? c.c : ""; } catch (e) { return ""; } }
+function fnlWhy(why, need, lead) {
+  var w = String(why || "");
+  if (lead) return "quiz_score";
+  if (!w) return "menu";
+  var M = [[/second practice quiz/i, "second_quiz"], [/practice quiz/i, "practice_quiz"], [/exam mode/i, "exam_mode"], [/longer practice/i, "longer_tests"], [/acls/i, "acls_test"], [/drill/i, "drill"], [/protocol/i, "agency_protocols"], [/firebugs/i, "firebugs"], [/beginner to medicine/i, "beginner_course"], [/wormhole/i, "wormhole"], [/chemistry/i, "drug_chemistry"], [/disease lab/i, "disease_lab"], [/my list/i, "my_list"], [/bug music/i, "music"], [/^this bug$/i, "bug"], [/^compare/i, "compare"], [/^more /i, "more"], [/bug rush/i, "bug_rush"]];
+  for (var i = 0; i < M.length; i++) if (M[i][0].test(w)) return M[i][1];
+  return need === "plus" ? "medication" : "other";
+}
+function fnlPlan(pid) { try { var out = ""; ["plus", "pro"].forEach(function (k) { if (pid === PLANS[k].monthly || pid === k + "_monthly") out = k + "_month"; if (pid === PLANS[k].annual || pid === k + "_annual") out = k + "_year"; }); return out; } catch (e) { return ""; } }
+function fnl(ev, o) { try { if (typeof usgOn !== "function" || !usgOn()) return; o = o || {}; FNL.q.push({ ev: ev, why: o.why || "", plan: o.plan || "", plat: NATIVE ? "ios" : "web", camp: fnlCamp() }); if (FNL.q.length > 20) FNL.q.shift(); clearTimeout(FNL.t); FNL.t = setTimeout(fnlFlush, o.now ? 0 : 1500); } catch (e) {} }
+function fnlFlush() { try { var items = FNL.q.splice(0, 20); if (!items.length) return; fetch(usgUrl("funnelPing"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { items: items } }), keepalive: true }).catch(function () {}); } catch (e) {} }
+try { fnlCapture(); } catch (e) {}
 /* what a year costs per month, and what it saves against paying monthly (Dec 2 2026). The billed price stays the biggest line (App Review 3.1.2);
    this is a smaller line under it. Works on StoreKit's localized strings ("$79.99", "79,99 €") and on the web's plain "$79.99". */
 function pwNum(s) { var m = String(s || "").match(/\d[\d.,\s]*\d|\d/); if (!m) return null; var x = m[0].replace(/\s/g, ""), c = x.lastIndexOf(","), d = x.lastIndexOf(".");
@@ -14270,8 +14295,8 @@ function pwSave(mStr, yStr) {
   return '<span class="pwsave">That is ' + esc(String(yStr).replace(y.raw, txt)) + ' a month · Save ' + pct + '%</span>';
 }
 function pwTrust() { return '<p class="pwtrust">' + (NATIVE ? 'Cancel any time in your Apple Account settings. Payment is handled securely by Apple.' : 'Cancel any time. Secure checkout by Stripe. No hidden fees.') + '</p>'; }
-function openPaywall(why, need, lead) { if (!PAYWALL) return; PRO.open = true; PRO.busy = false; clearTimeout(PRO.busyT); PRO.why = why || ""; PRO.lead = lead || ""; PRO.need = need || "pro"; PRO.msg = ""; if (NATIVE) storeCall("products"); drawPaywall(); pwdlg.hidden = false; var p = $(".panel", pwdlg); if (p) p.focus(); }
-function closePaywall() { PRO.open = false; pwdlg.hidden = true; pwdlg.innerHTML = ""; }
+function openPaywall(why, need, lead) { if (!PAYWALL) return; PRO.open = true; PRO.busy = false; clearTimeout(PRO.busyT); PRO.why = why || ""; PRO.lead = lead || ""; PRO.fw = fnlWhy(why, need, lead); PRO.done = false; fnl("paywall_shown", { why: PRO.fw }); PRO.need = need || "pro"; PRO.msg = ""; if (NATIVE) storeCall("products"); drawPaywall(); pwdlg.hidden = false; var p = $(".panel", pwdlg); if (p) p.focus(); }
+function closePaywall() { if (PRO.open && !PRO.done) fnl("paywall_dismissed", { why: PRO.fw }); PRO.open = false; pwdlg.hidden = true; pwdlg.innerHTML = ""; }
 var PLAN_PERKS = {
   plus: ["Every medication in DrugBug to read, search and save, on every route: BugDex, Prehospital, Nursing, Medical School and Imaging",
          "Illicit and street drug education in the BugDex",
@@ -14334,7 +14359,7 @@ function drawPaywall() {
   }
   if (!canBuy) c += '<div class="presult">' + (DEMO && webPass() ? 'Your access code has DrugBug Pro unlocked in this browser until ' + new Date(webPass().until).toLocaleDateString() + '. Plus and Pro are also sold at drugbugapp.com.' : DEMO ? 'This is the free preview. Plus and Pro are sold at drugbugapp.com, and will come to the DrugBug iPhone app as well.' : 'Plans are purchased in the DrugBug iPhone app.') + '</div>';
   /* the free trial, spelled out so nobody fears a surprise charge (Dec 2 2026): only when Apple really offers it to this Apple Account */
-  if (canBuy && trialEligible()) { var ty = prodOf(PLANS.pro.annual); c += '<div class="pwtimeline" role="group" aria-label="How the free trial works"><strong>7 days free. No payment due today.</strong><ol><li><b>Today</b><span>Full Pro access, nothing charged</span></li><li><b>Day 6</b><span>Last day to cancel and pay nothing (24 hours before the trial ends)</span></li><li><b>Day 7</b><span>The trial ends and ' + esc(ty ? ty.price : PLANS.pro.y) + ' a year starts, unless you cancelled</span></li></ol><p>Cancel any time in your Apple Account settings.</p></div>'; }
+  if (canBuy && trialEligible()) { var ty = prodOf(PLANS.pro.annual); c += '<div class="pwtimeline" role="group" aria-label="How the free trial works"><strong>7 days free. No payment due today.</strong><ol><li><b>Today</b><span>Full Pro access, nothing charged</span></li><li><b>Day 5</b><span>We send a reminder, if notifications are allowed</span></li><li><b>Day 6</b><span>Last day to cancel and pay nothing (24 hours before the trial ends)</span></li><li><b>Day 7</b><span>The trial ends and ' + esc(ty ? ty.price : PLANS.pro.y) + ' a year starts, unless you cancelled</span></li></ol><p>Cancel any time in your Apple Account settings.</p></div>'; }
   ["plus", "pro"].forEach(function (t) {
     var P = PLANS[t], pm = prodOf(P.monthly), py = prodOf(P.annual), m = pm ? pm.price : P.m, y = py ? py.price : P.y, own = PRO.store && PRO.tier === t;
     c += '<section class="pwtier pw-' + t + '"><h3>' + TIER_NAME[t] + (own ? ' <span class="pill good">Your plan</span>' : '') + '</h3><ul class="pwperks">' + PLAN_PERKS[t].map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join("") + '</ul>';
@@ -14417,8 +14442,8 @@ document.addEventListener("click", function (e) {
   if (a === "close") return closePaywall();
   if (a === "legal") { var lk = t.getAttribute("data-k") === "privacy" ? "privacy" : "terms"; S.pwReturn = { why: PRO.why, need: PRO.need }; closePaywall(); openLegal(lk, true); return; }
   if (a === "open") return openPaywall("");
-  if (a === "buy") { PRO.busy = true; PRO.msg = ""; drawPaywall(); clearTimeout(PRO.busyT); PRO.busyT = setTimeout(function () { if (PRO.busy) { PRO.busy = false; PRO.msg = "No answer from the store yet. Try again in a moment."; drawPaywall(); } }, 60000); if (!storeCall("buy", { id: t.getAttribute("data-pid") })) { PRO.busy = false; PRO.msg = "Purchases work in the DrugBug iPhone app."; drawPaywall(); } return; }
-  if (a === "wbuy") { if (!PRO.rauth) return; if (typeof subBuy === "function") subBuy(t.getAttribute("data-plan")); return; }
+  if (a === "buy") { PRO.plan = fnlPlan(t.getAttribute("data-pid")); fnl("plan_selected", { why: PRO.fw, plan: PRO.plan }); fnl("checkout_started", { why: PRO.fw, plan: PRO.plan }); PRO.busy = true; PRO.msg = ""; drawPaywall(); clearTimeout(PRO.busyT); PRO.busyT = setTimeout(function () { if (PRO.busy) { PRO.busy = false; PRO.msg = "No answer from the store yet. Try again in a moment."; drawPaywall(); } }, 60000); if (!storeCall("buy", { id: t.getAttribute("data-pid") })) { PRO.busy = false; PRO.msg = "Purchases work in the DrugBug iPhone app."; drawPaywall(); } return; }
+  if (a === "wbuy") { if (!PRO.rauth) return; PRO.plan = fnlPlan(t.getAttribute("data-plan")); fnl("plan_selected", { why: PRO.fw, plan: PRO.plan }); if (typeof subBuy === "function") subBuy(t.getAttribute("data-plan")); return; }
   if (a === "wmanage") { if (typeof subManage === "function") subManage(); return; }
   if (a === "restore") { PRO.restoring = true; PRO.msg = "Checking your purchases…"; drawPaywall(); if (!storeCall("restore")) { PRO.msg = "Restore works in the DrugBug iPhone app."; drawPaywall(); } return; }
   if (a === "manage") { if (!storeCall("manage")) { try { window.open("https://apps.apple.com/account/subscriptions", "_blank"); } catch (x) {} } return; }
@@ -16521,6 +16546,8 @@ function accBonus() {
 /* an account made on the homepage (owner, Nov 16 2026) gets the same 7 days of website Pro the first time this browser's
    app sees it, if it was made in the last 2 days and never had the bonus */
 function accBonusAuto(st) {
+  /* the welcome email, once per new account (server file lifecycle.js; nothing is sent until an email key is set there) */
+  try { if (st && st.signedIn && st.created && Date.now() - st.created < 48 * 36e5 && !store("helloSent") && typeof subCall === "function") { store("helloSent", 1); subCall("lifeHello", {}).catch(function () {}); } } catch (e) {}
   try {
     if (NATIVE || !st || !st.signedIn || !st.created || Prog.d.acctBonus || Date.now() - st.created > 48 * 36e5) return;
     setTimeout(function () {
@@ -16764,7 +16791,20 @@ function wdwSync() {
     var f = wdwFactFor(d); if (!f) break;
     items.push({ id: f.id, title: wdwTitle(), body: wdwTxt(f, "hook"), y: t.getFullYear(), mo: t.getMonth() + 1, d: t.getDate(), h: h, mi: m });
   }
-  H.remind.postMessage({ kind: "weekly", on: s.weird !== false, items: items });
+  /* Free-trial reminder (Dec 2 2026): two days before an Apple free trial ends, one local notification. It rides in this list because the
+     shipped app already schedules these one-time notifications; it is sent even when Weird Drug Wednesday is off. */
+  var tr = trialRemindItem(now), wOn = s.weird !== false;
+  if (!wOn) items = [];
+  if (tr) { items = [tr].concat(items).slice(0, 12); }
+  H.remind.postMessage({ kind: "weekly", on: wOn || !!tr, items: items });
+}
+function trialRemindItem(now) {
+  try {
+    if (!NATIVE || !PRO.store || !PRO.intro || !PRO.expires) return null;
+    var t = new Date(PRO.expires - 2 * 86400000); if (t.getTime() <= now + 60000) return null;
+    var end = new Date(PRO.expires).toLocaleDateString(lang() === "es" ? "es" : "en-US", { weekday: "long", month: "long", day: "numeric" });
+    return { id: "trial", title: "Your DrugBug free trial ends in 2 days", body: "It ends on " + end + ". To keep Pro, do nothing. To cancel and pay nothing, open Settings, your name, Subscriptions.", y: t.getFullYear(), mo: t.getMonth() + 1, d: t.getDate(), h: t.getHours(), mi: t.getMinutes() };
+  } catch (e) { return null; }
 }
 var wdwdlg = document.createElement("div"); wdwdlg.id = "wdwdlg"; wdwdlg.className = "sheet rsheet"; wdwdlg.hidden = true; document.body.appendChild(wdwdlg);
 function wdwOpen(id) {
@@ -16802,6 +16842,7 @@ document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !w
 /* The apps call this when a Weird Drug Wednesday notification is tapped. */
 var wdwPend = null;
 window.DrugBugWDW = { open: function (id) {
+  if (String(id) === "trial") { try { go("settings"); } catch (e) {} return; }   /* the free-trial reminder opens Settings (your plan), not a drug fact */
   store("wdwSeen", new Date().toDateString());
   if (typeof needDisc === "function" && needDisc()) { wdwPend = String(id || ""); return; }  /* shown right after the start-up notice */
   wdwOpen(String(id || ""));
@@ -35714,7 +35755,7 @@ function subInit() {
      first snapshot is a first load and reading a welcome into it would be guesswork. __DBQ is
      captured by the inline script in index.html before app.js rewrites the URL. */
   try {
-    if (/[?&]sub=1/.test(window.__DBQ || "")) {
+    if (/[?&]sub=1/.test(window.__DBQ || "")) { try { fnl("purchase_done", {}); } catch (x) {}
       store("disc", 0);
       S.proMsg = "Thank you. Your plan is being switched on and will be active in a moment.";
       history.replaceState(null, "", location.pathname);
@@ -37340,6 +37381,7 @@ function subBuy(plan) {
   PRO.busyT = setTimeout(function () { if (PRO.busy) { PRO.busy = false; PRO.msg = "No answer yet. Try again in a moment."; drawPaywall(); } }, 30000);
   var dc = discSaved();
   subCall("createSubCheckout", dc ? (dc.student ? { plan: plan, ref: affRef(), disc: dc.code, name: dc.student.name, school: dc.student.school } : { plan: plan, ref: affRef(), disc: dc.code }) : { plan: plan, ref: affRef() }).then(function (url) {
+    PRO.done = true; fnl("checkout_started", { why: PRO.fw, plan: PRO.plan, now: 1 }); try { fnlFlush(); } catch (x) {}
     location.href = url;
   }).catch(function (e) {
     PRO.busy = false; clearTimeout(PRO.busyT);

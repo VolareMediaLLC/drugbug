@@ -478,6 +478,17 @@ var q=location.search,r=document.referrer||"",src=/utm_medium=paid|fbclid=|gclid
 var U="https://us-central1-drugbug-69d42.cloudfunctions.net/sitePing";
 function ping(ev){try{fetch(U,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{ev:ev,src:src}}),keepalive:true}).catch(function(){});}catch(e){}}
 ping("view");
+    /* campaign and plan-button counters (Dec 2 2026): daily totals only, nothing about the person. A campaign is the utm_campaign (or c / via) on the link. */
+    var camp=((q.match(/[?&](?:utm_campaign|c|via)=([^&#]+)/i)||[])[1]||"");try{camp=decodeURIComponent(camp);}catch(e){}camp=camp.toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);
+    var FU="https://us-central1-drugbug-69d42.cloudfunctions.net/funnelPing";
+    function fping(ev,plan){try{fetch(FU,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{ev:ev,plan:plan||"",plat:"site",camp:camp}}),keepalive:true}).catch(function(){});}catch(e){}}
+    if(camp){fping("site_view");
+      /* the campaign rides along into the web app (?c=) and the App Store link (ct=), so later steps can be counted under it */
+      Array.prototype.forEach.call(document.querySelectorAll("a[href]"),function(a){var h=a.getAttribute("href")||"",en=encodeURIComponent(camp);
+        if(/apps\.apple\.com/.test(h))a.setAttribute("href",/[?&]ct=/.test(h)?h.replace(/([?&])ct=[^&#]*/,"$1ct="+en):h+(h.indexOf("?")<0?"?":"&")+"ct="+en);
+        else if(/^(\.\/)?app\/?($|#)/.test(h)){var i=h.indexOf("#");a.setAttribute("href",(i<0?h:h.slice(0,i))+"?c="+en+(i<0?"":h.slice(i)));}});}
+    document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"",pl=a.getAttribute("data-plan");
+      if(pl)fping("site_plan_click",pl);else if(camp&&/apps\.apple\.com/.test(h))fping("site_store_click");else if(camp&&/^(\.\/)?app\/?($|\?|#)/.test(h))fping("site_app_click");},true);
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";
 if(/apps\.apple\.com/.test(h))ping("appstore");else if(/^(\.\/)?app\/?($|\?|#)/.test(h)||/drugbugapp\.com\/app\/?/.test(h))ping("browser");},true);
 }catch(e){}})();</script>
