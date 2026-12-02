@@ -1537,7 +1537,8 @@ body.embed .mxhead .adm{display:none}
       kpi("Days active per person", String(T.daysActivePerUser30 || 0), "of 30", "Among people active this month"),
       (function () { var B = d.est && d.est.boughtToday; if (!B) return "";
         /* who bought today, counted and estimated (owner, Nov 16 2026). App Store reports are ~2 days late, so they're not used here. */
-        return kpi("Bought today", num(B.counted), "", "Counted: " + num(B.apple) + " on iPhone, " + num(B.web) + " on the website" + (B.webExact ? " (website exact)" : "") +
+        var W = B.webWho || {}, ex = (W.owner || []).length || (W.trialing || []).length ? " · Website subscribers left out of this page: " + (W.owner || []).length + " owner account" + ((W.owner || []).length === 1 ? "" : "s") + ", " + (W.trialing || []).length + " free trial" + ((W.trialing || []).length === 1 ? "" : "s") + " (" + (W.owner || []).concat(W.trialing || []).map(function (x) { return x.id + " " + x.status; }).join(", ") + ")" : "";
+        return kpi("Bought today", num(B.counted), "", "New paying customers only, never renewals, once per person. " + num(B.apple) + " on iPhone (" + (B.appleExact != null ? "exact, from Apple's notifications" : "ESTIMATE from the app, Apple's notifications don't cover this day") + (B.appleExact != null && B.appEstimate !== B.appleExact ? "; the app-based estimate said " + num(B.appEstimate) : "") + "), " + num(B.web) + " on the website (exact, Stripe first payment)" + ex +
           " · ESTIMATED about " + num(B.estimated) + " in all (not exact)" + " · Free trials started: " + num(B.trials) + (B.estTrials !== B.trials ? " counted, about " + num(B.estTrials) + " estimated" : "") +
           " · Last 7 days: " + num(B.week.counted) + " counted, about " + num(B.week.estimated) + " estimated"); })(),
       (function () { var P = (d.est && d.est.pay) || {}, pp = T.pay30 || {}, fp = (pp.free || 0) + (pp.code || 0);
