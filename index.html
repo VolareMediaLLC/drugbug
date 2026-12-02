@@ -256,7 +256,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
   <p>For adult study only. Do not use DrugBug for patient care or clinical decisions. No medical advice.</p>
   <p>DrugBug is not affiliated with or endorsed by any examination, certification or professional organization named in DrugBug.</p>
   <p>Built by a Paramedic, FP-C. &copy; Volare Media LLC &middot; <a href="mailto:sales@drugbugapp.com">sales@drugbugapp.com</a></p>
-  <p><a href="about.html">About</a> &middot; <a href="instructor/">Instructors</a> &middot; <a href="trust.html">Trust &amp; procurement</a> &middot; <a href="protocols.html">Protocols &amp; packages</a> &middot; <a href="questions.html">Our questions</a> &middot; <a href="support.html">Support</a> &middot; <a href="#have-a-code" data-hac="1">Have a code?</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="disclaimers.html">Disclaimers</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="instructor/signin/">Instructor login</a></p>
+  <p><a href="about.html">About</a> &middot; <a href="instructor/">Instructors</a> &middot; <a href="trust.html">Trust &amp; procurement</a> &middot; <a href="protocols.html">Protocols &amp; packages</a> &middot; <a href="questions.html">Our questions</a> &middot; <a href="learn/">Drug study pages</a> &middot; <a href="support.html">Support</a> &middot; <a href="#have-a-code" data-hac="1">Have a code?</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="disclaimers.html">Disclaimers</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="instructor/signin/">Instructor login</a></p>
 </div></footer>
 
 <script>
@@ -282,13 +282,15 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
     ping("view");
     /* campaign and plan-button counters (Dec 2 2026): daily totals only, nothing about the person. A campaign is the utm_campaign (or c / via) on the link. */
     var camp=((q.match(/[?&](?:utm_campaign|c|via)=([^&#]+)/i)||[])[1]||"");try{camp=decodeURIComponent(camp);}catch(e){}camp=camp.toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);
+    /* a creator link (?via=code): the code is also handed to the web app, where the referral program reads it */
+    var via=encodeURIComponent(((q.match(/[?&]via=([A-Za-z0-9_-]{1,40})/)||[])[1]||""));
     var FU="https://us-central1-drugbug-69d42.cloudfunctions.net/funnelPing";
     function fping(ev,plan){try{fetch(FU,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{ev:ev,plan:plan||"",plat:"site",camp:camp}}),keepalive:true}).catch(function(){});}catch(e){}}
     if(camp){fping("site_view");
       /* the campaign rides along into the web app (?c=) and the App Store link (ct=), so later steps can be counted under it */
       Array.prototype.forEach.call(document.querySelectorAll("a[href]"),function(a){var h=a.getAttribute("href")||"",en=encodeURIComponent(camp);
         if(/apps\.apple\.com/.test(h))a.setAttribute("href",/[?&]ct=/.test(h)?h.replace(/([?&])ct=[^&#]*/,"$1ct="+en):h+(h.indexOf("?")<0?"?":"&")+"ct="+en);
-        else if(/^(\.\/)?app\/?($|#)/.test(h)){var i=h.indexOf("#");a.setAttribute("href",(i<0?h:h.slice(0,i))+"?c="+en+(i<0?"":h.slice(i)));}});}
+        else if(/^(\.\/)?app\/?($|#)/.test(h)){var i=h.indexOf("#");a.setAttribute("href",(i<0?h:h.slice(0,i))+"?c="+en+(via?"&via="+via:"")+(i<0?"":h.slice(i)));}});}
     document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"",pl=a.getAttribute("data-plan");
       if(pl)fping("site_plan_click",pl);else if(camp&&/apps\.apple\.com/.test(h))fping("site_store_click");else if(camp&&/^(\.\/)?app\/?($|\?|#)/.test(h))fping("site_app_click");},true);
     document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(/apps\.apple\.com/.test(h))ping("appstore");else if(/^(\.\/)?app\/?($|\?|#)/.test(h))ping("browser");},true);

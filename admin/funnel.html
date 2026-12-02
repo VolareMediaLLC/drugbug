@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Funnel and creator links · DrugBug</title>
+<style>
+/* Funnel and creator links (owner, Dec 2 2026). Reads funnelSummary (server file funnel.js): daily totals only, no people.
+   The link builder makes a creator's tracking links; nothing is saved, the links simply carry the creator's code. */
+:root{--bg:#0b1220;--surface:#111a2b;--surface2:#16223a;--ink:#e7ecf4;--muted:#8d9bb2;--line:#22304a;--accent:#5a9be0;--good:#3fb68b;--bad:#e5646a}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f9;--surface:#fff;--surface2:#f1f4f9;--ink:#13203a;--muted:#5a6a84;--line:#d8dfea;--accent:#1f5fae;--good:#1c8a63;--bad:#c53b44}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 50px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:2px 0 14px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px;overflow-x:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+input{flex:1 1 220px}
+.btn{font:inherit;font-weight:700;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--surface2);border-radius:8px;padding:12px 14px}.kpi span{display:block;font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.kpi b{display:block;font-size:26px;line-height:1.2;margin-top:2px}.kpi small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th{text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px;font-weight:650}th:first-child,td:first-child{text-align:left}
+td{padding:7px 8px;border-top:1px solid var(--line);text-align:right}
+.muted{color:var(--muted)}.small{font-size:13px}.msg{color:var(--muted)}.msg.err{color:var(--bad)}
+.link{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.link code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+@media (max-width:600px){.link{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Funnel and creator links</h1>
+  <p class="sub">How many times each step toward a purchase happened. Daily totals only: nothing here is tied to a person. Counted for people with Study statistics on.</p>
+  <div class="row" style="margin-bottom:10px"><label class="small muted" for="days">Show</label><select id="days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><span class="msg small" id="msg" aria-live="polite"></span></div>
+  <div id="out"></div>
+  <div class="card">
+    <h2>Creator link builder</h2>
+    <p class="small muted" style="margin:0 0 10px">Type a short code for a creator or ambassador (letters, digits, dash). Give them these links. Visits, paywalls and plan taps that start from them show up above under that code, and the same code is passed to Endorsely as <code>via</code> so a website purchase can be credited. Nothing is saved here.</p>
+    <div class="row"><input id="code" placeholder="for example amy-nursing" autocomplete="off" maxlength="40"></div>
+    <div id="links"></div>
+  </div>
+</div>
+<script src="../app/vendor/firebase-app-compat.js"></script>
+<script src="../app/vendor/firebase-auth-compat.js"></script>
+<script src="adm-common.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, esc = ADM.esc, num = function (n) { return Number(n || 0).toLocaleString(); };
+  var EV = [["paywall_shown", "Paywalls shown"], ["paywall_dismissed", "Closed without buying"], ["plan_selected", "Plan tapped"], ["checkout_started", "Checkout started"], ["purchase_done", "Purchases"]];
+  var NAME = { quiz_score: "After a quiz score", second_quiz: "Second practice quiz", practice_quiz: "Practice quiz", exam_mode: "Exam mode", longer_tests: "Longer tests", medication: "A locked medication", compare: "Compare", drill: "Drill", acls_test: "ACLS test", agency_protocols: "Agency protocols", firebugs: "FireBugs", beginner_course: "Beginner course", wormhole: "Wormhole", drug_chemistry: "Drug chemistry", disease_lab: "Disease Lab", my_list: "My List", music: "Bug music", bug: "A locked bug", more: "More of a tool", bug_rush: "Bug Rush", menu: "Opened from a menu", other: "Other",
+    plus_month: "Plus monthly", plus_year: "Plus yearly", pro_month: "Pro monthly", pro_year: "Pro yearly", plus: "Plus (site button)", pro: "Pro (site button)", free: "Free (site button)" };
+  function pct(a, b) { return b ? Math.round(1000 * (a || 0) / b) / 10 + "%" : "—"; }
+  function table(title, obj, cols, note) {
+    var keys = Object.keys(obj || {}).sort(function (a, b) { return (obj[b][cols[0][0]] || 0) - (obj[a][cols[0][0]] || 0); });
+    if (!keys.length) return '<div class="card"><h2>' + esc(title) + '</h2><p class="muted small">Nothing yet.</p></div>';
+    return '<div class="card"><h2>' + esc(title) + '</h2>' + (note ? '<p class="small muted" style="margin:0 0 8px">' + esc(note) + '</p>' : '') + '<table><thead><tr><th></th>' + cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join("") + '</tr></thead><tbody>' +
+      keys.map(function (k) { return '<tr><td>' + esc(NAME[k] || k) + '</td>' + cols.map(function (c) { return '<td>' + (c[2] ? pct(obj[k][c[0]], obj[k][c[2]]) : num(obj[k][c[0]])) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table></div>';
+  }
+  function draw(d) {
+    var t = d.total || {}, sh = t.paywall_shown || 0;
+    var h = '<div class="card"><h2>Purchase funnel</h2><div class="kpis">' + EV.map(function (e, i) { return '<div class="kpi"><span>' + esc(e[1]) + '</span><b>' + num(t[e[0]]) + '</b><small>' + (i ? pct(t[e[0]], sh) + ' of paywalls' : 'in ' + d.days + ' days') + '</small></div>'; }).join("") +
+      '<div class="kpi"><span>Free quiz started</span><b>' + num(t.taste_started) + '</b><small>' + num(t.taste_finished) + ' finished</small></div></div></div>';
+    h += table("What opened the paywall", d.why, [["paywall_shown", "Shown"], ["plan_selected", "Plan tapped"], ["plan_selected", "Tap rate", "paywall_shown"], ["purchase_done", "Purchases"]], "A medicine's name is never recorded: a drug paywall is counted as 'A locked medication'.");
+    h += table("Which plan", d.plan, [["plan_selected", "Tapped"], ["checkout_started", "Checkout"], ["purchase_done", "Purchases"], ["site_plan_click", "Site button"]]);
+    h += table("Campaigns, creators and drug pages", d.camp, [["site_view", "Site visits"], ["seo_view", "Page views"], ["seo_cta", "Into the app"], ["paywall_shown", "Paywalls"], ["plan_selected", "Plan tapped"], ["purchase_done", "Purchases"]], "seo_<drug> rows are the public drug study pages. Other rows are utm_campaign names and creator codes.");
+    $("out").innerHTML = h;
+  }
+  function load() { $("msg").textContent = "Loading…"; $("msg").className = "msg small"; ADM.call("funnelSummary", { days: +$("days").value }).then(function (d) { $("msg").textContent = ""; draw(d); }).catch(function (e) { $("msg").textContent = ADM.errTxt(e); $("msg").className = "msg small err"; }); }
+  function links() {
+    var c = $("code").value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); if (!c) { $("links").innerHTML = ""; return; }
+    var q = "?via=" + c + "&utm_campaign=" + c, L = [["Website", "https://drugbugapp.com/" + q], ["Web app", "https://drugbugapp.com/app/?c=" + c + "&via=" + c], ["App Store", "https://apps.apple.com/us/app/drugbug/id6820225080?pt=129571413&ct=" + c], ["Drug pages", "https://drugbugapp.com/learn/" + q], ["One drug page", "https://drugbugapp.com/learn/metoprolol.html?via=" + c]];
+    $("links").innerHTML = L.map(function (x) { return '<div class="link"><b>' + esc(x[0]) + '</b><code>' + esc(x[1]) + '</code><button class="btn" data-copy="' + esc(x[1]) + '">Copy</button></div>'; }).join("") +
+      '<p class="small muted">App Store installs from the App Store link are reported by Apple in App Store Connect under campaign "' + esc(c) + '", not here. A drug-page link is counted under that drug page; the creator code still rides into the app.</p>';
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-copy]"); if (!b) return; var v = b.getAttribute("data-copy"); try { navigator.clipboard.writeText(v).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }); } catch (x) {} });
+  $("days").onchange = load; $("code").oninput = links;
+  ADM.ready.then(function (u) { if (!u) { $("msg").textContent = "Sign in on the dashboard first."; return; } load(); });
+})();
+</script>
+</body>
+</html>
