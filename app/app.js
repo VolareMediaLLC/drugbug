@@ -678,8 +678,8 @@ window.DrugBugMemoryWarning = function () {
     var mon = !!document.querySelector(".monitor[data-beats],.pvmon"), keep = { monbeep: mon, heartbeat: mon, defcharge: mon, defthud: mon };
     Object.keys(SFXBUF).forEach(function (k) { if (!keep[k.replace(/:buf$/, "")]) delete SFXBUF[k]; });
   } catch (e) {}
-  /* decoded songs: keep only the one playing */
-  try { var cur = MU.file && MU.file.id; Object.keys(MU.fbufs || {}).forEach(function (k) { if (k !== cur) delete MU.fbufs[k]; }); MU.nextId = null; clearTimeout(MU.preT); } catch (e) {}
+  /* songs: keep only the one playing (they are streamed now, nothing is decoded) */
+  try { (MU.els || []).forEach(function (E) { if (E.f && E.f !== MU.file) muSlotFree(E); }); if (MU.pre && MU.pre.url) { URL.revokeObjectURL(MU.pre.url); } MU.pre = null; MU.nextId = null; clearTimeout(MU.preT); } catch (e) {}
   /* off-screen graphics */
   try { TGL_SPR = {}; } catch (e) {}
   try { if (!HFX.run && HFX.cv) { if (HFX.cv.parentNode) HFX.cv.parentNode.removeChild(HFX.cv); HFX.cv = null; HFX.g = null; } } catch (e) {}
@@ -12948,7 +12948,7 @@ function settingsClick(t, a) {
     case "sfxtest": var was = SET().sfx; if (!was) setSet("sfx", true); sfx(true); setTimeout(function () { sfx(false); if (!was) setSet("sfx", false); render(); }, 450); return true;
     case "sndrecheck":
       audioCtx(); AUD.played = Math.max(0, AUD.played - 1);     /* the check itself should not count */
-      try { if (muCtx() && typeof muLoadBuf === "function" && typeof curTrack === "function") muLoadBuf(curTrack()); } catch (e) { AUD.music = "fail"; }
+      try { if (muCtx() && typeof muWarm === "function" && typeof curTrack === "function") muWarm(curTrack()); } catch (e) { AUD.music = "fail"; }
       try { sfxLoad("gasp"); } catch (e) {}
       setTimeout(render, 700); return true;
     case "exportdata": exportData(); return true;
@@ -13173,12 +13173,15 @@ function muStart(force) {
 }
 function muStop() {
   clearInterval(MU.timer); MU.timer = null; MU.playing = false; muSession(); clearTimeout(MU.preT);
-  /* music off for a minute: let the decoded songs go (owner, Nov 23 2026) */
-  clearTimeout(MU.freeT); MU.freeT = setTimeout(function () { if (!MU.playing) { MU.fbufs = {}; MU.nextId = null; } }, 60000);
+  /* music off for a minute: let go of the audio elements and anything loaded ahead (owner, Nov 23 2026) */
+  clearTimeout(MU.freeT); MU.freeT = setTimeout(function () { if (!MU.playing) { try { muElsFree(); } catch (e) {} MU.nextId = null; } }, 60000);
   /* the context is shared with every sound effect now, so it stays running: just close the
      music bus. Suspending it here used to mute the whole app until the next tap. */
   try { var c = MU.ctx; if (c && MU.master) { MU.master.gain.cancelScheduledValues(c.currentTime); MU.master.gain.setTargetAtTime(0.0001, c.currentTime, 0.08); } } catch (e) {}
   try { if (MU.file) muFileStop(); } catch (e) {}
+  /* the master gain is already fading to silence; then every element is paused and emptied (at once when the app is going to the background, where timers may not run) */
+  var freeAll = function () { try { (MU.els || []).forEach(muSlotFree); } catch (e) {} };
+  if (document.hidden) freeAll(); else setTimeout(function () { if (!MU.playing) freeAll(); }, 500);
 }
 /* called from a real tap (the start-up notice, the agreement button, any first touch): unlock audio and start if music is on */
 function muGesture() {
@@ -13186,6 +13189,7 @@ function muGesture() {
   if (typeof funOn === "function" && !funOn()) return;   /* Focused: no music, not even a preview */
   if (!muOn()) return;
   try { var c = muCtx(); if (c && c.state !== "running") c.resume(); } catch (e) {}
+  try { muUnlock(); } catch (e) {}
   muStart();
 }
 function muSync() { if (muOn() && MU.armed && muLevel() > 0) muStart(); else muStop(); if (MU.master && MU.ctx) MU.master.gain.setTargetAtTime(muVol(), MU.ctx.currentTime, 0.05); var b = $(".musicbtn"); if (b && b.getAttribute("aria-pressed") !== String(muOn())) { b.setAttribute("aria-pressed", String(muOn())); var mi = b.querySelector(".tbmic"); if (mi) mi.innerHTML = muIcon(); else b.innerHTML = muIcon(); } }
@@ -13221,6 +13225,7 @@ function audRebuild() {
   AUDH.n++; AUDH.stuck = 0; AUDH.lastT = -1; AUDH.rebuild = false;
   try { var old = AUD.ctx; AUD.ctx = null; if (old && old.state !== "closed") { var cp = old.close(); if (cp && cp.catch) cp.catch(function () {}); } } catch (e) { AUD.ctx = null; }
   try { muFileStop(); } catch (e) {}
+  try { muElsFree(); } catch (e) {}
   clearInterval(MU.timer); MU.timer = null; MU.playing = false; MU.master = null; MU.outCtx = null; MU.file = null;
   SFXBUF = {};
   audioCtx();
@@ -13309,33 +13314,84 @@ document.addEventListener("change", function (e) {
 
 /* white-noise buffer used by holiday opening sounds (modules/holiday.js) */
 function muNoiseBuf() { if (MU.nb) return MU.nb; var c = MU.ctx, n = Math.floor(c.sampleRate * 1.2), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; MU.nb = b; return b; }
-/* ----- recorded tracks: fetch + decode once, then loop seamlessly ----- */
-function muLoadBuf(T) {
-  MU.fbufs = MU.fbufs || {};
-  if (MU.fbufCtx !== MU.ctx) { MU.fbufs = {}; MU.fbufCtx = MU.ctx; }
-  if (!MU.fbufs[T.id]) {
-    var c = MU.ctx;
-    /* keep only the playing song and the next one decoded (a decoded song is ~50 MB) */
-    Object.keys(MU.fbufs).forEach(function (k) { if (k !== T.id && k !== (MU.file && MU.file.id) && k !== MU.nextId) delete MU.fbufs[k]; });
-    MU.fbufs[T.id] = fetch(T.src).then(function (r) { if (!r.ok) throw new Error("music " + r.status); return r.arrayBuffer(); })
-      .then(function (ab) { return new Promise(function (res, rej) { var p = c.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); }); })
-      .then(function (buf) { AUD.music = "ok"; return buf; });
-    MU.fbufs[T.id].catch(function () { AUD.music = "fail"; delete MU.fbufs[T.id]; });
-  }
-  return MU.fbufs[T.id];
+/* ----- recorded tracks: STREAMED, never decoded into memory (Dec 2 2026) -----
+   Songs used to be fetched and run through decodeAudioData: a ~2.2 MB mp3 became ~55 MB of PCM, and two or three were alive around a song change,
+   which is a likely reason iOS kept ending the app for using too much memory. Now two <audio> elements (A and B) take turns. Each one is wired once into
+   the same chain as before (element > its own fade gain > MU.fileOut > master > compressor), so volume, fades, mute and the crossfade work as they did.
+   The browser decodes only a few seconds ahead. When a song has faded out its element is paused and its src is cleared, so nothing is kept. */
+var MU_NORM = { "banjo-bug": 1.022, "boss-fight": 1.016, "bug-house-acid-ant": 1.008, "bug-house-deep-hive": 1.009, "bug-house-disco-beetle": 1.011, "bug-house-piano-moth": 1.009, "bug-house": 1.008, "bug-pop": 1.015, "bug-rock": 1.032, "bugstep": 1.016, "harvest-table": 1.293, "haunted-study-hall": 1.227, "plain-bug-beat": 1.025, "slow-bug-jazz": 1.02 };
+/* loudness: every song was matched to the same level by measuring its decoded samples. That measurement was taken once offline (same formula as before:
+   0.1 / RMS of the first channel, kept between 0.6 and 1.5), so nothing has to be decoded here any more. A song with no entry plays at 1. */
+function muNormOf(T) { return MU_NORM[T.id] || 1; }
+var MU_SIL = null;
+function muSilence() {   /* a tiny silent wav, used only to unlock the two elements on a tap (Safari on the web needs a tap per element) */
+  if (MU_SIL) return MU_SIL;
+  var n = 200, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+  var bin = "", u = new Uint8Array(b); for (var k2 = 0; k2 < u.length; k2++) bin += String.fromCharCode(u[k2]);
+  return (MU_SIL = "data:audio/wav;base64," + btoa(bin));
+}
+function muSlotFree(E) {
+  if (!E) return; clearTimeout(E.fadeT);
+  try { E.a.pause(); } catch (e) {}
+  try { E.a.onended = null; E.a.removeAttribute("src"); E.a.load(); } catch (e) {}   /* clearing the src and calling load() is what lets iOS release the media */
+  if (E.url) { try { URL.revokeObjectURL(E.url); } catch (e) {} E.url = null; }
+  try { E.g.gain.cancelScheduledValues(0); E.g.gain.value = 0; } catch (e) {}
+  E.f = null;
+}
+function muElsFree() {
+  try { (MU.els || []).forEach(function (E) { muSlotFree(E); try { E.n.disconnect(); E.g.disconnect(); } catch (e) {} }); } catch (e) {}
+  MU.els = null; MU.elsCtx = null;
+  if (MU.pre && MU.pre.url) { try { URL.revokeObjectURL(MU.pre.url); } catch (e) {} } MU.pre = null;
+}
+function muEls() {
+  var c = MU.ctx; if (!c) return null;
+  if (MU.els && MU.elsCtx === c) return MU.els;
+  muElsFree();   /* the audio channel was rebuilt: the old elements belong to the old one */
+  MU.elsCtx = c;
+  MU.els = [0, 1].map(function () {
+    var a = new Audio(); a.preload = "auto"; a.setAttribute("playsinline", ""); a.setAttribute("x-webkit-airplay", "deny"); a.loop = false;
+    var g = c.createGain(), n; g.gain.value = 0; n = c.createMediaElementSource(a); n.connect(g); g.connect(MU.fileOut);
+    return { a: a, g: g, n: n, f: null, url: null, fadeT: 0, ok: false };
+  });
+  return MU.els;
+}
+/* from a real tap: let both elements play later without another tap (Safari on the web wants one tap per element) */
+function muUnlock() {
+  try {
+    var els = muEls(); if (!els) return;
+    els.forEach(function (E) { if (E.ok || E.f) return; E.ok = true; try { E.a.src = muSilence(); var pr = E.a.play(); if (pr && pr.then) pr.then(function () { if (!E.f) { E.a.pause(); E.a.removeAttribute("src"); E.a.load(); } }).catch(function () { E.ok = false; }); } catch (e) { E.ok = false; } });
+  } catch (e) {}
+}
+/* an element for a new song: a free one, else the one that is still fading out (cut short, only when songs are switched very quickly) */
+function muSlot() {
+  var els = muEls(); if (!els) return null;
+  var E = els.filter(function (x) { return !x.f; })[0];
+  if (!E) { E = els.filter(function (x) { return x.f !== MU.file; })[0] || els[0]; muSlotFree(E); }
+  return E;
+}
+function muBlobMode() { return /^drugbug:/i.test(location.protocol); }   /* the iPhone app serves files from drugbug://, which cannot answer range requests */
+function muUrlFor(T) {
+  /* on the website the element streams the file itself (the server answers range requests). In the iPhone app the files come from the drugbug:// scheme, which hands
+     over a whole file at once, so there the compressed file (~2 MB, never the decoded song) is fetched into a blob and the element streams from that. */
+  if (!muBlobMode()) return Promise.resolve({ url: T.src, blob: false });
+  if (MU.pre && MU.pre.id === T.id && MU.pre.url) { var q = MU.pre; MU.pre = null; return Promise.resolve({ url: q.url, blob: true }); }
+  return fetch(T.src).then(function (r) { if (!r.ok) throw new Error("music " + r.status); return r.blob(); }).then(function (b) { return { url: URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })), blob: true }; });
+}
+/* load the next song of a playlist ahead of its crossfade: only the small compressed file, and only in the iPhone app (the website's browser cache does it there) */
+function muWarm(T) {
+  if (!T || !T.src) return Promise.resolve();
+  if (!muBlobMode()) return fetch(T.src).then(function (r) { if (!r.ok) throw new Error("music " + r.status); AUD.music = "ok"; return r.arrayBuffer(); }).then(function () {}).catch(function () { AUD.music = "fail"; });
+  if (MU.pre && MU.pre.id === T.id) return Promise.resolve();
+  return fetch(T.src).then(function (r) { if (!r.ok) throw new Error("music " + r.status); return r.blob(); }).then(function (b) {
+    if (MU.pre && MU.pre.url) { try { URL.revokeObjectURL(MU.pre.url); } catch (e) {} }
+    MU.pre = { id: T.id, url: URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })) }; AUD.music = "ok";
+  }).catch(function () { AUD.music = "fail"; });
 }
 /* smooth song changes (owner, Nov 19 2026): every song is matched to the same loudness, and a
    change (a pick, the playlist moving on, shuffle) is a ~3 s equal-power crossfade instead of a
    cut. In a playlist the next song is loaded early and starts fading in before the current one ends. */
 var MU_XF = 3;
-function muNorm(buf) {
-  if (buf._norm) return buf._norm;
-  var d = buf.getChannelData(0), n = d.length, step = Math.max(1, Math.floor(n / 60000)), sum = 0, k = 0;
-  for (var i = 0; i < n; i += step) { sum += d[i] * d[i]; k++; }
-  var rms = Math.sqrt(sum / Math.max(1, k)) || 0.1;
-  buf._norm = Math.max(0.6, Math.min(1.5, 0.1 / rms));   /* the files are mastered to about -20 dB; this evens out the quieter ones */
-  return buf._norm;
-}
 function muCurve(from, to, n) { var a = new Float32Array(n || 64); for (var i = 0; i < a.length; i++) { var x = i / (a.length - 1); a[i] = from > to ? from * Math.cos(x * Math.PI / 2) + 0.0001 : to * Math.sin(x * Math.PI / 2) + 0.0001; } return a; }
 function muPeekNext() {
   var L = muList(); if (L.length < 2) return null;
@@ -13344,28 +13400,43 @@ function muPeekNext() {
   return L[(i + 1) % L.length];
 }
 function muFile(T) {
-  /* a track whose download or decode failed once used to stay silent for the whole session; retry it (owner, Nov 8 2026) */
+  /* a track whose download or playback failed once used to stay silent for the whole session; retry it (owner, Nov 8 2026) */
   if (MU.file && MU.file.id === T.id && MU.file.ctx === MU.ctx && !(MU.file.failed && Date.now() - MU.file.failed > 4000)) return;
   muFileStop();
   var c = MU.ctx, f = { id: T.id, ctx: c }; MU.file = f;
-  muLoadBuf(T).then(function (buf) {
-    if (MU.file !== f) return;
-    var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.loop = !muListOn();
-    var lvl = muNorm(buf), xf = MU.lastEnd && Date.now() - MU.lastEnd < 6000 ? MU_XF : 0.8;
-    /* playlist: the next song is picked and loaded now, and starts crossfading in before this one ends */
-    s.onended = function () { if (MU.file === f && muListOn() && !f.adv) { f.adv = 1; muNext(); } };
-    try { g.gain.setValueCurveAtTime(muCurve(0, lvl), c.currentTime, xf); } catch (e) { g.gain.setValueAtTime(lvl, c.currentTime); }
-    s.connect(g); g.connect(MU.fileOut); s.start(); f.src = s; f.g = g; f.lvl = lvl;
-    if (muListOn()) {
-      /* the next song is decoded only ~25 s before it's needed, not for the whole song: a decoded song is ~50 MB and
-         holding two of them was a likely reason iOS reset the app (owner, Nov 23 2026) */
-      MU.nextId = muPeekNext(); clearTimeout(MU.preT);
-      if (MU.nextId) { var nid = MU.nextId; MU.preT = setTimeout(function () { if (MU.file === f && MU.nextId === nid) muLoadBuf(trackById(nid)).catch(function () {}); }, Math.max(0, (buf.duration - MU_XF - 25) * 1000)); }
-      clearTimeout(MU.advT); MU.advT = setTimeout(function () { if (MU.file === f && muListOn() && !f.adv) { f.adv = 1; muNext(); } }, Math.max(1000, (buf.duration - MU_XF - 0.3) * 1000));
-    }
-    f.t0 = c.currentTime; f.len = buf.duration; f.bpm = T.bpm || 0; danceStart(f);
-    try { if (f.bpm) document.documentElement.style.setProperty("--beatdur", (60 / f.bpm).toFixed(3) + "s"); } catch (e) {}
-  }).catch(function () { f.failed = Date.now(); });
+  var E = muSlot(); if (!E) { f.failed = Date.now(); return; }
+  E.f = f; f.slot = E;
+  var a = E.a, lvl = muNormOf(T), xf = MU.lastEnd && Date.now() - MU.lastEnd < 6000 ? MU_XF : 0.8, started = false;
+  var fail = function () { if (f.failed) return; f.failed = Date.now(); AUD.music = "fail"; if (MU.file !== f) muSlotFree(E); };
+  muUrlFor(T).then(function (u) {
+    if (MU.file !== f) { if (u.blob) { try { URL.revokeObjectURL(u.url); } catch (e) {} } return; }
+    E.url = u.blob ? u.url : null;
+    a.loop = !muListOn(); a.volume = 1; a.muted = false;
+    try { var oc = new URL(u.url, location.href).origin; if (oc !== location.origin && oc !== "null") a.crossOrigin = "anonymous"; else a.removeAttribute("crossorigin"); } catch (e) {}
+    var begin = function () {
+      if (started || MU.file !== f) return; started = true;
+      /* the fade-in starts when the sound really starts, so a slow start can never leave the start of a song silent or cut off */
+      var now = c.currentTime; E.g.gain.cancelScheduledValues(now);
+      try { E.g.gain.setValueAtTime(0.0001, now); E.g.gain.setValueCurveAtTime(muCurve(0, lvl), now, xf); } catch (e) { E.g.gain.setValueAtTime(lvl, now); }
+      f.src = a; f.g = E.g; f.lvl = lvl; f.t0 = now; f.el = a; AUD.music = "ok"; danceStart(f);
+      try { if (T.bpm) document.documentElement.style.setProperty("--beatdur", (60 / T.bpm).toFixed(3) + "s"); } catch (e) {}
+    };
+    var timers = function () {
+      var d = a.duration; if (!(isFinite(d) && d > 1) || MU.file !== f) return; f.len = d;
+      if (!muListOn()) return;
+      /* playlist: the next song is picked now and starts crossfading in before this one ends; it is loaded only ~25 s ahead of that */
+      MU.nextId = MU.nextId || muPeekNext(); clearTimeout(MU.preT);
+      if (MU.nextId) { var nid = MU.nextId; MU.preT = setTimeout(function () { if (MU.file === f && MU.nextId === nid) muWarm(trackById(nid)); }, Math.max(0, (d - a.currentTime - MU_XF - 25) * 1000)); }
+      clearTimeout(MU.advT); MU.advT = setTimeout(function () { if (MU.file === f && muListOn() && !f.adv) { f.adv = 1; muNext(); } }, Math.max(1000, (d - a.currentTime - MU_XF - 0.3) * 1000));
+    };
+    a.onended = function () { if (MU.file === f && muListOn() && !f.adv) { f.adv = 1; muNext(); } };
+    a.onerror = function () { if (a.getAttribute("src")) fail(); };
+    a.onplaying = begin; a.onloadedmetadata = timers; a.ondurationchange = timers;
+    a.src = u.url; a.load();
+    var pr = a.play(); if (pr && pr.catch) pr.catch(fail);
+    setTimeout(function () { if (!started && MU.file === f && !f.failed) fail(); }, 15000);   /* never started: let muTick retry it */
+    if (a.readyState >= 1) timers();
+  }).catch(fail);
 }
 /* your bug dances when a new song starts (owner, Nov 5 2026): only your own avatar, only for the
    first 16 beats of a track you just switched to. The phase comes from the audio clock of the
@@ -13378,7 +13449,7 @@ function danceStart(f) {
   function frame() {
     var F = DANCE.f, c = MU.ctx;
     if (!F || MU.file !== F || !F.src || !muOn() || document.hidden || (typeof hfxOk === "function" && !hfxOk())) { danceStop(); return; }
-    var lat = (c.outputLatency || 0) + (c.baseLatency || 0), t = c.currentTime - F.t0 - lat; if (t < 0) t = 0;
+    var lat = (c.outputLatency || 0) + (c.baseLatency || 0), t = (F.el ? F.el.currentTime : c.currentTime - F.t0) - lat; if (t < 0) t = 0;
     if (t * F.bpm / 60 > DANCE_BEATS) { danceStop(); return; }
     var beats = (F.len ? t % F.len : t) * F.bpm / 60, p = beats - Math.floor(beats);
     var hop = Math.sin(Math.PI * p);
@@ -13446,9 +13517,14 @@ document.addEventListener("change", function (e) {
 function muFileStop() {
   danceStop();
   clearTimeout(MU.advT);
-  var f = MU.file; MU.file = null; if (!f || !f.src) return;
+  var f = MU.file; MU.file = null; if (!f) return;
+  var E = f.slot; if (!E) return;
+  if (!f.src) { muSlotFree(E); return; }   /* never started: nothing to fade, just let go of it */
   MU.lastEnd = Date.now();   /* a song that starts right after this one crossfades in */
-  try { var c = MU.ctx, now = c.currentTime, v = Math.max(0.0002, f.g.gain.value || f.lvl || 1); f.g.gain.cancelScheduledValues(now); f.g.gain.setValueAtTime(v, now); f.g.gain.setValueCurveAtTime(muCurve(v, 0), now + 0.01, MU_XF); f.src.stop(now + MU_XF + 0.1); } catch (e) { try { f.src.stop(); } catch (x) {} }
+  try { var c = MU.ctx, now = c.currentTime, v = Math.max(0.0002, E.g.gain.value || f.lvl || 1); E.g.gain.cancelScheduledValues(now); E.g.gain.setValueAtTime(v, now); E.g.gain.setValueCurveAtTime(muCurve(v, 0), now + 0.01, MU_XF); } catch (e) {}
+  E.a.loop = false;
+  /* when the fade is done: pause, clear the src and call load(), so iOS frees the song */
+  clearTimeout(E.fadeT); E.fadeT = setTimeout(function () { if (E.f === f) muSlotFree(E); }, (MU_XF + 0.2) * 1000);
 }
 
 /* ---------- Protocol submissions: link + photos saved in DrugBug; owner inbox with photo viewer ---------- */
@@ -43925,7 +44001,7 @@ var BIGC2 = {"calls":[{"id":"stroke","existing":true,"sec_add":[["Bleeding in th
   function beat() {
     try {
       if (document.hidden) return;
-      var n = 0; try { n = Object.keys(MU.fbufs || {}).length; } catch (e) {}
+      var n = 0; try { n = (MU.els || []).filter(function (E) { return E.f; }).length; } catch (e) {}
       store(K, { at: Date.now(), v: (S && S.view) || "", t: (S && S.tab) || "", mu: !!(MU.file && MU.file.src), n: n, up: Math.round(performance.now() / 1000) });
     } catch (e) {}
   }
