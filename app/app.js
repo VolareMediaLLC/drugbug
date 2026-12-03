@@ -907,13 +907,10 @@ function homeToday2() {
 }
 /* Everyday Health, big and plain on Home (owner, Dec 3 2026): made for people who are not studying medicine, so it says so and shows what is inside it */
 function homeEveryday() {
-  var items = ["Vitamins", "Supplements", "Over-the-counter medicines", "Everyday medications", "Probiotics", "Cold and heartburn self-care"];
-  return '<section class="evbig" aria-label="Everyday Health, for everyone">' +
-    '<span class="eyebrow">Made for everyone</span><h2>Everyday Health</h2>' +
-    '<p>Plain-language facts about the vitamins, supplements and medicines people actually take. No medical background needed.</p>' +
-    '<ul class="evchips" aria-label="What is inside">' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
-    '<p class="evinside"><b>Inside:</b> Medicine Cabinet (what each OTC remedy and vitamin is for), Small Sickness Guide, Normal Vitals &amp; Labs, and a search for every medicine.</p>' +
-    '<button class="btn evgo" data-go="everyday">Open Everyday Health</button></section>';
+  return '<section class="hv2today evbig" aria-label="Everyday Health"><div class="hv2tx"><span class="eyebrow">For everyone</span><strong>Everyday Health</strong>' +
+    '<span class="muted small">Vitamins, supplements, over-the-counter and everyday medicines, explained in plain language.</span>' +
+    '<span class="muted small">Medicine Cabinet · Small Sickness Guide · Normal Vitals &amp; Labs · search</span></div>' +
+    '<button class="btn" data-go="everyday">Open</button></section>';
 }
 /* ---------- Learn and Practice ---------- */
 var HV_PRACTICE = ["qs", "rush", "games", "cards", "vlab", "scene", "nbug", "progress"];
