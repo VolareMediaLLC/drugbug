@@ -108,6 +108,7 @@
     else if (f.scen && CHOICE.test(f.S) && f.ansStrict) { pureDrug = true; why.push("asks which drug or agent (drug of choice), with a drug answer"); }
     else if (f.scen && f.stemStrong && f.focus && !SAFETY.test(f.S + " " + f.A)) { pureDrug = true; why.push("patient scenario built around a named drug the patient takes or receives, or its effects, dose or teaching"); }
     else if (f.scen && f.strongFocus && f.ansStrict) { pureDrug = true; why.push("scenario that asks for a mechanism, antidote or drug class"); }
+    if (pureDrug && nonDrug) { nonDrug = false; why.push("(pure-drug wins over the non-drug flag)"); }   /* e.g. "steps for a weight-based drip" names no drug but is medication math */
     return { nonDrug: nonDrug, pureDrug: pureDrug, why: why.join("; "), f: f };
   }
   var API = { build: build, classify: classify, features: features };
