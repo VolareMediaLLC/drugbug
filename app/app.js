@@ -929,10 +929,17 @@ function homeStats2() {
     (fun ? tile(str, "Day streak", (owed ? 'Check-in ready' : 'Check-in ' + (cd || 1) + '/30'), owed ? 'ready' : '', ' data-act="logintoggle"') : tile(str, "Day streak", "")) + '</section>';
 }
 /* today's 5-minute DrugBug, one tap away */
+/* one line under today's quiz that starts L.E.A.R.N. (Dec 3 2026) */
+/* L.E.A.R.N. needs a drug list to walk through, so from Home and the Learn tab it uses the person's own level (or the whole BugDex) */
+function learnScope() { var lv = (typeof hvLevelKey === "function" && hvLevelKey()) || store("lastLevel") || (Prog.d && Prog.d.startLevel) || ""; return lv && typeof levelObj === "function" && levelObj(lv) ? lv : "gen"; }
+function learnStatsAt(lv) { var v0 = S.view, l0 = S.level; try { S.view = lv === "gen" ? "gen" : "level"; if (lv !== "gen") S.level = lv; return learnStats(null); } finally { S.view = v0; S.level = l0; } }
+function homeLearnLine() {
+  try { var st = learnStatsAt(learnScope()); if (!st || !st.total) return ""; return '<button type="button" class="linkish hv2learn" data-act="lrngo">L.E.A.R.N.: one drug at a time \u00b7 ' + (st.total - st.left.length) + ' of ' + st.total + ' done</button>'; } catch (e) { return ""; }
+}
 function homeToday2() {
   var done = dailyDone(), gn = typeof growNudge === "function" ? growNudge(200) : null, str = 0; try { str = liveStreak(); } catch (e) {}
   return '<section class="hv2today"><div class="hv2tx"><strong>Today\'s 5-min DrugBug</strong><span class="muted small">' +
-    (done ? 'Done for today. Do another one if you like.' : gn ? esc(gn.text) : '10 quick questions' + (str ? ' · keeps your ' + str + '-day streak' : '')) + '</span></div>' +
+    (done ? 'Done for today. Do another one if you like.' : gn ? esc(gn.text) : '10 quick questions' + (str ? ' · keeps your ' + str + '-day streak' : '')) + '</span>' + homeLearnLine() + '</div>' +
     '<button class="btn' + (done ? ' ghost' : '') + '" data-sess="daily">' + (done ? 'Again' : 'Start') + '</button></section>';
 }
 /* Everyday Health, big and plain on Home (owner, Dec 3 2026): made for people who are not studying medicine, so it says so and shows what is inside it */
@@ -973,7 +980,9 @@ function learnView() {
   HV_PRACTICE.forEach(function (k) { pr[k] = 1; });
   var has = function (k) { return T.some(function (x) { return x[0] === k; }); };
   var tab = function (k) { var x = T.filter(function (t) { return t[0] === k; })[0]; return x ? hvCard(k, x[1], HUB_SHORT[k] || hvFirstSentence(x[2]), 'data-hvtab="' + k + '"') : ""; };
-  var first = hvCard("", "BugDex", "Every medication in plain language: search, browse or A to Z.", S.pointGo === "gen" ? 'data-startlearn="gen"' : 'data-go="gen"', icon_("gen"), "feat") +
+  /* L.E.A.R.N. is the first card on the Learn tab (owner, Dec 3 2026: almost nobody was finding it; the old tile only showed on screens the new layout replaced) */
+  var lrn = ""; try { var lsc = learnScope(), ls = learnStatsAt(lsc); if (ls && ls.total) lrn = hvCard("", "L.E.A.R.N.", (ls.left.length ? "Every drug in " + learnName(lsc) + ", one at a time, in random order. " + (ls.total - ls.left.length) + " of " + ls.total + " done." : "You have been through every drug in " + learnName(lsc) + ". Go again."), 'data-act="lrngo"', icon_("gen"), "feat"); } catch (e) {}
+  var first = lrn + hvCard("", "BugDex", "Every medication in plain language: search, browse or A to Z.", S.pointGo === "gen" ? 'data-startlearn="gen"' : 'data-go="gen"', icon_("gen"), "feat") +
     hvCard("", "The Hive", "Every drug in your level, one cell each. Right answers fill it with honey.", 'data-hvgo="hive"', icon_("hive"), "feat") +
     (has("calls") ? tab("calls").replace('class="hv2card', 'class="hv2card feat') : "") + (has("anatomy") ? tab("anatomy").replace('class="hv2card', 'class="hv2card feat') : "");
   T.forEach(function (x) {
@@ -3343,7 +3352,11 @@ document.addEventListener("click", function (e) {
   if (a.golist) { if (typeof proLocked === "function" && proLocked("mylist")) return openPaywall(tabName("mylist"), tabTier("mylist")); return go("gen", { tab: "mylist" }); }
   if (a.go === "evgym") { S.evTab = "gym"; S.evq = ""; go("everyday"); S.evTab = "gym"; render(); return window.scrollTo(0, 0); }   /* Gym Beetle opens the Gym & Performance tab of Everyday Health */
   if (a.go) return go(a.go);
-  if (a.act === "lrngo" && typeof learnStart === "function") { S.learn = null; return learnStart(a.lsys || null); }
+  if (a.act === "lrngo" && typeof learnStart === "function") {
+    S.learn = null;
+    if (S.view !== "level" && S.view !== "gen") { var lsv = learnScope(); if (lsv === "gen") go("gen"); else go("level", { level: lsv }); }   /* from Home or the Learn tab: open the person's own level first */
+    return learnStart(a.lsys || null);
+  }
   if (a.act === "lrnnext" && typeof learnNext === "function") return learnNext();
   if (a.act === "lrnstop" && typeof learnStop === "function") return learnStop();
   if (a.act === "lrnreset" && typeof learnReset === "function") return learnReset();
