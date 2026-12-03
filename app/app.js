@@ -7710,7 +7710,7 @@ function b2n(id) { return bugById(id).name; }
 /* Trophy items (owner, Nov 28 2026): any bug or outfit won on the weekly leaderboard or podium is Legendary and says how it was won,
    so prized pieces never look like store stock. A piece counts when it is a scoreboard prize or has a recorded win (Prog.d.prizeAt). */
 function isTrophy(o) { return !!(o && (o.prize || (Prog.d && Prog.d.prizeAt && Prog.d.prizeAt[o.id]))); }
-function trophyTag(mini) { return mini ? '<span class="trtag mini"><b class="trleg">Legendary</b><b class="trwon">Won</b></span>' : '<span class="trtag"><b class="trleg">Legendary</b><b class="trwon">Won \u00b7 Weekly Leaderboard</b></span>'; }
+function trophyTag(mini, legOnly) { if (legOnly) return '<span class="trtag"><b class="trleg">Legendary</b></span>'; return mini ? '<span class="trtag mini"><b class="trleg">Legendary</b><b class="trwon">Won</b></span>' : '<span class="trtag"><b class="trleg">Legendary</b><b class="trwon">Won \u00b7 Weekly Leaderboard</b></span>'; }
 function shopView() {
   var f = S.shopF || "home", me = myBug(), bal = sticks();
   var c = '<section class="shop">';
@@ -43923,7 +43923,7 @@ document.addEventListener("keydown", function (e) {
         '<b class="bpname">' + esc(nameOf(r)) + (meOf(r) ? ' <em>' + (kind === "a" ? "yours" : "you") + '</em>' : '') + '</b>' + (subOf(r) ? '<small class="bpsub">' + esc(subOf(r)) + '</small>' : '') +
         '<span class="bppts">' + num0(ptsOf(r)) + ' pts</span></button>' +
         '<div class="bpblock" aria-hidden="true"><span class="bptop"></span><span class="bpnum">' + pl + '</span>' + (pl === 1 ? '<span class="bpspark">✦</span><span class="bpspark b">✦</span>' : '') + '</div>' +
-        (pz ? (pz.none ? '<div class="bpprize r-common"><span class="bpsil stk" aria-hidden="true">&ndash;</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small></div>' : pz.art ? '<button class="bpprize r-' + pz.rar + ' shown" ' + pz.tap + ' aria-label="' + esc(pz.t) + ': see its lore and stats"><span class="bpsil art">' + pz.art + '</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + trophyTag() + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</button>'
+        (pz ? (pz.none ? '<div class="bpprize r-common"><span class="bpsil stk" aria-hidden="true">&ndash;</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small></div>' : pz.art ? '<button class="bpprize r-' + pz.rar + ' shown" ' + pz.tap + ' aria-label="' + esc(pz.t) + ': see its lore and stats"><span class="bpsil art">' + pz.art + '</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + trophyTag(0, 1) + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</button>'
           : pz.stk ? '<div class="bpprize r-' + pz.rar + '"><span class="bpsil stk">' + stickIcon(30) + '</span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</div>'
           : '<div class="bpprize r-' + pz.rar + '"><span class="bpsil">' + clSilhouette(pz.rar) + '<i>?</i></span><b>' + esc(pz.t) + '</b><small>' + esc(pz.s) + '</small>' + (pz.x ? '<small class="bpx">' + esc(pz.x) + '</small>' : '') + '</div>') : '') +
         '</div>';
