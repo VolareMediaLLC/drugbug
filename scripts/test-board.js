@@ -10,6 +10,8 @@ const DB = ctx.DB, B = DB.QBOARD || [], errs = [];
 const idx = {}, dup = {}; (DB.Q || []).concat(DB.RQ || [], DB.QX || []).forEach((q) => { if (q && q.q && !q.t) { const k = q.lv + "|" + q.q; dup[k] = (dup[k] || 0) + 1; idx[k] = q; } });
 const stems = {}; (DB.Q || []).concat(DB.QX || [], DB.RQ || [], DB.PILOT || []).forEach((q) => { if (q && q.q) stems[q.q.toLowerCase()] = (stems[q.q.toLowerCase()] || 0) + 1; });
 const NEG = /\b(not|except|least likely|incorrect|further teaching|need for (further )?(teaching|intervention)|never)\b/i;
+/* CNA, Pharm Tech, Med School and Pharmacy items have no vitals by nature: they need a real patient or dispensing scenario instead (Dec 3 2026) */
+const NEWTRACK = /^(cna|pharmtech|ms1|ms3|intern|pharmschool|pharmacist)\|/;
 const VIG = /\b\d{1,3}[- ]year[- ]old\b|\b(bp|hr|rr|spo2|temp|glucose|inr|k\+|creatinine)\b|\d+\/\d+ ?mm ?hg|\bmg\/dl\b|\bmeq\/l\b/i;
 let longest = 0, withVig = 0; const byLv = {}, seen = {};
 B.forEach((b, i) => {
@@ -20,7 +22,7 @@ B.forEach((b, i) => {
   if (seen[b.k]) bad("upgraded twice"); seen[b.k] = 1;
   if (typeof b.q !== "string" || b.q.trim().length < 60 || b.q.length > 640) bad("stem length " + (b.q || "").length);
   const lastSent = (b.q.split(/(?<=[.?!])\s+/).pop() || ""); if (NEG.test(lastSent)) bad("negative stem: " + lastSent.slice(0, 60));
-  if (!(VIG.test(b.q) || (/\b(you|your partner|crew|respond|responding|arrive|arrives|patients?|scene|ambulance|dispatch)\b/i.test(b.q) && b.q.length >= 110 && /\d/.test(b.q)))) bad("no vignette (age, vitals or a numbered scene) in the stem"); else withVig++;
+  if (!(VIG.test(b.q) || (/\b(you|your partner|crew|respond|responding|arrive|arrives|patients?|scene|ambulance|dispatch)\b/i.test(b.q) && b.q.length >= 110 && /\d/.test(b.q)) || (NEWTRACK.test(b.k) && ((/\b(patient|client|resident|woman|man|girl|boy|infant|child|toddler|adult|person|caregiver|customer|aide)\b/i.test(b.q) && b.q.length >= 90) || (/\b(technician|pharmacist|prescription|order|label|vial|bottle|sig|refill|inventory|insurance|claim)\b/i.test(b.q) && /\d/.test(b.q) && b.q.length >= 90))))) bad("no vignette (age, vitals, a numbered scene, or for CNA/pharmacy/medical-school items a real patient or dispensing scenario) in the stem"); else withVig++;
   if (!b.a || !Array.isArray(b.w) || b.w.length !== 3 || b.w.some((x) => !x || typeof x !== "string")) return bad("needs a key and exactly 3 wrong answers");
   const all = [b.a].concat(b.w).map((x) => x.trim().toLowerCase()); if (new Set(all).size !== 4) bad("an answer repeats");
   if (/(all|none) of the above/i.test(b.q + " " + all.join(" "))) bad("all/none of the above");

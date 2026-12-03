@@ -44917,7 +44917,7 @@ function boardApply() {
   var idx = {}; (DB.Q || []).concat(DB.RQ || [], DB.QX || []).forEach(function (q) { if (q && q.q && !q.board && !q.t) idx[q.lv + "|" + q.q] = q; });
   B.forEach(function (b) {
     var q = idx[b.k]; if (!q) { BOARD_DONE.miss++; return; }
-    qid(q); q.q = b.q; q.a = b.a; q.w = b.w.slice(); q.x = b.x; q.board = 1; q._qtx = null; q._qt = null; BOARD_DONE.n++;
+    qid(q); q.q = b.q; q.a = b.a; q.w = b.w.slice(); q.x = b.x; if (b.s && b.s.length) q.src = b.s.join("; "); q.board = 1; q._qtx = null; q._qt = null; BOARD_DONE.n++;
   });
 }
 try { boardApply(); } catch (e) {}
