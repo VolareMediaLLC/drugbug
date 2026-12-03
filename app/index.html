@@ -4500,6 +4500,15 @@ html.hive:root #prevdlg .prevcta{width:100%;min-height:52px;border:0;border-radi
 #plandlg .planpanel .wzpn{font-size:18px;color:var(--ink)}#plandlg .planpanel .wzpnote{color:var(--muted);font-weight:600}
 #plandlg .planpanel .actions{justify-content:stretch}#plandlg .planpanel .actions .btn{width:100%;min-height:48px;border-radius:12px;box-shadow:none}
 #plandlg .planpanel .planfoot{position:static;margin:0;padding:0;background:none;border:0}
+/* profile card, Trophy Case, Golden Glow, leaderboard chat (Dec 3 2026) */
+.axav[data-pmid]{cursor:pointer}.axav[data-pmid]:focus-visible{outline:2px solid var(--btn);outline-offset:2px;border-radius:50%}
+.axav.glow{border-radius:50%;box-shadow:0 0 0 2px #F5A524,0 0 14px 2px rgba(245,165,36,.55)}
+.clboard li.glow,.lb li.glow{box-shadow:inset 0 0 0 1.5px #F5A524;background:color-mix(in srgb,#F5A524 9%,var(--surface))}
+#profdlg .profcard{max-width:440px;max-height:92vh;overflow-y:auto;text-align:left;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.profhead{display:flex;gap:14px;align-items:center;margin:0 0 14px}.profav{flex:none;width:84px;height:84px;display:grid;place-items:center}.profav .axav{width:84px;height:84px}.profav .axav svg{width:100%;height:100%}
+#profdlg h2{margin:0 36px 2px 0;font:800 22px/1.2 var(--f-display)}.profglow{margin:4px 0 0;font-weight:700;font-size:13px;color:#B45309}
+.profth{margin:6px 0 8px;font:800 16px var(--f-display)}.proftr{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.proftr li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */

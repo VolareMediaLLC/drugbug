@@ -2940,7 +2940,7 @@ function prevQuestion(id) {
 }
 function openLockedPreview(id) {
   if (!DB.drugs[id]) return openPaywall(nameOf(id), drugTier(id));
-  try { fnl("paywall_shown", { why: "medication" }); } catch (e) {}
+  try { usgFeat("drug_preview"); } catch (e) {}   /* counted on its own: the plans are only counted when they really open */
   PREV.id = id; PREV.picked = -1; PREV.q = prevQuestion(id);
   PREV.opts = PREV.q ? shuffle([PREV.q.a].concat(PREV.q.w.slice(0, 3))) : null;
   drawPreview(); prevdlg.hidden = false; var p = prevdlg.querySelector(".otacard"); if (p) p.focus();
@@ -36482,7 +36482,7 @@ function agxMyAv() {
     return av;
   } catch (e) { return null; }
 }
-function agxAvArt(av, cls, me) {
+function agxAvArt(av, cls, me, mid, info) {
   /* A row that is YOU always shows your bug as it is right now: the bug, its stage, face, pal, wardrobe and colour style. The copy the
      server keeps is only as new as your last answer and is empty until your first one, which used to leave the plain starter bug on
      your own row (owner, Nov 28 2026). Other people are drawn from the copy the server has of theirs. */
@@ -36492,7 +36492,10 @@ function agxAvArt(av, cls, me) {
   var art = "", pal = "";
   try { var b = bugById(av.b); art = bugArt(b, "axbugsvg", { stage: av.s || 5, wear: av.w || {}, mood: av.f || "" }); if (filt) art = art.replace('<svg class="bug', '<svg style="filter:var(--bugline) ' + filt + '" class="bug'); } catch (e) { art = ""; }
   try { var p = av.p && typeof pkById === "function" ? pkById(av.p) : null; if (p) pal = '<span class="axpal">' + pkSvg(p, "", av.ps || 1) + '</span>'; } catch (e2) { pal = ""; }
-  return '<span class="axav ' + (cls || "") + '" aria-hidden="true">' + art + pal + '</span>';
+  /* a person's bug opens their profile when the row knows who they are (mid is the public hash the boards already carry), and glows for a week after a podium finish */
+  var open = mid && /^[a-f0-9]{14}$/.test(String(mid)), glow = open && glowOn(mid);
+  if (open) PROF[mid] = Object.assign({ av: av }, info && typeof info === "object" ? { nick: info.nick, pts: info.pts, acc: info.acc, agency: info.agency } : {}, { me: !!me });
+  return '<span class="axav ' + (cls || "") + (glow ? " glow" : "") + '"' + (open ? ' role="button" tabindex="0" data-pmid="' + mid + '" aria-label="Open ' + esc((info && info.nick) || "player") + '\u2019s profile"' : ' aria-hidden="true"') + '>' + art + pal + '</span>';
 }
 /* Countdown to the weekly reset: Sunday 7 pm Central, the same moment for everyone (owner, Nov 16 2026) */
 function agxNextReset(now) {
@@ -36542,7 +36545,7 @@ function agxPodium(rows, nameOf, subOf, ptsOf) {
   var order = [top[1], top[0], top[2]], place = [2, 1, 3];
   return '<div class="axpod" role="list" aria-label="Top 3 this week">' + order.map(function (r, i) {
     if (!r) return '<div class="axpodc empty"></div>';
-    return '<div class="axpodc p' + place[i] + (r.me || r.mine ? ' me' : '') + '" role="listitem">' + (place[i] === 1 ? agxConfetti() : '') + agxAvArt(r.av, "big", r.me) +
+    return '<div class="axpodc p' + place[i] + (r.me || r.mine ? ' me' : '') + '" role="listitem">' + (place[i] === 1 ? agxConfetti() : '') + agxAvArt(r.av, "big", r.me, r.mid, r) +
       '<b class="axpodn">' + esc(nameOf(r)) + '</b>' + (subOf(r) ? '<small>' + esc(subOf(r)) + '</small>' : '') +
       '<div class="axstep"><span class="axplace">' + place[i] + '</span><span class="axpts">' + num0(ptsOf(r)) + '</span></div></div>';
   }).join("") + '</div>';
@@ -36595,7 +36598,7 @@ function agxView() {
     D.board.forEach(function (r) { if (r.me) r.av = agxMyAv() || r.av; });
     c += agxPodium(D.board, function (r) { return r.nick; }, function (r) { return r.dept ? agxDeptName(A.type, r.dept) : ""; }, function (r) { return r.pts; });
     c += '<ol class="clboard axboard">' + D.board.map(function (r) {
-      return '<li class="' + (r.me ? "me" : "") + (r.rank <= 3 && r.pts > 0 ? " axtop" : "") + '"><span class="clrk' + (r.rank <= 3 && r.pts > 0 ? " r" + r.rank : "") + '">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me) + '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.dept ? '<small class="axsub">' + esc(agxDeptName(A.type, r.dept)) + '</small>' : '') + '</span><span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "no answers yet") + '</small></span>' +
+      return '<li class="' + (r.me ? "me" : "") + (r.rank <= 3 && r.pts > 0 ? " axtop" : "") + '"><span class="clrk' + (r.rank <= 3 && r.pts > 0 ? " r" + r.rank : "") + '">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me, r.mid, r) + '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.dept ? '<small class="axsub">' + esc(agxDeptName(A.type, r.dept)) + '</small>' : '') + '</span><span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "no answers yet") + '</small></span>' +
         (r.me || r.hidden ? '' : '<button class="axrep" data-agxrep="' + esc(r.mid) + '" aria-label="Report this name">' + (AGX.rep === r.mid ? "Report?" : "⚑") + '</button>') + '</li>';
     }).join("") + '</ol>';
     c += '<p class="muted small">The top 3 this week are your agency’s team on the ' + (D.stateOn ? esc(A.state) : 'National') + ' board. 10 points for each right answer, ' + agxMissText(D) + ', up to ' + num0(D.dayCap) + ' points a day (' + num0(M.todayLeft) + ' left today). Starts over for everyone every Sunday at 7 pm Central.</p>';
@@ -41213,7 +41216,7 @@ function hvTeamCard() {
   return '<section class="hvteamcard"><div class="hvshead"><span class="hvseye">Your team this week</span><span class="hvsend">' + (hvWeekLeft() ? "Ends in " + esc(hvWeekLeft()) : "") + '</span></div>' +
     '<button class="hvtname" data-openagency="1"><b>' + esc(A.name) + '</b><span>' + esc(A.city) + ", " + esc(A.state) + " · " + A.members + (A.members === 1 ? " member" : " members") + '</span></button>' +
     '<div class="hvsstats"><div><b>#' + (M.rank || "–") + '</b><span>your rank</span></div><div><b>' + num0(M.pts) + '</b><span>your points</span></div><div><b>' + num0(A.team) + '</b><span>team score (top 3)</span></div></div>' +
-    '<ol class="lb hvtlb">' + B.map(function (r) { return '<li class="' + (r.me ? "me" : "") + '"><span class="rk">' + r.rank + '</span><span class="lbav">' + agxAvArt(r.av, "", !!r.me) + '</span><span class="nm">' + esc(r.nick) + (r.me ? " (you)" : "") + (r.rank <= 3 && r.pts > 0 ? ' <em class="axbadge team">Team</em>' : "") + '</span><span class="xp">' + num0(r.pts) + ' pts</span></li>'; }).join("") + '</ol>' +
+    '<ol class="lb hvtlb">' + B.map(function (r) { return '<li class="' + (r.me ? "me" : "") + '"><span class="rk">' + r.rank + '</span><span class="lbav">' + agxAvArt(r.av, "", !!r.me, r.mid, r) + '</span><span class="nm">' + esc(r.nick) + (r.me ? " (you)" : "") + (r.rank <= 3 && r.pts > 0 ? ' <em class="axbadge team">Team</em>' : "") + '</span><span class="xp">' + num0(r.pts) + ' pts</span></li>'; }).join("") + '</ol>' +
     (D.rewards && D.rewards.length ? '<p class="hvrw">Rewards from last week are waiting.</p>' : '') +
     '<button class="btn" data-openagency="1">Open your team</button></section>';
 }
@@ -42879,7 +42882,7 @@ function agxRosterHtml() {
   c += '<div class="axme axrstats"><div><b>' + (rk ? "#" + rk : "–") + '</b><span>' + (stOn ? "rank in " + esc(A2.state) : "national rank") + (rk && rof ? " of " + rof : "") + '</span></div><div><b>' + num0(A2.team) + '</b><span>team score (top 3)</span></div><div><b>' + A2.members + '</b><span>' + (A2.members === 1 ? "member" : "members") + '</span></div></div>';
   if (!D.members.length) return c + '<div class="axrempty"><b>No members yet</b><span>Nobody has joined ' + esc(A2.name) + ' so far this season.</span></div></aside>';
   c += '<ol class="clboard axboard axrlist">' + D.members.map(function (m) {
-    return '<li class="' + (m.me ? "me" : "") + '"><span class="clrk' + (m.badge === "Team" ? " r" + m.rank : "") + '">' + m.rank + '</span>' + agxAvArt(m.av, "", m.me) + '<span class="clal">' + esc(m.nick) + (m.me ? ' <em>you</em>' : '') +
+    return '<li class="' + (m.me ? "me" : "") + (glowOn(m.mid) ? " glow" : "") + '"><span class="clrk' + (m.badge === "Team" ? " r" + m.rank : "") + '">' + m.rank + '</span>' + agxAvArt(m.av, "", m.me, m.mid, m) + '<span class="clal">' + esc(m.nick) + (m.me ? ' <em>you</em>' : '') +
       ' <span class="axbadge' + (m.badge === "Team" ? " team" : "") + '">' + (m.badge === "Team" ? "Team" : "Member") + '</span>' + (m.dept ? '<small class="axsub">' + esc(agxDeptName(A2.type, m.dept)) + '</small>' : '') + '</span>' +
       '<span class="clsc"><b>' + num0(m.pts) + '</b><small>' + (m.acc != null ? m.acc + "% right" : "no answers yet") + '</small></span>' +
       (D.canManage && m.uid ? '<span class="axown"><button class="linkish" data-agxown="hideName" data-u="' + esc(m.uid) + '">Hide name</button> <button class="linkish" data-agxown="remove" data-u="' + esc(m.uid) + '">' + (AGX.rmAsk === m.uid ? "Tap to remove" : "Remove") + '</button></span>' : '') + '</li>';
@@ -43681,6 +43684,49 @@ function nclexQuotas(m, MX) {
 
 
 
+/* ---------- Clickable bugs, the Trophy Case and the Golden Glow (owner, Dec 3 2026) ----------
+   Tap another player's bug on a board and their profile card opens, with a Trophy Case of every Top Players podium finish. The last week's three podium players glow for
+   the current week only: the server (weekWinners) names them, and the list changes at the next Sunday reset, so the glow turns itself off. */
+var GLOW = store("glowSt") || { mids: [], at: 0 }, GLOW_AT = 0, PROF = {}, PROFS = { mid: "", trophies: null, err: "" };
+function glowOn(mid) { return !!mid && GLOW.mids && GLOW.mids.indexOf(mid) >= 0 && Date.now() - (GLOW.at || 0) < 36 * 3600000; }
+function glowFetch() {
+  if (Date.now() - GLOW_AT < 600000) return; GLOW_AT = Date.now();
+  fnCall("weekWinners").then(function (r) { if (!r || !r.mids) return; GLOW = { wk: r.wk, mids: r.mids, at: Date.now() }; try { store("glowSt", GLOW); } catch (e) {} if (S.view === "stats") try { render(); } catch (e) {} }).catch(function () {});
+}
+var profdlg = document.createElement("div"); profdlg.id = "profdlg"; profdlg.className = "otanews"; profdlg.hidden = true; document.body.appendChild(profdlg);
+function trophyDate(wk) { try { return new Date(wk + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); } catch (e) { return wk; } }
+function profOpen(mid) {
+  var p = PROF[mid]; if (!p) return;
+  PROFS = { mid: mid, trophies: null, err: "" }; drawProf(); profdlg.hidden = false;
+  var card = profdlg.querySelector(".otacard"); if (card) card.focus();
+  fnCall("playerTrophies", { mid: mid }).then(function (r) { if (PROFS.mid !== mid) return; PROFS.trophies = (r && r.trophies) || []; drawProf(); })
+    .catch(function () { if (PROFS.mid !== mid) return; PROFS.err = "Couldn’t load the Trophy Case right now."; drawProf(); });
+}
+function drawProf() {
+  var mid = PROFS.mid, p = PROF[mid] || {}, T = PROFS.trophies, nm = p.nick || "Player";
+  var c = '<div class="otacard profcard" role="dialog" aria-modal="true" aria-labelledby="profh" tabindex="-1"><button class="otax" data-prof="close" aria-label="Close">×</button>' +
+    '<div class="profhead"><div class="profav">' + agxAvArt(p.av, "big", p.me) + '</div><div><h2 id="profh">' + esc(nm) + (p.me ? ' <small class="muted">you</small>' : '') + '</h2>' +
+    '<p class="muted small">' + [p.agency ? esc(p.agency) : "", p.pts != null ? Number(p.pts).toLocaleString() + " points this week" : "", p.acc != null ? p.acc + "% right" : ""].filter(Boolean).join(" · ") + '</p>' +
+    (glowOn(mid) ? '<p class="profglow">Finished on last week’s podium</p>' : '') + '</div></div>' +
+    '<h3 class="profth">Trophy Case</h3>';
+  if (PROFS.err) c += '<p class="muted">' + esc(PROFS.err) + '</p>';
+  else if (T == null) c += '<p class="muted" role="status">Loading…</p>';
+  else if (!T.length) c += '<p class="muted">No trophies yet. A podium finish on Top Players adds one here.</p>';
+  else c += '<ul class="proftr">' + T.map(function (t) { return '<li><b>' + esc(t.title) + '</b><span class="muted small">Week of ' + esc(trophyDate(t.wk)) + (t.pts ? ' · ' + Number(t.pts).toLocaleString() + ' points' : '') + '</span></li>'; }).join("") + '</ul>';
+  c += '<div class="otabtns">' + '<button class="btn ghost" data-prof="close">Close</button></div></div>';
+  profdlg.innerHTML = c;
+}
+function profClose() { profdlg.hidden = true; profdlg.innerHTML = ""; PROFS = { mid: "", trophies: null, err: "" }; }
+profdlg.addEventListener("click", function (e) {
+  var t = e.target; if (t === profdlg) return profClose();
+  var b = t.closest && t.closest("[data-prof]"); if (!b) return; var k = b.getAttribute("data-prof");
+  profClose();
+});
+document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-pmid]"); if (!t) return; e.preventDefault(); e.stopPropagation(); profOpen(t.getAttribute("data-pmid")); }, true);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !profdlg.hidden) return profClose();
+  if ((e.key === "Enter" || e.key === " ") && e.target && e.target.getAttribute && e.target.getAttribute("data-pmid")) { e.preventDefault(); profOpen(e.target.getAttribute("data-pmid")); }
+});
 /* ===== Scoreboard opens on National (owner, Nov 23 2026: "I need the score boards automatically displaying the
    leadership for national then have a choice to click to view your team. But I want people to automatically see the
    other people in the game"). Everyone, joined or not, lands on National: the top agencies (tap one to see its people)
@@ -43696,7 +43742,7 @@ function nclexQuotas(m, MX) {
     /* after a failed load, wait before trying again on its own: retrying on every redraw froze the Scoreboard when the
        network or server was down (found Nov 25 2026) */
     if (!force && HN.failAt && Date.now() - HN.failAt < 60000) return;
-    HN.busy = true; HN.err = "";
+    HN.busy = true; HN.err = ""; try { glowFetch(); } catch (e) {}
     /* prizes waiting, also for people not on a team: asked once so "You won" can show on this page (owner, Nov 26 2026) */
     if (!AGX.data && !AGX.busy && !HN.rwAsked) { HN.rwAsked = true; fnCall("agencyBoard", { av: agxMyAv(), feat: 1 }).then(agxOk).then(function (r) { if (AGX.data) return; try { agxAcceptCheck(r); } catch (e) {} AGX.data = r; AGX.at = Date.now(); store("agxJoined", r.member ? 1 : null); store("agxRw", r.rewards && r.rewards.length ? r.rewards.length : null); if (S.view === "stats") render(); }).catch(function () {}); }
     fnCall("agencyTier", { tier: "national", top: 10 }).then(agxOk).then(function (r) {   /* top: 10 = the public Top 10, your own place comes in "you" (Nov 30 2026) */
@@ -43802,7 +43848,7 @@ function nclexQuotas(m, MX) {
       var pz = prizes && prizes[pl - 1];
       return '<div class="bpc p' + pl + (meOf(r) ? ' me' : '') + '" role="listitem">' + (pl === 1 ? agxConfetti() : '') + bub +
         '<button class="bpwho"' + tap + ' aria-label="' + esc(nameOf(r)) + ', ' + ["1st", "2nd", "3rd"][pl - 1] + ' place, ' + num0(ptsOf(r)) + ' points">' +
-        (pl === 1 ? '<span class="bpcrown" aria-hidden="true">👑</span>' : '') + '<span class="bpbug s' + pl + '">' + agxAvArt(r.av, "big", kind === "p" && meOf(r)) + '</span>' +
+        (pl === 1 ? '<span class="bpcrown" aria-hidden="true">👑</span>' : '') + '<span class="bpbug s' + pl + '">' + agxAvArt(r.av, "big", kind === "p" && meOf(r), kind === "p" && r.mid, r) + '</span>' +
         '<b class="bpname">' + esc(nameOf(r)) + (meOf(r) ? ' <em>' + (kind === "a" ? "yours" : "you") + '</em>' : '') + '</b>' + (subOf(r) ? '<small class="bpsub">' + esc(subOf(r)) + '</small>' : '') +
         '<span class="bppts">' + num0(ptsOf(r)) + ' pts</span></button>' +
         '<div class="bpblock" aria-hidden="true"><span class="bptop"></span><span class="bpnum">' + pl + '</span>' + (pl === 1 ? '<span class="bpspark">✦</span><span class="bpspark b">✦</span>' : '') + '</div>' +
@@ -43849,13 +43895,13 @@ function nclexQuotas(m, MX) {
       '<p class="muted small">' + (rwHasOther("players") ? 'The top 3 players each week win the prizes above, on a team or not. Sticks are cut to the share that matches your percent right that week; bugs and outfits are not.' : 'The top 3 players each week win sticks, on a team or not. You keep the share that matches your percent right that week.') + '</p>';
     c += hnPool(D.prizes);
     if (P.length > 3) c += '<ol class="clboard axboard hvnpl" start="4">' + P.slice(3, 10).map(function (r) {
-      return '<li class="' + (r.me ? "me" : "") + (r.aid ? ' axclick" data-hnag="' + esc(r.aid) + '" data-hnname="' + esc(r.agency) + '" tabindex="0" role="button"' : '"') + '><span class="clrk">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me) +
+      return '<li class="' + (r.me ? "me" : "") + (glowOn(r.mid) ? " glow" : "") + (r.aid ? ' axclick" data-hnag="' + esc(r.aid) + '" data-hnname="' + esc(r.agency) + '" tabindex="0" role="button"' : '"') + '><span class="clrk">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me, r.mid, r) +
         '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.agency ? '<small class="axsub">' + esc(r.agency) + (r.state ? " · " + esc(r.state) : "") + '</small>' : '') + '</span>' +
         '<span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "") + '</small></span></li>';
     }).join("") + '</ol>';
     /* your own place, only for you, when you're below the top 10 */
     var mine = (D.players || []).filter(function (r) { return r.me; })[0], myRank = mine ? mine.rank : Y && Y.rank;
-    if (myRank && myRank > 10 && Number((mine && mine.pts) != null ? mine.pts : Y && Y.pts) > 0) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + (Y && Y.of ? '<small class="axsub">#' + num0(myRank) + ' of ' + num0(Y.of) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
+    if (myRank && myRank > 10 && Number((mine && mine.pts) != null ? mine.pts : Y && Y.pts) > 0) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true, mine && mine.mid, mine) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + (Y && Y.of ? '<small class="axsub">#' + num0(myRank) + ' of ' + num0(Y.of) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
     if (!agxScores() && !jn && !(Y && Y.nick)) c += '<div class="hvsme"><div><b>Get on the board</b><span>Pick a nickname and every right answer counts.</span></div></div><button class="btn hvsjoin" data-plnick="1">Pick a nickname</button>';
     if (!jn) c += '<div class="hvsme"><div><b>Join a team</b><span>Your hospital, EMS agency, fire department or school. Your points count for your team and you can win team prizes.</span></div></div><button class="btn ' + (agxScores() ? '' : 'ghost ') + 'hvsjoin" data-openagency="1">Join a team</button>';
     /* a Top Players-only nickname can be taken off the board (owner, Nov 25 2026: a second account had made a duplicate) */
