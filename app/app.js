@@ -1261,21 +1261,21 @@ function viewHome() {
     var hit = S.pointGo === go;
     return '<button class="route rmini ' + cls + pt(go) + '" ' + (hit ? 'data-startlearn="' + go + '"' : go.indexOf("level:") === 0 ? 'data-level="' + go.slice(6) + '"' : 'data-go="' + go + '"') + '>' + (hit ? PT : '') + '<span class="mtx"><h2>' + title + '</h2><p>' + line + '</p>' + (ROUTE_MORE[cls] ? '<ul class="rmore">' + ROUTE_MORE[cls].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') + '</span><span class="mbug">' + art + '</span></button>';
   }
-  var lookup = '<h3 class="homegh">Look it up</h3><section class="routes"><div class="minis one">' +
+  /* BugDex is back up under today's quiz, where it started (owner, Dec 3 2026); Favorites stays below with the lookups */
+  var bugdex = '<section class="routes bugdexrow"><div class="minis one">' +
    (!fun ? mini("gen", "gen", "BugDex", bugdexLine(genN), "") : '') +
    (!fun ? '' : '<button class="route rmini gen' + pt("gen") + '" ' + (S.pointGo === "gen" ? 'data-startlearn="gen"' : 'data-go="gen"') + '>' + (S.pointGo === "gen" ? PT : '') +
      '<span class="mtx"><h2>BugDex</h2><p>' + bugdexLine(genN) + '</p></span>' +
-     '<span class="mbug">' + bugSVG("sage") + '</span></button>') + '</div>' +
-   myListRoute() +   /* its own box under the BugDex, for everyone (owner, Nov 18 2026) */
-   '</section>';
+     '<span class="mbug">' + bugSVG("sage") + '</span></button>') + '</div></section>';
+  var lookup = '<section class="routes"><div class="minis one">' + myListRoute() + '</div></section>';
   if (hvOn()) {
     /* the new Home (owner, Nov 28 2026): Continue card, three numbers, today's 5-min DrugBug, then what was here before */
-    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + homeHero2(HOL) + homeStats2() + homeToday2() + homeTracks(mini) + homeEveryday() + homeCodeCard() + loginCard() + xAskCard() + homeTip() +
+    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + homeHero2(HOL) + homeStats2() + homeToday2() + bugdex + homeTracks(mini) + homeCodeCard() + loginCard() + xAskCard() + homeTip() +
       (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + lookup + homeRoutes(mini) +
       (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
   }
   return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + xAskCard() + homeTip() +
-   heroHTML() + homeEveryday() + homeCodeCard() + loginCard() +
+   heroHTML() + bugdex + homeCodeCard() + loginCard() +
    homeStart() + homeProgress() + homeTracks(mini) + (typeof trialBanner === "function" ? trialBanner() : '') +
    lookup + homeRoutes(mini) + (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
 }
@@ -1316,6 +1316,8 @@ var ROUTE_MORE = {
   im: ["Contrast agents and radiopharmaceuticals", "Reactions, premedication, eGFR and screening", "Exam-style questions"],
   ah: ["Respiratory therapy: oxygen devices, vent modes, ABGs, aerosols and weaning", "Dietitian / nutritionist: assessment, tube feeding, TPN and refeeding, deficiencies", "Phlebotomy: order of draw, specimen handling, drug-level timing, with questions for each field"],
   bg: ["47 units in 5 stages, from drug types and how they work up to master level", "Five short cards and four quick questions per lesson", "Your title grows with you: Beginner, Apprentice, Intermediate, Advanced, Master of Medicine"],
+  ep: ["Medicine Cabinet and Small Sickness Guide", "Normal vitals and labs, in plain words", "Search any vitamin, supplement or over-the-counter medicine"],
+  gr: ["Supplements, pre-workout ingredients and electrolytes", "Performance, recovery and what the evidence says", "Education only: not advice for your body"],
   ev: ["General study of OTC medicines, vitamins and probiotics", "Introductory vital-sign and lab concepts", "Ask a licensed clinician or pharmacist about your own medicines"]
 };
 /* Allied Health removed (owner, Nov 15 2026), then brought back as Hospital Allied Health with only Respiratory
@@ -1325,8 +1327,10 @@ if (ALLIED_OFF) HOME_ROUTES = HOME_ROUTES.filter(function (r) { return r[0] !== 
 function homeAll() { return !!store("allPaths"); }
 function homeMine() {
   var picked = Prog.d.interests || [], r = Prog.d.role;
-  if (picked.length) return HOME_ROUTES.filter(function (x) { return picked.indexOf(x[0]) >= 0; });
-  return HOME_ROUTES.filter(function (x) { return x[0] === r; });
+  var m = picked.length ? HOME_ROUTES.filter(function (x) { return picked.indexOf(x[0]) >= 0; }) : HOME_ROUTES.filter(function (x) { return x[0] === r; });
+  /* Everyday Person and Gym Beetle sit next to the specialties on everyone's menu, in the same boxes (owner, Dec 3 2026) */
+  HOME_ROUTES.forEach(function (x) { if ((x[0] === "ep" || x[0] === "gr") && m.indexOf(x) < 0) m.push(x); });
+  return m;
 }
 /* Each track the person picked is its own tab on the main menu (owner, Dec 3 2026): Nursing and Gym Beetle both show, and one tap moves between them. Nothing is merged into a single feed.
    With one pick (or "show every path") the old single card list is used. Add or remove tracks any time from Change (here) or Settings > Study. */

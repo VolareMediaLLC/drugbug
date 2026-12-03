@@ -4512,6 +4512,20 @@ html.hive:root #prevdlg .prevcta{width:100%;min-height:52px;border:0;border-radi
 #profdlg h2{margin:0 36px 2px 0;font:800 22px/1.2 var(--f-display)}.profglow{margin:4px 0 0;font-weight:700;font-size:13px;color:#B45309}
 .profth{margin:6px 0 8px;font:800 16px var(--f-display)}.proftr{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .proftr li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+/* Dec 3 2026 (owner: header pushed too far right on iPhone after the music button came back): on phones the right-hand group shrinks to fit inside the bar */
+@media (max-width:430px){
+html.hive:root .topbar{gap:6px;min-width:0;max-width:100%;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+html.hive:root .topbar .brand{font-size:20px;min-width:0;flex:0 1 auto;overflow:hidden}
+html.hive:root .topbar .spacer{flex:1 1 0;min-width:0}
+html.hive:root .topbar .tbacts{gap:5px!important;min-width:0;max-width:100%;flex:0 1 auto!important}
+html.hive:root .topbar .tbgear,html.hive:root .topbar .tbmus{height:38px;min-width:38px;width:38px;padding:0;border-radius:19px;flex:none}
+html.hive:root .topbar .tbgear .tbgl{display:none}
+html.hive:root .topbar .tbgear svg{width:18px;height:18px}
+html.hive:root .topbar .tbav{width:38px;height:38px;flex:none}
+html.hive:root .topbar .tbpill{height:34px;padding:0 9px 0 8px;font-size:14px;gap:4px;flex:0 1 auto;min-width:0}
+html.hive:root .topbar .tbpill svg{width:16px;height:16px}
+}
+@media (max-width:350px){html.hive:root .topbar .brand{font-size:18px}html.hive:root .topbar .tbacts{gap:4px!important}html.hive:root .topbar .tbgear,html.hive:root .topbar .tbmus,html.hive:root .topbar .tbav{width:34px;min-width:34px;height:34px}}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */
