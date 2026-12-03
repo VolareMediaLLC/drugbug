@@ -4816,6 +4816,17 @@ html .nrsetup .nrdept{margin:0}
 html .nrsetup .nfocus{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}html .nrsetup .nfocus .chip{flex:none}html .nrsetup .nfocus::-webkit-scrollbar{display:none}
 html .nrsetup .specpill .sp,html.hive .nrsetup .specpill .sp{min-height:34px;padding:7px 14px}
 @media (min-width:1500px){body:has(.nrsetup) #buddy:not(.min){right:calc((100vw - 1360px) / 2 + 4px)}}@media (min-width:1900px){body:has(.nrsetup) #buddy:not(.min){right:calc((100vw - 1580px) / 2 + 4px)}}
+/* claude/deck-keywords: per-deck keyword counts, the "This deck only / Both decks" toggle and the match count on the deck cards (10px boxes, no capsules) */
+.qks.qks2{flex-wrap:wrap;row-gap:2px}
+.qks .qksd{flex:1 0 100%;font:600 12px/1.3 var(--f-body);color:var(--muted);white-space:normal}
+.qkscope{display:inline-flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);flex:none}
+.qkscope button,html.hive .qkscope button{border:0;border-radius:0;background:none;color:var(--ink);font:700 12.5px/1.2 var(--f-body);padding:0 10px;min-height:36px;cursor:pointer;white-space:nowrap}
+.qkscope button+button{border-left:1.5px solid var(--line)}
+.qkscope button[aria-pressed="true"],html.hive .qkscope button[aria-pressed="true"]{background:var(--c,var(--hv-br,#4f8cff));color:var(--bg)}
+.qkscope button:focus-visible{outline:2px solid var(--hv-br,var(--accent,#4f8cff));outline-offset:-2px}
+html .nrsetup .nrdeck .nrdk-kw{font:700 12px/1.3 var(--f-body);color:var(--ink);border-radius:10px;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .nrsetup .nrdeck:has(.nrdk-kw) .nrdk-sub{display:none}
+@media (max-width:374px){.qkscope button,html.hive .qkscope button{padding:0 8px;font-size:12px}}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */
@@ -4831,7 +4842,7 @@ if(!window.DRUGBUG_NATIVE){(function(){var s=document.createElement("script");s.
 <script defer src="data6.js" onload="__bl(0.3)" onerror="window.__blErr=1"></script>
 <script defer src="data7.js" onload="__bl(0.3)" onerror="window.__blErr=1"></script>
 <script defer src="pilot.js" onload="__bl(0.4)" onerror="window.__blErr=1"></script><script defer src="qnew.js"></script><script defer src="guides.js" onload="__bl(0.05)" onerror="window.__blErr=1"></script>
-<script defer src="data9.js"></script><script defer src="data10.js"></script><script defer src="calls_bls.js"></script><script defer src="qboard.js"></script><script defer src="qpin_temp.js"></script><script defer src="scope.js"></script><script defer src="qtree.js"></script><script defer src="app.js" onload="__bl(1.4)" onerror="window.__blErr=1"></script>
+<script defer src="data9.js"></script><script defer src="data10.js"></script><script defer src="calls_bls.js"></script><script defer src="qboard.js"></script><script defer src="deckmap.js"></script><script defer src="qpin_temp.js"></script><script defer src="scope.js"></script><script defer src="qtree.js"></script><script defer src="app.js" onload="__bl(1.4)" onerror="window.__blErr=1"></script>
 
 </body>
 </html>

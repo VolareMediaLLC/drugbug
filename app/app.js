@@ -2275,7 +2275,8 @@ function nrPoolAll0(filter, noGen) {
   /* Flight Paramedic: only drugs in flight scope (owner, Nov 10 2026) */
   if (S.view === "level" && (isN(S.level) || isI(S.level) || isF(S.level) || isA(S.level) || S.level === "tccc" || S.level === "flight")) { inScope = {}; scopeFor(S.level === "flightrn" ? "flight" : S.level).ids.forEach(function (id) { inScope[id] = 1; }); }
   /* EMT / AEMT / Paramedic drug decks: only drugs in the level's scope, unless "Everything" (All levels) was picked (owner, Dec 3 2026) */
-  if (!inScope && scopeLockOn(S.level) && !(S.nr && S.nr.kind === "reg")) { inScope = {}; scopeFor(S.level).ids.forEach(function (id) { inScope[id] = 1; }); }
+  /* claude/deck-keywords: the lock is worked out for the Board deck too; it only applies there to drug-bank questions moved to Board (DB.DECKMAP) */
+  if (!inScope && scopeLockOn(S.level)) { inScope = {}; scopeFor(S.level).ids.forEach(function (id) { inScope[id] = 1; }); }
   var ck = ctxKey();
   /* Allied Health (owner, Nov 15 2026: "why is dental hygiene getting questions about EMT stuff"): the fields have no question
      bank of their own yet, so they borrow drug questions on their own medicines from the other banks, but only ones not
@@ -2283,9 +2284,33 @@ function nrPoolAll0(filter, noGen) {
   var alliedRole = isA(ck) && !isRx(ck) ? /\b(EMTs?|AEMTs?|paramedics?|medics?|EMS|prehospital|ambulance|crew|on scene|scene|dispatch(?:ed)?|transport(?:ing)?|flight|helicopter|nurses?|RNs?|LVNs?|LPNs?|CNAs?|nursing|charge nurse|medical director|protocol)\b/i : null;
   function ok(q) { return allowed.indexOf(q.lv) >= 0 && starOK(q, ck) && !(q.home && ck !== "gen") && qVisible(q) && (!inScope || (q.d ? inScope[q.d] : !isF(ck))) && (!q.d || !drugLocked(q.d)) && !(alliedRole && q.lv !== ck && q.lv !== "gen" && (!q.d || alliedRole.test(q.q || ""))); }
   if (S.nr && S.nr.kind === "reg" && isA(ck)) return (DB.RQ || []).filter(function (q) { return q.lv === ck && qVisible(q); });
-  if (S.nr && S.nr.kind === "reg") { var rAl = regLevels(ck, allowed); return (DB.RQ || []).filter(function (q) { return rAl.indexOf(q.lv) >= 0 && regStarOK(q, ck) && qVisible(q) && (!isF(ck) || q.fm) && (typeof callScaleOK !== "function" || callScaleOK(q)); }); }
-  return DB.Q.filter(ok).concat((DB.QX || []).filter(ok)).concat(!noGen && typeof qgPoolFor === "function" ? qgPoolFor(ck, ok) : []);
+  var rAl = regLevels(ck, allowed), split = deckSplit(ck);
+  function regOk(q) { return rAl.indexOf(q.lv) >= 0 && regStarOK(q, ck) && qVisible(q) && (!isF(ck) || q.fm) && (typeof callScaleOK !== "function" || callScaleOK(q)); }
+  /* claude/deck-keywords (Dec 3 2026): strict decks. On a level with both decks, a drug-bank question that DB.DECKMAP marks "board" goes to the Board deck
+     (still only if this level could be given it as a drug question, scope lock included), and a registry question marked "drug" goes to the Drug deck. */
+  if (noGen === "movedBoard") return split ? deckMoved("board").filter(ok) : [];
+  if (S.nr && S.nr.kind === "reg") return (DB.RQ || []).filter(function (q) { return regOk(q) && !(split && deckOver(q) === "drug"); }).concat(split ? deckMoved("board").filter(ok) : []);
+  var dr = DB.Q.filter(ok).concat((DB.QX || []).filter(ok));
+  if (split) dr = dr.filter(function (q) { return deckOver(q) !== "board"; }).concat(deckMoved("drug").filter(function (q) { return regOk(q) && (!inScope || !q.d || inScope[q.d]); }));
+  return dr.concat(!noGen && typeof qgPoolFor === "function" ? qgPoolFor(ck, ok) : []);
 }
+/* ---------- Strict decks (claude/deck-keywords, Dec 3 2026) ----------
+   DB.DECKMAP (deckmap.js): question id -> "drug" | "board", only for questions whose bank puts them in the wrong deck (drug banks DB.Q / DB.QX
+   are the Drug deck, the registry bank DB.RQ is Board). The rules that built it are in scripts/deck-classify.js. Ids and text never change.
+   The override applies only on levels that show both deck cards (not the Field Medic tiers, Allied Health or levels without a Board bank). */
+var DECK_SPLIT = {}, DECK_MV = null;
+function deckSplit(k) {
+  k = k || ctxKey(); if (DECK_SPLIT[k] != null) return DECK_SPLIT[k];
+  var al = regLevels(k); return (DECK_SPLIT[k] = !isF(k) && !isA(k) && (DB.RQ || []).some(function (q) { return al.indexOf(q.lv) >= 0; }));
+}
+function deckOver(q) { var M = DB.DECKMAP; return M && q ? M[qid(q)] || "" : ""; }
+function deckMoved(to) {
+  var key = (DB.Q || []).length + "|" + (DB.QX || []).length + "|" + (DB.RQ || []).length;
+  if (!DECK_MV || DECK_MV.key !== key) { var M = DB.DECKMAP || {}, b = [], d = []; (DB.Q || []).concat(DB.QX || []).forEach(function (q) { if (q && q.q && M[qid(q)] === "board") b.push(q); }); (DB.RQ || []).forEach(function (q) { if (q && q.q && M[qid(q)] === "drug") d.push(q); }); DECK_MV = { key: key, board: b, drug: d }; }
+  return DECK_MV[to] || [];
+}
+/* which deck a question is in on this level: "drug" or "board" */
+function deckOfQ(q) { var o = deckSplit() ? deckOver(q) : ""; if (o) return o; deckMoved("drug"); if (!DECK_MV.rq) { DECK_MV.rq = {}; (DB.RQ || []).forEach(function (x) { if (x && x.q) DECK_MV.rq[qid(x)] = 1; }); } return DECK_MV.rq[qid(q)] ? "board" : "drug"; }
 function nrState() {
   if (!S.nr) { var ss0 = SET(); S.nr = { phase: "setup", n: ss0.nrN, mode: ss0.nrMode, filter: "", adaptive: ss0.adaptive }; }
   /* each time you open a test in a role, it starts on that role's own questions; "Everything" only if you pick it */
@@ -2572,7 +2597,7 @@ function creatorNote() {
    include the paramedic and RN banks under their own (owner, Nov 18 2026: the flight deck had only 5) */
 function regLevels(k, al) { al = (al || nrLevelsFor(k)).slice(); if (k === "flight" && al.indexOf("paramedic") < 0) al.push("paramedic"); if (k === "flightrn" && al.indexOf("paramedic") < 0) al.push("paramedic"); return al; }
 function regStarOK(q, k) { return starOK(q, k) || (k === "flight" && q.lv === "paramedic") || (k === "flightrn" && q.lv === "paramedic"); }
-function regCount() { if (freeSample()) return Math.min(FREE_QS, fullCount(regCount)); var k = ctxKey(), al = isA(k) ? [k] : regLevels(k), f = isF(k); return (DB.RQ || []).filter(function (q) { return al.indexOf(q.lv) >= 0 && regStarOK(q, k) && qVisible(q) && (!f || q.fm); }).length; }
+function regCount() { if (freeSample()) return Math.min(FREE_QS, fullCount(regCount)); var k = ctxKey(), al = isA(k) ? [k] : regLevels(k), f = isF(k), sp = deckSplit(k); return (DB.RQ || []).filter(function (q) { return al.indexOf(q.lv) >= 0 && regStarOK(q, k) && qVisible(q) && (!f || q.fm) && !(sp && deckOver(q) === "drug"); }).length + (sp ? nrPoolAll0("all", "movedBoard").length : 0); }   /* claude/deck-keywords: less the registry questions moved to Drug, plus the drug-bank questions moved to Board */
 function nrPrep() {
   var st = nrState();
   if (st.phase === "quiz") return nrQuiz(st);
@@ -2587,8 +2612,8 @@ function nrPrep() {
   c += '<section class="nrsetup nrfun"><div class="nrtop">' + myBugArt("nrbug", null, null, myStage()) + '<p class="nrtag"><strong>' + (exam && lmStudent() ? esc(exam) + '-style practice.' : lmStudent() ? 'Adaptive practice.' : 'Practice for the job.') + '</strong> <span class="muted">' + (isF(ctxKey()) ? 'Pick a length, go.' : 'Pick a deck, pick a length, go.') + '</span></p></div>' + examPill(pool);   /* claude/ui-practice: the creator note now sits below Weak spots so Start stays on screen */
   if (regN && isF(ctxKey())) c += '<p class="muted small">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + ' questions on medications, blood, trauma, prolonged care, ventilators, labs, CBRN, K9, dive and evacuation.</p>';
   else if (regN) c += '<div class="nrdecks" role="group" aria-label="Question type">' +
-    '<button class="nrdeck" data-nrkind="drug" aria-pressed="' + !reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("pillq") + '</span><strong>Drug questions</strong><span class="nrdk-n">' + drugCount() + '</span>' + proMore(drugCount(), drugAll, "questions") + '<span class="nrdk-sub">' + (nurse ? "What to check, report and teach" : "Doses, actions, uses and side effects") + '</span></button>' +
-    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, your role, communication" : nclexName() ? "Priority, delegation, the test plan" : "Priority, delegation, whole-patient care") : "Airway, cardiology, trauma, medical, ops") + '</span></button></div>' +
+    '<button class="nrdeck" data-nrkind="drug" aria-pressed="' + !reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("pillq") + '</span><strong>Drug questions</strong><span class="nrdk-n">' + drugCount() + '</span>' + proMore(drugCount(), drugAll, "questions") + '<span class="nrdk-sub">' + (nurse ? "What to check, report and teach" : "Doses, actions, uses and side effects") + '</span>' + (typeof qkCardKw === "function" ? qkCardKw("drug") : "") + '</button>' +
+    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, your role, communication" : nclexName() ? "Priority, delegation, the test plan" : "Priority, delegation, whole-patient care") : "Airway, cardiology, trauma, medical, ops") + '</span>' + (typeof qkCardKw === "function" ? qkCardKw("board") : "") + '</button></div>' +
     (function () { if (!nurse || (S.level !== "rn" && S.level !== "lvn") || typeof myUnit !== "function") return ""; var us0 = myUnits(S.level), u0 = us0[0], uo0 = u0 && typeof unitObj === "function" ? unitObj(u0) : null; nrDeptP = (uo0 && !reg ? '<p class="muted small nrdept">About 3 of every 4 drug questions come from ' + (us0.length > 1 ? 'your departments' : 'your department') + ': <strong>' + esc(us0.map(function (x) { var o = unitObj(x); return o ? o.name : x; }).join(", ")) + '</strong>, weighted to its most-used medicines and most common cases' + (deptTopCases(u0).length ? ' (' + esc(deptTopCases(u0).join(', ')) + ')' : '') + '. The rest cover other medicines.</p>' : ""); return (S.level === "rn" ? nFocusRow(false) : ""); })();
   /* claude/ui-practice (Dec 3 2026): progress and difficulty in ONE slim strip right under the deck cards; tapping it opens the full numbers, the unseen-only chip and the difficulty note */
   (function () {
@@ -44909,19 +44934,21 @@ function qkText(q) {
 }
 /* every visible question this person could be given: their role's deck (drug + exam-style) or, with All levels, everything */
 function qkBase() {
-  var key = [ctxKey(), QK.all ? 1 : 0, (DB.Q || []).length, (DB.RQ || []).length, hasTier("plus") ? 1 : 0].join("|");
+  var key = [ctxKey(), QK.all ? 1 : 0, (DB.Q || []).length, (DB.RQ || []).length, hasTier("plus") ? 1 : 0, typeof scopeTag === "function" ? scopeTag() : ""].join("|");
   if (QK.base && QK.baseKey === key) return QK.base;
-  var out;
+  var out, dk = {};   /* claude/deck-keywords: which deck each question is in (qid -> "drug" | "board") */
   if (QK.all) {
     var seen = {};
     out = (DB.Q || []).concat(DB.QX || [], DB.RQ || []).filter(function (q) { if (!q || !q.q || TAC_LV[q.lv] || q.cs) return false; var k = qid(q); if (seen[k]) return false; seen[k] = 1; return qVisible(q) && (!q.d || !drugLocked(q.d)); });
+    out.forEach(function (q) { dk[qid(q)] = deckOfQ(q); });
   } else {
     var st = nrState(), k0 = st.kind, a, b;
     st.kind = "drug"; try { a = nrPoolAll0("all", true); } catch (e) { a = []; }
     st.kind = "reg"; try { b = nrPoolAll0("all", true); } catch (e) { b = []; }
     st.kind = k0; var seen2 = {}; out = a.concat(b).filter(function (q) { var k = qid(q); if (seen2[k]) return false; seen2[k] = 1; return true; });
+    var inA = {}; a.forEach(function (q) { inA[qid(q)] = 1; }); out.forEach(function (q) { dk[qid(q)] = inA[qid(q)] ? "drug" : "board"; });
   }
-  QK.base = out; QK.baseKey = key; QK.nodeN = null; QK.cnt = {};
+  QK.base = out; QK.baseKey = key; QK.nodeN = null; QK.cnt = {}; QK.cntD = {}; QK.dk = dk; QK.pool = null;
   return out;
 }
 function qkNodeCounts() {
@@ -44952,20 +44979,78 @@ function qkPred(it) {
   else if (it.k === "a") { var re = qkRe(it.re); f = function (q) { return re.test(qkText(q)); }; }
   else if (it.k === "g") { var ids = {}; (DB.GROUPS || []).forEach(function (g) { if (g.name === it.id) (g.ids || []).forEach(function (i) { ids[i] = 1; }); }); f = function (q) { return !!(q.d && ids[q.d]); }; }
   else if (it.k === "d") f = function (q) { return q.d === it.id; };
+  else if (it.k === "c") { var cids = {}; (qkCardClasses().map[it.id] || []).forEach(function (i) { cids[i] = 1; }); var reC = it.re ? qkRe(it.re) : null; f = function (q) { return !!(q.d && cids[q.d]) || !!(reC && reC.test(qkText(q))); }; }
   else { var re2 = qkRe("(^|[^a-z])" + qkEsc(it.re || it.id)); f = function (q) { return re2.test(qkText(q)); }; }
   return (it.fn = f);
 }
+/* ---------- claude/deck-keywords (Dec 3 2026): keywords inside the two decks ----------
+   Every question keeps its keyword bindings (qkBase holds both decks). A picked keyword filters WITHIN the active deck card (Drug questions or
+   the Board / exam-style deck) unless "Both decks" is on (QK.both). Counts per deck show in the suggestions and on the deck cards. */
+function qkSplit() { try { return S.view === "level" && !isF(ctxKey()) && deckSplit(ctxKey()); } catch (e) { return false; } }
+function qkDeck() { return S.nr && S.nr.kind === "reg" ? "board" : "drug"; }
+function qkDeckOf(q) { qkBase(); return (QK.dk && QK.dk[qid(q)]) || "drug"; }
+/* the pool a keyword quiz is drawn from: the active deck, or both decks */
+function qkPool() {
+  var base = qkBase(); if (!qkSplit() || QK.both) return base;
+  var k = QK.baseKey + "|" + qkDeck(); if (QK.pool && QK.pool.k === k) return QK.pool.list;
+  var d = qkDeck(), list = base.filter(function (q) { return QK.dk[qid(q)] === d; }); QK.pool = { k: k, list: list }; return list;
+}
+function qkModeKey() { return !qkSplit() || QK.both ? "all" : qkDeck(); }
+/* matches in the quiz pool (the active deck unless "Both decks") */
 function qkCountOf(it) {
-  var key = qkItemKey(it);
-  if (it.k === "n") { var nc = qkNodeCounts(); return nc[it.id] || 0; }
+  var key = qkItemKey(it) + "@" + qkModeKey(); qkBase();
+  if (it.k === "n" && qkModeKey() === "all") { var nc = qkNodeCounts(); return nc[it.id] || 0; }
   QK.cnt = QK.cnt || {}; if (QK.cnt[key] != null) return QK.cnt[key];
-  var f = qkPred(it), n = 0; qkBase().forEach(function (q) { if (f(q)) n++; }); return (QK.cnt[key] = n);
+  var f = qkPred(it), n = 0; qkPool().forEach(function (q) { if (f(q)) n++; }); return (QK.cnt[key] = n);
 }
-function qkMatching() {
-  var base = qkBase(); if (!QK.sel.length) return [];
+/* matches per deck: { drug, board, all } over both decks */
+function qkDeckCounts(it) {
+  qkBase(); var key = qkItemKey(it); QK.cntD = QK.cntD || {}; if (QK.cntD[key]) return QK.cntD[key];
+  var f = qkPred(it), o = { drug: 0, board: 0, all: 0 }; qkBase().forEach(function (q) { if (f(q)) { o.all++; o[QK.dk[qid(q)] === "board" ? "board" : "drug"]++; } });
+  return (QK.cntD[key] = o);
+}
+function qkMatchIn(list) {
+  if (!QK.sel.length) return [];
   var fs = QK.sel.map(qkPred);
-  return base.filter(function (q) { for (var i = 0; i < fs.length; i++) if (fs[i](q)) return true; return false; });
+  return list.filter(function (q) { for (var i = 0; i < fs.length; i++) if (fs[i](q)) return true; return false; });
 }
+function qkMatching() { qkBase(); return qkMatchIn(qkPool()); }
+/* the picked keywords' matches in each deck (for the deck cards and the toggle) */
+function qkMatchDecks() { var all = qkMatchIn(qkBase()), o = { drug: 0, board: 0 }; all.forEach(function (q) { o[QK.dk[qid(q)] === "board" ? "board" : "drug"]++; }); return o; }
+/* the two deck names as the cards show them */
+function qkDeckNames() {
+  var nurse = nurseCtx() && S.level !== "flightrn", reg = lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions"));
+  return { drug: "Drug questions", board: /^Board exam prep/.test(reg) ? "Board exam prep" : reg };
+}
+function qkDeckLine(o) { var nm = qkDeckNames(); return esc(nm.drug) + ': ' + o.drug.toLocaleString() + ' \u00b7 ' + esc(nm.board) + ': ' + o.board.toLocaleString(); }
+/* drug-card classes (the "Drug class" and "Pharmacologic class" lines on every drug card), for type-ahead: "sglt2" finds "SGLT2 inhibitor" */
+function qkNorm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+function qkCardClasses() {
+  if (QK.cc) return QK.cc;
+  var map = {}, lab = {};
+  Object.keys(DB.drugs || {}).forEach(function (id) {
+    var s0 = ((DB.drugs[id] || {}).s || [])[0] || [];
+    [s0[3], s0[4]].forEach(function (v) { String(v || "").split(/;/).forEach(function (c) { c = c.replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+/g, " ").trim(); if (c.length < 3 || c.length > 48 || /^(none|not applicable|other|n\/a)$/i.test(c)) return; var k = qkNorm(c); if (!k) return; if (!map[k]) { map[k] = []; lab[k] = c; } if (map[k].indexOf(id) < 0) map[k].push(id); }); });
+  });
+  return (QK.cc = { map: map, lab: lab, keys: Object.keys(map) });
+}
+/* typed words with digits ("sglt2", "covid19", "b12", "type 2"): [label, words in the questions, what people type] */
+var QK_DIGIT = [
+  ["SGLT2 inhibitors", "sglt-?2|gliflozin", ["sglt2", "sglt 2", "sglt-2", "sglt", "gliflozin", "gliflozins"]],
+  ["GLP-1 agonists", "glp-?1|glutide|tirzepatide", ["glp1", "glp-1", "glp 1", "glp", "semaglutide", "ozempic"]],
+  ["DPP-4 inhibitors", "dpp-?4|gliptin", ["dpp4", "dpp-4", "dpp 4", "gliptin"]],
+  ["COVID-19", "covid|sars-cov-2|coronavirus|nirmatrelvir|paxlovid|remdesivir", ["covid19", "covid-19", "covid 19", "covid", "sarscov2", "coronavirus"]],
+  ["Vitamin B12", "\\bb12\\b|vitamin b-?12|cobalamin|pernicious anemia", ["b12", "b 12", "vitamin b12", "vitamin b 12", "cobalamin", "cyanocobalamin"]],
+  ["Type 2 diabetes", "type 2 diabetes|type ii diabetes|\\bt2dm\\b|type 2 dm", ["type 2", "type 2 diabetes", "type ii", "t2dm", "type2"]],
+  ["Type 1 diabetes", "type 1 diabetes|type i diabetes|\\bt1dm\\b", ["type 1", "type 1 diabetes", "t1dm", "type1"]],
+  ["P2Y12 inhibitors", "p2y12|clopidogrel|ticagrelor|prasugrel", ["p2y12", "p2y 12"]],
+  ["5-HT3 antiemetics", "5-?ht3|ondansetron|granisetron|palonosetron", ["5ht3", "5-ht3", "5 ht3"]],
+  ["H2 blockers", "\\bh2 (blocker|receptor|antagonist)|famotidine|cimetidine", ["h2", "h2 blocker", "h2 blockers"]],
+  ["12-lead EKG", "12[- ]lead", ["12 lead", "12-lead", "12lead"]],
+  ["SpO2 & pulse oximetry", "spo2|pulse ox", ["spo2", "sp02", "pulse ox"]],
+  ["EtCO2 & capnography", "etco2|end-tidal|capnograph", ["etco2", "etc02", "co2", "capnography"]],
+  ["Vitamin D", "vitamin d\\b|cholecalciferol|ergocalciferol|calcitriol", ["vitamin d", "vit d", "d3", "vitamin d3"]]
+];
 function qkHas(k, id) { return QK.sel.some(function (x) { return x.k === k && x.id === id; }); }
 function qkAdd(it) { if (!qkHas(it.k, it.id)) QK.sel.push(it); }
 function qkDrop(k, id) { QK.sel = QK.sel.filter(function (x) { return !(x.k === k && x.id === id); }); }
@@ -44979,17 +45064,20 @@ function qkSetNode(id, on) {
 function qkSuggest(t) {
   t = qkPlain(t).toLowerCase().replace(/\s+/g, " ").trim(); if (t.length < 2) return [];
   var out = [], seen = {};
-  var lab = {}; function push(it) { var k = qkItemKey(it), ll = it.label.toLowerCase().replace(/ \(.*\)$/, ""); if (seen[k] || qkHas(it.k, it.id) || lab[ll]) return; seen[k] = 1; lab[ll] = 1; it.n = qkCountOf(it); out.push(it); }
+  var lab = {}; function push(it) { var k = qkItemKey(it), ll = it.label.toLowerCase().replace(/ \(.*\)$/, "").replace(/s$/, ""); if (seen[k] || qkHas(it.k, it.id) || lab[ll]) return; seen[k] = 1; lab[ll] = 1; var dc = qkDeckCounts(it); it.n = dc.all; it.dc = dc; out.push(it); }   /* n: matches in both decks at your level; dc: per deck */
+  var tn = qkNorm(t), tl = t.replace(/[^a-z' -]+/g, " ").replace(/\s+/g, " ").trim();   /* claude/deck-keywords: digits typed in a query still match */
+  QK_DIGIT.forEach(function (a) { if (qkNorm(a[0]).indexOf(tn) === 0 || a[2].some(function (x) { var xn = qkNorm(x); return xn.indexOf(tn) === 0 || (tn.length > 3 && xn.indexOf(tn) >= 0); })) push({ k: "a", id: a[0], label: a[0], re: a[1], kind: "Topic" }); });
   QTREE.alias.forEach(function (a) { if (a[0].toLowerCase().indexOf(t) >= 0 || a[2].some(function (x) { return x.indexOf(t) === 0 || (t.length > 3 && x.indexOf(t) >= 0) || (x.length > 3 && t.indexOf(x) >= 0); })) push({ k: "a", id: a[0], label: a[0], re: a[1], kind: "Topic" }); });
   QTREE.order.forEach(function (id) { var n = QTREE.nodes[id]; if (n.name.toLowerCase().indexOf(t) >= 0 && QTREE.depth(id) > 1 || (QTREE.depth(id) === 1 && n.name.toLowerCase().indexOf(t) >= 0 && n.kids.length)) push({ k: "n", id: id, label: n.name, kind: ["Region", "System", "Area", "Condition"][QTREE.depth(id) - 1] }); });
   QTREE.kw.forEach(function (x) { if (x[0].toLowerCase().indexOf(t) === 0) { if (x[1]) push({ k: "n", id: x[1], label: x[0], kind: "Keyword" }); else push({ k: "a", id: x[0], label: x[0], re: x[2], kind: "Keyword" }); } });
   (DB.GROUPS || []).forEach(function (g) { if (g.name.toLowerCase().indexOf(t) >= 0) push({ k: "g", id: g.name, label: g.name, kind: "Drug class" }); });
+  if (tn.length >= 3) { var CC = qkCardClasses(), cc = CC.keys.filter(function (k) { return k.indexOf(tn) === 0 || (tn.length >= 4 && k.indexOf(tn) > 0); }).sort(function (a, b) { return CC.map[b].length - CC.map[a].length; }).slice(0, 3); cc.forEach(function (k) { push({ k: "c", id: k, label: CC.lab[k], kind: "Drug class" }); }); }   /* drug-card class lines */
   var dn = 0; (DB.ALLIDS || Object.keys(DB.drugs || {})).some(function (id) { if (dn >= 4) return true; var nm = ""; try { nm = drugNames(id)[0] || ""; } catch (e) {} if (nm && nm.toLowerCase().indexOf(t) === 0) { dn++; push({ k: "d", id: id, label: nm, kind: "Medication" }); } return false; });
   var dis = DB.DIS && !Array.isArray(DB.DIS) ? Object.keys(DB.DIS).map(function (k) { return DB.DIS[k]; }) : (DB.DIS || []), dc = 0;
   dis.some(function (d) { if (dc >= 3) return true; var nm = d && (d.name || d.n || ""); if (nm && nm.toLowerCase().indexOf(t) === 0) { dc++; push({ k: "w", id: "dis:" + nm, label: nm, re: nm.toLowerCase().split(/[ ,(]/)[0], kind: "Condition" }); } return false; });
-  var V = qkVocab(), lo = 0, hi = V.words.length, m;
-  while (lo < hi) { m = (lo + hi) >> 1; if (V.words[m] < t) lo = m + 1; else hi = m; }
-  var ws = []; for (var i = lo; i < V.words.length && V.words[i].indexOf(t) === 0 && ws.length < 60; i++) ws.push(V.words[i]);
+  var V = qkVocab(), lo = 0, hi = V.words.length, m, tv = /[0-9]/.test(t) && tl.length >= 4 ? tl : t;   /* the word list keeps letters only: "sglt2" looks up "sglt" */
+  while (lo < hi) { m = (lo + hi) >> 1; if (V.words[m] < tv) lo = m + 1; else hi = m; }
+  var ws = []; for (var i = lo; i < V.words.length && V.words[i].indexOf(tv) === 0 && ws.length < 60; i++) ws.push(V.words[i]);
   ws.sort(function (a, b) { return V.df[b] - V.df[a]; }).slice(0, 6).forEach(function (w) { push({ k: "w", id: w, label: w, re: w, kind: "Word" }); });
   out = out.filter(function (x) { return x.n > 0; });
   out.sort(function (a, b) { var r = { Topic: 0, Keyword: 1, Condition: 2, Area: 2, System: 2, Region: 2, "Drug class": 3, Medication: 3, Word: 4 }; return (r[a.kind] - r[b.kind]) || b.n - a.n; });
@@ -45015,9 +45103,9 @@ function qkInner() {
   var tags = qkTags(), list = qkMatching(), total = list.length, cap = freeSample() ? Math.min(total, freeQsCap()) : total;
   var c = '<div class="qkbar"><label class="sr-only" for="qkq">Search keywords</label><input id="qkq" class="qkin" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search keywords like stroke, sepsis, EKG, beta blocker..." value="' + esc(QK.q) + '"></div>' +
     '<div class="qksug" id="qksug" role="listbox" aria-label="Matching keywords"></div>' +
-    '<div class="qktags" id="qktags">' + (tags.length ? tags.map(function (x) { return '<span class="qktag">' + esc(x.label) + '<button type="button" data-qkrm="' + esc(x.k + ":" + x.id) + '" aria-label="Remove ' + esc(x.label) + '">&times;</button></span>'; }).join("") + '<button type="button" class="qkclear" data-qkclear="1">Clear all</button>' : '<span class="muted small">Pick one or more keywords, or tick topics below.</span>') + '</div>' +
+    '<div class="qktags" id="qktags">' + (tags.length ? tags.map(function (x) { return '<span class="qktag">' + esc(x.label) + '<button type="button" data-qkrm="' + esc(x.k + ":" + x.id) + '" aria-label="Remove ' + esc(x.label) + '">&times;</button></span>'; }).join("") + qkScopeChip() + '<button type="button" class="qkclear" data-qkclear="1">Clear all</button>' : '<span class="muted small">Pick one or more keywords, or tick topics below.</span>') + '</div>' +
     (QK.sel.length ? '<div class="qkgo"><strong class="qktot">' + (QK.sel.length ? total.toLocaleString() + ' matching question' + (total === 1 ? '' : 's') : 'No keywords picked yet') + '</strong>' + (QK.sel.length && freeSample() && total > cap ? '<span class="muted small">Free sample: ' + cap + ' of them</span>' : '') +
-    '<div class="nrseg qkn-seg" role="group" aria-label="How many questions">' + [10, 25, 50, 0].map(function (k) { var lock = k !== 10 && !isPro(); return '<button type="button" data-qklen="' + k + '" aria-pressed="' + (QK.n === k) + '"' + (QK.sel.length && k && k > cap ? " disabled" : "") + '>' + (k || "Max") + (lock ? ' <i class="lockpill">Pro</i>' : '') + '</button>'; }).join("") + '</div>' +
+    '<div class="nrseg qkn-seg" role="group" aria-label="How many questions">' + [10, 25, 50, 0].map(function (k) { var lock = k !== 10 && !isPro(); return '<button type="button" data-qklen="' + k + '" aria-pressed="' + (QK.n === k) + '"' + (QK.sel.length && k && k > cap && !lock ? " disabled" : "") + '>' + (k || "Max") + (lock ? ' <i class="lockpill">Pro</i>' : '') + '</button>'; }).join("") + '</div>' +
     '<button type="button" class="btn nrgo qkstart" data-qkstart="1"' + (cap ? "" : " disabled") + '>Start quiz' + (cap ? ' (' + Math.min(QK.n || 200, cap) + ')' : '') + ' <span aria-hidden="true">&rarr;</span></button></div>' : '') +
     '<details class="qkfilt"' + (QK.filtOpen === true || (QK.filtOpen == null && QK.treeOpen) ? " open" : "") + '><summary><span class="qkfilt-t">Topics &amp; Specialty Filter</span><span class="qkfilt-v">' + esc(qkFiltLabel()) + '</span><span class="qkfilt-chev" aria-hidden="true">&rsaquo;</span></summary>' +
     '<div class="qklv" role="group" aria-label="Which levels"><button type="button" data-qkall="0" aria-pressed="' + !QK.all + '">My level only</button><button type="button" data-qkall="1" aria-pressed="' + QK.all + '">All levels</button></div>';
@@ -45035,14 +45123,15 @@ function qkPanel() { return '<section class="qkpanel" id="qk" aria-label="Quiz o
 function qkRepaint(keepFocus) {
   var el = document.getElementById("qk"); if (!el) return;
   var inp = document.getElementById("qkq"), pos = inp ? inp.selectionStart : 0, had = keepFocus && document.activeElement === inp;
-  var sc = window.pageYOffset; el.innerHTML = qkInner(); qkSugPaint(); window.scrollTo(0, sc);
+  var sc = window.pageYOffset; el.innerHTML = qkInner(); qkSugPaint(); qkCardsPaint(); window.scrollTo(0, sc);
   if (had) { inp = document.getElementById("qkq"); if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} } }
   Array.prototype.forEach.call(el.querySelectorAll("input[data-part]"), function (i) { i.indeterminate = true; });
 }
 function qkSugPaint() {
   var el = document.getElementById("qksug"); if (!el) return;
   QK.sug = qkSuggest(QK.q);
-  el.innerHTML = QK.sug.map(function (x, i) { return '<button type="button" class="qks" role="option" data-qksug="' + i + '"><span class="qksl">' + esc(x.label) + '</span><span class="qksk">' + esc(x.kind) + '</span><span class="qksn">' + x.n.toLocaleString() + '</span></button>'; }).join("") + (QK.q.trim().length >= 2 && !QK.sug.length ? '<p class="muted small qkno">No questions match "' + esc(QK.q.trim()) + '" at ' + (QK.all ? "any level" : "your level") + '.</p>' : "");
+  var spl = qkSplit();
+  el.innerHTML = QK.sug.map(function (x, i) { return '<button type="button" class="qks' + (spl ? ' qks2' : '') + '" role="option" data-qksug="' + i + '"><span class="qksl">' + esc(x.label) + '</span><span class="qksk">' + esc(x.kind) + '</span><span class="qksn">' + x.n.toLocaleString() + '</span>' + (spl && x.dc ? '<span class="qksd">' + qkDeckLine(x.dc) + '</span>' : '') + '</button>'; }).join("") + (QK.q.trim().length >= 2 && !QK.sug.length ? '<p class="muted small qkno">No questions match "' + esc(QK.q.trim()) + '" at ' + (QK.all ? "any level" : "your level") + '.</p>' : "");
 }
 function qkStart(list, n) {
   if (!list.length) return;
@@ -45050,17 +45139,45 @@ function qkStart(list, n) {
   if (n && n > 10 && !isPro()) { openPaywall("Longer practice quizzes", "pro"); return; }
   if (!n && !isPro()) { openPaywall("Longer practice quizzes", "pro"); return; }
   if (tasteGate()) return;
-  var pick = shuffle(list).slice(0, n || 200), st = nrState(); st.kind = "drug"; st.mode = "practice";
+  var st = nrState(), pick = qkFresh(list).slice(0, n || 200); if (!st.kind) st.kind = "drug"; st.mode = "practice";   /* claude/deck-keywords: the deck card stays as it was */
   nrStart(pick); render(); window.scrollTo(0, 0);
+}
+/* claude/deck-keywords: a keyword quiz never repeats a question answered this round of its own deck (the engine's seen set, Prog.d.qx against
+   Prog.d.deckReset[deck]) while any match is still unanswered; questions already put in a quiz this session come after the others. When
+   every match has been answered, all matches are fair game again (the deck's own round is not reset by a keyword quiz). */
+function qkSeenKeys() { var st = nrState(), f = st.filter; return { drug: nrDeckKey({ kind: "drug", filter: f }), board: nrDeckKey({ kind: "reg", filter: f }) }; }
+function qkFresh(list) {
+  var K = qkSeenKeys(), r = { drug: deckRound(K.drug), board: deckRound(K.board) };
+  var un = shuffle(list.filter(function (q) { return !seenInRound(qkey(q), r[qkDeckOf(q)]); }));
+  if (!un.length) return shuffle(list.slice());
+  return un.filter(function (q) { return !SESS_SHOWN[qkey(q)]; }).concat(un.filter(function (q) { return SESS_SHOWN[qkey(q)]; }));
+}
+/* "This deck only" / "Both decks", next to the keyword tags (only on levels that have both deck cards) */
+function qkScopeChip() {
+  if (!qkSplit()) return "";
+  var o = qkMatchDecks(), nm = qkDeckNames(), cur = qkDeck() === "board" ? nm.board : nm.drug;
+  return '<span class="qkscope" role="group" aria-label="Which deck the keyword quiz uses"><button type="button" data-qkboth="0" aria-pressed="' + !QK.both + '" title="Only ' + esc(cur) + '">This deck only</button><button type="button" data-qkboth="1" aria-pressed="' + !!QK.both + '">Both decks</button></span>';
+}
+/* the keyword match count on each deck card while a keyword is picked */
+function qkCardKw(deck) {
+  if (!QK.sel.length || !qkSplit()) return "";
+  var o = qkMatchDecks(); return '<span class="nrdk-kw" data-kwdeck="' + deck + '">' + o[deck].toLocaleString() + ' match' + (o[deck] === 1 ? '' : 'es') + '</span>';
+}
+function qkCardsPaint() {
+  Array.prototype.forEach.call(document.querySelectorAll(".nrdecks .nrdeck[data-nrkind]"), function (b) {
+    var deck = b.getAttribute("data-nrkind") === "reg" ? "board" : "drug", old = b.querySelector(".nrdk-kw"), h = qkCardKw(deck);
+    if (old) old.remove(); if (h) b.insertAdjacentHTML("beforeend", h); b.classList.toggle("kwon", !!h);
+  });
 }
 document.addEventListener("input", function (e) { var t = e.target; if (!t || t.id !== "qkq") return; QK.q = t.value; qkSugPaint(); });
 document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("#qk"); if (!t) return;
-  var b = e.target.closest("[data-qksug],[data-qkrm],[data-qkclear],[data-qkall],[data-qklen],[data-qkstart],[data-qkopen],[data-qkexam]"); if (!b) return;
+  var b = e.target.closest("[data-qksug],[data-qkrm],[data-qkclear],[data-qkall],[data-qklen],[data-qkstart],[data-qkopen],[data-qkexam],[data-qkboth]"); if (!b) return;
+  if (b.hasAttribute("data-qkboth")) { QK.both = b.getAttribute("data-qkboth") === "1"; qkRepaint(); return; }
   if (b.hasAttribute("data-qksug")) { var it = QK.sug[+b.getAttribute("data-qksug")]; if (it) { if (it.k === "n") qkSetNode(it.id, true); else qkAdd({ k: it.k, id: it.id, label: it.label, re: it.re }); QK.q = ""; QK.treeOpen = QK.treeOpen; qkRepaint(true); } return; }
   if (b.hasAttribute("data-qkrm")) { var p = b.getAttribute("data-qkrm").split(":"), k = p.shift(), id = p.join(":"); if (k === "n") qkSetNode(id, false); else qkDrop(k, id); qkRepaint(); return; }
   if (b.hasAttribute("data-qkclear")) { QK.sel = []; qkRepaint(); return; }
-  if (b.hasAttribute("data-qkall")) { QK.all = b.getAttribute("data-qkall") === "1"; QK.base = null; QK.cnt = {}; QK.sel.forEach(function (x) { delete x.fn; }); qkRepaint(); return; }
+  if (b.hasAttribute("data-qkall")) { QK.all = b.getAttribute("data-qkall") === "1"; QK.base = null; QK.cnt = {}; QK.cntD = {}; QK.pool = null; QK.sel.forEach(function (x) { delete x.fn; }); qkRepaint(); return; }
   if (b.hasAttribute("data-qklen")) { QK.n = +b.getAttribute("data-qklen"); if (QK.n !== 10 && !isPro()) { QK.n = 10; openPaywall("Longer practice quizzes", "pro"); } qkRepaint(); return; }
   if (b.hasAttribute("data-qkopen")) { var oid = b.getAttribute("data-qkopen"); QK.open[oid] = !QK.open[oid]; QK.treeOpen = true; qkRepaint(); return; }
   if (b.hasAttribute("data-qkexam")) { var ex = b.getAttribute("data-qkexam").split("|"); QK.sel = []; qkSetNode(ex[0], true); var n2 = +ex[1]; if (n2 > 10 && !isPro()) { qkRepaint(); openPaywall("Longer practice quizzes", "pro"); return; } qkStart(qkMatching(), n2); return; }
