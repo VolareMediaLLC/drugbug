@@ -4617,6 +4617,28 @@ html .quiz .actions .btn.ghost,html.hive .quiz .actions .btn.ghost{font-size:15p
 .fnote .fnbody{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--muted);font:500 13px/1.35 var(--f-body);padding:9px 4px 9px 12px;cursor:pointer}
 .fnote .fnx{flex:none;width:40px;background:none;border:0;color:var(--muted);font:400 20px/1 var(--f-body);cursor:pointer}
 .fnote .fnbody:hover,.fnote .fnx:hover{color:var(--ink)}
+/* claude/ui-home: no capsules. Buttons, tabs, search boxes and badges are 10-12px rounded rectangles; tiny inline tags are 8px.
+   Kept round on purpose: icon buttons (.tbgear/.tbav/.tbplus), avatars, switches (.muswitch), numbered/step dots, progress bars and meters, the floating bug (.bbtn), coin/stick icons.
+   !important because several of these rules are injected later by app.js <style> tags and html.hive:root rules. */
+#hsq{-webkit-appearance:none;appearance:none;border-radius:12px!important}
+#hsq::-webkit-search-decoration{-webkit-appearance:none}
+/* buttons */
+.btn,html.hive .btn,html.hive:root .btn,.lgcard .btn,html.hive:root .hv2go,.backbtn,.theme-btn,.stickplus,.hpgbtn,.promore,.bgrgo,
+#lookbtn,.sbmute,.bm3dsr button,.sbparts button,.sbrt button,#vabar button,.obpick,.obrec,.gmdiff,.fgtoc a,.dischips button{border-radius:12px!important}
+/* tabs and segmented controls: 12px track, 10px tab inside */
+.tab,.subtab,.sbtab,.dtabs button,.evtabs button,.cltabs button,.settabs button,.seg3 button,.nrseg button,html.hive:root .hvntabs button,
+.specpill .sp,.vapills .vap,.ispchips button,.modetog{border-radius:10px!important}
+.seg3,.nrseg,.settabs,html.hive:root .hvntabs,.vapills,.specpill,#vabar,.dailymini,.holban,html.hive .hvcap,.mctimer{border-radius:12px!important}
+/* chips, pills and badges (points badge and streak included) */
+html.hive:root .tbpill,.topbar .tbsticks.hasplus,.db5streak,html.hive:root .topbar .db5streak,.chip,.badge,.pill,.expill,.apill,.ngpill,.lockpill,.route.mylist .lockpill,.route.mlsmall .lockpill,
+.akbadge,.rsbadge,.annbadge,.axbadge,.stbadge,.mchip,.icchip,.fbchip,.balchip,.stickchip,.tierchip,.obchip,html.hive:root .obchip,.przchip,.stchip,
+.earned,.myunit,.unitcard .myunit,html.hive .hvcol,.fbug,.fmm1,.rccls,.pvcls,.bgstreak,.qchk,.qrevv,.stepper li,.route.pointed .pointer,
+#stkToast,.otatoast,.sbtoast,.sbgot,.gfxbest,.bm3dpop{border-radius:10px!important}
+.mini span,.tagboard span,.przlab,.evwchip .tc-role,.axunv,.axnew,.clal em,html.hive:root .clboard .clal em,.agdped,.agdlv,.bugcard .rar,.acutag,.fmtier,
+.holdtl span,.famrow .fk,.pathtog span,.cmptag,.cmpbedn,.cmptox,.cmpseen,.lorepill,.pickbug em,.bubble em,.fmdtag,.blfacts span,.bm3dname span,.rdnow,
+.vlcard .vltag,.sbhead .vltag,.cjtag,.trtag b,html.hive .hvi em,html.hive:root .route.rmini .rchips span,.c3tag,.b3rar,.b3tag,.wrord,.pname em,.hcn em,.cltl em,.bpname em,.mbtr span{border-radius:8px!important}
+html.hive:root .clboard .clrk,html.hive:root .clboard .rk,html.hive:root .hvseye{border-radius:8px!important}
+.bubble em{border-radius:5px!important}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */
