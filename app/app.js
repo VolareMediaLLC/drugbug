@@ -5999,6 +5999,7 @@ function pilFixApply() {
 }
 function pilApply() {
   try { pilFixApply(); } catch (e) {}
+  try { scopeApply(); } catch (e) {}
   if (!DB.PILOT) return;
   /* Every pilot question is live for everyone (owner, Dec 3 2026), without waiting for review votes. The safety net is the report button: a reported question leaves every quiz
      at once (pilFixApply below, the server's hide list, and the reporter's own device). Still held back: ones the owner rejected, ones an evaluator held, ones a report pulled,
@@ -19608,7 +19609,8 @@ function strokeScale() { return (typeof Prog !== "undefined" && Prog.d && Prog.d
 function scaleById(id) { return CALL_SCALES.filter(function (s) { return s.id === id; })[0] || null; }
 /* a scale question only shows once the agency's scale is known, and only for that scale */
 function callScaleOK(q) { if (!q || !q.scale) return true; var sc = strokeScale(); return !sc || q.scale === sc; }
-function callQs(call) { return CALLQ.filter(function (q) { return q.call === call && callScaleOK(q); }); }
+function callBLS() { var k = ctxKey(); return k === "emt" || k === "aemt"; }   /* EMT and AEMT read the BLS version of every call (Dec 3 2026) */
+function callQs(call) { return CALLQ.filter(function (q) { return q.call === call && callScaleOK(q) && SCOPE.callQOk(q, callBLS()); }); }
 function callTabOK() { return S.view === "level" && (routeOfLevel(S.level) === "ph" || S.level === "rn" || S.level === "flightrn"); }
 function scaleCard(s, full) {
   return '<div class="cscard"><div class="cskind">' + esc(s.kind) + '</div><h3>' + esc(s.name) + '</h3><p class="cstell">' + esc(s.tells) + '</p>' +
@@ -19630,7 +19632,7 @@ function callsView() {
       '<div class="calllist">' + CALLS.map(function (c) { var n = callQs(c.id).length; return '<button class="callitem" data-callid="' + c.id + '"><strong>' + esc(c.name) + '</strong><span>' + esc(c.line) + '</span><em>' + n + ' questions</em></button>'; }).join("") + '</div>';
   }
   var main = '<header class="callhead"><h2>' + esc(C.name) + '</h2><p class="muted">' + esc(C.line) + '</p></header>' + callQuizHTML(C);
-  main += C.sec.map(function (s, i) {
+  main += SCOPE.callSections(C, callBLS()).map(function (s, i) {
     return '<details class="callsec"' + (i === 0 ? ' open' : '') + '><summary>' + esc(s[0]) + '</summary><ul>' + s[1].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join("") + '</ul></details>';
   }).join("");
   if (C.id === "stroke") {
@@ -19685,7 +19687,7 @@ function callsClick(t, a) {
   if (a.callback) { S.callId = null; S.cq = null; render(); try { window.scrollTo(0, 0); } catch (e) {} return true; }
   if (a.cqend) { S.cq = null; cqRender(); return true; }
   if (a.cqstart) {
-    var pool = []; CALLQ.forEach(function (q, k) { if (q.call === a.cqstart && callScaleOK(q)) pool.push(k); });
+    var pool = []; CALLQ.forEach(function (q, k) { if (q.call === a.cqstart && callScaleOK(q) && SCOPE.callQOk(q, callBLS())) pool.push(k); });
     S.cq = { call: a.cqstart, list: shuffle(pool).slice(0, 10), i: 0, score: 0 }; cqRender(); return true;
   }
   var Z = S.cq; if (!Z) return false;
@@ -44689,6 +44691,18 @@ try {
 } catch (e) {}
 try { hvNav(); } catch (e) {}
 
+/* ======== Scope of practice (Dec 3 2026): anything that crosses a licence line moves up to the scope that owns it. Ids are frozen first, so progress stays attached. */
+var SCOPE_DONE = { n: 0, by: {} };
+function scopeApply() {
+  var all = (DB.Q || []).concat(DB.QX || [], DB.RQ || []);
+  all.forEach(function (q) {
+    if (!q || q._sc || !q.q || !SCOPE.move[q.lv]) return; q._sc = 1;
+    var to = SCOPE.ownerOf(q); if (to === q.lv) return;
+    qid(q); SCOPE_DONE.by[q.lv + ">" + to] = (SCOPE_DONE.by[q.lv + ">" + to] || 0) + 1; SCOPE_DONE.n++; q.sfrom = q.lv; q.lv = to;
+  });
+  (DB.CASES || []).forEach(function (c) { if (!c || c._sc || !SCOPE.move[c.lv]) return; c._sc = 1; var to = SCOPE.callOwner(c); if (to !== c.lv) { SCOPE_DONE.by["call:" + c.lv + ">" + to] = (SCOPE_DONE.by["call:" + c.lv + ">" + to] || 0) + 1; SCOPE_DONE.n++; c.sfrom = c.lv; c.lv = to; } });
+}
+try { scopeApply(); } catch (e) {}   /* pilApply ran earlier, before this was set up, so run it once now */
 /* ======== Questions: keyword search + topic tree (owner, Dec 3 2026) ========
    Type to find a keyword (a topic, a body part, a drug, a drug class, a condition or any word the questions use), tap to add it as a tag,
    add as many as you like, and quiz on all of them. The tree under the search holds the same choices in four levels with checkboxes.
@@ -44699,7 +44713,7 @@ function qkGroups(d) {
   if (!QK.dg) { QK.dg = {}; (DB.GROUPS || []).forEach(function (g) { (g.ids || []).forEach(function (id) { (QK.dg[id] = QK.dg[id] || []).push(g.name); }); }); }
   return d ? (QK.dg[d] || []).join(" | ") : "";
 }
-function qkNodes(q) { return QT.classify(q, qkGroups(q.d)); }
+function qkNodes(q) { return QTREE.classify(q, qkGroups(q.d)); }
 function qkText(q) {
   if (q._qtx) return q._qtx;
   var nm = ""; try { nm = q.d ? drugNames(q.d).join(" ") : ""; } catch (e) {}
@@ -44730,7 +44744,7 @@ function qkNodeCounts() {
 /* the words the questions use, for type-ahead on anything (built once, from every visible question) */
 function qkVocab() {
   if (QK.vocab) return QK.vocab;
-  var df = {}, stop = {}; QT.stop.forEach(function (w) { stop[w] = 1; });
+  var df = {}, stop = {}; QTREE.stop.forEach(function (w) { stop[w] = 1; });
   var all = (DB.Q || []).concat(DB.QX || [], DB.RQ || []); var seen = {};
   all.forEach(function (q) {
     if (!q || !q.q || TAC_LV[q.lv] || q.cs) return; var k = qid(q); if (seen[k]) return; seen[k] = 1;
@@ -44767,18 +44781,20 @@ function qkMatching() {
 function qkHas(k, id) { return QK.sel.some(function (x) { return x.k === k && x.id === id; }); }
 function qkAdd(it) { if (!qkHas(it.k, it.id)) QK.sel.push(it); }
 function qkDrop(k, id) { QK.sel = QK.sel.filter(function (x) { return !(x.k === k && x.id === id); }); }
-function qkNodeItem(id) { return { k: "n", id: id, label: QT.nodes[id].name }; }
+function qkNodeItem(id) { return { k: "n", id: id, label: QTREE.nodes[id].name }; }
 function qkSetNode(id, on) {
-  var ids = [id].concat(QT.descendants(id));
+  var ids = [id].concat(QTREE.descendants(id));
   ids.forEach(function (x) { if (on) qkAdd(qkNodeItem(x)); else qkDrop("n", x); });
+  /* a parent is ticked only while every child is: unticking one child unticks the parents above it, ticking the last one ticks them */
+  QTREE.ancestors(id).forEach(function (a) { var all = QTREE.nodes[a].kids.every(function (k) { return qkHas("n", k); }); if (all) qkAdd(qkNodeItem(a)); else qkDrop("n", a); });
 }
 function qkSuggest(t) {
   t = qkPlain(t).toLowerCase().replace(/\s+/g, " ").trim(); if (t.length < 2) return [];
   var out = [], seen = {};
-  function push(it) { var k = qkItemKey(it); if (seen[k] || qkHas(it.k, it.id)) return; seen[k] = 1; it.n = qkCountOf(it); out.push(it); }
-  QT.alias.forEach(function (a) { if (a[0].toLowerCase().indexOf(t) >= 0 || a[2].some(function (x) { return x.indexOf(t) === 0 || (t.length > 3 && x.indexOf(t) >= 0) || (x.length > 3 && t.indexOf(x) >= 0); })) push({ k: "a", id: a[0], label: a[0], re: a[1], kind: "Topic" }); });
-  QT.order.forEach(function (id) { var n = QT.nodes[id]; if (n.name.toLowerCase().indexOf(t) >= 0 && QT.depth(id) > 1 || (QT.depth(id) === 1 && n.name.toLowerCase().indexOf(t) >= 0 && n.kids.length)) push({ k: "n", id: id, label: n.name, kind: ["Region", "System", "Area", "Condition"][QT.depth(id) - 1] }); });
-  QT.kw.forEach(function (x) { if (x[0].toLowerCase().indexOf(t) === 0) { if (x[1]) push({ k: "n", id: x[1], label: x[0], kind: "Keyword" }); else push({ k: "a", id: x[0], label: x[0], re: x[2], kind: "Keyword" }); } });
+  var lab = {}; function push(it) { var k = qkItemKey(it), ll = it.label.toLowerCase().replace(/ \(.*\)$/, ""); if (seen[k] || qkHas(it.k, it.id) || lab[ll]) return; seen[k] = 1; lab[ll] = 1; it.n = qkCountOf(it); out.push(it); }
+  QTREE.alias.forEach(function (a) { if (a[0].toLowerCase().indexOf(t) >= 0 || a[2].some(function (x) { return x.indexOf(t) === 0 || (t.length > 3 && x.indexOf(t) >= 0) || (x.length > 3 && t.indexOf(x) >= 0); })) push({ k: "a", id: a[0], label: a[0], re: a[1], kind: "Topic" }); });
+  QTREE.order.forEach(function (id) { var n = QTREE.nodes[id]; if (n.name.toLowerCase().indexOf(t) >= 0 && QTREE.depth(id) > 1 || (QTREE.depth(id) === 1 && n.name.toLowerCase().indexOf(t) >= 0 && n.kids.length)) push({ k: "n", id: id, label: n.name, kind: ["Region", "System", "Area", "Condition"][QTREE.depth(id) - 1] }); });
+  QTREE.kw.forEach(function (x) { if (x[0].toLowerCase().indexOf(t) === 0) { if (x[1]) push({ k: "n", id: x[1], label: x[0], kind: "Keyword" }); else push({ k: "a", id: x[0], label: x[0], re: x[2], kind: "Keyword" }); } });
   (DB.GROUPS || []).forEach(function (g) { if (g.name.toLowerCase().indexOf(t) >= 0) push({ k: "g", id: g.name, label: g.name, kind: "Drug class" }); });
   var dn = 0; (DB.ALLIDS || Object.keys(DB.drugs || {})).some(function (id) { if (dn >= 4) return true; var nm = ""; try { nm = drugNames(id)[0] || ""; } catch (e) {} if (nm && nm.toLowerCase().indexOf(t) === 0) { dn++; push({ k: "d", id: id, label: nm, kind: "Medication" }); } return false; });
   var dis = DB.DIS && !Array.isArray(DB.DIS) ? Object.keys(DB.DIS).map(function (k) { return DB.DIS[k]; }) : (DB.DIS || []), dc = 0;
@@ -44793,14 +44809,14 @@ function qkSuggest(t) {
 }
 function qkTags() {
   var nodes = QK.sel.filter(function (x) { return x.k === "n"; }), has = {}; nodes.forEach(function (x) { has[x.id] = 1; });
-  var top = nodes.filter(function (x) { var p = QT.nodes[x.id].parent; return !(p && has[p]); });
+  var top = nodes.filter(function (x) { var p = QTREE.nodes[x.id].parent; return !(p && has[p]); });
   return top.concat(QK.sel.filter(function (x) { return x.k !== "n"; }));
 }
 function qkNodeRow(id, depth) {
-  var n = QT.nodes[id], cnt = qkNodeCounts()[id] || 0, on = qkHas("n", id), kids = n.kids, some = !on && QT.descendants(id).some(function (x) { return qkHas("n", x); });
+  var n = QTREE.nodes[id], cnt = qkNodeCounts()[id] || 0, on = qkHas("n", id), kids = n.kids, some = !on && QTREE.descendants(id).some(function (x) { return qkHas("n", x); });
   if (!cnt && !kids.length) return "";
   var open = !!QK.open[id], c = '<li class="qkn d' + depth + (open ? ' open' : '') + '"><div class="qkrow"><label class="qkck"><input type="checkbox" data-qknode="' + id + '"' + (on ? " checked" : "") + (some ? ' data-part="1"' : "") + ' aria-label="Select ' + esc(n.name) + '"><span class="qkbox" aria-hidden="true"></span></label>' +
-    (kids.length ? '<button type="button" class="qkname" data-qkopen="' + id + '" aria-expanded="' + open + '"><span class="qkchev" aria-hidden="true">&rsaquo;</span>' + esc(n.name) + '</button>' : '<span class="qkname leaf">' + esc(n.name) + '</span>') + '<span class="qkcnt">' + cnt.toLocaleString() + '</span></div>';
+    ('<button type="button" class="qkname" data-qkopen="' + id + '" aria-expanded="' + open + '"><span class="qkchev" aria-hidden="true">&rsaquo;</span>' + esc(n.name) + '</button>') + '<span class="qkcnt">' + cnt.toLocaleString() + '</span></div>';
   if (open) {
     if (cnt) c += '<div class="qkexam"><span>Targeted exam: ' + esc(n.name) + '</span>' + [10, 25, 50].map(function (k) { return '<button type="button" data-qkexam="' + id + '|' + k + '"' + (cnt < Math.min(k, 5) ? " disabled" : "") + '>' + k + (k > 10 && !isPro() ? ' <i class="lockpill">Pro</i>' : '') + '</button>'; }).join("") + '</div>';
     if (kids.length) c += '<ul class="qkl">' + kids.map(function (k) { return qkNodeRow(k, depth + 1); }).join("") + '</ul>';
@@ -44816,7 +44832,7 @@ function qkInner() {
     '<div class="qkgo"><strong class="qktot">' + (QK.sel.length ? total.toLocaleString() + ' matching question' + (total === 1 ? '' : 's') : 'No keywords picked yet') + '</strong>' + (QK.sel.length && freeSample() && total > cap ? '<span class="muted small">Free sample: ' + cap + ' of them</span>' : '') +
     '<div class="nrseg qkn-seg" role="group" aria-label="How many questions">' + [10, 25, 50, 0].map(function (k) { var lock = k !== 10 && !isPro(); return '<button type="button" data-qklen="' + k + '" aria-pressed="' + (QK.n === k) + '"' + (QK.sel.length && k && k > cap ? " disabled" : "") + '>' + (k || "Max") + (lock ? ' <i class="lockpill">Pro</i>' : '') + '</button>'; }).join("") + '</div>' +
     '<button type="button" class="btn nrgo qkstart" data-qkstart="1"' + (cap ? "" : " disabled") + '>Start quiz' + (cap ? ' (' + Math.min(QK.n || 200, cap) + ')' : '') + ' <span aria-hidden="true">&rarr;</span></button></div>';
-  c += '<details class="qktree"' + (QK.treeOpen ? " open" : "") + '><summary>Browse topics <span class="muted small">body regions, systems, areas and conditions</span></summary><ul class="qkl root">' + QT.roots.map(function (r) { return qkNodeRow(r, 1); }).join("") + '</ul></details>';
+  c += '<details class="qktree"' + (QK.treeOpen ? " open" : "") + '><summary>Browse topics <span class="muted small">body regions, systems, areas and conditions</span></summary><ul class="qkl root">' + QTREE.roots.map(function (r) { return qkNodeRow(r, 1); }).join("") + '</ul></details>';
   return c;
 }
 function qkPanel() { return '<section class="qkpanel" id="qk" aria-label="Quiz on keywords and topics">' + qkInner() + '</section>'; }

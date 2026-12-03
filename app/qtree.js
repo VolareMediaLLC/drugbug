@@ -2,7 +2,7 @@
    Rules, not a stored list: a question lands in every node whose words appear in its stem or keyed answer, and in the nodes its
    existing tags (body system, topic, drug group) point to. The same file runs in the app and in node (scripts/test-qtree.js), so the
    counts the test prints are the counts students see. Level 1 also holds cross-system boxes (Dose Math, Toxicology, Everyday Health). */
-var QT = (function () {
+var QTREE = (function () {
   /* [id, parent, name, words (regex source), tag hints] ; tag hints: { sys: [...], topic: /regex/ } */
   var N = [
     ["head", "", "Head", ""],
@@ -196,4 +196,4 @@ var QT = (function () {
   ];
   return { nodes: byId, order: N.map(function (n) { return n[0]; }), roots: N.filter(function (n) { return !n[1]; }).map(function (n) { return n[0]; }), kw: KW, alias: ALIAS, stop: STOP, depth: depth, ancestors: ancestors, descendants: descendants, classify: classify };
 })();
-if (typeof module !== "undefined") module.exports = QT;
+if (typeof module !== "undefined") module.exports = QTREE;
