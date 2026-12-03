@@ -5973,7 +5973,7 @@ A seizure and migraine pill that can slow thinking.|Topiramate causes metabolic 
 `);
 
 DB.add("valproic-acid","Valproic Acid","ED HM NE BH TX",`
-Valproic acid / divalproex sodium|Depakote, Depakene, Depacon (IV)|Depakote|Anticonvulsant; mood stabilizer|Fatty acid derivative|Not controlled
+Valproic acid / valproate / divalproex sodium|Depakote, Depakene, Depacon (IV)|Depakote|Anticonvulsant; mood stabilizer|Fatty acid derivative|Not controlled
 A broad-spectrum seizure and mood medicine.|Increases GABA, blocks sodium and T-type calcium channels.|Epilepsy, bipolar mania, migraine prevention, and status epilepticus.
 Increases GABA levels; blocks sodium and T-type calcium channels.|Multiple|Mixed|Broad anticonvulsant, mood stabilization.
 Epilepsy (all types); bipolar mania; migraine prophylaxis|Status epilepticus (IV, second line)|Recognize: hepatotoxicity, hyperammonemia, pancreatitis, teratogenicity|-
