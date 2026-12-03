@@ -108,14 +108,12 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0
 .route.rn{background:linear-gradient(135deg,#c92f6d 0%,#e2731a 100%)}
 .route.md{background:linear-gradient(135deg,#1e2a78 0%,#2a7a3f 100%)}
 .levels.three{grid-template-columns:repeat(3,1fr)}
-.route .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.9;font-weight:700}
 .route h2{font-size:clamp(30px,4.4vw,42px);font-weight:800}
 .route p{margin:0;max-width:36ch;opacity:.95}
 .route .bugrow{display:flex;gap:4px;align-items:flex-end;margin-top:auto}
 .route .bugrow .lvbug{width:auto;height:auto;display:inline-block}.route .bugrow svg{width:64px;height:64px} .route .bugrow .lvbug:nth-child(2) svg{width:74px;height:74px}
 .route .bugrow .lvbug:nth-child(3) svg{width:86px;height:86px} .route .bugrow .lvbug:nth-child(4) svg{width:100px;height:100px}
 .route .sage{position:absolute;right:12px;bottom:4px;width:140px}
-.route .count{font-family:var(--f-mono);font-size:13px;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px;align-self:flex-start}
 .disclaimer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
 
 /* level picker */
@@ -386,12 +384,12 @@ table.suffix td{white-space:normal}
 .panel.swl{animation:swl .2s ease-out}.panel.swr{animation:swr .2s ease-out}@keyframes swl{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-24px);opacity:.6}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.panel.swl,.panel.swr{animation:none}}
 .fcpick{display:grid;gap:12px;margin-top:8px}.fcpick button{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);font:inherit}.fcpick button strong{display:block;font-size:20px;color:var(--c);margin-bottom:4px}.fcpick button span{color:var(--muted);font-size:15px}
 .ixpanel{margin-top:18px}.ixh{margin:12px 0 6px;font-size:15px}
-.ixsum{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.ixchip{font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;border:1.5px solid var(--line)}
+.ixsum{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.ixchip{font-size:13px;font-weight:700;border-radius:6px;padding:4px 10px;border:1px solid var(--line)}
 .ixgrp{margin-top:14px;padding-left:12px;border-left:4px solid var(--line)}.ixgrp .ixh{margin:4px 0 2px}.ixgrp>.muted{margin:0 0 6px}
-.ixn{display:inline-block;min-width:22px;text-align:center;font-size:12px;border-radius:999px;padding:1px 7px;background:var(--surface-2);vertical-align:2px}
+.ixn{display:inline-block;min-width:22px;text-align:center;font-size:12px;border-radius:4px;padding:1px 6px;background:var(--surface-2);vertical-align:2px}
 .ixg-syn{border-color:#a855f7}.ixg-add{border-color:#f59e0b}.ixg-neg{border-color:#ef4444}.ixg-oth{border-color:var(--line)}
 .ixchip.ixg-syn{color:#c084fc}.ixchip.ixg-add{color:#fbbf24}.ixchip.ixg-neg{color:#f87171}
-.ixpill{display:inline-block;align-self:flex-start;width:max-content;margin:2px 0 4px!important;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.ixpill{display:inline-block;align-self:flex-start;width:max-content;margin:2px 0 4px!important;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;border-radius:4px;padding:1px 8px;margin-left:4px;vertical-align:1px}
 .ixpill.high{background:#7f1d1d;color:#fecaca}.ixpill.med{background:#78350f;color:#fde68a}.ixpill.low{background:var(--surface-2);color:var(--muted)}.ixpill.good{background:#14532d;color:#bbf7d0}
 .ixwho{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.ixdrug{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;color:inherit;font:inherit;cursor:pointer}.ixdrug strong{font-size:13px}.ixdrug span{font-size:11px;color:var(--muted)}
 .ixmore{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.ixmore>summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--accent,#7c5cff);list-style:none}.ixmore>summary::-webkit-details-marker{display:none}.ixmore>summary::before{content:"\25B8 ";display:inline-block;transition:transform .15s}.ixmore[open]>summary::before{transform:rotate(90deg)}
@@ -2466,45 +2464,19 @@ button.pstat{cursor:pointer}button.pstat:hover{border-color:var(--flight)}
 .wzpl em::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--gen);opacity:.75}
 .wzplans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 14px}
 .wzplan{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:16px;color:var(--ink);font:inherit;transition:transform .14s,border-color .14s}
-.wzplan:hover{transform:translateY(-3px);border-color:var(--gen)}
-.wzplan.best{border-color:var(--gen);background:linear-gradient(150deg,color-mix(in srgb,var(--gen) 14%,var(--surface)),var(--surface))}
 .wzpn{font-family:var(--f-display);font-size:21px}
 .wzpp{font-weight:800;font-size:15px}
 .wzpnote{font-size:12.5px;color:var(--gen);font-weight:700;margin-bottom:6px}
-.planpanel{max-width:640px;text-align:center}
 .planpanel h2{font-family:var(--f-display);font-size:26px;margin:8px 0 4px}
 .planpanel .muted{line-height:1.5}
-.planart{display:flex;justify-content:center;align-items:center;min-height:78px}
-.planart .tourbug{width:78px;height:78px}
-.planart .tourbug svg,.planart svg{width:100%;height:100%}
 /* the plan cards are reference, not buttons, so they can be tighter here than on a full screen */
 .planpanel .wzplans{margin:12px 0 8px;gap:9px}
 .planpanel .wzplan{padding:12px 14px;position:relative;overflow:hidden}
-.planpanel .wzplan::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
-.planpanel .wzplan:nth-child(1)::after{background:var(--emt)}
-.planpanel .wzplan:nth-child(2)::after{background:var(--aemt)}
-.planpanel .wzplan:nth-child(2){background:linear-gradient(140deg,color-mix(in srgb,var(--aemt) 13%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--aemt) 38%,var(--line))}
-.planpanel .wzplan:nth-child(3)::after{background:var(--gold)}
-.planpanel .wzplan:nth-child(3){background:linear-gradient(140deg,color-mix(in srgb,var(--gold) 15%,var(--surface)),color-mix(in srgb,var(--flight) 10%,var(--surface)));border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
-.planpanel .wzplan:nth-child(2) .wzpn{color:var(--aemt)}
-.planpanel .wzplan:nth-child(3) .wzpn{color:var(--gold)}
-.planpanel h2{background:linear-gradient(95deg,var(--gold),var(--flight) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.planpanel{background:linear-gradient(170deg,color-mix(in srgb,var(--flight) 14%,var(--bg)),var(--bg) 40%)}
-.planart{position:relative}
-.planart::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;
-  background:radial-gradient(circle,color-mix(in srgb,var(--gold) 34%,transparent) 0%,transparent 66%)}
-.planart>*{position:relative;z-index:1}
-/* a confetti of sticks behind the headline, because this fires on an achievement */
-.plankick{display:flex;justify-content:center;gap:6px;margin:0 0 2px}
-.plankick span{font-size:15px;opacity:.9;animation:wzbob 2.6s ease-in-out infinite}
-.plankick span:nth-child(2){animation-delay:.3s}
-.plankick span:nth-child(3){animation-delay:.6s}
 .planpanel .wzpn{font-size:19px}
 .planpanel .wzpl em{font-size:13.5px;line-height:1.45}
 /* and the way out never scrolls off the bottom */
 .planpanel .planfoot{position:sticky;bottom:-18px;margin:0 -20px -18px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:2}
 .planpanel .wzplan{cursor:default}
-.planpanel .wzplan:hover{transform:none;border-color:var(--line)}
 .planpanel .wzplan.best:hover{border-color:var(--gen)}
 .planpanel .actions{justify-content:center}
 /* Legend bugs: a slow halo and a breathing pool of light instead of a fistful of sparkles */
@@ -2667,8 +2639,6 @@ table.cmptbl tr.dif th{border-left:3px solid var(--gold)}
 .hub.hubediting .hubtile:not(.hubdrag){opacity:.85}
 @media (prefers-reduced-motion:reduce){.hub.hubediting .hubtile{transition:none}}
 /* what is inside each path, on the card itself */
-.rchips{display:flex;flex-wrap:wrap;gap:7px 7px;margin-top:10px}
-.rchips span{font-size:10.5px;font-weight:800;letter-spacing:.02em;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;line-height:1.3;white-space:nowrap}
 .homewrap .route.rmini{height:150px}
 .homewrap .route.rmini .count{margin-top:12px;margin-bottom:4px;align-self:flex-start;display:inline-block}
 :root[data-serious="1"] .rchips{display:none}
@@ -2892,11 +2862,6 @@ table.cmptbl tr.dif th{border-left:3px solid var(--gold)}
 .pbcard h3{margin:0 0 .2rem}.pbcard h4{margin:.8rem 0 .3rem;font-size:.95rem}.pbuses{padding-left:1.1rem;margin:.2rem 0 .6rem}.pbuses li{margin:.35rem 0}.pbuses li.pbhit{font-weight:500}.pbuse{font-weight:700}.pblist{display:grid;gap:12px}
 .pbev{font-size:.85rem;font-weight:700}.pbsec .pbuses li{margin:.5rem 0}.pbev-strong{color:#15803d}.pbev-some{color:#2563eb}.pbev-mixed{color:#b45309}.pbev-early{color:#7c3aed}.pbev-none{color:#b91c1c}
 [data-theme="dark"] .pbev-strong{color:#4ade80}[data-theme="dark"] .pbev-some{color:#60a5fa}[data-theme="dark"] .pbev-mixed{color:#fbbf24}[data-theme="dark"] .pbev-early{color:#c4b5fd}[data-theme="dark"] .pbev-none{color:#f87171}
-.pwhead{display:flex;gap:14px;align-items:center;margin:0 0 10px}.pwhead svg{width:84px;height:84px;flex:none}.pwhead h2{font-family:var(--f-display);font-size:28px;margin:0;background:linear-gradient(90deg,#f59e0b,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pwperks{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}.pwperks li{display:flex;flex-direction:column;padding-left:24px;position:relative}.pwperks li:before{content:"\2713";position:absolute;left:0;top:0;color:#22c55e;font-weight:800}.pwperks span{font-size:13.5px;color:var(--muted)}
-.pwplans{display:grid;gap:10px;margin:6px 0 10px}
-.pwplan{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;color:var(--ink);position:relative}
-.pwplan strong{font-size:18px}.pwplan span{font-size:13px;color:var(--muted)}.pwplan.best{border-color:#d946ef}
 .pwtimeline{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 12px;background:var(--surface)}
 .pwtimeline>strong{display:block;font-size:16px;margin-bottom:6px}
 .pwtimeline ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid #F5A524}
@@ -2906,17 +2871,16 @@ table.cmptbl tr.dif th{border-left:3px solid var(--gold)}
 .tilew{position:relative;display:flex}.tilew>.tile{flex:1;min-width:0;padding-right:48px}
 .favstar{position:absolute;top:6px;right:6px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .favstar.on{color:#F5A524}.favstar:hover,.favstar:focus-visible{background:color-mix(in srgb,#F5A524 18%,transparent);color:#F5A524}
+/* the 100-point leaderboard gate (Dec 3 2026) */
+.rkgate{display:grid;gap:8px;margin:0 0 12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--surface)}
+.rkgate b{font-size:16px;line-height:1.35}.rkgate .btn{justify-self:start}
+.rkbar{display:block;height:8px;border-radius:99px;background:var(--surface-2,var(--line));overflow:hidden}.rkbar i{display:block;height:100%;background:var(--btn);border-radius:99px}
+.rkfrost{filter:blur(7px);opacity:.6;pointer-events:none;user-select:none;-webkit-user-select:none}
 .navrow .favstar{position:static;flex:none;margin-left:6px}
-.evbig{margin:12px 0;padding:20px 18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#0f766e 0%,#15803d 100%);box-shadow:0 10px 26px -14px #0f766e}
-.evbig .eyebrow{color:#d1fae5;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
-.evbig h2{margin:2px 0 6px;font-size:30px;line-height:1.1;color:#fff}.evbig p{margin:0 0 10px;color:#ecfdf5;font-size:16px;line-height:1.45}
-.evchips{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.evchips li{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;color:#fff}
-.evbig .evinside{font-size:14px;color:#d1fae5}.evbig .evinside b{color:#fff}
-.evbig .evgo{width:100%;min-height:50px;font-size:17px;background:#fff;color:#0f5132;border:0}
+/* Everyday Health on Home reuses .hv2today; this only makes it a little taller than the Today card */
+.evbig{padding-block:18px}.evbig .hv2tx{gap:4px}
 .pwsave{font-size:13px!important;font-weight:700;color:var(--good,#16a34a)!important}
 .pwtrust{font-size:12.5px;color:var(--muted);margin:2px 2px 10px;text-align:center}
-.pwplan.best{border-width:3px;padding:11px 13px;box-shadow:0 6px 18px -10px #d946ef}
-.pwtag{position:absolute;top:-10px;right:12px;font-size:11px!important;font-weight:800;color:#fff!important;background:#d946ef;border-radius:999px;padding:2px 8px}
 .pwrow{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0}.pwlegal a,.pwlegal button{min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:15px}.pwcode{margin:8px 0}.pwcode summary{cursor:pointer;font-weight:700}.pwcode form{display:flex;gap:8px;margin-top:8px}
 .pwfine{margin-top:12px;line-height:1.45}
 .procard{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1.5px solid var(--line);border-left:5px solid #d946ef;border-radius:16px;padding:12px 16px;margin:0 0 16px}.procard strong{display:block;font-size:17px}.procard .actions{margin:0}
@@ -2924,7 +2888,6 @@ table.cmptbl tr.dif th{border-left:3px solid var(--gold)}
 .otanews{position:fixed;inset:0;background:rgba(10,8,20,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
 .otacard{position:relative;background:var(--surface,#2c2940);color:var(--ink,#f4f2ff);border:1px solid var(--line,#3d3957);border-radius:18px;box-shadow:var(--shadow);width:min(460px,100%);max-height:85vh;overflow:auto;padding:20px 20px 16px}
 .otacard h2{margin:2px 0 8px;font-size:22px}.otacard h3{margin:14px 0 6px;font-size:16px}
-.otak{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2dd4bf}
 .otax{position:absolute;top:8px;right:10px;background:none;border:0;color:inherit;font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}
 .otabtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .otalist{list-style:none;padding:0;margin:0}.otalist li{padding:8px 0;border-bottom:1px solid var(--line,#3d3957);display:flex;flex-direction:column;gap:2px}.otalist li span{font-size:14px;color:var(--muted,#a8a4c4)}.otalist .linkish{font-weight:700;text-align:left}
@@ -3936,8 +3899,6 @@ html.hive .route.rmini:active,html.hive .route.mlsmall:active{transform:translat
 html.hive .route.rmini h2{color:#fff;font-size:19px}
 html.hive .route.rmini h2::after{content:"";display:block;width:34px;height:4px;border-radius:2px;background:var(--hv-hn);margin-top:5px}
 html.hive .route.rmini p,html.hive .route.rmini .rmore{color:#fff;opacity:.92}
-html.hive .route .eyebrow{color:#FFD46B;opacity:1;font-size:11px}
-html.hive .route.rmini .rchips span{background:rgba(10,14,26,.42);color:#FFD46B;border:0;border-radius:6px;font-weight:700}
 html.hive .route.rmini .rmore li:before{background:var(--hv-hn);opacity:1}
 html.hive .route .count{background:none;padding:0;color:#fff;opacity:.85}
 html.hive .route.mlsmall{background:linear-gradient(100deg,color-mix(in srgb,var(--hv-hn) 22%,var(--surface)),var(--surface))!important;color:var(--ink)}
@@ -4020,24 +3981,15 @@ html.hive .route.rmini{--pc:var(--hv-br);color:var(--ink);background:linear-grad
 html.hive .route.rmini::before{display:none!important}
 html.hive .route.rmini h2{color:var(--ink)}
 html.hive .route.rmini p,html.hive .route.rmini .rmore{color:var(--muted);opacity:1}
-html.hive .route.rmini .eyebrow{color:var(--hv-hnx)}
-html.hive .route.rmini .rchips span,html.hive .route.rmini.md .rchips span{background:color-mix(in srgb,var(--pc) 18%,var(--surface-2));color:var(--ink)}
 html.hive .route.rmini .count{color:var(--muted)}
 
 /* ---- Plans screen in the Hive look (owner, Nov 20 2026: "redo the pay wall screen to match the new theme"). Colours and shapes only;
    every word, price, button and legal line is unchanged. Classic look keeps the old colours. ---- */
 html.hive #pwdlg .panel:focus{outline:none}
 html.hive #pwdlg .pwpanel{border:1px solid var(--line);border-top:4px solid #F5A524}
-html.hive .pwhead{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
-html.hive .pwhead h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
 html.hive .pwtier{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid #F5A524;border-radius:14px;padding:14px 14px 6px;margin:0 0 14px}
 html.hive .pwtier.pw-pro{border-left-color:#E0890B}
 html.hive .pwtier h3{margin:0 0 10px;font-family:var(--f-display);font-size:19px}
-html.hive .pwperks li:before{content:"";left:1px;top:4px;width:11px;height:12px;background:#F5A524;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
-html.hive .pwperks span{color:var(--ink);opacity:.86}
-html.hive .pwplan{background:var(--bg);border:2px solid var(--line);min-height:64px}
-html.hive .pwplan strong{font-size:20px}
-html.hive .pwplan.best{border-color:#F5A524;background:color-mix(in srgb,#F5A524 9%,var(--bg));box-shadow:0 6px 18px -10px #F5A524}
 html.hive .pwtag{background:#F5A524;color:#1A1305!important}
 
 /* Bug Rush in two steps + sticks (owner, Nov 21 2026) */
@@ -4202,6 +4154,8 @@ html[data-motion="reduce"] .axroster{animation:none}
    so the plan badge no longer peeks out underneath (owner, Nov 20 2026) */
 body:has(.settabs.settop) .topbar{position:static}
 .settabs.settop{z-index:6;box-shadow:0 8px 0 var(--bg)}
+/* the avatar menu opens in front of Settings' sticky tab strip (owner, Dec 3 2026): the open menu lifts the top bar above the strip (6), still under every dialog (60+) */
+.topbar:has(.tbmenu){position:relative;z-index:20}
 .gbctl{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;margin:6px 0 4px}
 /* live devices in Bug Rush (Nov 20 2026) */
 .rdv{max-width:760px}.rvg{display:block;width:100%;height:132px}.rvcv{height:270px}
@@ -4361,6 +4315,7 @@ html.hive:root .tbpill{display:inline-flex;align-items:center;gap:6px;height:40p
 html.hive:root .tbpill strong{font-weight:800}
 html.hive:root .tbpill .tbplus{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--hv-hn);color:var(--hv-ink,#3d2700);font:800 12px/1 var(--f-body)}
 html.hive:root .tbgear{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;min-width:44px;padding:0 12px;border-radius:22px;border:2px solid color-mix(in srgb,var(--hv-hn) 55%,var(--line));background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;justify-content:center}.tbgear svg{width:20px;height:20px;flex:none}.tbgear[aria-current=page]{border-color:var(--hv-hn)}@media (max-width:520px){.tbgear{padding:0;width:44px}.tbgl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+html.hive:root .tbmus{padding:0;width:44px}html.hive:root .tbmus[aria-pressed=true]{border-color:var(--hv-hn)}
 .hcode{display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.hcodei{flex:none;color:var(--hv-hn,var(--ink));display:flex}.hcodet{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hcodet span{color:var(--muted);font-size:13.5px;line-height:1.35}.hcode .btn{flex:none}
 .hvpool{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--surface)}.hvpool summary{cursor:pointer;font-weight:800;padding:4px 0}.hvpoolrow{margin:10px 0}.hvpoolit{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hvpoolit .chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:normal;text-align:left}.hvpoolx{border-color:#d4a017!important}.hvpoolx b{color:#d4a017}.hvpoolart{display:inline-flex;width:26px;height:26px;flex:none}.hvpoolart svg{width:100%;height:100%}
 .earlyask{flex-basis:100%;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.earlyask p{flex-basis:100%;margin:0}.deckround{margin:6px 0 4px}
@@ -4386,7 +4341,7 @@ html.hive:root .hv2hero.nobug{grid-template-columns:1fr}
 html.hive:root .hv2mas{position:relative;width:104px;height:104px;margin:0 0 8px;padding:0;border:2px solid rgba(255,255,255,.3);border-radius:26px;background:var(--bugbg);display:grid;place-items:center;color:inherit;box-shadow:none}
 html.hive:root .hv2mas svg.bug{width:94px;height:94px}
 html.hive:root[data-theme="dark"] .hv2mas svg.bug{filter:var(--bugline)}
-html.hive:root .hv2stage{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:2px 10px;border-radius:99px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);font:700 11px/1.3 var(--f-body);white-space:nowrap}
+html.hive:root .hv2stage{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:700 12px/1.3 var(--f-body);white-space:nowrap}
 html.hive:root .hv2mas .pkside{z-index:2}
 html.hive:root .hv2body{min-width:0;display:grid;gap:3px}
 html.hive:root .hv2k{font:800 12px/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;opacity:.95;text-shadow:0 1px 2px rgba(0,0,0,.25)}
@@ -4452,7 +4407,6 @@ html.hive:root .route.rmini h2{color:var(--ink);font-size:18px;line-height:1.2}
 html.hive:root .route.rmini h2::after{width:28px;height:3px;margin-top:4px}
 html.hive:root .route.rmini p{color:var(--muted);font-size:13px;line-height:1.35;margin-top:4px;-webkit-line-clamp:2}
 html.hive:root .route.rmini .rmore{display:none}
-html.hive:root .route.rmini .eyebrow{display:inline-block;margin:0 0 4px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--hv-hn) 20%,transparent);color:var(--hv-hnx);font:800 10.5px/1.4 var(--f-body);letter-spacing:.1em;text-transform:uppercase}
 html.hive:root .route.rmini .rchips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0}
 html.hive:root .route.rmini .rchips span{padding:3px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--cend) 45%,var(--line));background:color-mix(in srgb,var(--cend) 22%,transparent);color:var(--ink);font:700 11px/1.3 var(--f-body)}
 html.hive:root .route.rmini .count{margin:6px 0 0;padding:0;font:600 12px var(--f-body);color:var(--muted);opacity:1}
@@ -4497,6 +4451,67 @@ html[data-theme="dark"] svg.bug .lgrim{display:inline;opacity:.55}
 html[data-theme="dark"] svg.bug path.bl{stroke:#3B4963;paint-order:stroke fill}
 html[data-theme="dark"] svg.bug circle.bl{fill:#3B4963}
 html[data-theme="dark"] svg.bug .blf{fill:#3B4963;stroke:rgba(226,232,240,.55);stroke-width:1.4px;paint-order:stroke fill}
+/* My Team card: the pal rides beside the bug and is not clipped by the avatar box (Dec 3 2026) */
+.hvtlb .lbav{overflow:visible}.hvtlb .lbav .axpal svg{width:100%;height:100%}.hvtlb .lbav .axav svg.axbugsvg{width:40px;height:40px}
+/* Home track tabs (Dec 3 2026) */
+.htracks{margin:0 0 12px}html.hive:root .htracks .htabs{flex-wrap:wrap;gap:4px;border-radius:22px;overflow:visible}html.hive:root .htracks .htabs button{flex:0 0 auto;width:auto;min-width:0;padding:8px 14px;white-space:nowrap}html.hive:root .htracks .htabs .htchange{margin-left:auto;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline}.htracks .routes{margin-top:8px}
+.htic{display:inline-flex;width:22px;height:22px;margin-right:6px;vertical-align:middle}.htic svg{width:100%;height:100%}
+.hpcard{text-align:center}.hpart{width:92px;height:92px;margin:0 auto 6px}.hpart svg{width:100%;height:100%}.hpcard .otabtns{justify-content:center}
+/* Plan screen (Dec 3 2026): plain rounded boxes, 1px borders, the app's one blue accent, no pills and no glow */
+html.hive:root #pwdlg .pwpanel,#pwdlg .pwpanel{max-width:520px;max-height:94vh;overflow-y:auto;padding:16px 20px 0;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#pwdlg .pwtop{display:flex;justify-content:space-between;align-items:center;gap:12px}#pwdlg .pwtop h2{margin:0;font:800 24px/1.2 var(--f-display);background:none;-webkit-text-fill-color:currentColor;color:var(--ink)}
+#pwdlg .pwtop .iconbtn{border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:none;color:var(--ink);font-weight:700;min-height:40px}
+#pwdlg .pwwhy{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
+#pwdlg .pwseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:16px 0;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+#pwdlg .pwseg button{min-height:44px;padding:8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--muted);font:700 15px var(--f-body);cursor:pointer}
+#pwdlg .pwseg button.on{background:var(--surface);border-color:var(--btn);color:var(--ink)}
+html.hive:root #pwdlg .pwtier{background:none;border:0;border-radius:0;padding:0;margin:0}#pwdlg .pwtier[hidden]{display:none}
+#pwdlg .pwben{list-style:none;margin:0;padding:0;display:grid;gap:10px}#pwdlg .pwben li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35}#pwdlg .pwben .pwck{flex:none;margin-top:1px;color:var(--btn)}
+#pwdlg .pwcards{display:grid;gap:10px;margin:18px 0 6px}
+#pwdlg .pwcard{position:relative;display:grid;gap:4px;width:100%;text-align:left;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;overflow:hidden}
+#pwdlg .pwcard.sel{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn);background:color-mix(in srgb,var(--btn) 7%,var(--surface))}
+#pwdlg .pwlab{font:700 13px var(--f-body);color:var(--muted)}#pwdlg .pwamt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#pwdlg .pwprice{font:800 18px/1.15 var(--f-display)}#pwdlg .pwcard.big .pwprice{font-size:26px}#pwdlg .pwper{font-size:14px;color:var(--muted)}
+#pwdlg .pwnote{font-size:12.5px;line-height:1.4;color:var(--muted)}
+#pwdlg .pwcorner{position:absolute;top:0;right:0;padding:6px 10px;border-radius:0 0 0 10px;background:var(--btn);color:#fff;font:800 11px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase}
+#pwdlg .pwown{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-weight:700}
+#pwdlg .pwfoot{position:sticky;bottom:0;margin:14px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+html.hive:root #pwdlg .pwcta{width:100%;min-height:52px;border:0;border-radius:12px;box-shadow:none;background:var(--btn);color:#fff;font:800 17px var(--f-body)}html.hive:root #pwdlg .pwcta:disabled{opacity:.45}
+#pwdlg .pwquiet{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}#pwdlg .pwquiet .linkish{padding:0;min-height:0;font-size:12.5px;color:var(--muted);text-decoration:underline}
+#pwdlg .pwlegal{margin-top:12px}
+/* locked-drug preview, name-and-one-liner rows (Dec 3 2026) */
+#prevdlg .prevcard{max-width:460px;max-height:92vh;overflow-y:auto;text-align:left;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#prevdlg h2{margin:0 36px 2px 0;font:800 24px/1.2 var(--f-display)}#prevdlg .prevcls{margin:0 0 10px}.prevplain{margin:8px 0 14px;line-height:1.5}
+.prevq{margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}.prevqh{margin:0 0 6px;font:700 12.5px var(--f-body);color:var(--muted)}.prevqs{margin:0 0 8px;font-weight:700;line-height:1.4}
+.prevopt{display:block;width:100%;margin:8px 0 0;padding:12px 14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.prevopt:disabled{cursor:default}
+.prevopt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}.prevopt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+.prevfb{margin:10px 0 0;font-size:14px;line-height:1.45}
+.prevlock{position:relative;margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
+.prevlock ul{list-style:none;margin:0;padding:0;display:grid;gap:14px;filter:blur(3.5px);opacity:.8;pointer-events:none;user-select:none}.prevlock li{display:grid;gap:6px}.prevlock li span{font-weight:700;font-size:14px}
+.prevlock li i{display:block;height:8px;border-radius:4px;background:var(--line)}.prevlock li i+i{width:68%}
+.prevgate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;font-weight:700;font-size:14px;text-align:center;background:color-mix(in srgb,var(--surface) 55%,transparent)}
+html.hive:root #prevdlg .prevcta{width:100%;min-height:52px;border:0;border-radius:12px;box-shadow:none;background:var(--btn);color:#fff;font:800 17px var(--f-body)}.prevno{display:block;margin:10px auto 0;color:var(--muted)}
+.evrows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.evrows li+li{border-top:1px solid var(--line)}
+.evrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:0;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:56px}
+.evrt{display:grid;gap:2px;min-width:0}.evrt strong{font-size:16px}.evrt .small{font-size:13px;line-height:1.35}
+/* "My plan" dialog: plain boxes, one blue accent, no gradients or art (Dec 3 2026) */
+#plandlg .planpanel{max-width:560px;text-align:left;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#plandlg .planpanel h2{margin:0 0 6px;font:800 24px/1.2 var(--f-display);color:var(--ink)}
+#plandlg .planpanel .wzplans{grid-template-columns:1fr;gap:10px;margin:14px 0}
+#plandlg .planpanel .wzplan{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);position:static;overflow:visible;cursor:default}
+#plandlg .planpanel .wzplan.best{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn)}
+#plandlg .planpanel .wzpn{font-size:18px;color:var(--ink)}#plandlg .planpanel .wzpnote{color:var(--muted);font-weight:600}
+#plandlg .planpanel .actions{justify-content:stretch}#plandlg .planpanel .actions .btn{width:100%;min-height:48px;border-radius:12px;box-shadow:none}
+#plandlg .planpanel .planfoot{position:static;margin:0;padding:0;background:none;border:0}
+/* profile card, Trophy Case, Golden Glow, leaderboard chat (Dec 3 2026) */
+.axav[data-pmid]{cursor:pointer}.axav[data-pmid]:focus-visible{outline:2px solid var(--btn);outline-offset:2px;border-radius:50%}
+.axav.glow{border-radius:50%;box-shadow:0 0 0 2px #F5A524,0 0 14px 2px rgba(245,165,36,.55)}
+.clboard li.glow,.lb li.glow{box-shadow:inset 0 0 0 1.5px #F5A524;background:color-mix(in srgb,#F5A524 9%,var(--surface))}
+#profdlg .profcard{max-width:440px;max-height:92vh;overflow-y:auto;text-align:left;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.profhead{display:flex;gap:14px;align-items:center;margin:0 0 14px}.profav{flex:none;width:84px;height:84px;display:grid;place-items:center}.profav .axav{width:84px;height:84px}.profav .axav svg{width:100%;height:100%}
+#profdlg h2{margin:0 36px 2px 0;font:800 22px/1.2 var(--f-display)}.profglow{margin:4px 0 0;font-weight:700;font-size:13px;color:#B45309}
+.profth{margin:6px 0 8px;font:800 16px var(--f-display)}.proftr{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.proftr li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */

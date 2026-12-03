@@ -452,6 +452,34 @@ var MASCOT = {
   intern: { name: "Stag Beetle Doc", body: "stag", c: ["#4a5fd1", "#1e2a78", "#ffffff"], ink: "#141a4a", acc: ["stetho"] },
   sage: { name: "Professor Sage", body: "scarab", c: ["#b665d6", "#6c2a92", "#2ccfcb"], head: "#d8a6ea", ink: "#4b1a66", acc: ["bowtie", "goggles"] }
 };
+/* Gym Beetle (owner, Dec 3 2026): a jacked, very serious beetle for the fitness track. Hand drawn in the same flat style as the other bugs (200 x 200, gradient shell,
+   dark ink outline, white eyes with dark pupils): flexed arms, a heavy brow, a set jaw, a red headband and wrist wraps. Used on the track card, the onboarding carousel and its tab. */
+function gymBeetleSVG(cls) {
+  var id = "gb" + (++uid), ink = "#101a4a", arm = "#3f64d8", armHi = "#7fa0ff";
+  function armSide(m) {   /* m = 1 for the left side, -1 for the right; the right is the left mirrored around x = 100 */
+    var X = function (x) { return m === 1 ? x : 200 - x; };
+    return '<path d="M' + X(66) + ' 124 Q' + X(30) + ' 126 ' + X(30) + ' 98 Q' + X(30) + ' 80 ' + X(40) + ' 70" stroke="' + ink + '" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M' + X(66) + ' 124 Q' + X(30) + ' 126 ' + X(30) + ' 98 Q' + X(30) + ' 80 ' + X(40) + ' 70" stroke="' + arm + '" stroke-width="25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<ellipse cx="' + X(36) + '" cy="100" rx="17" ry="20" fill="' + arm + '" stroke="' + ink + '" stroke-width="3"/>' +      /* the bicep */
+      '<path d="M' + X(30) + ' 92 Q' + X(33) + ' 84 ' + X(42) + ' 84" stroke="' + armHi + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<rect x="' + (m === 1 ? 22 : 154) + '" y="74" width="24" height="9" rx="4" fill="#fff" stroke="' + ink + '" stroke-width="2.5"/>' +   /* wrist wrap */
+      '<circle cx="' + X(40) + '" cy="62" r="15" fill="' + arm + '" stroke="' + ink + '" stroke-width="3"/>' +   /* the fist */
+      '<path d="M' + X(33) + ' 58 H' + X(47) + ' M' + X(33) + ' 64 H' + X(47) + '" stroke="' + ink + '" stroke-width="2.5" stroke-linecap="round"/>';
+  }
+  return '<svg class="bug gymbug' + (cls ? " " + cls : "") + '" viewBox="0 0 200 200" role="img" aria-label="Gym Beetle, a very serious, very strong beetle"><defs><linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa8ff"/><stop offset="1" stop-color="#1f3fa8"/></linearGradient></defs><g class="bob">' +
+    '<g stroke="' + ink + '" stroke-width="5" stroke-linecap="round" fill="none"><path d="M70 168 L60 190"/><path d="M130 168 L140 190"/><path d="M82 172 L78 194"/><path d="M118 172 L122 194"/></g>' +
+    '<path d="M92 40 Q84 20 70 16" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M108 40 Q116 20 130 16" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M100 98 Q158 100 152 148 Q146 188 100 188 Q54 188 48 148 Q42 100 100 98Z" fill="url(#' + id + 's)" stroke="' + ink + '" stroke-width="4"/>' +   /* a wide, heavy shell */
+    '<path d="M100 104 V186" stroke="' + ink + '" stroke-width="3" opacity=".55"/>' +
+    '<path d="M70 120 Q100 134 130 120" stroke="#cfe0ff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>' +   /* chest */
+    '<path d="M86 146 H114 M88 158 H112 M91 170 H109" stroke="#cfe0ff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +   /* abs */
+    armSide(1) + armSide(-1) +
+    '<rect x="66" y="34" width="68" height="62" rx="26" fill="#2f4fc0" stroke="' + ink + '" stroke-width="4"/>' +   /* a square, heavy head */
+    '<path d="M66 54 H134 V64 H66Z" fill="#ef4444" stroke="' + ink + '" stroke-width="3"/><path d="M134 58 L146 53 L143 62 L147 70 L134 64Z" fill="#ef4444" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +   /* headband and its tail */
+    '<ellipse cx="86" cy="76" rx="9" ry="7" fill="#fff"/><ellipse cx="114" cy="76" rx="9" ry="7" fill="#fff"/><circle cx="88" cy="77" r="4" fill="#1b1430"/><circle cx="112" cy="77" r="4" fill="#1b1430"/>' +
+    '<path d="M72 66 L98 76 M128 66 L102 76" stroke="' + ink + '" stroke-width="7" stroke-linecap="round"/>' +   /* the brow: low and angry */
+    '<path d="M88 90 H112" stroke="' + ink + '" stroke-width="4.5" stroke-linecap="round"/></g></svg>';
+}
 function bugSVG(kind) {
   if (IMBUG[kind] && typeof bugArt === "function") return bugArt(IMBUG[kind], "bug", { mood: "happy" });
   if (BUGART_V2 && MASCOT[kind] && typeof bugArt === "function") return bugArt(MASCOT[kind], "bug", { mood: "happy" });
@@ -839,7 +867,9 @@ function topbar() {
     var av = '<button class="tbav' + (fun ? '' : ' plain') + (S.menu ? ' on' : '') + '" data-act="tbmenu" aria-haspopup="menu" aria-expanded="' + !!S.menu + '" aria-label="Your menu: search, music and more' + (newAnn ? ' (updates waiting)' : '') + '"><span class="tbavin">' + avIn + '</span>' + (newAnn ? '<i class="tbdot" aria-hidden="true"></i>' : '') + '</button>';
     var gsvg = (gearBtn().match(/<svg[\s\S]*?<\/svg>/) || [""])[0];   /* Settings in plain sight (owner, Nov 29 2026: "I am not seeing settings without searching for it") */
     var gear = '<button class="tbgear" data-go="settings" aria-label="Settings" title="Settings"' + (S.view === "settings" ? ' aria-current="page"' : '') + '>' + gsvg + '<span class="tbgl">Settings</span></button>';
-    c += '</nav><span class="spacer"></span><div class="tbacts">' + pill + gear + av + '</div>' + (S.menu ? tbMenuHTML(extra) : '') + '</div>';
+    /* Music is back in plain sight at the top (owner, Dec 3 2026: "the music button is missing"). The Hive header had moved it into the menu behind your bug. */
+    var mus = ""; try { mus = fun ? '<button class="tbgear tbmus musicbtn" data-act="music" aria-pressed="' + muOn() + '" aria-label="Background music" title="Background music">' + muIcon() + '</button>' : ""; } catch (e3) {}
+    c += '</nav><span class="spacer"></span><div class="tbacts">' + pill + mus + gear + av + '</div>' + (S.menu ? tbMenuHTML(extra) : '') + '</div>';
   } else {
   c += '</nav><span class="spacer"></span><div class="tbacts">' + (stickChip() || tierChip()) + '<span class="tbx">' + extra + '</span><button class="theme-btn srch-btn" data-act="gsearch" aria-label="Search all drugs" title="Search all drugs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' + staffBtn() + '<button class="theme-btn menu-btn" data-act="tbmenu" aria-expanded="' + !!S.menu + '" aria-label="More">More</button>' + musicBtn() + gearBtn() + (typeof funOn === "function" && !funOn() ? '' : '<button class="tbsticks' + (typeof iapAvailable === "function" && iapAvailable() ? ' hasplus' : '') + '" data-goshop="1" data-shopf="sticks" aria-label="' + sticks() + ' sticks. Get more sticks" title="Get Sticks">' + stickIcon(18) + (typeof iapAvailable === "function" && iapAvailable() ? '<span class="tbplus" aria-hidden="true">+</span>' : '') + '<strong>' + sticks().toLocaleString() + '</strong></button>') + '</div>' + (S.menu ? '<div class="tbmenu" role="menu">' + extra + '' + (typeof stxBtn === "function" ? stxBtn() : '') + '<button class="theme-btn" data-idea="1">Send an idea</button></div>' : '') + '</div>';
   }
@@ -901,19 +931,18 @@ function homeStats2() {
 /* today's 5-minute DrugBug, one tap away */
 function homeToday2() {
   var done = dailyDone(), gn = typeof growNudge === "function" ? growNudge(200) : null, str = 0; try { str = liveStreak(); } catch (e) {}
-  return '<section class="hv2today"><div class="hv2tx"><span class="eyebrow">Today</span><strong>Today\'s 5-min DrugBug</strong><span class="muted small">' +
+  return '<section class="hv2today"><div class="hv2tx"><strong>Today\'s 5-min DrugBug</strong><span class="muted small">' +
     (done ? 'Done for today. Do another one if you like.' : gn ? esc(gn.text) : '10 quick questions' + (str ? ' · keeps your ' + str + '-day streak' : '')) + '</span></div>' +
     '<button class="btn' + (done ? ' ghost' : '') + '" data-sess="daily">' + (done ? 'Again' : 'Start') + '</button></section>';
 }
 /* Everyday Health, big and plain on Home (owner, Dec 3 2026): made for people who are not studying medicine, so it says so and shows what is inside it */
+/* the BugDex's one line, said in one place */
+function bugdexLine(n) { return "Source of all knowledge. All " + Number(n).toLocaleString() + " medications, supplements and entries in one place."; }
 function homeEveryday() {
-  var items = ["Vitamins", "Supplements", "Over-the-counter medicines", "Everyday medications", "Probiotics", "Cold and heartburn self-care"];
-  return '<section class="evbig" aria-label="Everyday Health, for everyone">' +
-    '<span class="eyebrow">Made for everyone</span><h2>Everyday Health</h2>' +
-    '<p>Plain-language facts about the vitamins, supplements and medicines people actually take. No medical background needed.</p>' +
-    '<ul class="evchips" aria-label="What is inside">' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
-    '<p class="evinside"><b>Inside:</b> Medicine Cabinet (what each OTC remedy and vitamin is for), Small Sickness Guide, Normal Vitals &amp; Labs, and a search for every medicine.</p>' +
-    '<button class="btn evgo" data-go="everyday">Open Everyday Health</button></section>';
+  return '<section class="hv2today evbig" aria-label="Everyday Health"><div class="hv2tx"><strong>Everyday Health</strong>' +
+    '<span class="muted small">Vitamins, supplements, over-the-counter and everyday medicines, explained in plain language.</span>' +
+    '<span class="muted small">Medicine Cabinet · Small Sickness Guide · Normal Vitals &amp; Labs · search</span></div>' +
+    '<button class="btn" data-go="everyday">Open</button></section>';
 }
 /* ---------- Learn and Practice ---------- */
 var HV_PRACTICE = ["qs", "rush", "games", "cards", "vlab", "scene", "nbug", "progress"];
@@ -1226,48 +1255,33 @@ function viewHome() {
         '<span class="fpgo" aria-hidden="true">&rsaquo;</span></button>';
     }
     var lk = pathBug(cls);
-    var art = lk && typeof levelBug === "function" ? levelBug(lk)
+    var art = cls === "gr" ? gymBeetleSVG() : lk && typeof levelBug === "function" ? levelBug(lk)
       : bugArt(typeof bug === "string" ? bugById(bug) : bug, "", { mood: "happy" });
     var hit = S.pointGo === go;
-    return '<button class="route rmini ' + cls + pt(go) + '" ' + (hit ? 'data-startlearn="' + go + '"' : go.indexOf("level:") === 0 ? 'data-level="' + go.slice(6) + '"' : 'data-go="' + go + '"') + '>' + (hit ? PT : '') + '<span class="mtx"><h2>' + title + '</h2><p>' + line + '</p>' + (ROUTE_MORE[cls] ? '<ul class="rmore">' + ROUTE_MORE[cls].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') + (fun ? routeChips(cls) : '') + '</span><span class="mbug">' + art + '</span></button>';
+    return '<button class="route rmini ' + cls + pt(go) + '" ' + (hit ? 'data-startlearn="' + go + '"' : go.indexOf("level:") === 0 ? 'data-level="' + go.slice(6) + '"' : 'data-go="' + go + '"') + '>' + (hit ? PT : '') + '<span class="mtx"><h2>' + title + '</h2><p>' + line + '</p>' + (ROUTE_MORE[cls] ? '<ul class="rmore">' + ROUTE_MORE[cls].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') + '</span><span class="mbug">' + art + '</span></button>';
   }
   var lookup = '<h3 class="homegh">Look it up</h3><section class="routes"><div class="minis one">' +
-   (!fun ? mini("gen", "gen", "BugDex", "Every medication, explained in plain language. Search, browse or go A to Z through " + genN.toLocaleString() + " medications.", "") : '') +
+   (!fun ? mini("gen", "gen", "BugDex", bugdexLine(genN), "") : '') +
    (!fun ? '' : '<button class="route rmini gen' + pt("gen") + '" ' + (S.pointGo === "gen" ? 'data-startlearn="gen"' : 'data-go="gen"') + '>' + (S.pointGo === "gen" ? PT : '') +
-     '<span class="mtx">' + (fun ? '<span class="eyebrow">Start here</span>' : '') + '<h2>BugDex</h2><p>Every medication, explained in plain language. Search or browse.</p>' +
-     (fun ? routeChips("gen") + '<span class="count">' + genN + ' medications</span>' : '') + '</span>' +
+     '<span class="mtx"><h2>BugDex</h2><p>' + bugdexLine(genN) + '</p></span>' +
      '<span class="mbug">' + bugSVG("sage") + '</span></button>') + '</div>' +
    myListRoute() +   /* its own box under the BugDex, for everyone (owner, Nov 18 2026) */
    '</section>';
   if (hvOn()) {
     /* the new Home (owner, Nov 28 2026): Continue card, three numbers, today's 5-min DrugBug, then what was here before */
-    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeHero2(HOL) + homeStats2() + homeToday2() + homeEveryday() + homeCodeCard() + loginCard() + xAskCard() + homeTip() +
-      (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + homeSearch() + lookup + homeRoutes(mini) +
+    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + homeHero2(HOL) + homeStats2() + homeToday2() + homeTracks(mini) + homeEveryday() + homeCodeCard() + loginCard() + xAskCard() + homeTip() +
+      (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + lookup + homeRoutes(mini) +
       (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
   }
   return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + xAskCard() + homeTip() +
    heroHTML() + homeEveryday() + homeCodeCard() + loginCard() +
-   homeStart() + homeProgress() + (typeof trialBanner === "function" ? trialBanner() : '') +
+   homeStart() + homeProgress() + homeTracks(mini) + (typeof trialBanner === "function" ? trialBanner() : '') +
    lookup + homeRoutes(mini) + (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
 }
 /* The main menu shows the path picked on the first run, not all of them (owner, Nov 4 2026).
    "Show every path" is always one tap away and is remembered, so nothing is actually hidden. */
 /* The role cards were mostly empty space: each one now lists what is actually inside it
    (owner, Nov 4 2026). */
-var ROUTE_CHIPS = {
-  gen: ["Search", "Browse", "A to Z"],
-  ev:  ["OTC medicines", "Vitamins", "Probiotics", "Lab concepts"],
-  ph:  ["EMT", "AEMT", "Paramedic", "Flight"],
-  rn:  ["CNA", "LVN/LPN", "RN", "Units"],
-  md:  ["MS1-MS2", "MS3-MS4", "Intern"],
-  im:  ["X-ray", "CT", "MRI", "NM", "IR"],
-  ah:  ["Mental health", "Dietitian", "Respiratory"],
-  bg:  ["Lessons", "Step by step", "No background needed"]
-};
-function routeChips(code) {
-  var L = ROUTE_CHIPS[code];
-  return L ? '<span class="rchips">' + L.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join("") + '</span>' : "";
-}
 var HOME_ROUTES = [
   ["ph", "levels", "Prehospital", "EMT, AEMT, Paramedic, Flight and Community Paramedic. Every level has its own drugs, protocols and question bank, written for the calls you actually run.", "grub-medic"],
   ["rn", "nlevels", "Nursing", "CNA, LVN/LPN, RN and Flight Nurse: the medicines each licence gives and monitors, and what to check before you give them.", "grub-nurse"],
@@ -1278,8 +1292,11 @@ var HOME_ROUTES = [
 ];
 if (!(DB.Q || []).some(function (q) { return isRx(q.lv); })) HOME_ROUTES = HOME_ROUTES.filter(function (r) { return r[0] !== "rx"; });   /* Pharmacy appears once its questions (data9.js) are loaded */
 HOME_ROUTES = HOME_ROUTES.filter(function (r) { return r[0] === "ph" || r[0] === "rn" || r[0] === "md" || r[0] === "rx"; });   /* four tracks (Nov 28 2026) */
+HOME_ROUTES.push(["ep", "everyday", "Everyday Person", "Everyday medicines, over-the-counter products, vitamins and general health, explained in plain language.", "grub-eager"], ["gr", "evgym", "Gym Beetle", "Supplements, performance and recovery, electrolytes and fitness compounds. Education only.", "grub-eager"]);
 HOME_ROUTES.forEach(function (r) { if (r[0] === "ph") r[3] = "EMT, Paramedic, Flight and Community Paramedic. Every level has its own drugs, protocols and question bank, written for the calls you actually run."; if (r[0] === "md") r[3] = "One track for Step 1, Step 2 CK and Step 3: mechanisms and drug classes first, then how it all plays out on the wards."; });
 var FPATH_ICO = {
+  ep: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  gr: '<path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/>',
   gen: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
   ev: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
   bg: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
@@ -1310,7 +1327,20 @@ function homeMine() {
   if (picked.length) return HOME_ROUTES.filter(function (x) { return picked.indexOf(x[0]) >= 0; });
   return HOME_ROUTES.filter(function (x) { return x[0] === r; });
 }
+/* Each track the person picked is its own tab on the main menu (owner, Dec 3 2026): Nursing and Gym Beetle both show, and one tap moves between them. Nothing is merged into a single feed.
+   With one pick (or "show every path") the old single card list is used. Add or remove tracks any time from Change (here) or Settings > Study. */
+function homeTabsOn() { try { return !homeAll() && homeMine().length >= 2; } catch (e) { return false; } }
+function homeTrack() { var m = homeMine(), c = store("homeTrack"); return m.filter(function (x) { return x[0] === c; })[0] || m[0]; }
+function homeTracks(mini) {
+  if (!homeTabsOn()) return "";
+  var m = homeMine(), cur = homeTrack();
+  return '<section class="htracks" aria-label="Your tracks"><div class="cltabs axtiers hvntabs htabs" role="tablist" aria-label="Your tracks">' +
+    m.map(function (x) { return '<button role="tab" aria-selected="' + (x === cur) + '" class="' + (x === cur ? "on" : "") + '" data-htrack="' + x[0] + '">' + (x[0] === "gr" ? '<span class="htic" aria-hidden="true">' + gymBeetleSVG() + '</span>' : '') + esc(x[2]) + '</button>'; }).join("") +
+    '<button class="linkish htchange" data-obagain="1">Change</button></div><section class="routes"><div class="minis one">' + mini(cur[0], cur[1], cur[2], cur[3], cur[4]) + '</div></section></section>';
+}
+document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-htrack]"); if (!t) return; e.preventDefault(); store("homeTrack", t.getAttribute("data-htrack")); render(); });
 function homeRoutes(mini) {
+  if (homeTabsOn()) return "";   /* the tabs above the Today card show them instead */
   var all = homeAll(), mine = homeMine(), list = all || !mine.length ? HOME_ROUTES : mine;
   var picked = Prog.d.interests || [];
   var showBg = false;   /* Beginner to Medicine and Everyday Health left the main menu (Nov 28 2026) */
@@ -1318,7 +1348,7 @@ function homeRoutes(mini) {
   var cards = (showBg ? mini("bg", "beginner", bgTrackName(), BG_LINE, "grub-eager") : "") +
     list.map(function (x) { return mini(x[0], x[1], x[2], x[3], x[4]); }).join("");
   var n = list.length + (showBg ? 1 : 0);
-  var head = all || !mine.length ? "Study by role" : (n === 1 ? "Your path" : "Your paths");
+  var head = (all || !mine.length ? "Study by role" : (n === 1 ? "Your path" : "Your paths")) + ' <button class="linkish" data-obagain="1">Change</button>';
   /* the other paths live in Settings now, not on the menu (owner, Nov 4 2026) */
   return '<h3 class="homegh">' + head + '</h3><section class="routes"><div class="minis' + (n === 1 ? ' one' : '') + '">' + cards + '</div></section>';
 }
@@ -1339,7 +1369,7 @@ function homeStart() {
   var main = lo ? '<button class="btn big" data-level="' + ll + '">Continue: ' + esc(lo.name) + '</button>' : '<button class="btn big" data-go="' + (RV[Prog.d.role] || "gen") + '">Start studying</button>';
   var daily = dailyDone() ? '<span class="sdone">Today\'s 5-min DrugBug: done</span>' : '<button class="btn big ghost" data-sess="daily">Today\'s 5-min DrugBug</button>';
   var gn = typeof growNudge === "function" ? growNudge(200) : null;
-  return '<section class="startcard"><div class="sct"><span class="eyebrow">Today</span><strong>' + (lo ? "Pick up where you left off" : "Ready to study?") + '</strong>' + (gn ? '<span class="gnudge">' + esc(gn.text) + '</span>' : '') + '</div><div class="sca">' + main + daily + '</div></section>';
+  return '<section class="startcard"><div class="sct"><strong>' + (lo ? "Pick up where you left off" : "Ready to study?") + '</strong>' + (gn ? '<span class="gnudge">' + esc(gn.text) + '</span>' : '') + '</div><div class="sca">' + main + daily + '</div></section>';
 }
 /* one card that ties the rewards together */
 function homeProgress() {
@@ -2308,15 +2338,44 @@ function nrCompose(pool, n, allowed, adaptive) {
   for (var j = 0; j <= singles.length; j++) { while (b < blocks.length && slots[b] === j) { out = out.concat(blocks[b]); b++; } if (j < singles.length) out.push(singles[j]); }
   return out;
 }
+/* A developing call is one block: its parts stay together and in order, Part 1 then 2 then 3, wherever a list of questions came from (owner, Dec 3 2026).
+   Standalone questions keep their places; every part of a call is gathered where its first part appeared and sorted by part number. */
+function nrKeepCalls(qs) {
+  var parts = {}, order = [], res = [];
+  (qs || []).forEach(function (q) { if (q && q.cs) { if (!parts[q.cs]) { parts[q.cs] = []; order.push({ call: q.cs }); } parts[q.cs].push(q); } else order.push({ q: q }); });
+  order.forEach(function (b) { if (b.call) parts[b.call].sort(function (a, c) { return (a.part || 0) - (c.part || 0); }).forEach(function (q) { res.push(q); }); else res.push(b.q); });
+  return res;
+}
+/* shuffle questions without ever splitting a call: each call is one block, and a call that was missed comes back whole, in order */
+function nrShuffleBlocks(qs) {
+  var seen = {}, blocks = [];
+  (qs || []).forEach(function (q) {
+    if (q && q.cs) { if (seen[q.cs]) return; seen[q.cs] = 1; var cc = (DB.CASES || []).filter(function (c) { return c.id === q.cs; })[0]; blocks.push(cc ? caseItems(cc) : nrKeepCalls(qs.filter(function (m) { return m && m.cs === q.cs; }))); }
+    else blocks.push([q]);
+  });
+  return [].concat.apply([], shuffle(blocks));
+}
 function nrStart(qs) {
   var st = nrState();
   var dupK = {}; qs = qs.filter(function (q) { var k = q && q.q ? qkey(q) : null; if (!k) return true; if (dupK[k]) return false; dupK[k] = 1; return true; });   /* never the same question twice in one quiz */
+  qs = nrKeepCalls(qs);   /* and a call's parts never split apart or out of order */
   st.qs = qs.map(mixItem);
   try { usgX("qz", "s_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {}
-  st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
+  st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.startDay = today(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
+}
+/* Exit never loses work (owner, Dec 3 2026): every question answered so far is saved and credited before the person leaves. Practice quizzes already credit each answer
+   when it is given; Exam mode credits at the end, so Exit does it now. Safe to call twice: a question is only counted once. Returns how many answers it newly credited. */
+function nrBank(st, say) {
+  if (!st || !st.qs) return 0;
+  var n = 0, xp0 = (Prog.d && Prog.d.xp) || 0; st.rec = st.rec || {};
+  st.qs.forEach(function (x, i) { if (st.ans && st.ans[i] != null && !st.rec[i]) { st.rec[i] = 1; n++; try { record(x.q, nrRight(x, st.ans[i]), null, st.ans[i]); } catch (e) {} } });
+  if (n) { try { saveProg(); setTimeout(toastAch, 300); } catch (e) {} }
+  if (say && nrAnswered(st)) { var gain = ((Prog.d && Prog.d.xp) || 0) - xp0; try { var el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = "Saved. You answered " + nrAnswered(st) + (nrAnswered(st) === 1 ? " question" : " questions") + (gain > 0 ? " (+" + gain + " points)." : "."); document.body.appendChild(el); setTimeout(function () { el.remove(); }, 3200); } catch (e) {} }
+  return n;
 }
 function nrAnswered(st) { var n = 0; (st && st.qs || []).forEach(function (x, i) { if (st.ans && st.ans[i] != null) n++; }); return n; }
 function nrEarlyHTML(st, total, nAns) {
+  return "";   /* one Exit button only: it saves everything answered so far, so there is no separate "Submit now" (owner, Dec 3 2026) */
   if (!nAns || st.i >= total - 1 && nAns >= total) return "";
   if (st.earlyAsk) return '<div class="earlyask" role="group" aria-label="Submit now"><p class="small"><strong>Submit now?</strong> You answered ' + nAns + ' of ' + total + '. Only those are graded; the other ' + (total - nAns) + ' stay new for later quizzes.</p><button class="btn" data-act="nrearlygo">Submit and see my score</button><button class="btn ghost" data-act="nrearlyno">Keep going</button></div>';
   return '<button class="btn ghost" data-act="nrearly">Submit now</button>';
@@ -2667,7 +2726,7 @@ function caseBox(q) {
 function nrQuiz(st) {
   var x = st.qs[st.i], q = x.q, picked = st.ans[st.i], reveal = st.mode === "practice" && picked != null, total = st.qs.length;
   var answered = Object.keys(st.ans).length;
-  var c = '<section class="quiz"><div class="qtop"><span class="lbl">Question ' + (st.i + 1) + ' of ' + total + ' ' + starHTML(qStar(q)) + curiousHTML("q") + (nurseCtx() ? ' ' + cjTag(q) : '') + '</span><span class="muted small">' + (NRLV[q.lv] || "") + (st.mode === "practice" ? " · Score so far " + nrScore({ qs: st.qs.slice(0, st.i + 1), ans: st.ans }) + "/" + answered : " · " + answered + " answered") + '</span><button class="linkish" data-act="nrquit">Quit</button></div>';
+  var c = '<section class="quiz"><div class="qtop"><span class="lbl">Question ' + (st.i + 1) + ' of ' + total + ' ' + starHTML(qStar(q)) + curiousHTML("q") + (nurseCtx() ? ' ' + cjTag(q) : '') + '</span><span class="muted small">' + (NRLV[q.lv] || "") + (st.mode === "practice" ? " · Score so far " + nrScore({ qs: st.qs.slice(0, st.i + 1), ans: st.ans }) + "/" + answered : " · " + answered + " answered") + '</span><button class="linkish" data-act="nrquit">Exit</button></div>';
   c += '<div class="prog"><i style="width:' + Math.round(100 * (st.i + (picked != null ? 1 : 0)) / total) + '%"></i></div>';
   if (q.cs) c += caseBox(q);
   if (q.pilot && !pilLive(q.id) && typeof isReviewer === "function" && isReviewer()) c += pilBanner(q);
@@ -2891,8 +2950,51 @@ function fullView(d, tier) {
   c += '<details class="sec" open><summary>App Tags</summary><div class="tagboard">' + TAGS.map(function (t) { return '<span class="' + (d.tags.indexOf(t[0]) >= 0 ? "on" : "") + '">' + t[1] + ': ' + (d.tags.indexOf(t[0]) >= 0 ? "Yes" : "No") + '</span>'; }).join("") + '</div></details>';
   return c;
 }
+/* A locked medication opens a preview, not a wall (owner, Dec 3 2026): what it is in plain words, one practice question to try, and the deeper sections shown blurred underneath
+   with one way to unlock them. Nothing from the locked sections is drawn (the bars are placeholders), and the question is not recorded. */
+var PREV = { id: "", picked: -1, opts: null, q: null };
+var prevdlg = document.createElement("div"); prevdlg.id = "prevdlg"; prevdlg.className = "otanews"; prevdlg.hidden = true; document.body.appendChild(prevdlg);
+function prevQuestion(id) {
+  var L = (DB.Q || []).filter(function (q) { return q && q.d === id && !q.cs && q.t !== "multi" && q.q && q.a && q.w && q.w.length >= 2; }); if (!L.length) return null;
+  return L[parseInt(hashStr("pv" + id), 36) % L.length];
+}
+function openLockedPreview(id) {
+  if (!DB.drugs[id]) return openPaywall(nameOf(id), drugTier(id));
+  try { usgFeat("drug_preview"); } catch (e) {}   /* counted on its own: the plans are only counted when they really open */
+  PREV.id = id; PREV.picked = -1; PREV.q = prevQuestion(id);
+  PREV.opts = PREV.q ? shuffle([PREV.q.a].concat(PREV.q.w.slice(0, 3))) : null;
+  drawPreview(); prevdlg.hidden = false; var p = prevdlg.querySelector(".otacard"); if (p) p.focus();
+}
+function drawPreview() {
+  var id = PREV.id, d = DB.drugs[id]; if (!d) return;
+  var plain = get(d, 16, 0) || get(d, 1, 1), cls = get(d, 0, 3), q = PREV.q, n = (typeof genIds === "function" ? genIds().length : 2100).toLocaleString();
+  var c = '<div class="otacard prevcard" role="dialog" aria-modal="true" aria-labelledby="prevh" tabindex="-1"><button class="otax" data-prev="close" aria-label="Close">\u00d7</button>' +
+    '<h2 id="prevh">' + esc(nameOf(id)) + '</h2>' + (cls ? '<p class="muted small prevcls">' + esc(cls) + '</p>' : '') + (plain ? '<p class="prevplain">' + esc(plain) + '</p>' : '');
+  if (q && PREV.opts) {
+    c += '<div class="prevq" role="group" aria-label="Try one question"><p class="prevqh">Try one question</p><p class="prevqs">' + esc(q.q) + '</p>';
+    c += PREV.opts.map(function (o, i) {
+      var st = PREV.picked < 0 ? "" : o === q.a ? " good" : i === PREV.picked ? " bad" : "";
+      return '<button type="button" class="prevopt' + st + '" data-prev="pick" data-i="' + i + '"' + (PREV.picked >= 0 ? " disabled" : "") + '>' + esc(o) + '</button>';
+    }).join("");
+    if (PREV.picked >= 0) c += '<p class="prevfb" role="status"><strong>' + (PREV.opts[PREV.picked] === q.a ? "Correct." : "Not quite.") + '</strong> ' + esc(q.x || "") + '</p>';
+    c += '</div>';
+  }
+  c += '<div class="prevlock" aria-label="Locked sections"><ul>' + ["Dose and route", "Side effects and cautions", "The Wormhole and chemistry"].map(function (t) { return '<li><span>' + esc(t) + '</span><i aria-hidden="true"></i><i aria-hidden="true"></i></li>'; }).join("") + '</ul>' +
+    '<div class="prevgate"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></svg><span>The full page is part of DrugBug Plus</span></div></div>' +
+    '<button type="button" class="btn prevcta" data-prev="unlock">Unlock all ' + n + ' medications</button><button type="button" class="linkish prevno" data-prev="close">Not now</button></div>';
+  prevdlg.innerHTML = c;
+}
+function closePreview() { prevdlg.hidden = true; prevdlg.innerHTML = ""; }
+prevdlg.addEventListener("click", function (e) {
+  var t = e.target; if (t === prevdlg) return closePreview();
+  var b = t.closest && t.closest("[data-prev]"); if (!b) return; var k = b.getAttribute("data-prev");
+  if (k === "close") return closePreview();
+  if (k === "pick") { PREV.picked = +b.getAttribute("data-i"); drawPreview(); var f = prevdlg.querySelector(".prevfb"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "nearest" }); return; }
+  if (k === "unlock") { var id = PREV.id; closePreview(); return openPaywall(nameOf(id), drugTier(id)); }
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !prevdlg.hidden) closePreview(); });
 function openSheet(id, list) {
-  if (typeof drugLocked === "function" && drugLocked(id)) return openPaywall(nameOf(id), drugTier(id));
+  if (typeof drugLocked === "function" && drugLocked(id)) return openLockedPreview(id);
   S.sheet = { id: id, list: list || S.sheet && S.sheet.list || [id] };
   try { usgFeat("drug_page"); usgXDrug(id); } catch (e) {}
   if (sheet.hidden) S.sheetFrom = document.activeElement;
@@ -2938,7 +3040,7 @@ sheet.addEventListener("scroll", function (e) {
 }, true);
 function formGo(fid, dir) {
   if (!S.sheet || fid === S.sheet.id) return;
-  if (typeof drugLocked === "function" && drugLocked(fid)) return openPaywall(nameOf(fid), drugTier(fid));
+  if (typeof drugLocked === "function" && drugLocked(fid)) return openLockedPreview(fid);
   if (!S.sheet.anchor) S.sheet.anchor = S.sheet.id;
   S.sheet.id = fid; S.full = SET().fullDefault; drawSheet();
   var pn = $(".panel", sheet); if (pn) { pn.scrollTop = 0; if (dir) { pn.classList.add(dir > 0 ? "swl" : "swr"); } }
@@ -3058,7 +3160,7 @@ function cmpView(a) {
 function cmpClick(t, a) {
   if (a.cmpgo) { S.cmpOn = 1; S.cmpB = null; S.cmpQ = ""; drawSheet(); return true; }
   if (a.cmpb) { S.cmpB = a.cmpb; S.cmpQ = ""; drawSheet(); return true; }
-  if (a.cmplock) { openPaywall("Compare with " + nameOf(a.cmplock), drugTier(a.cmplock)); return true; }
+  if (a.cmplock) { openLockedPreview(a.cmplock); return true; }
   if (a.cmppick) { S.cmpB = null; S.cmpQ = ""; drawSheet(); return true; }
   if (a.cmpswap) { var o = S.sheet.id; S.sheet.id = S.cmpB; S.cmpB = o; drawSheet(); return true; }
   if (a.cmpclose) { S.cmpOn = 0; S.cmpB = null; S.cmpQ = ""; drawSheet(); return true; }
@@ -3073,7 +3175,7 @@ document.addEventListener("input", function (e) {
 });
 
 function drawSheet() {
-  if (typeof drugLocked === "function" && drugLocked(S.sheet.id)) { var lid = S.sheet.id; closeSheet(); return openPaywall(nameOf(lid), drugTier(lid)); }
+  if (typeof drugLocked === "function" && drugLocked(S.sheet.id)) { var lid = S.sheet.id; closeSheet(); return openLockedPreview(lid); }
   DW.id = S.sheet.id;
   var id = S.sheet.id, d = DB.drugs[id], tier = TIER[ctxKey()], list = S.sheet.list, i = list.indexOf(S.sheet.anchor || id);
   var c = '<div class="panel ' + ctxClass() + '" tabindex="-1" role="dialog" aria-modal="true" aria-label="' + esc(nameOf(id)) + '">' + sheetMini(id, list, i) + '<div class="phead"><div class="navrow"><button class="iconbtn" data-act="close">Close</button><span class="spacer"></span>' +
@@ -3195,7 +3297,7 @@ document.addEventListener("click", function (e) {
     /* extra learning is Pro; the daily 5-min DrugBug stays free. One 10-question practice quiz a day is a free taste (Dec 2 2026): it starts
        at once, and the plans open right after the score, not before the first question. */
     var taste = false;
-    if (a.sess !== "daily" && typeof PAYWALL !== "undefined" && PAYWALL && !isPro()) { if (!tasteAvail()) return openPaywall("A second practice quiz today", "pro"); taste = true; }
+    if (a.sess !== "daily" && typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("plus")) { if (!tasteAvail()) return openPaywall("A second practice quiz today", "pro"); taste = true; }
     if (S.learn && S.learn.on) S.learn = null;   /* a quiz from inside a L.E.A.R.N run ends the run */
     if (sheet && !sheet.hidden) closeSheet();
     if (S.view !== "level" && S.view !== "gen") { var ll = store("lastLevel"); if (ll && levelObj(ll)) go("level", { level: ll }); else go("gen"); }
@@ -3215,7 +3317,7 @@ document.addEventListener("click", function (e) {
   if (a.mlclear) { S.medlist = []; return render(); }
   if (a.mlex && typeof mlAddText === "function") { S.medlist = []; mlAddText(ML_EXAMPLE); return render(); }
   if (a.sopt != null) { var sf = S.safe; if (sf.pick != null) return; sf.pick = sf.opts[+a.sopt]; sf.n++; feedback(sf.pick === sf.q.a); try { groupNote(sf.q, sf.pick === sf.q.a, "safety"); } catch (e) {} earn(qSticks(sf.pick === sf.q.a)); if (sf.pick === sf.q.a) { sf.c++; Prog.d.xp += 5; } saveProg(); return render(); }
-  if (a.mark) { if (typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("plus") && !isMarked(a.mark)) { openPaywall("Saving drugs to Favorites", "plus"); return; } toggleMark(a.mark); S.markHint = isMarked(a.mark) ? a.mark : null; return S.sheet ? drawSheet() : render(); }
+  if (a.mark) { if (marksCapped(a.mark)) { openPaywall("Saving more than " + FREE_MARKS + " drugs to Favorites", "plus"); return; } toggleMark(a.mark); S.markHint = isMarked(a.mark) ? a.mark : null; return S.sheet ? drawSheet() : render(); }
   if (a.unmark) { toggleMark(a.unmark); return render(); }
   if (a.onlymarks) { S.onlyMarks = !S.onlyMarks; return render(); }
   if (a.style) { buyStyle(a.style); render(); return window.scrollTo(0, 0); }
@@ -3239,6 +3341,7 @@ document.addEventListener("click", function (e) {
   }
   if (a.nradapt != null) { nrState().adaptive = a.nradapt === "1"; return render(); }
   if (a.golist) { if (typeof proLocked === "function" && proLocked("mylist")) return openPaywall(tabName("mylist"), tabTier("mylist")); return go("gen", { tab: "mylist" }); }
+  if (a.go === "evgym") { S.evTab = "gym"; S.evq = ""; go("everyday"); S.evTab = "gym"; render(); return window.scrollTo(0, 0); }   /* Gym Beetle opens the Gym & Performance tab of Everyday Health */
   if (a.go) return go(a.go);
   if (a.act === "lrngo" && typeof learnStart === "function") { S.learn = null; return learnStart(a.lsys || null); }
   if (a.act === "lrnnext" && typeof learnNext === "function") return learnNext();
@@ -3356,14 +3459,14 @@ document.addEventListener("click", function (e) {
     case "fmsclear": S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "hub": S.unit = null; S.fam = null; S.cn = null; S.tab = "hub"; S.scen = null; S.fc = null; S.mega = null; clearInterval(MC.timer); S.tool = null; S.shopF = null; S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "easy": S.menu = false; if (S.view !== "easy") { S.easyScope = S.view === "level" ? S.level : S.view === "gen" ? "gen" : "all"; S.easyQ = ""; go("easy"); } return;
-    case "weakgo": var stw = nrState(); stw.mode = "practice"; nrStart(weakPool().slice(0, 20)); S.nr.kind = "weak"; render(); return window.scrollTo(0, 0);
+    case "weakgo": if (tasteGate()) return; var stw = nrState(); stw.mode = "practice"; nrStart(weakPool().slice(0, 20)); S.nr.kind = "weak"; render(); return window.scrollTo(0, 0);
     case "exedit": S.exEdit = true; return render();
     case "fmdrill": return typeof fmDrill === "function" && fmDrill();
     case "aclstest": return typeof fmAclsTest === "function" && fmAclsTest();
     case "nrmore": S.nrMore = !(S.nrMore || S.exEdit); S.exEdit = false; return render();
     case "exclear": if (Prog.d.exam) delete Prog.d.exam[examKey()]; S.exEdit = false; saveProg(); return render();
     case "cnoteclose": store("cnote1", 1); return render();
-    case "nrstart": var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; deckBegin(nrDeckKey(st0)); deckCheck(pl0); if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : qPick(pl0, st0.n); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), st0.n); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } pk0 = deckFix(pk0, pl0); deckEnd(); nrStart(pk0); render(); return window.scrollTo(0, 0);
+    case "nrstart": if (tasteGate()) return; var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; deckBegin(nrDeckKey(st0)); deckCheck(pl0); if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : qPick(pl0, st0.n); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), st0.n); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } pk0 = deckFix(pk0, pl0); deckEnd(); nrStart(pk0); render(); return window.scrollTo(0, 0);
     case "autostay": AUTO.stay = AUTO.key; autoCancel(); render(); return;
     case "nrnext": S.nr.i++; render(); return window.scrollTo(0, 0);
     case "nrprev": S.nr.i--; render(); return window.scrollTo(0, 0);
@@ -3386,13 +3489,13 @@ document.addEventListener("click", function (e) {
     case "cldashback": S.clDash = null; return render();
     case "lbleave": delete Prog.d.lbName; saveProg(); if (Prog.db && Prog.uid && Prog.d.lbPid) Prog.db.doc("leaderboard/" + Prog.d.lbPid).delete().catch(function () {}); CL.lb = null; return render();
     case "protooff": store("protocol", null); DB._ncache = {}; return render();
-    case "sessquit": return endSession();
+    case "sessquit": try { if (S.nr && S.nr.phase === "quiz") nrBank(S.nr, true); } catch (e) {} return endSession();
     case "sessagain": var so = S.sess; if (so.kind !== "daily" && typeof PAYWALL !== "undefined" && PAYWALL && !isPro() && !tasteAvail()) return openPaywall("A second practice quiz today", "pro"); return startSession(so.kind, so.opt);
     case "srcjump": var sp = $("#srcpanel", sheet); if (sp) { sp.open = true; sp.scrollIntoView({ behavior: "smooth", block: "start" }); } return;
     case "nrfresh": S.nrFresh = !S.nrFresh; return render();
-    case "nrquit": S.nr.phase = "setup"; return render();
+    case "nrquit": nrBank(S.nr, true); S.nr.phase = "setup"; return render();
     case "nrnew": S.nr.phase = "setup"; return render();
-    case "nrmissed": var st1 = S.nr, miss = st1.qs.filter(function (x, i) { return !nrRight(x, st1.ans[i]); }).map(function (x) { return x.q._orig || x.q; }); st1.mode = "practice"; nrStart(shuffle(miss)); render(); return window.scrollTo(0, 0);
+    case "nrmissed": var st1 = S.nr; if (st1.startDay !== today() && tasteGate()) return;   /* replaying the misses of a quiz taken today is part of that quiz */ var st1x = st1, miss = st1.qs.filter(function (x, i) { return !nrRight(x, st1.ans[i]); }).map(function (x) { return x.q._orig || x.q; }); st1.mode = "practice"; nrStart(nrShuffleBlocks(miss)); render(); return window.scrollTo(0, 0);
     case "nrclear": S.nrclear = true; refreshScoresUI(); $("#scorearea .histwrap").open = true; return;
     case "nrclearno": S.nrclear = false; refreshScoresUI(); return;
     case "nrclearyes": S.nrclear = false; var rt0 = curRoute(); Scores.items = Scores.items.filter(function (r) { return routeOfScore(r) !== rt0; }); saveLocal(); pushScoresToDb(); refreshScoresUI(); return;
@@ -3619,7 +3722,7 @@ function wnCheck() {
 function wnShow(manual) {
   if (document.getElementById("wnbox")) return;
   var box = document.createElement("div"); box.id = "wnbox"; box.className = "otanews"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "wnh");
-  box.innerHTML = '<div class="otacard"><button class="otax" data-wn="close" aria-label="Close">×</button><div class="otak">DrugBug ' + esc(APP_VERSION) + '</div><h2 id="wnh">What’s New in DrugBug</h2><ul class="otalist wnlist">' +
+  box.innerHTML = '<div class="otacard"><button class="otax" data-wn="close" aria-label="Close">×</button><h2 id="wnh">What’s New in DrugBug</h2><ul class="otalist wnlist">' +
     WN_ITEMS.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join("") + '</ul><div class="otabtns"><button class="btn" data-wn="close">Got it</button></div></div>';
   document.body.appendChild(box);
   var done = function () { try { store("wnSeen", WN_VER); } catch (e) {} if (box.parentNode) box.parentNode.removeChild(box); document.removeEventListener("keydown", key); };
@@ -3734,8 +3837,18 @@ function qRuleBad(q) {
   try { q._rb = bad; } catch (e) {}
   return bad;
 }
+/* A question you report leaves your quizzes at once (owner, Dec 3 2026), before the server's hide list reaches this device. The entry clears when the server's list has caught up
+   and the question is not on it any more (it was approved or restored), or after 30 days. */
+var QH = store("qHideMine") || {};
+function qHideAdd(id) { if (!id) return; QH[id] = Date.now(); try { store("qHideMine", QH); } catch (e) {} }
+function qHideSweep(list) {
+  var now = Date.now(), on = {}, ch = false; (list || []).forEach(function (i) { on[i] = 1; });
+  Object.keys(QH).forEach(function (k) { if (now - QH[k] > 30 * 864e5 || (now - QH[k] > 600000 && !on[k])) { delete QH[k]; ch = true; } });
+  if (ch) try { store("qHideMine", QH); } catch (e) {}
+}
 function qVisible(q) {
   if (q.hidden && !Admin.on) return false;
+  if (QH[qid(q)]) return false;
   if (typeof nurseQOut === "function" && nurseQOut(q)) return false;
   if (qRuleBad(q)) return false;
   /* Drills run over the free medications for everyone, and over every medication on Pro
@@ -4205,7 +4318,8 @@ function mergeProg(remote) {
   Object.keys(R.chal || {}).forEach(function (k) { L.chal[k] = L.chal[k] || R.chal[k]; });
   L.owned = (L.owned || []).concat((R.owned || []).filter(function (x) { return (L.owned || []).indexOf(x) < 0; }));
   var avNewer = (R.avatarTs || 0) > (L.avatarTs || 0);
-  if (avNewer) { L.avatar = R.avatar; L.avatarTs = R.avatarTs; }
+  if (avNewer) { L.avatar = R.avatar; L.avatarTs = R.avatarTs; if (R.pal !== undefined) L.pal = R.pal; }   /* the equipped pal travels with the avatar choice */
+  if ((R.bgXP || 0) > (L.bgXP || 0)) L.bgXP = R.bgXP;   /* Eager Bug points only ever go up when two devices sync (owner, Dec 3 2026) */
   ["xp", "answered", "dailyCount", "best", "earned", "spent"].forEach(function (k) { L[k] = Math.max(L[k] || 0, R[k] || 0); });
   if ((R.lastDaily || "") > (L.lastDaily || "")) { L.lastDaily = R.lastDaily; L.streak = R.streak; }
   ["items", "faces", "facesOwned", "tracks"].forEach(function (k) { L[k] = (L[k] || []).concat((R[k] || []).filter(function (x) { return (L[k] || []).indexOf(x) < 0; })); });
@@ -4310,7 +4424,8 @@ function mastery(id) {
 }
 function mlabel(m) { return MLEVELS.filter(function (x) { return x[0] === m; })[0][1]; }
 function masteryPct(ids) { if (!ids.length) return 0; return Math.round(100 * ids.reduce(function (t, id) { return t + MSCORE[mastery(id)]; }, 0) / ids.length); }
-function xpLevel(xp) { var lv = 1, need = 100; while (xp >= need) { xp -= need; lv++; need = 100 + (lv - 1) * 50; } return { lv: lv, into: xp, need: need }; }
+function xpNeed(lv) { return 100 + (lv - 1) * 50; }   /* XP to go from level lv to lv + 1: the one place the curve lives */
+function xpLevel(xp) { var lv = 1, need = xpNeed(1); while (xp >= need) { xp -= need; lv++; need = xpNeed(lv); } return { lv: lv, into: xp, need: need }; }
 
 /* recording answers */
 /* the first answered question (Dec 2 2026): the notification ask and the account prompt wait for it, so the first minute is spent learning */
@@ -4811,8 +4926,15 @@ function missedDrugs() { var st = S.nr; if (!st || !st.qs) return []; var out = 
 function sessScore() { var st = S.nr; if (!st || !st.qs) return null; var c = nrScore(st), n = nrAnswered(st); return { c: c, n: n, of: st.qs.length, pct: n ? Math.round(100 * c / n) : 0 }; }   /* out of the questions answered (Nov 30 2026) */
 /* the free daily taste (Dec 2 2026): one 10-question practice quiz a day for a free account; the plans open right after the score */
 function tasteAvail() { return store("tasteDay") !== today(); }
+/* One rule for every way to start a practice quiz (owner, Dec 3 2026): the Questions tab, Weak spots and Practice my misses used to skip the daily taste. Free gets one a day; Plus and Pro are never stopped. */
+function tasteGate() {
+  if (!(typeof PAYWALL !== "undefined" && PAYWALL) || hasTier("plus")) return false;
+  if (!tasteAvail()) { openPaywall("A second practice quiz today", "pro"); return true; }
+  store("tasteDay", today()); try { fnl("taste_started", {}); } catch (e) {}
+  return false;
+}
 function tasteWall(sc) {
-  if (isPro() || !(typeof PAYWALL !== "undefined" && PAYWALL)) return;
+  if (hasTier("plus") || !(typeof PAYWALL !== "undefined" && PAYWALL)) return;
   var s = S.sess; if (!s || !s.taste || S.view === "legal") return;
   openPaywall("Unlimited practice quizzes", "pro", sc && sc.n ? "You got " + sc.c + " of " + sc.n + " (" + sc.pct + "%). Keep going with unlimited quizzes, Exam mode and every medication." : "Keep going with unlimited quizzes, Exam mode and every medication.");
 }
@@ -4847,7 +4969,7 @@ function sessionView() {
   var qz = step === "quiz", c = '<section class="sess' + (qz ? ' sesscompact' : '') + '"><div class="sesshead"><div><span class="eyebrow">' + esc(ss.title) + '</span>' + curiousHTML("q") + (qz ? '' : '<p class="muted small">' + esc(ss.sub) + '</p>') + '</div><button class="linkish" data-act="sessquit">Exit</button></div>';
   if (!qz) c += '<ol class="stepper">' + ss.steps.map(function (s2, k) { return '<li class="' + (k < ss.i ? "done" : k === ss.i ? "cur" : "") + '">' + STEPNAME[s2] + '</li>'; }).join("") + '</ol>';
   if (step === "learn") c += learnCard(ss.drug) + '<div class="actions"><button class="btn" data-act="sessnext">' + (ss.steps[1] === "quiz" ? "I'm ready: start questions" : "Continue") + '</button></div>';
-  else if (step === "quiz") c += nrQuiz(S.nr).replace('<button class="linkish" data-act="nrquit">Quit</button>', '').replace('data-act="nrfinish"', 'data-act="sessnext"').replace('>See my score<', '>Continue<').replace('data-act="nrquit"', 'data-act="sessquit"');
+  else if (step === "quiz") c += nrQuiz(S.nr).replace('<button class="linkish" data-act="nrquit">Exit</button>', '').replace('data-act="nrfinish"', 'data-act="sessnext"').replace('>See my score<', '>Continue<').replace('data-act="nrquit"', 'data-act="sessquit"');
   else if (step === "weak") c += weakView();
   else if (step === "scen") c += scenView(ss.sc, scenList(), true);
   else if (step === "review") c += reviewView() + '<div class="actions"><button class="btn" data-act="sessnext">See my mastery</button></div>';
@@ -5872,8 +5994,16 @@ function pilFixApply() {
 function pilApply() {
   try { pilFixApply(); } catch (e) {}
   if (!DB.PILOT) return;
-  var ok = {}; (PIL.ok || []).forEach(function (i) { ok[i] = 1; });
-  DB.PILOT.forEach(function (q) { if (ok[q.id] && !PIL_ADDED[q.id]) { PIL_ADDED[q.id] = 1; DB.Q.push(q); } });
+  /* Every pilot question is live for everyone (owner, Dec 3 2026), without waiting for review votes. The safety net is the report button: a reported question leaves every quiz
+     at once (pilFixApply below, the server's hide list, and the reporter's own device). Still held back: ones the owner rejected, ones an evaluator held, ones a report pulled,
+     and the fixed copies made after a report (those go live when the owner approves them). */
+  var ok = {}, stop = {}; (PIL.ok || []).forEach(function (i) { ok[i] = 1; });
+  ["no", "held"].forEach(function (k) { (PIL[k] || []).forEach(function (i) { stop[i] = 1; }); }); ((PIL.fix && PIL.fix.pulled) || []).forEach(function (i) { stop[i] = 1; });
+  DB.PILOT.forEach(function (q) {
+    if (PIL_ADDED[q.id] || stop[q.id]) return;
+    if (q.rp && !ok[q.id]) return;   /* a fixed copy waits for approval */
+    PIL_ADDED[q.id] = 1; DB.Q.push(q);
+  });
 }
 function pilFetch(force) {
   pilApply();
@@ -6089,7 +6219,7 @@ function otaNews(force) {
   if (!force && !popOK("ota")) return;
   var n = 0; list.forEach(function (x) { n += (x.items || []).length; });
   var box = document.createElement("div"); box.id = "otanews"; box.className = "otanews"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "otanewsh");
-  var head = '<div class="otacard"><button class="otax" data-ota="close" aria-label="Close">×</button><div class="otak">Drug updates</div><h2 id="otanewsh">See what\'s new</h2>';
+  var head = '<div class="otacard"><button class="otax" data-ota="close" aria-label="Close">×</button><h2 id="otanewsh">See what\'s new</h2>';
   var short = head + '<p class="muted">' + n + ' medication' + (n === 1 ? ' was' : 's were') + ' updated from the latest FDA labeling' + (list[0].date ? ' (' + esc(otaDay(list[0].ts || list[0].date)) + ')' : '') + '.</p><div class="otabtns"><button class="btn" data-ota="open">See what\'s new</button><button class="btn ghost" data-ota="close">Not now</button></div></div>';
   var full = head + list.map(function (x) {
     return '<h3>' + esc(x.title || "Drug updates") + '</h3><ul class="otalist">' + (x.items || []).map(function (it) {
@@ -6362,7 +6492,10 @@ function fitG(body, slot, hy, svg) {
    1 Hatchling: larva / caterpillar / wingless nymph · 2 Rookie: young adult, chrysalis or cocoon, wing buds
    3 Adult: the full adult · 4 Veteran: shine, armor, wing veins · 5 Legend: gold trim, shimmer, sparkles
    The whole drawing (body, face and wardrobe) is built for the stage, so every item fits at every stage. */
-var STAGE_LV = [1, 5, 10, 20, 35];
+/* The first growth comes after the first 100 points (owner, Dec 3 2026), the same 100 that unlock the Weekly Leaderboard, so a new player gets a win right after their first
+   couple of quizzes. Level 2 begins at exactly 100 XP on the curve above (xpAtLevel(2) = 100). Rookie to Legend are unchanged: levels 10, 20 and 35. */
+var EVO_FIRST_XP = 100;
+var STAGE_LV = [1, xpLevel(EVO_FIRST_XP).lv, 10, 20, 35];
 var STAGE_NAMES = ["Hatchling", "Rookie", "Adult", "Veteran", "Legend"];
 function stageForLv(lv) { var st = 1; for (var i = 0; i < STAGE_LV.length; i++) if (lv >= STAGE_LV[i]) st = i + 1; return st; }
 /* EACH BUG GROWS ON ITS OWN (owner, Nov 30 2026). Every owned bug keeps its own XP, level and stage in
@@ -7560,7 +7693,7 @@ function buyBug(id) {
   Prog.d.spent = (Prog.d.spent || 0) + b.price; Prog.d.owned = (Prog.d.owned || []).concat([id]); Prog.d.avatar = id; Prog.d.avatarTs = Date.now();
   saveProg(); S.shopMsg = "You bought " + b.name + ". It's now your bug.";
 }
-function equipBug(id) { if (!owned(id)) return; Prog.d.avatar = id; Prog.d.avatarTs = Date.now(); saveProg(); S.shopMsg = b2n(id) + " equipped."; }
+function equipBug(id) { if (!owned(id)) return; Prog.d.avatar = id; Prog.d.avatarTs = Date.now(); saveProg(); try { agxSendAv(); } catch (e0) {} S.shopMsg = b2n(id) + " equipped."; }
 function b2n(id) { return bugById(id).name; }
 /* Trophy items (owner, Nov 28 2026): any bug or outfit won on the weekly leaderboard or podium is Legendary and says how it was won,
    so prized pieces never look like store stock. A piece counts when it is a scoreboard prize or has a recorded win (Prog.d.prizeAt). */
@@ -7603,7 +7736,7 @@ function shopView() {
       b.admin ? '<button class="btn small" data-claim="' + b.id + '">Claim</button>' :
       b.unlock ? (unlockMet(b) ? '<button class="btn small" data-claim="' + b.id + '">Claim</button>' : '<span class="muted small">' + esc(unlockText(b)) + '</span>') :
       !inSeason(b) ? '<span class="muted small">Returns in ' + MONTHS[b.season[0]] + '</span>' :
-      proBug(b.id) ? '<button class="btn small ghost" data-buy="' + b.id + '">' + tierBadge(bugTier(b)) + ' ' + (lang() === "es" ? "Desbloquear" : "Unlock") + '</button>' :
+      proBug(b.id) ? '<button class="btn small ghost" data-buy="' + b.id + '">' + tierBadge(bugTier(b)) + ' ' + (lang() === "es" ? "Obtener" : "Get") + '</button>' :
       !b.price ? '<button class="btn small" data-buyok="' + b.id + '">Get it free</button>' :
       pend ? '<button class="btn small" data-buyok="' + b.id + '">Buy for ' + b.price + '</button><button class="btn small ghost" data-buyno="1">Cancel</button>' :
       '<button class="btn small' + (can ? '' : ' ghost') + '" data-buy="' + b.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Buy' : 'Need ' + (b.price - bal) + ' more') + '</button>';
@@ -7629,7 +7762,7 @@ function tracksView() {
   muRefundOld(); var rf = Prog.d.muRefundAmt ? '<div class="presult good" role="status">New music is here! The old tracks were retired, so the ' + Prog.d.muRefundAmt.toLocaleString() + ' sticks you spent on them are back in your jar.</div>' : ''; if (Prog.d.muRefundAmt) { delete Prog.d.muRefundAmt; saveProg(); }
   return rf + '<p class="muted">Background music tracks. Preview any track, buy it with sticks, then tap Use. Turn music on or off with the note button at the top.</p><div class="trklist">' + shownTracks().map(function (t) {
     var own = ownsTrack(t.id), on = (Prog.d.track && ownsTrack(Prog.d.track) ? Prog.d.track : muDefault()) === t.id, pv = MU.preview === t.id;
-    var act = on ? '<span class="eqd">In use</span>' : own ? '<button class="btn small" data-trackuse="' + t.id + '">Use</button>' : trackProLocked(t) ? '<button class="btn small ghost" data-pw="open">' + tierBadge(t.tier || "pro") + ' Unlock</button>' : '<button class="btn small' + (bal >= t.price ? '' : ' ghost') + '" data-trackbuy="' + t.id + '"' + (bal >= t.price ? '' : ' disabled') + '>' + (bal >= t.price ? 'Buy' : 'Need ' + (t.price - bal) + ' more') + '</button>';
+    var act = on ? '<span class="eqd">In use</span>' : own ? '<button class="btn small" data-trackuse="' + t.id + '">Use</button>' : trackProLocked(t) ? '<button class="btn small ghost" data-pw="open">' + tierBadge(t.tier || "pro") + ' Get</button>' : '<button class="btn small' + (bal >= t.price ? '' : ' ghost') + '" data-trackbuy="' + t.id + '"' + (bal >= t.price ? '' : ' disabled') + '>' + (bal >= t.price ? 'Buy' : 'Need ' + (t.price - bal) + ' more') + '</button>';
     return '<div class="trk' + (on ? ' eq' : '') + '">' + note + '<div class="trktx"><strong>' + esc(t.name) + '</strong><span class="muted small">' + esc(t.desc) + ' · ' + t.bpm + ' bpm</span>' + (own ? '<span class="muted small">' + (t.price ? 'Owned' : t.season && !MU_ONLY ? 'Free for Halloween' : 'Free') + '</span>' : stickTag(t.price)) + '</div><div class="bact"><button class="btn small ghost" data-trackpv="' + t.id + '">' + (pv ? 'Playing…' : own ? 'Preview' : 'Hear a snippet') + '</button>' + act + '</div></div>';
   }).join("") + '</div>';
 }
@@ -7706,12 +7839,12 @@ function stageCheck() {
   if (!seen) { sb[id] = st; return; }   /* first look at this bug (or right after the move to per-bug growth): no pop-up */
   if (st <= seen) return;
   if ((typeof needDisc === "function" && needDisc()) || (typeof tourDone === "function" && !tourDone())) return; /* shown later, after the start-up notice and tour */
-  sb[id] = st; setTimeout(function () { if (studyingNow()) HOLD.push(function () { showEvolve(st); }); else showEvolve(st); }, 700);
+  sb[id] = st; setTimeout(function () { if (studyingNow()) HOLD.push(function () { showEvolve(st, seen); }); else showEvolve(st, seen); }, 700);
 }
-function showEvolve(st) {
+function showEvolve(st, from) {
   var es = lang() === "es", b = myBug(), nx = STAGE_LV[st];   /* nx: the bug's own level for the next stage */
   evodlg.innerHTML = '<div class="panel pwpanel evopanel" role="dialog" aria-modal="true" aria-label="' + (es ? "Tu insecto creció" : "Your bug grew") + '" tabindex="-1"><p class="wdwkick">' + (es ? "¡Tu insecto creció!" : "Your bug grew!") + '</p>' +
-    '<div class="evoart"><div class="evofrom">' + myBugArt("", null, null, st - 1) + '</div><span class="evoarrow" aria-hidden="true">→</span><div class="evoto">' + myBugArt("big", "joy", null, st) + '</div></div>' +
+    '<div class="evoart"><div class="evofrom">' + myBugArt("", null, null, from && from < st ? from : st - 1) + '</div><span class="evoarrow" aria-hidden="true">→</span><div class="evoto">' + myBugArt("big", "joy", null, st) + '</div></div>' +
     '<h2>' + esc(b.name) + (es ? " ahora es " : (st === 3 ? " is now an " : " is now a ")) + esc(stageName(st)) + '</h2><p>' + STAGE_NEW[es ? "es" : "en"][st - 1] + '</p>' +
     (nx ? '<p class="muted small">' + (es ? "Siguiente etapa: " + esc(stageName(st + 1)) + " en el nivel " + nx + " de tu insecto." : "Next stage: " + esc(stageName(st + 1)) + " at bug level " + nx + ".") + '</p>' : '') +
     '<div class="btnrow"><button class="btn" data-evo="shop">' + (es ? "Ver en el Terrario" : "See it in the Terrarium") + '</button><button class="btn ghost" data-evo="close">' + (es ? "¡Genial!" : "Nice!") + '</button></div></div>';
@@ -7786,7 +7919,7 @@ function tankHTML(mine, withMore) {
 document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest('[data-tipbug], .stickchip'); if (!t) return; if (!store("tipBug")) { store("tipBug", 1); if (t.hasAttribute("data-tipbug")) render(); } });
 
 /* "almost grown" nudge: how much XP until your bug reaches its next stage (null when not close or fully grown) */
-function xpAtLevel(lv) { var x = 0; for (var l = 1; l < lv; l++) x += 100 + (l - 1) * 50; return x; }
+function xpAtLevel(lv) { var x = 0; for (var l = 1; l < lv; l++) x += xpNeed(l); return x; }
 function growNudge(maxXp) {
   if (!Prog.d) return null; var st = myStage(), nx = STAGE_LV[st]; if (!nx) return null;
   var left = xpAtLevel(nx) - bugXP(bugIdNow()); if (left <= 0 || left > (maxXp || 150)) return null;
@@ -8471,9 +8604,9 @@ function findFace() { return false; }
 var BD = { mood: null, t: null, streak: 0, taps: 0, tapT: 0, idle: null, msg: "" };
 var buddy = document.createElement("div"); buddy.id = "buddy"; buddy.hidden = true; document.body.appendChild(buddy);
 var QUIPS = {
-  right: ["Nailed it!", "You're on fire!", "Textbook!", "Smooth.", "Yes!", "Big brain.", "That's the one.", "Clean pass!"],
+  right: ["Nailed it.", "Textbook.", "Smooth.", "That's the one.", "Clean.", "Right."],
   wrong: ["Shake it off.", "We'll get it next time.", "Close one.", "Review and retry!", "Every miss is a lesson.", "Hmm, not quite."],
-  streak: ["Unstoppable!", "Combo!", "Look at you go!", "Streak mode!"],
+  streak: ["Streak.", "Combo.", "Still going.", "Keep it up."],
   tap: ["Hi!", "Hey, that tickles!", "Study buddy reporting!", "Let's learn some meds.", "Bzzz.", "Need a break? Hydrate!"]
 };
 function buddyOn() { return SET().buddy !== false && (typeof funOn !== "function" || funOn()) && !!agreeRec() && S.view !== "legal" && S.view !== "home" && S.view !== "terrarium" && S.view !== "admin" && !(S.view === "level" && S.tab === "scene"); }   /* on a call your bug is already beside you */
@@ -9793,6 +9926,9 @@ function safetyView() {
 }
 
 /* ===== Favorites (bookmarks) ===== */
+/* Three Favorites are free (owner, Dec 3 2026); the fourth is where Plus comes in. */
+var FREE_MARKS = 3;
+function marksCapped(id) { return typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("plus") && !isMarked(id) && marks().length >= FREE_MARKS; }
 function marks() { return Prog.d.marks || (Prog.d.marks = []); }
 function isMarked(id) { return marks().indexOf(id) >= 0; }
 /* the star in the top-right corner of every drug card (owner, Dec 3 2026): one tap adds or removes a Favorite */
@@ -9804,7 +9940,7 @@ document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-favstar]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
   var id = b.getAttribute("data-favstar");
-  if (typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("plus") && !isMarked(id)) { openPaywall("Saving drugs to Favorites", "plus"); return; }   /* Favorites is a Plus feature, as My List was */
+  if (marksCapped(id)) { openPaywall("Saving more than " + FREE_MARKS + " drugs to Favorites", "plus"); return; }   /* three are free, the fourth asks for Plus */
   toggleMark(id);
   var on = isMarked(id);
   Array.prototype.forEach.call(document.querySelectorAll('[data-favstar="' + id + '"]'), function (x) { x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); x.textContent = on ? "\u2605" : "\u2606"; x.setAttribute("aria-label", (on ? "Remove " : "Add ") + nameOf(id) + (on ? " from Favorites" : " to Favorites")); });
@@ -9877,7 +10013,7 @@ function myListBase(own) {
   var c = own ? '' : '<h3 class="eh small">Favorites</h3>';
   if (!m.length) return c + '<div class="learncard"><p><strong>Your list is empty.</strong></p><p class="muted">This is your study list: the drugs you are learning. Open any drug and tap <strong>Save to Favorites</strong>, then quiz yourself on them or print them as a study list.</p><button class="btn" data-tab="registry">Browse medications</button></div>';
   c += '<p class="muted small">The drugs you are studying. Tap one to open its drug card, then swipe to go through your list. Quiz yourself on them or print their study cards.</p>';
-  return c + '<div class="actions"><button class="btn" data-sess="marks">Quiz me on my favorites</button><span class="muted small">' + m.length + ' saved drug' + (m.length === 1 ? '' : 's') + '</span></div>' + (typeof canPrint === "function" && canPrint() ? '<div class="actions"><button class="btn" data-print="marks|cards">Print all study cards (' + m.length + ')</button><button class="btn small ghost" data-print="marks|sheet">Print cheat sheet</button></div>' : '') + '<ul class="weaklist">' + m.map(function (id) { return '<li><button class="linkish" data-mlstudy="' + id + '">' + esc(nameOf(id)) + '</button><span class="mchip m-' + mastery(id) + '">' + esc(mlabel(mastery(id))) + '</span><button class="btn small ghost" data-mlstudy="' + id + '">Study</button><button class="btn small ghost" data-unmark="' + id + '" aria-label="Remove ' + esc(nameOf(id)) + ' from Favorites">Remove</button></li>'; }).join("") + '</ul>';
+  return c + '<div class="actions"><button class="btn" data-sess="marks">Quiz me on my favorites</button><span class="muted small">' + m.length + ' saved drug' + (m.length === 1 ? '' : 's') + '</span></div>' + (typeof canPrint === "function" && canPrint() ? '<div class="actions"><button class="btn" data-print="marks|cards">Print all study cards (' + m.length + ')</button><button class="btn small ghost" data-print="marks|sheet">Print cheat sheet</button></div>' : '') + '<ul class="weaklist">' + m.map(function (id) { return '<li><button class="linkish" data-mlstudy="' + id + '">' + esc(nameOf(id)) + '</button><span class="mchip m-' + mastery(id) + '">' + esc(mlabel(mastery(id))) + '</span><button class="btn small ghost" data-unmark="' + id + '" aria-label="Remove ' + esc(nameOf(id)) + ' from Favorites">Remove</button></li>'; }).join("") + '</ul>';
 }
 
 /* ===== Interaction explorer ===== */
@@ -10909,7 +11045,9 @@ if (ALLIED_OFF) ROLES = ROLES.filter(function (r) { return r[0] !== "ah"; });
 /* Four clinical tracks only (owner, Nov 28 2026): Prehospital, Nursing, Medical School and Pharmacy. Beginner to Medicine / Everyday Health,
    Imaging and Hospital Allied Health leave the path picker, the first-run carousel and the main menu; ROLES_ALL keeps them so an old saved
    profile can still be read (coreMigrate below moves it to a track that exists). Their pages are untouched and still open from a link. */
-var ROLES_ALL = ROLES.slice(), CORE_TRACKS = { ph: 1, rn: 1, md: 1, rx: 1 };
+/* Two more picks that need no level (owner, Dec 3 2026): Everyday Person and Gym Beetle. Any mix of tracks can be ticked; the ones with levels ask once, these never do. */
+ROLES.push(["ep", "Everyday Person", "Everyday medicines, over-the-counter products, vitamins and general health", "grub-eager", "everyday"], ["gr", "Gym Beetle", "Supplements, performance and recovery, electrolytes and fitness compounds", "grub-eager", "evgym"]);
+var ROLES_ALL = ROLES.slice(), CORE_TRACKS = { ph: 1, rn: 1, md: 1, rx: 1, ep: 1, gr: 1 }, NOLEVEL = { ev: 1, ep: 1, gr: 1 };
 ROLES = ROLES.filter(function (r) { return CORE_TRACKS[r[0]]; });
 ROLES.forEach(function (r) { if (r[0] === "ph") r[2] = "EMT, Paramedic, Flight Paramedic or Community Paramedic"; if (r[0] === "md") r[2] = "One Medical School track: Step 1, Step 2 CK and Step 3"; if (r[0] === "rx") r[2] = "Pharmacy technician, pharmacy student or pharmacist"; });
 /* AEMT leaves the Prehospital picker; Medical School is one level (the old MS1-MS2, MS3-MS4 and Intern banks, together) */
@@ -11008,7 +11146,9 @@ function obCards() {
     rx: "Pharmacy technician, pharmacy school and pharmacist: names, calculations, law, mechanisms, kinetics, interactions and therapy.",
     md: "Step 1, Step 2 CK and Step 3 in one track: mechanisms, board-style questions, drug alternatives and the wards view of every drug.",
     im: "X-ray, CT, MRI, nuclear medicine and IR: contrast agents, radiopharmaceuticals and contrast safety.",
-    ah: "Respiratory therapists, dietitians / nutritionists and phlebotomists, each with its own tools and questions."
+    ah: "Respiratory therapists, dietitians / nutritionists and phlebotomists, each with its own tools and questions.",
+    ep: "Everyday medicines, over-the-counter products, vitamins, probiotics and general health, in plain language. No medical background needed.",
+    gr: "Supplements, pre-workout ingredients, performance and recovery pharmacology, electrolytes and fitness-related compounds. Education only."
   };
   ROLES.forEach(function (r) {
     /* Show the path's headline certification, not the rarest one above it. The last level in
@@ -11028,8 +11168,9 @@ function obCards() {
    synchronously, and render() picks it up once the path is actually on screen so the level
    transition cannot redraw over it (owner, Nov 4 2026). */
 function startLearnPath(sg) {
-  if (!sg) sg = { ph: "levels", rn: "nlevels", md: "mlevels", im: "ilevels", ah: "alevels", rx: "rxlevels", ev: "beginner" }[Prog.d.role] || "gen";
+  if (!sg) sg = { ph: "levels", rn: "nlevels", md: "mlevels", im: "ilevels", ah: "alevels", rx: "rxlevels", ev: "beginner", ep: "everyday", gr: "evgym" }[Prog.d.role] || "gen";
   S.learnGo = 1;
+  if (sg === "evgym") { S.evTab = "gym"; S.evq = ""; return go("everyday"); }
   if (sg === "gen" || sg === "everyday" || sg === "beginner") return go(sg);
   var arr = sg === "nlevels" ? DB.NLEVELS : sg === "mlevels" ? DB.MLEVELS : sg === "ilevels" ? (DB.ILEVELS || []) : sg === "alevels" ? (DB.ALEVELS || []) : sg === "rxlevels" ? (DB.RXLEVELS || []) : DB.LEVELS;
   arr = (arr || []).filter(function (l) { return !(typeof isF === "function" && isF(l.key)); });
@@ -11062,7 +11203,7 @@ function obLevelsFor(code) {
 function obPrimary() {
   var sel = obSel();
   return obCards().map(function (c) { return c.code; })
-    .filter(function (k) { return sel[k] && k !== "ev"; })[0] || "";
+    .filter(function (k) { return sel[k] && !NOLEVEL[k]; })[0] || "";
 }
 function obStep() { return S.obStep === 3 ? 3 : (S.obStep === 4 || S.obStep === 5) && S.obPend ? S.obStep : S.obStep === 2 && obPrimary() ? 2 : 1; }
 /* After the level (owner, Nov 28 2026): nursing asks for a specialty, EMT / Paramedic / nursing ask Student or Working Professional, and
@@ -11134,7 +11275,7 @@ function obWheel(C, i, sel) {
       var on = sel ? !!sel[c.code] : k === i;
       /* a level card draws its own bug; a specialty card draws the bug of its highest level, fully
          grown, so the picker shows what you are working towards rather than what you start as */
-      var art = c.lvl && typeof levelBug === "function" ? levelBug(c.code)
+      var art = c.code === "gr" ? gymBeetleSVG() : c.lvl && typeof levelBug === "function" ? levelBug(c.code)
         : c.topKey && typeof levelBug === "function" ? levelBug(c.topKey)
         : bugArt(bugById(c.bug), "rolebug", { mood: "happy", stage: MAX_STAGE });
       return '<button class="lazycard' + (on ? ' on' : '') + (sel ? '' : ' plainpick') + '" data-obidx="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
@@ -11240,7 +11381,7 @@ function obClick(t, a) {
     Prog.d.interests = picked;
     if (obPrimary()) { S.obStep = 2; S.obI = 0; render(); return true; }   /* on to the level wheel */
     if (FOCUSED_READY && !store("modeAsked") && !S.obRedo) { S.obModeNext = { ev: 1 }; S.obStep = 3; render(); window.scrollTo(0, 0); return true; }
-    S.obSel = null; S.obI = null; pickRole("ev");
+    S.obSel = null; S.obI = null; pickRole(picked.filter(function (k) { return NOLEVEL[k]; })[0] || "ev");
     return true;
   }
   if (a.obfinish) return obAfterLevel(a.obfinish);
@@ -11911,10 +12052,19 @@ var RTYPES = ["Wrong or unsafe dose", "Wrong fact or outdated info", "Answer mar
 var rdlg = document.createElement("div"); rdlg.id = "rdlg"; rdlg.className = "sheet rsheet"; rdlg.hidden = true; document.body.appendChild(rdlg);
 function reportBtn(kind, ref, drug) { return '<button class="linkish rptbtn" data-report="' + esc(kind + "|" + ref + "|" + (drug || "")) + '">' + (kind === "question" ? "Report a problem with this question" : "Report an error") + '</button>'; }
 function qRef(q) { return typeof qid === "function" ? qid(q) : String(q.q || "").slice(0, 60); }
+/* the answer the person picked on the question they are reporting, so the reviewer sees what they saw (owner, Dec 3 2026) */
+function rpPicked(ref) {
+  try {
+    var st = S.nr; if (!st || !st.qs) return null;
+    for (var i = 0; i < st.qs.length; i++) { var x = st.qs[i]; if (x && x.q && qRef(x.q) === ref) { if (st.ans[i] == null) return null; return { text: String(nrAnsText(x, st.ans[i]) || "").slice(0, 300), ok: !!nrRight(x, st.ans[i]) }; } }
+  } catch (e) {}
+  return null;
+}
 function openReport(spec) {
   var p = spec.split("|"), kind = p[0], ref = p[1], drug = p[2], q = null;
   if (kind === "question") q = DB.Q.concat(DB.QX || [], DB.RQ || []).filter(function (x) { return qRef(x) === ref; })[0];
   RP.open = { kind: kind, ref: ref, drug: drug || (q && q.d) || "", qtext: q ? q.q : "", type: kind === "question" ? RTYPES[2] : RTYPES[1], text: "", email: "" }; RP.sent = null; RP.err = "";
+  if (kind === "question") { var pk = rpPicked(ref); if (pk) { RP.open.picked = pk.text; RP.open.pickedOk = pk.ok; } }
   drawReport(); rdlg.hidden = false; var f = $("#rptext", rdlg); if (f) f.focus();
 }
 function closeReport() { rdlg.hidden = true; rdlg.innerHTML = ""; RP.open = null; }
@@ -11937,10 +12087,12 @@ function drawReport() {
 function sendReport() {
   var o = RP.open; o.type = $("#rptype", rdlg).value; o.text = $("#rptext", rdlg).value.trim(); o.email = $("#rpemail", rdlg).value.trim();
   if (o.text.length < 5) { RP.err = "Add a few words about what is wrong."; return drawReport(); }
+  if (o.kind === "question") qHideAdd(o.ref);   /* leaves this device's quizzes at once, even if the send below needs the email fallback */
   var db = Prog.db || Dex.db, uid = Prog.uid;
   if (!HASDB) { window.location.href = reportMail(o); RP.sent = "ok"; return drawReport(); }
   if (!db || !uid) { RP.err = "Reports need an internet connection and a signed-in DrugBug account."; return drawReport(); }
   var item = { id: "r" + Date.now().toString(36), ts: Date.now(), kind: o.kind, ref: o.ref, drug: o.drug || "", qtext: (o.qtext || "").slice(0, 400), type: o.type, text: o.text.slice(0, 1500), email: o.email.slice(0, 200), ctx: ctxKey() || "", lang: lang(), status: "open" };
+  if (o.kind === "question") { if (o.picked) { item.picked = o.picked; item.pickedOk = !!o.pickedOk; } qHideAdd(o.ref); }   /* gone from this device's quizzes the moment it is sent */
   RP.busy = true; drawReport();
   var ref = db.doc("reports/" + uid);
   ref.get().then(function (s) { var items = (s.exists && s.data().items) || []; items.push(item); return ref.set({ items: items.slice(-100) }); })
@@ -13650,7 +13802,7 @@ function pqSubmit() {
   var ref = P.db.doc("protocolRequests/" + P.uid);
   var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 20000); });
   Promise.race([chain, timeout]).then(function () { return Promise.race([ref.get(), timeout]); }).then(function (snap) { var items = (snap.exists && snap.data().items) || []; items.push(req); return ref.set({ items: items.slice(-50) }); })
-    .then(function () { PQ.msg = "Sent! The DrugBug team has your request" + (pids.length ? " and " + pids.length + " photo" + (pids.length > 1 ? "s" : "") : "") + ". We'll email you when your protocols are live."; PQ.photos = []; PQ.link = ""; P.form.notes = ""; P.inbox = null; })
+    .then(function () { try { store("pqSent", 1); } catch (e0) {} PQ.msg = "Sent! The DrugBug team has your request" + (pids.length ? " and " + pids.length + " photo" + (pids.length > 1 ? "s" : "") : "") + ". We'll email you when your protocols are live."; PQ.photos = []; PQ.link = ""; P.form.notes = ""; P.inbox = null; })
     .catch(function () { PQ.err = "Could not send right now. Try again, or use the email link below."; })
     .then(function () { PQ.busy = false; drawProto(); });
 }
@@ -14188,13 +14340,12 @@ var WEBSUBS = CFG.webSubs === true && CFG.paywall === true;
    $89.99/yr for a far smaller product. Raising a price later costs a customer's trust; starting
    there and discounting never does. App Store Connect and Google Play must be set to MATCH these
    before either store ships, or the same plan costs two different amounts.
-   Free: ~40 common medications with flashcards, the daily 5-min DrugBug, Small Sickness Guide, Normal Vitals & Labs, basic progress.
-   Plus: ACCESS to everything: every drug page on every route (BugDex, Prehospital, Nursing, Medical School, Imaging), probiotics,
-         food and vitamin compounds, Favorites (study list), Drug Families, Drug Alternatives, Lab Values, Blood Products,
-         Hemodynamics, Flight Prep, Specialty Units, Contrast Safety, Everyday Health.
-   Pro:  everything in Plus + the EXTRA LEARNING: exam prep / practice tests, Brain Games,
-         scenarios and Megacode, Study Tools (questions, megacode, flashcards, brain games, Medication Disease Identifier, safety drills), Nursing Bug,
-         Wormhole deep dives (drug Wormhole and Disease Lab) are Plus (Oct 28 2026). */
+   WHAT EACH PLAN DOES TODAY (rewritten Dec 3 2026 to match the code; access is per medication, no tab is locked):
+   Free: every tool on the 42 starter medications (FREE_DRUGS), 50 questions per deck, 10 Bug Rush calls, 2 Megacode cases, one practice quiz a day,
+         the daily 5-min DrugBug, 5 Disease Lab conditions, 3 Favorites, flashcards, Small Sickness Guide, Normal Vitals & Labs, basic progress.
+   Plus: reading, search and Favorites for every medication, the Wormhole and chemistry on every drug, the full Disease Lab, Peptides and Probiotics detail,
+         and no free-sample limits: full question decks, every Bug Rush call and every Megacode case, unlimited practice quizzes.
+   Pro:  everything in Plus + drills and Brain Games over every medication, Exam mode, 25 to 100 question tests, FireBugs, the ACLS test and the Field Medic drill. */
 var TIER_RANK = { free: 0, plus: 1, pro: 2 }, TIER_NAME = { free: "DrugBug Free", plus: "DrugBug Plus", pro: "DrugBug Pro" };
 var PLANS = {
   plus: { monthly: "com.volaremedia.drugbug.plus.monthly", annual: "com.volaremedia.drugbug.plus.annual", m: "$4.99", y: "$39.99" },
@@ -14333,7 +14484,10 @@ function tabTier(tab) { return tab === "megacode" ? toolTier("mega") : tab === "
    picked by a stable hash, so it is the same set every time; Pro opens everything. */
 var FREE_RUSH = 10, FREE_QS = 50, FREE_MEGA = 2;
 var FREE_PEEK = 0;
-function freeSample() { return !FREE_PEEK && typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("pro"); }
+/* The free sample is for the Free plan only (owner, Dec 3 2026: Plus must never be capped by it). Plus gets every question deck, every Bug Rush call and every code.
+   What Plus still does not get is Pro's: drills and games over every medication, Exam mode and the longer tests; proSample() is that older Free-or-Plus test. */
+function freeSample() { return !FREE_PEEK && typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("plus"); }
+function proSample() { return !FREE_PEEK && typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("pro"); }
 /* how much Pro opens: the same count with the free sample switched off (owner, Nov 18 2026:
    "people are not buying because they don't understand more questions will show if they get Pro") */
 function fullCount(fn) { FREE_PEEK++; try { return fn(); } catch (e) { return 0; } finally { FREE_PEEK--; } }
@@ -14406,7 +14560,7 @@ function fnlWhy(why, need, lead) {
   var w = String(why || "");
   if (lead) return "quiz_score";
   if (!w) return "menu";
-  var M = [[/second practice quiz/i, "second_quiz"], [/practice quiz/i, "practice_quiz"], [/exam mode/i, "exam_mode"], [/longer practice/i, "longer_tests"], [/acls/i, "acls_test"], [/drill/i, "drill"], [/protocol/i, "agency_protocols"], [/firebugs/i, "firebugs"], [/beginner to medicine/i, "beginner_course"], [/wormhole/i, "wormhole"], [/chemistry/i, "drug_chemistry"], [/disease lab/i, "disease_lab"], [/my favorites/i, "my_list"], [/bug music/i, "music"], [/^this bug$/i, "bug"], [/^compare/i, "compare"], [/^more /i, "more"], [/bug rush/i, "bug_rush"]];
+  var M = [[/second practice quiz/i, "second_quiz"], [/favorites/i, "my_list"], [/practice quiz/i, "practice_quiz"], [/exam mode/i, "exam_mode"], [/longer practice/i, "longer_tests"], [/acls/i, "acls_test"], [/drill/i, "drill"], [/protocol/i, "agency_protocols"], [/firebugs/i, "firebugs"], [/beginner to medicine/i, "beginner_course"], [/wormhole/i, "wormhole"], [/chemistry/i, "drug_chemistry"], [/disease lab/i, "disease_lab"], [/my favorites/i, "my_list"], [/bug music/i, "music"], [/^this bug$/i, "bug"], [/^compare/i, "compare"], [/^more /i, "more"], [/bug rush/i, "bug_rush"]];
   for (var i = 0; i < M.length; i++) if (M[i][0].test(w)) return M[i][1];
   return need === "plus" ? "medication" : "other";
 }
@@ -14426,20 +14580,8 @@ function pwSave(mStr, yStr) {
   return '<span class="pwsave">That is ' + esc(String(yStr).replace(y.raw, txt)) + ' a month · Save ' + pct + '%</span>';
 }
 function pwTrust() { return '<p class="pwtrust">' + (NATIVE ? 'Cancel any time in your Apple Account settings. Payment is handled securely by Apple.' : 'Cancel any time. Secure checkout by Stripe. No hidden fees.') + '</p>'; }
-function openPaywall(why, need, lead) { if (!PAYWALL) return; PRO.open = true; PRO.busy = false; clearTimeout(PRO.busyT); PRO.why = why || ""; PRO.lead = lead || ""; PRO.fw = fnlWhy(why, need, lead); PRO.done = false; fnl("paywall_shown", { why: PRO.fw }); PRO.need = need || "pro"; PRO.msg = ""; if (NATIVE) storeCall("products"); drawPaywall(); pwdlg.hidden = false; var p = $(".panel", pwdlg); if (p) p.focus(); }
+function openPaywall(why, need, lead) { if (!PAYWALL) return; PRO.open = true; PRO.busy = false; clearTimeout(PRO.busyT); PRO.why = why || ""; PRO.lead = lead || ""; PRO.fw = fnlWhy(why, need, lead); PRO.done = false; fnl("paywall_shown", { why: PRO.fw }); PRO.need = need || "pro"; PRO.tab = "pro"; PRO.sel = "annual"; PRO.msg = ""; if (NATIVE) storeCall("products"); drawPaywall(); pwdlg.hidden = false; var p = $(".panel", pwdlg); if (p) p.focus(); }
 function closePaywall() { if (PRO.open && !PRO.done) fnl("paywall_dismissed", { why: PRO.fw }); PRO.open = false; pwdlg.hidden = true; pwdlg.innerHTML = ""; }
-var PLAN_PERKS = {
-  plus: ["Every medication in DrugBug to read, search and save, on every route: BugDex, Prehospital, Nursing, Medical School and Imaging",
-         "Illicit and street drug education in the BugDex",
-         "Probiotics plus the Vegetable, Fruit and Vitamin Compounds tabs",
-         "Favorites: save your drugs and see in depth how they interact",
-         "Drug Families, Alternatives, Lab Values, Blood Products, Hemodynamics, Flight Prep, Specialty Units and Contrast Safety",
-         "The Wormhole deep dive on every drug, and the Disease Lab"],
-  pro: ["Everything in Plus",
-        "And the part Plus does not include: the drills run over every medication, not just the free ones",
-        "Exam prep over all 2,100+: NREMT-style, NCLEX-style and Step-style practice tests, select-all and put-in-order questions, and Exam mode",
-        "Brain Games, Bug Rush calls and codes, and the study tools on any drug in the app"]
-};
 /* Terms of Use (EULA) and Privacy Policy on the purchase screen (App Review 3.1.2, Nov 30 2026). On the iPhone they open the in-app pages, never a new
    window: a target="_blank" link can do nothing inside the app's WKWebView. The paywall closes, the page opens, and Back brings the paywall back. */
 function pwLegalRow() {
@@ -14447,11 +14589,35 @@ function pwLegalRow() {
   if (NATIVE || !site) return '<div class="pwrow pwlegal"><button class="linkish" data-pw="legal" data-k="terms">Terms of Use (EULA)</button><button class="linkish" data-pw="legal" data-k="privacy">Privacy Policy</button></div>';
   return '<div class="pwrow pwlegal"><a href="' + esc(site) + '/terms.html" target="_blank" rel="noopener">Terms of Use (EULA)</a><a href="' + esc(site) + '/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div>';
 }
+/* ---------- The plan screen (owner, Dec 3 2026) ----------
+   One tier at a time: a two-part switcher (Plus, Pro; Pro first), two plain boxes for the billing choice (Yearly is chosen, and its price is the biggest number on the screen),
+   three or four short benefits with check marks, the Terms and Privacy links right under the boxes, and one button pinned to the bottom. Every purchase hook is unchanged:
+   the button carries data-pw="buy" and the product id on the iPhone, data-pw="wbuy" and the plan name on the website. */
+var PW_PERKS = {
+  plus: ["Read, search and save every medication", "The Wormhole and chemistry on every drug", "The full Disease Lab", "Full question decks, Bug Rush and Megacode"],
+  pro: ["Everything in Plus", "Drills and Brain Games over every medication", "Exam mode and 25 to 100 question tests", "FireBugs, the ACLS test and the Field Medic drill"]
+};
+function pwCheck() { return '<svg class="pwck" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+function pwPct(mStr, yStr) { var m = pwNum(mStr), y = pwNum(yStr); if (!m || !y) return 0; var p = Math.round((1 - y.n / (m.n * 12)) * 100); return p < 5 ? 0 : p; }
+function pwPer(yStr) { var y = pwNum(yStr); if (!y) return ""; var txt = (y.n / 12).toFixed(2); if (y.comma) txt = txt.replace(".", ","); return String(yStr).replace(y.raw, txt) + "/mo"; }
+function pwSeg(tab) {
+  return '<div class="pwseg" role="tablist" aria-label="Plan">' + ["plus", "pro"].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t === tab) + '" class="' + (t === tab ? "on" : "") + '" data-pw="tier" data-t="' + t + '">' + TIER_NAME[t] + '</button>'; }).join("") + '</div>';
+}
+function pwBenefits(t) { return '<ul class="pwben">' + PW_PERKS[t].map(function (x) { return '<li>' + pwCheck() + '<span>' + esc(x) + '</span></li>'; }).join("") + '</ul>'; }
+function pwCard(o) {
+  return '<button type="button" class="pwcard' + (o.big ? ' big' : '') + (o.sel ? ' sel' : '') + '" role="radio" aria-checked="' + !!o.sel + '" data-pw="pick" data-b="' + o.key + '">' + (o.tag ? '<span class="pwcorner">' + esc(o.tag) + '</span>' : '') +
+    '<span class="pwlab">' + esc(o.label) + '</span><span class="pwamt"><strong class="pwprice">' + esc(o.price) + '</strong>' + (o.per ? '<span class="pwper">' + esc(o.per) + '</span>' : '') + '</span>' + (o.note ? '<span class="pwnote">' + esc(o.note) + '</span>' : '') + '</button>';
+}
+function pwFoot(label, attrs, disabled, quiet) {
+  return '<div class="pwfoot">' + (label ? '<button type="button" class="btn pwcta" ' + attrs + (disabled ? ' disabled' : '') + '>' + esc(label) + '</button>' : '') + '<p class="pwquiet">' + quiet + '</p></div>';
+}
+function pwSettle(y) { var pp = pwdlg.querySelector(".pwpanel"); if (pp && y) pp.scrollTop = y; }
 function drawPaywall() {
   if (!PRO.open) return;
   var site = CFG.site || "", cur = tier();
-  var c = '<div class="panel pwpanel" role="dialog" aria-modal="true" aria-label="DrugBug plans" tabindex="-1"><div class="navrow"><span class="spacer"></span><button class="iconbtn" data-pw="close">Close</button></div>';
-  c += '<div class="pwhead">' + myBugArt("pwbug", null, null, myStage()) + '<div><h2>DrugBug Plus and Pro</h2><p class="muted">' + (PRO.lead ? '<strong>' + esc(PRO.lead) + '</strong> ' : PRO.why ? esc(PRO.why) + ' is part of ' + TIER_NAME[PRO.need] + '. ' : '') + 'Your plan: ' + esc(proLabel()) + '</p></div></div>';
+  var tab = PRO.tab === "plus" ? "plus" : "pro", sel = PRO.sel === "monthly" ? "monthly" : "annual", keepY = (pwdlg.querySelector(".pwpanel") || {}).scrollTop || 0;
+  var c = '<div class="panel pwpanel" role="dialog" aria-modal="true" aria-label="DrugBug plans" tabindex="-1"><div class="pwtop"><h2>Choose your plan</h2><button class="iconbtn" data-pw="close">Close</button></div>';
+  c += '<p class="pwwhy">' + (PRO.lead ? '<strong>' + esc(PRO.lead) + '</strong> ' : PRO.why ? esc(PRO.why) + ' is part of ' + TIER_NAME[PRO.need] + '. ' : '') + 'Your plan: ' + esc(proLabel()) + '</p>';
   var canBuy = NATIVE && hasStore();
   /* Show the plans and the buttons whenever subscriptions are on for the web, WITHOUT first asking
      whether the backend is reachable. If it is not - Firebase blocked, offline, an ad blocker eating
@@ -14465,53 +14631,65 @@ function drawPaywall() {
     if (dsv) c += '<p class="pwdisc" style="margin:6px 0;font-weight:700;color:var(--good,#34d399)">Code ' + esc(dsv.code) + ': ' + (dsv.student ? esc(dsv.text || "student discount") + ', applied at checkout when you pick Pro monthly.' : dsv.pct + '% off your first payment, applied at checkout.') + '</p>';
     /* On the web the prices come from PLANS (and from Stripe at checkout), not from StoreKit, so
        there is nothing to wait for and the buttons can be drawn immediately. */
-    /* separate affirmative authorization for recurring charges (counsel, Nov 11 2026) */
-    c += '<label class="chk pwauth"><input type="checkbox" id="pwrauth"' + (PRO.rauth ? " checked" : "") + '> I authorize DrugBug (Volare Media LLC) to charge the plan price I choose every month or year, as shown, until I cancel. I can cancel future renewals any time from Manage subscription.</label>';
+    c += pwSeg(tab);
     ["plus", "pro"].forEach(function (t) {
-      var P = PLANS[t], own = subTier() === t;
-      c += '<section class="pwtier pw-' + t + '"><h3>' + TIER_NAME[t] + (own ? ' <span class="pill good">Your plan</span>' : '') + '</h3>' +
-        '<ul class="pwperks">' + PLAN_PERKS[t].map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join("") + '</ul>';
-      if (!own) c += '<div class="pwplans">' +
-        '<button class="pwplan best" data-pw="wbuy" data-plan="' + t + '_annual"' + (PRO.busy || !PRO.rauth ? " disabled" : "") + '><span class="pwtag">Best value</span><strong>' + esc(P.y) + ' / year</strong>' + pwSave(P.m, P.y) + '<span>Billed yearly, renews automatically. Cancel any time.</span></button>' +
-        '<button class="pwplan" data-pw="wbuy" data-plan="' + t + '_monthly"' + (PRO.busy || !PRO.rauth ? " disabled" : "") + '><strong>' + esc(P.m) + ' / month</strong><span>Billed monthly, renews automatically. Cancel any time.</span></button>' +
-        '</div>' + pwTrust();
+      var P = PLANS[t], own = subTier() === t, pct = pwPct(P.m, P.y);
+      c += '<section class="pwtier pw-' + t + '" aria-label="' + TIER_NAME[t] + '"' + (t === tab ? '' : ' hidden') + '>' + pwBenefits(t);
+      if (own) c += '<p class="pwown">This is your plan.</p>';
+      else c += '<div class="pwcards" role="radiogroup" aria-label="Billing">' +
+        pwCard({ key: "annual", label: "Yearly", price: P.y + " / year", per: pwPer(P.y), note: "Billed yearly, renews automatically.", tag: pct ? "Save " + pct + "%" : "", sel: sel === "annual", big: true }) +
+        pwCard({ key: "monthly", label: "Monthly", price: P.m + " / month", per: "", note: "Billed monthly, renews automatically.", sel: sel === "monthly" }) + '</div>';
       c += '</section>';
     });
     if (PRO.busy) c += '<p class="muted small" role="status">Opening checkout…</p>';
     if (PRO.msg) c += '<div class="presult" role="alert">' + esc(PRO.msg) + '</div>';
     c += pwLegalRow();
+    /* separate affirmative authorization for recurring charges (counsel, Nov 11 2026) */
+    c += '<label class="chk pwauth"><input type="checkbox" id="pwrauth"' + (PRO.rauth ? " checked" : "") + '> I authorize DrugBug (Volare Media LLC) to charge the plan price I choose every month or year, as shown, until I cancel. I can cancel future renewals any time from Manage subscription.</label>';
     c += '<div class="pwrow">' + (subActive() && !NATIVE ? '<button class="linkish" data-pw="wmanage">Manage or cancel your subscription</button>' : '') + '' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button><button class="linkish" data-act="codesgo">Have a class key or another code?</button>' : '<button class="linkish" data-act="codesgo">Have a code or class key?</button>') + '</div>';
-    c += '<p class="muted small">DrugBug Free stays free forever: every tool in the app, over about 40 common medications.</p>';
+    c += '<p class="muted small">Free: every tool in the app on 42 common medications. No card needed.</p>';
     /* website checkout disclosure, counsel wording (Nov 11 2026), before Stripe collects billing details */
     c += '<p class="muted small pwfine">Each plan costs the price shown every month or year and renews automatically at the disclosed renewal price unless cancelled. To stop future renewals, cancel from Manage subscription before your renewal. If you cancel, access continues through the paid period unless separately suspended, terminated or discontinued under the Terms. Stripe processes payment. See our <button class="linkish" data-legal="terms">Terms of Use</button> for refunds and other purchase details. Choosing a plan below is your authorization of the recurring charge. For adult study only; not for patient care.' +
       (site ? ' <a href="' + esc(site) + '/terms.html" target="_blank" rel="noopener">Terms of Use</a> · <a href="' + esc(site) + '/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' : '') + '</p>';
-    pwdlg.innerHTML = c + '</div>'; translateDom(pwdlg);
+    var wP = PLANS[tab], wOwn = subTier() === tab;
+    c += pwFoot(wOwn ? "" : "Continue · " + (sel === "annual" ? wP.y + " / year" : wP.m + " / month"), 'data-pw="wbuy" data-plan="' + tab + "_" + sel + '"', PRO.busy || !PRO.rauth, "Cancel anytime · Secure checkout by Stripe");
+    pwdlg.innerHTML = c + '</div>'; translateDom(pwdlg); pwSettle(keepY);
     return;
   }
   if (!canBuy) c += '<div class="presult">' + (DEMO && webPass() ? 'Your access code has DrugBug Pro unlocked in this browser until ' + new Date(webPass().until).toLocaleDateString() + '. Plus and Pro are also sold at drugbugapp.com.' : DEMO ? 'This is the free preview. Plus and Pro are sold at drugbugapp.com, and will come to the DrugBug iPhone app as well.' : 'Plans are purchased in the DrugBug iPhone app.') + '</div>';
   /* the free trial, spelled out so nobody fears a surprise charge (Dec 2 2026): only when Apple really offers it to this Apple Account */
-  if (canBuy && trialEligible()) { var ty = prodOf(PLANS.pro.annual); c += '<div class="pwtimeline" role="group" aria-label="How the free trial works"><strong>7 days free. No payment due today.</strong><ol><li><b>Today</b><span>Full Pro access, nothing charged</span></li><li><b>Day 5</b><span>We send a reminder, if notifications are allowed</span></li><li><b>Day 6</b><span>Last day to cancel and pay nothing (24 hours before the trial ends)</span></li><li><b>Day 7</b><span>The trial ends and ' + esc(ty ? ty.price : PLANS.pro.y) + ' a year starts, unless you cancelled</span></li></ol><p>Cancel any time in your Apple Account settings.</p></div>'; }
+  var tlHtml = ""; if (canBuy && trialEligible() && tab === "pro" && sel === "annual") { var ty = prodOf(PLANS.pro.annual); tlHtml = '<div class="pwtimeline" role="group" aria-label="How the free trial works"><strong>7 days free. No payment due today.</strong><ol><li><b>Today</b><span>Full Pro access, nothing charged</span></li><li><b>Day 5</b><span>We send a reminder, if notifications are allowed</span></li><li><b>Day 6</b><span>Last day to cancel and pay nothing (24 hours before the trial ends)</span></li><li><b>Day 7</b><span>The trial ends and ' + esc(ty ? ty.price : PLANS.pro.y) + ' a year starts, unless you cancelled</span></li></ol><p>Cancel any time in your Apple Account settings.</p></div>'; }
+  c += pwSeg(tab);
+  var nCta = null;
   ["plus", "pro"].forEach(function (t) {
-    var P = PLANS[t], pm = prodOf(P.monthly), py = prodOf(P.annual), m = pm ? pm.price : P.m, y = py ? py.price : P.y, own = PRO.store && PRO.tier === t;
-    c += '<section class="pwtier pw-' + t + '"><h3>' + TIER_NAME[t] + (own ? ' <span class="pill good">Your plan</span>' : '') + '</h3><ul class="pwperks">' + PLAN_PERKS[t].map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join("") + '</ul>';
-    if (canBuy && !own) {
-      if (pm || py) c += '<div class="pwplans">' + (py ? '<button class="pwplan best" data-pw="buy" data-pid="' + P.annual + '"' + (PRO.busy ? " disabled" : "") + '><span class="pwtag">' + ((SHOW_TRIAL && py.trial) ? '7 days free' : 'Best value') + '</span><strong>' + esc(y) + ' / year</strong>' + pwSave(m, y) + '<span>' + ((SHOW_TRIAL && py.trial) ? 'Free for 7 days, then ' + esc(y) + ' per year. Cancel at least 24 hours before the trial ends to avoid being charged.' : 'Billed yearly, renews automatically') + '</span></button>' : '') + (pm ? '<button class="pwplan" data-pw="buy" data-pid="' + P.monthly + '"' + (PRO.busy ? " disabled" : "") + '>' + ((SHOW_TRIAL && pm.trial) ? '<span class="pwtag">7 days free</span>' : '') + '<strong>' + esc(m) + ' / month</strong><span>' + ((SHOW_TRIAL && pm.trial) ? 'Free for 7 days, then ' + esc(m) + ' per month. Renews automatically unless cancelled.' : 'Billed monthly, renews automatically') + '</span></button>' : '') + '</div>' + pwTrust();
-      else c += '<p class="muted small" role="status">Loading prices from the App Store… If this does not change, check your internet connection and reopen this screen.</p>';
+    var P = PLANS[t], pm = prodOf(P.monthly), py = prodOf(P.annual), m = pm ? pm.price : P.m, y = py ? py.price : P.y, own = PRO.store && PRO.tier === t, pct = pwPct(m, y);
+    var eff = sel === "annual" && py ? "annual" : pm ? "monthly" : "annual", yt = !!(SHOW_TRIAL && py && py.trial), mt = !!(SHOW_TRIAL && pm && pm.trial);
+    c += '<section class="pwtier pw-' + t + '" aria-label="' + TIER_NAME[t] + '"' + (t === tab ? '' : ' hidden') + '>' + pwBenefits(t);
+    if (own) c += '<p class="pwown">This is your plan.</p>';
+    else if (canBuy) {
+      if (pm || py) {
+        c += '<div class="pwcards" role="radiogroup" aria-label="Billing">' +
+          (py ? pwCard({ key: "annual", label: "Yearly", price: y + " / year", per: pwPer(y), note: yt ? "Free for 7 days, then " + y + " per year. Cancel at least 24 hours before the trial ends to avoid being charged." : "Billed yearly, renews automatically.", tag: pct ? "Save " + pct + "%" : "", sel: eff === "annual", big: true }) : "") +
+          (pm ? pwCard({ key: "monthly", label: "Monthly", price: m + " / month", per: "", note: mt ? "Free for 7 days, then " + m + " per month. Renews automatically unless cancelled." : "Billed monthly, renews automatically.", sel: eff === "monthly" }) : "") + '</div>';
+        if (t === tab) nCta = { pid: eff === "annual" ? P.annual : P.monthly, label: (eff === "annual" ? yt : mt) ? "Start free trial" : "Continue \u00b7 " + (eff === "annual" ? y + " / year" : m + " / month") };
+      } else c += '<p class="muted small" role="status">Loading prices from the App Store\u2026 If this does not change, check your internet connection and reopen this screen.</p>';
     } else if (!NATIVE) c += '<p class="muted small">US prices: ' + esc(P.m) + ' / month or ' + esc(P.y) + ' / year.</p>';
     c += '</section>';
   });
   c += pwLegalRow();   /* Terms of Use (EULA) and Privacy Policy, directly under the plan buttons */
+  c += tlHtml;
   if (PRO.busy) c += '<p class="muted small" role="status">Talking to the App Store…</p>';
   if (PRO.msg) c += '<div class="presult" role="alert">' + esc(PRO.msg) + '</div>';
-  c += '<p class="muted small">DrugBug Free stays free forever: about 40 common medications, flashcards for those drugs, the daily 5-minute DrugBug, the Small Sickness Guide, Normal Vitals &amp; Labs, and a free preview of the Wormhole and the Disease Lab.</p>';
+  c += '<p class="muted small">Free: 42 common medications with flashcards, the daily 5-minute DrugBug, the Small Sickness Guide, Normal Vitals &amp; Labs, and a preview of the Wormhole and the Disease Lab.</p>';
   if (typeof iapBox === "function") c += iapBox();
-  c += '<div class="pwrow"><button class="linkish" data-pw="restore">Restore purchases</button>' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button><button class="linkish" data-act="codesgo">Have a class key or another code?</button>' : '<button class="linkish" data-act="codesgo">Have a code or class key?</button>') + '' + (NATIVE && PRO.store ? '<button class="linkish" data-pw="manage">Manage subscription</button>' : '') + '</div>';
+  c += '<div class="pwrow">' + (NATIVE ? '<button class="linkish" data-pw="redeem">Redeem an App Store offer code</button><button class="linkish" data-act="codesgo">Have a class key or another code?</button>' : '<button class="linkish" data-act="codesgo">Have a code or class key?</button>') + '' + (NATIVE && PRO.store ? '<button class="linkish" data-pw="manage">Manage subscription</button>' : '') + '</div>';
   /* codes are redeemed in one place only, Settings > Account (owner, Nov 5 2026) */
   /* iPhone checkout disclosure, counsel wording (Nov 11 2026) */
   if (NATIVE && trialEligible()) c += '<p class="muted small pwfine"><strong>Free trial:</strong> Pro Yearly includes a 7-day free trial for eligible Apple Accounts (one per account). When the trial ends, your Apple Account is charged the yearly price shown unless you cancel at least 24 hours before the trial ends. Cancel in Settings, then your name, then Subscriptions.</p>';
   c += '<p class="muted small pwfine">Payment is charged to your Apple Account when you confirm the purchase. The subscription renews automatically unless you cancel it at least 24 hours before the end of the current period, and your account is charged for the renewal within 24 hours before the period ends, at the price shown for that plan. You can manage or cancel it in your App Store account settings after purchase: open Settings, tap your name, then tap Subscriptions. Request App Store refunds through Apple, subject to applicable law. Plus and Pro are in one subscription group; when a change takes effect and what you are charged are shown on Apple\'s purchase screen. For adult study only; not for patient care.' +
     ' <button class="linkish" data-pw="legal" data-k="terms">Terms of Use (EULA)</button> · <button class="linkish" data-pw="legal" data-k="privacy">Privacy Policy</button></p>';
-  pwdlg.innerHTML = c + '</div>'; translateDom(pwdlg);
+  c += pwFoot(nCta ? nCta.label : "", nCta ? 'data-pw="buy" data-pid="' + nCta.pid + '"' : "", !!PRO.busy, NATIVE ? 'Cancel anytime \u00b7 <button class="linkish" data-pw="restore">Restore purchases</button>' : "Cancel anytime");
+  pwdlg.innerHTML = c + '</div>'; translateDom(pwdlg); pwSettle(keepY);
 }
 function applyCode(code) {
   code = String(code || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); PRO.code = code;
@@ -14553,7 +14731,7 @@ function planInfo() {
     else if (typeof giftPro === "function" && giftPro()) { o.src = "code"; o.lines.push(typeof isReviewer === "function" && isReviewer() ? "Evaluator: Pro while you are a DrugBug evaluator" : Prog.d.proGift.until - Date.now() > 50 * 365 * 864e5 ? "From a code, for life" : "From a code, until " + new Date(Prog.d.proGift.until).toLocaleDateString()); o.note = "Codes are not subscriptions: nothing renews and nothing is charged."; }
     else if (DEMO && typeof webPass === "function" && webPass()) { o.src = "code"; o.lines.push("Access code, until " + new Date(webPass().until).toLocaleDateString()); o.note = "Codes are not subscriptions: nothing renews and nothing is charged."; }
     else if (Prog.d && Prog.d.proGrant) { o.src = "grant"; o.lines.push("Granted by DrugBug"); }
-    else { o.lines.push("Free forever: every tool, over about 40 common medications"); o.note = NATIVE ? "No subscription. If you subscribed before on this Apple ID, tap Restore purchases." : "No subscription. Nothing is ever charged on Free."; }
+    else { o.lines.push("Free: every tool, on 42 common medications"); o.note = NATIVE ? "No subscription. If you subscribed before on this Apple ID, tap Restore purchases." : "No subscription. Nothing is ever charged on Free."; }
   }
   return o;
 }
@@ -14572,6 +14750,8 @@ document.addEventListener("click", function (e) {
   var a = t.getAttribute("data-pw");
   if (a === "close") return closePaywall();
   if (a === "legal") { var lk = t.getAttribute("data-k") === "privacy" ? "privacy" : "terms"; S.pwReturn = { why: PRO.why, need: PRO.need }; closePaywall(); openLegal(lk, true); return; }
+  if (a === "tier") { PRO.tab = t.getAttribute("data-t") === "plus" ? "plus" : "pro"; drawPaywall(); var tb = pwdlg.querySelector('.pwseg .on'); if (tb) tb.focus(); return; }
+  if (a === "pick") { PRO.sel = t.getAttribute("data-b") === "monthly" ? "monthly" : "annual"; drawPaywall(); var pc = pwdlg.querySelector('.pwcard.sel'); if (pc) pc.focus(); return; }
   if (a === "open") return openPaywall("");
   if (a === "buy") { PRO.plan = fnlPlan(t.getAttribute("data-pid")); fnl("plan_selected", { why: PRO.fw, plan: PRO.plan }); fnl("checkout_started", { why: PRO.fw, plan: PRO.plan }); PRO.busy = true; PRO.msg = ""; drawPaywall(); clearTimeout(PRO.busyT); PRO.busyT = setTimeout(function () { if (PRO.busy) { PRO.busy = false; PRO.msg = "No answer from the store yet. Try again in a moment."; drawPaywall(); } }, 60000); if (!storeCall("buy", { id: t.getAttribute("data-pid") })) { PRO.busy = false; PRO.msg = "Purchases work in the DrugBug iPhone app."; drawPaywall(); } return; }
   if (a === "wbuy") { if (!PRO.rauth) return; PRO.plan = fnlPlan(t.getAttribute("data-plan")); fnl("plan_selected", { why: PRO.fw, plan: PRO.plan }); if (typeof subBuy === "function") subBuy(t.getAttribute("data-plan")); return; }
@@ -14829,7 +15009,18 @@ document.addEventListener("keydown", function (e) { if (e.key === "Escape" && TR
    Medicine cabinet (OTC + vitamins), small-sickness guide, normal vitals & labs, body map,
    drugs & your body (illicit education), peptides. Never tells anyone to use anything. */
 var EV_PLUS = { illicit: 1, peptides: 1, probiotics: 1 };
-function evLocked(t) { return typeof PAYWALL !== "undefined" && PAYWALL && EV_PLUS[t] && !hasTier("plus"); }
+/* Peptides and Probiotics no longer stop at a locked tile (owner, Dec 3 2026): the lists open for everyone, and a medication you do not have yet shows its name and a one-line
+   plain-words summary, then opens the preview. The same list is used on the Gym & Performance tab, so the two doors agree. */
+function evGrid(ids) {
+  if (!(typeof PAYWALL !== "undefined" && PAYWALL) || hasTier("plus")) return tiles(ids);
+  return '<ul class="evrows">' + ids.map(function (id) {
+    var d = DB.drugs[id]; if (!d) return "";
+    var line = String(get(d, 16, 0) || get(d, 1, 1) || get(d, 0, 3) || ""); if (line.length > 150) line = line.slice(0, 147).replace(/\s+\S*$/, "") + "\u2026";
+    return '<li><button type="button" class="evrow" data-drug="' + id + '"><span class="evrt"><strong>' + esc(nameOf(id)) + '</strong>' + (line ? '<span class="muted small">' + esc(line) + '</span>' : '') + '</span>' + (drugLocked(id) ? tierBadge(drugTier(id)) : '') + '</button></li>';
+  }).join("") + '</ul>';
+}
+function evLocked(t) { return false; }
+function evLockedOld(t) { return typeof PAYWALL !== "undefined" && PAYWALL && EV_PLUS[t] && !hasTier("plus"); }
 var EVTABS = [
   /* search first (owner, Nov 5 2026) */
   ["all", "Search Every Medicine", "Open the full BugDex: every medicine in DrugBug, A to Z."],
@@ -14839,6 +15030,7 @@ var EVTABS = [
   ["body", "Your Body & Medicines", "Tap a body part to see the medicines that work there and the ones that can harm it."],
   /* "Drugs & Your Body" (illicit education) moved to the BugDex as "Illicit & Street Drugs" (owner, Oct 28 2026) */
   ["peptides", "Peptides", "Approved peptide medicines and popular research peptides that are NOT FDA approved. Education only."],
+  ["gym", "Gym & Performance", "Sports and wellness supplements, pre-workout ingredients, peptides, steroids, electrolytes and recovery. Education only."],
   ["probiotics", "Probiotics", "Probiotic strains and what research shows for each one, strain by strain. Most are supplements, not FDA-approved medicines. Education only."],
   /* "Conditions & Medicine Cautions" lives in the BugDex only (owner, Oct 28 2026) */
 ];
@@ -14857,6 +15049,7 @@ function evView() {
   if (t === "cabinet") c += evList(["Over-the-Counter Remedies", "Vitamins & Supplements"], "Search the medicine cabinet");
   else if (t === "illicit") c += '' + eduNote("<strong>Education only.</strong> If someone will not wake up or is not breathing, call 911.", "These pages explain effects, risks and overdose signs. They never give instructions for using any drug. Naloxone reverses opioid overdoses.") + evList(["Illicit & Recreational Drugs"], "Search drugs");
   else if (t === "peptides") c += eduNote("<strong>Education only.</strong> NOT FDA APPROVED peptides have no approved use or dose.", "DrugBug is not telling anyone to use them.") + evList(["Peptides"], "Search peptides");
+  else if (t === "gym") c += eduNote("<strong>Education only.</strong> Steroids and research peptides carry real risks.", "DrugBug is not telling anyone to use anything. Ask your doctor or pharmacist before starting a supplement.") + evList(["Sports, Brain & Wellness Supplements", "Nootropics & Pre-workout Ingredients", "Vitamins & Supplements", "Peptides", "Steroids", "IV Fluids & Electrolytes"], "Search gym and performance");
   else if (t === "sick") c += sickView();
   else if (t === "normals") c += normalsView();
   else if (t === "body") c += bodyView();
@@ -14869,7 +15062,7 @@ function evList(groups, ph) {
   var ids = []; groups.forEach(function (g) { evGroup(g).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
   var q = (S.evq || "").trim(); if (q) { var ex = ids.filter(function (id) { return drugMatch(id, q); }); ids = ex.length ? ex : ids.filter(function (id) { return drugMatch(id, q, true); }); }
   ids.sort(function (a, b) { return nameOf(a).localeCompare(nameOf(b)); });
-  return '<div class="tools"><input class="search" id="evq" type="search" placeholder="' + esc(ph) + ' (generic or brand)" value="' + esc(S.evq || "") + '" aria-label="' + esc(ph) + '"></div><div class="resultcount">' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + '</div><div class="grid" id="evgrid">' + tiles(ids) + '</div>';
+  return '<div class="tools"><input class="search" id="evq" type="search" placeholder="' + esc(ph) + ' (generic or brand)" value="' + esc(S.evq || "") + '" aria-label="' + esc(ph) + '"></div><div class="resultcount">' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + '</div><div class="grid" id="evgrid">' + evGrid(ids) + '</div>';
 }
 /* small-sickness guide */
 function sickView() {
@@ -16513,7 +16706,7 @@ function probioView() {
     '<select class="pinput" id="pbuse" aria-label="' + (es ? "Estudiado para" : "Studied for") + '"><option value="">' + (es ? "Estudiado para: todo" : "Studied for: anything") + ' (' + L.length + ')</option>' +
     PB_USES.filter(function (u) { return counts[u[0]]; }).map(function (u) { return '<option value="' + u[0] + '"' + (use === u[0] ? ' selected' : '') + '>' + esc(pbUseName(u[0])) + ' (' + counts[u[0]] + ')</option>'; }).join("") + '</select></div>';
   if (use) c += '<p class="muted small">' + (es ? "Ordenado de la evidencia más sólida a la más débil para este uso." : "Sorted from stronger to weaker evidence for this use.") + '</p>';
-  return c + '<div class="resultcount">' + ids.length + (es ? " cepas o productos" : " strains or products") + '</div><div class="grid" id="pbgrid">' + tiles(ids) + '</div>';
+  return c + '<div class="resultcount">' + ids.length + (es ? " cepas o productos" : " strains or products") + '</div><div class="grid" id="pbgrid">' + evGrid(ids) + '</div>';
 }
 /* On a probiotic's drug page: "What research shows" (strain level). */
 function probioSection(id) {
@@ -17670,7 +17863,7 @@ function pkEquipped() { var id = Prog.d.pal; return id && pkCaught(id) ? pkById(
 function pkSide(cls) { var p = pkEquipped(); if (!p) return ""; return '<span class="pkside ' + (cls || "") + '" aria-hidden="true">' + pkSvg(p, "", pkStage(pkLv(p.id))) + '</span>'; }
 function pkEquip(id) {
   if (!pkCaught(id)) return; var p = pkById(id), es = lang() === "es", on = Prog.d.pal !== id;
-  Prog.d.pal = on ? id : null; Prog.d.avatarTs = Date.now(); saveProg();
+  Prog.d.pal = on ? id : null; Prog.d.avatarTs = Date.now(); saveProg(); try { agxSendAv(); } catch (e0) {}
   S.shopMsg = on ? (es ? pkName(p) + " ahora acompaña a tu bicho." : pkName(p) + " is now hanging out with your bug.") : (es ? pkName(p) + " volvió a su marco." : pkName(p) + " went back to its frame.");
   render(); if (typeof drawBuddy === "function") drawBuddy();
 }
@@ -17707,7 +17900,7 @@ function gmIds() {
   var ids = S.view === "level" ? scopeFor(S.level).ids : DB.ALLIDS;
   function ok(id) { var d = DB.drugs[id]; return d && !(typeof expoOf === "function" && expoOf(id)) && get(d, 0, 3) && (get(d, 3, 0) || get(d, 16, 0)); }
   var L = ids.filter(ok);
-  if (typeof freeSample === "function" && freeSample()) { var f = L.filter(function (id) { return FREE_SET[id]; }); L = f.length >= 6 ? f : FREE_DRUGS.filter(ok); }   /* sample: games use the starter meds */
+  if (typeof proSample === "function" && proSample()) { var f = L.filter(function (id) { return FREE_SET[id]; }); L = f.length >= 6 ? f : FREE_DRUGS.filter(ok); }   /* sample: games use the starter meds */
   return L;
 }
 /* Brain Games match the bug or specialty you are on (owner, Nov 19 2026: "make the games of every bug and specialty
@@ -17749,7 +17942,7 @@ function gamesView() {
   var n = gmIds().length, best = (Prog.d.games || {}).blitzBest || 0;
   if (n < 6) return '<div class="empty">There are not enough drugs at this level for games yet. Try the BugDex or a higher level.</div>';
   var L = [["memory", "Memory Match", "Flip cards to match each drug with its class.", "&#129504;"], ["match", "Quick Match", "Connect drugs to what they treat, or poisons to their antidotes.", "&#128279;"], ["cross", "Crossword", "A new med crossword every time, built from your study path.", "&#9638;"], ["scramble", "Word Scramble", "Unscramble the drug name from the clue.", "&#128292;"], ["blitz", "Class Blitz", gmD([75, 60, 50, 40]) + " seconds. Name the class of as many drugs as you can." + (best ? " Your best: " + best + "." : ""), "&#9889;"], ["frog", "Frog Snack", "Bugs fly by carrying answers. Only the right one can be caught." + ((Prog.d.games || {}).frogBest ? " Your best: " + Prog.d.games.frogBest + "." : ""), "&#128056;"]];
-  var gk = ctxKey() + "|" + DB.ALLIDS.length, nAll = !freeSample() ? n : GM_ALL[gk] != null ? GM_ALL[gk] : (GM_ALL[gk] = fullCount(function () { return gmIds().length; }));   /* counted once per path */
+  var gk = ctxKey() + "|" + DB.ALLIDS.length, nAll = !proSample() ? n : GM_ALL[gk] != null ? GM_ALL[gk] : (GM_ALL[gk] = fullCount(function () { return gmIds().length; }));   /* counted once per path */
   return freeNote("medications in games", n, nAll) + '<p class="gmline"><span class="gmstick" aria-hidden="true">&#10022;</span> ' + n + ' medications, ' + L.length + ' games. Every finished game earns sticks and agency points.</p>' + gmTierPicker() + '<div class="gmgrid">' + L.map(function (g) {
     return '<button class="gmcard" data-gm="' + g[0] + '"><span class="gmico" aria-hidden="true">' + g[3] + '</span><strong>' + esc(g[1]) + '</strong><span class="muted small">' + esc(g[2]) + '</span><span class="earned">' + gmPayLabel(g[0]) + '</span></button>';
   }).join("") + '</div>';
@@ -18257,7 +18450,7 @@ function gfxWeb(r) {
   for (var j = 1; j <= 5; j++) { var p = []; for (k = 0; k <= 12; k++) { a = k * Math.PI / 6; var rr = R * j / 5 * (k % 2 ? .93 : 1); p.push((cx + Math.cos(a) * rr).toFixed(1) + "," + (cy + Math.sin(a) * rr).toFixed(1)); } s += '<polyline points="' + p.join(" ") + '"/>'; }
   gfxAdd('<svg class="web" width="100%" height="100%">' + s + '</svg>', "position:fixed;inset:0", 3000);
   if (gfxReduce()) return;
-  var sp = gfxAdd('<div class="spider"><i class="thread"></i>' + GFX_SPIDER + '<span class="gfxsay">Great job!</span></div>', "position:fixed;left:" + (cx - 28) + "px;top:0", 3000);
+  var sp = gfxAdd('<div class="spider"><i class="thread"></i>' + GFX_SPIDER + '<span class="gfxsay">Nice work.</span></div>', "position:fixed;left:" + (cx - 28) + "px;top:0", 3000);
   gfxFly(sp, function (t) { var d = t < .35 ? t / .35 : t > .8 ? (1 - t) / .2 : 1; return { x: 0, y: (cy - 40) * d - 60 * (1 - d) }; }, 2900);
 }
 /* Quick Match wrong pick: an angry bee buzzes around the card */
@@ -35582,7 +35775,7 @@ function linkPopOpen() {
     var box = document.createElement("div"); box.id = "lnkpop"; box.className = "otanews"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "lnkph");
     var draw = function (code, msg, err) {
       var left = LNK.exp ? Math.max(0, LNK.exp - Date.now()) : 0;
-      box.innerHTML = '<div class="otacard lnkcard"><button class="otax" data-lnkpop="close" aria-label="Close">\u00d7</button><div class="otak">Code redeemed</div><h2 id="lnkph">Your Link Code</h2>' +
+      box.innerHTML = '<div class="otacard lnkcard"><button class="otax" data-lnkpop="close" aria-label="Close">\u00d7</button><h2 id="lnkph">Your Link Code</h2>' +
         (code ? '<p class="lkcode" aria-label="Link code">' + esc(code) + '</p><p class="muted small">Works once, for ' + Math.max(1, Math.ceil(left / 60000)) + ' more minute' + (left > 60000 ? 's' : '') + '.</p>' +
           '<p><strong>To use this on your iPhone:</strong></p><ol class="lksteps"><li>Open the <b>DrugBug iPhone app</b>.</li><li>Go to <b>Settings \u203a Account</b> and tap <b>I have a link code</b>.</li><li>Type the code above. Your Pro, bugs, sticks and progress show up there.</li></ol>' +
           '<div class="otabtns"><button class="btn" data-lnkpop="copy">Copy code</button><button class="btn ghost" data-lnkpop="close">Close</button></div>'
@@ -36289,6 +36482,18 @@ function agxNote(ok) {
 }
 /* your bug and pal as they look right now, at their real stages (owner, Nov 16 2026: "make your avatar bug show next
    to your name on the scoreboard ... make my pal be there too. Make it show them at all stages") */
+/* tell the boards about a new bug or pal right away instead of at the next score sync (owner, Dec 3 2026). Team members use the team call; solo players re-save their nickname with the new look. */
+var AGXAV = { t: 0 };
+function agxSendAv() {
+  clearTimeout(AGXAV.t);
+  AGXAV.t = setTimeout(function () {
+    try {
+      var av = agxMyAv(); if (!av) return;
+      if (store("agxJoined")) fnCall("agencyBoard", { av: av, feat: 0 }).catch(function () {});
+      else if (store("plNick")) fnCall("playerJoin", { nick: store("plNick"), av: av }).catch(function () {});
+    } catch (e) {}
+  }, 1200);
+}
 function agxMyAv() {
   try {
     var b = myBug(), w = {}, mw = myWear() || {}, k = 0; Object.keys(mw).forEach(function (x) { if (k < 8 && mw[x]) { w[x] = mw[x]; k++; } });
@@ -36297,7 +36502,7 @@ function agxMyAv() {
     return av;
   } catch (e) { return null; }
 }
-function agxAvArt(av, cls, me) {
+function agxAvArt(av, cls, me, mid, info) {
   /* A row that is YOU always shows your bug as it is right now: the bug, its stage, face, pal, wardrobe and colour style. The copy the
      server keeps is only as new as your last answer and is empty until your first one, which used to leave the plain starter bug on
      your own row (owner, Nov 28 2026). Other people are drawn from the copy the server has of theirs. */
@@ -36307,7 +36512,10 @@ function agxAvArt(av, cls, me) {
   var art = "", pal = "";
   try { var b = bugById(av.b); art = bugArt(b, "axbugsvg", { stage: av.s || 5, wear: av.w || {}, mood: av.f || "" }); if (filt) art = art.replace('<svg class="bug', '<svg style="filter:var(--bugline) ' + filt + '" class="bug'); } catch (e) { art = ""; }
   try { var p = av.p && typeof pkById === "function" ? pkById(av.p) : null; if (p) pal = '<span class="axpal">' + pkSvg(p, "", av.ps || 1) + '</span>'; } catch (e2) { pal = ""; }
-  return '<span class="axav ' + (cls || "") + '" aria-hidden="true">' + art + pal + '</span>';
+  /* a person's bug opens their profile when the row knows who they are (mid is the public hash the boards already carry), and glows for a week after a podium finish */
+  var open = mid && /^[a-f0-9]{14}$/.test(String(mid)), glow = open && glowOn(mid);
+  if (open) PROF[mid] = Object.assign({ av: av }, info && typeof info === "object" ? { nick: info.nick, pts: info.pts, acc: info.acc, agency: info.agency } : {}, { me: !!me });
+  return '<span class="axav ' + (cls || "") + (glow ? " glow" : "") + '"' + (open ? ' role="button" tabindex="0" data-pmid="' + mid + '" aria-label="Open ' + esc((info && info.nick) || "player") + '\u2019s profile"' : ' aria-hidden="true"') + '>' + art + pal + '</span>';
 }
 /* Countdown to the weekly reset: Sunday 7 pm Central, the same moment for everyone (owner, Nov 16 2026) */
 function agxNextReset(now) {
@@ -36357,7 +36565,7 @@ function agxPodium(rows, nameOf, subOf, ptsOf) {
   var order = [top[1], top[0], top[2]], place = [2, 1, 3];
   return '<div class="axpod" role="list" aria-label="Top 3 this week">' + order.map(function (r, i) {
     if (!r) return '<div class="axpodc empty"></div>';
-    return '<div class="axpodc p' + place[i] + (r.me || r.mine ? ' me' : '') + '" role="listitem">' + (place[i] === 1 ? agxConfetti() : '') + agxAvArt(r.av, "big", r.me) +
+    return '<div class="axpodc p' + place[i] + (r.me || r.mine ? ' me' : '') + '" role="listitem">' + (place[i] === 1 ? agxConfetti() : '') + agxAvArt(r.av, "big", r.me, r.mid, r) +
       '<b class="axpodn">' + esc(nameOf(r)) + '</b>' + (subOf(r) ? '<small>' + esc(subOf(r)) + '</small>' : '') +
       '<div class="axstep"><span class="axplace">' + place[i] + '</span><span class="axpts">' + num0(ptsOf(r)) + '</span></div></div>';
   }).join("") + '</div>';
@@ -36410,7 +36618,7 @@ function agxView() {
     D.board.forEach(function (r) { if (r.me) r.av = agxMyAv() || r.av; });
     c += agxPodium(D.board, function (r) { return r.nick; }, function (r) { return r.dept ? agxDeptName(A.type, r.dept) : ""; }, function (r) { return r.pts; });
     c += '<ol class="clboard axboard">' + D.board.map(function (r) {
-      return '<li class="' + (r.me ? "me" : "") + (r.rank <= 3 && r.pts > 0 ? " axtop" : "") + '"><span class="clrk' + (r.rank <= 3 && r.pts > 0 ? " r" + r.rank : "") + '">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me) + '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.dept ? '<small class="axsub">' + esc(agxDeptName(A.type, r.dept)) + '</small>' : '') + '</span><span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "no answers yet") + '</small></span>' +
+      return '<li class="' + (r.me ? "me" : "") + (r.rank <= 3 && r.pts > 0 ? " axtop" : "") + '"><span class="clrk' + (r.rank <= 3 && r.pts > 0 ? " r" + r.rank : "") + '">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me, r.mid, r) + '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.dept ? '<small class="axsub">' + esc(agxDeptName(A.type, r.dept)) + '</small>' : '') + '</span><span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "no answers yet") + '</small></span>' +
         (r.me || r.hidden ? '' : '<button class="axrep" data-agxrep="' + esc(r.mid) + '" aria-label="Report this name">' + (AGX.rep === r.mid ? "Report?" : "⚑") + '</button>') + '</li>';
     }).join("") + '</ol>';
     c += '<p class="muted small">The top 3 this week are your agency’s team on the ' + (D.stateOn ? esc(A.state) : 'National') + ' board. 10 points for each right answer, ' + agxMissText(D) + ', up to ' + num0(D.dayCap) + ' points a day (' + num0(M.todayLeft) + ' left today). Starts over for everyone every Sunday at 7 pm Central.</p>';
@@ -37799,26 +38007,23 @@ function planMaybe() {
   planOpen();
 }
 function planOpen() {
-  var n = (Prog.d.earned || 0).toLocaleString();
   var card = function (name, price, year, lines, best) {
     return '<div class="wzplan' + (best ? ' best' : '') + '"><span class="wzpn">' + esc(name) + '</span><span class="wzpp">' + esc(price) + '</span>' +
       (year ? '<span class="wzpnote">' + esc(year) + '</span>' : '') +
       '<span class="wzpl">' + lines.map(function (x) { return '<em>' + esc(x) + '</em>'; }).join("") + '</span></div>';
   };
   plandlg.innerHTML = '<div class="panel planpanel" role="dialog" aria-modal="true" aria-label="DrugBug plans" tabindex="-1">' +
-    '<div class="planart">' + (typeof myBugArt === "function" ? myBugArt("tourbug", "joy", null, myStage()) : "") + '</div>' +
-    '<p class="plankick">' + (typeof stickIcon === "function" ? stickIcon(18) + stickIcon(18) + stickIcon(18) : "") + '</p>' +
-    '<h2>' + n + ' sticks. Look at you.</h2>' +
-    '<p class="muted">Every one of those came from answering something. Nothing in DrugBug is locked away from you \u2014 every test, game and scenario is already yours. What you buy is more medicine to point them at.</p>' +
+    '<h2>Plans</h2>' +
+    '<p class="muted">Every tool in DrugBug works on every plan. What a plan changes is how many medications they cover.</p>' +
     '<div class="wzplans">' +
-      card("Free", "$0", "forever", ["Every tool in the app, nothing locked", "Tests, games, scenarios, flashcards", "Over about 40 core medications"], false) +
-      card("Plus", PLANS.plus.m + "/mo", PLANS.plus.y + " a year", ["All 2,100+ medications to read", "Every route: EMS, nursing, med school, imaging", "Drug families, labs, blood products"], false) +
-      card("Pro", PLANS.pro.m + "/mo", PLANS.pro.y + " a year", ["Everything in Plus", "Plus the drills over all of it", "Every test, game and scenario, every drug"], true) +
+      card("Free", "$0", "No card needed", ["Every tool on 42 common medications", "3 Favorites, 5 Disease Lab conditions", "One practice quiz a day, plus the daily 5-minute DrugBug"], false) +
+      card("Plus", PLANS.plus.m + "/mo", PLANS.plus.y + " a year", ["Read, search and save every medication", "The Wormhole and the full Disease Lab", "Full question decks, Bug Rush and Megacode"], false) +
+      card("Pro", PLANS.pro.m + "/mo", PLANS.pro.y + " a year", ["Everything in Plus", "Drills and Brain Games over every medication", "Exam mode and 25 to 100 question tests"], true) +
     '</div>' +
     '<p class="muted small">' + (NATIVE ? 'Charged to your Apple Account. Cancel any time in Settings.'
       : (typeof WEBSUBS !== "undefined" && WEBSUBS) ? 'Billed by Stripe. Cancel any time, and your plan runs to the end of the period you paid for.'
-      : 'Plus and Pro are still being built, and nothing is locked on the website in the meantime. Stick packs are for sale now if you want to skip the wait on a bug.') + '</p>' +
-    '<div class="actions planfoot"><button class="btn" data-plan-close="1">Back to the bugs</button></div></div>';
+      : 'Plus and Pro are not for sale on the website yet. Stick packs are.') + '</p>' +
+    '<div class="actions planfoot"><button class="btn" data-plan-close="1">Close</button></div></div>';
   if (typeof translateDom === "function") translateDom(plandlg);
   plandlg.hidden = false;
   var p = plandlg.querySelector(".panel"); if (p) p.focus();
@@ -38596,8 +38801,8 @@ Dex.load(); try { otaInit(); } catch (e) {} initProg(); try { alliedOff(); } cat
    unit, six right to open the next unit. Beginner XP (Prog.d.bgXP) evolves the Eager Bug.
    Everything is open until the Eager Bug evolves the first time; after that, new lessons need Plus.
    Education only, no doses. The course content is DB.BEGIN (guides.js). */
-var BG_STAGE_XP = [0, 400, 2000, 4000, 6300];   /* about a year of steady study to Legend (owner, Nov 18 2026) */
-var BG_STAGE_NAME = ["Hatchling", "Rookie", "Adult", "Veteran", "Legend"];
+var BG_STAGE_XP = [0, EVO_FIRST_XP, 2000, 4000, 6300];   /* about a year of steady study to Legend (owner, Nov 18 2026). The Eager Bug has its own course-length targets on purpose; the main bug uses STAGE_LV. */
+var BG_STAGE_NAME = STAGE_NAMES;   /* the same five names everywhere */
 /* the course name grows with you (owner, Nov 18 2026) */
 var BG_TRACK_NAME = ["Beginner to Medicine", "Apprentice of Medicine", "Intermediate to Medicine", "Advanced in Medicine", "Master of Medicine"];
 function bgTrackName(st) { try { return BG_TRACK_NAME[(st || bgStage()) - 1] || BG_TRACK_NAME[0]; } catch (e) { return "Beginner to Medicine"; } }
@@ -38696,7 +38901,7 @@ function bgRunView(R) {
       R.evolved = bgStage() > before ? bgStage() : 0; saveProg();
     }
     var nx = bgNextId();
-    if (R.evolved) c += '<div class="bgcard end evo"><span class="eyebrow">Evolution!</span><span class="bgbug big">' + bgBug(R.evolved) + '</span><h2>Your Eager Bug grew into a ' + BG_STAGE_NAME[R.evolved - 1] + '!</h2><p>All that learning is paying off. You\'re now on <strong>' + bgTrackName(R.evolved) + '</strong>.' + (typeof PAYWALL !== "undefined" && PAYWALL && R.evolved === 2 && typeof hasTier === "function" && !hasTier("plus") ? ' You finished the first stretch of the course. The rest of the course comes with Plus.' : '') + '</p></div>';
+    if (R.evolved) c += '<div class="bgcard end evo"><span class="eyebrow">Evolved</span><span class="bgbug big">' + bgBug(R.evolved) + '</span><h2>Your Eager Bug grew into a ' + BG_STAGE_NAME[R.evolved - 1] + '!</h2><p>All that learning is paying off. You\'re now on <strong>' + bgTrackName(R.evolved) + '</strong>.' + (typeof PAYWALL !== "undefined" && PAYWALL && R.evolved === 2 && typeof hasTier === "function" && !hasTier("plus") ? ' You finished the first stretch of the course. The rest of the course comes with Plus.' : '') + '</p></div>';
     var stars = !pass ? 0 : R.right === nQ ? 3 : R.right >= Math.ceil(nQ * 0.75) ? 2 : 1;
     c += '<div class="bgcard end bgend" style="--bga:' + bgGrad(U.st)[0] + ';--bgb:' + bgGrad(U.st)[1] + '"><span class="bgbug">' + bgBug() + '</span>' + (pass ? '<div class="bgstars" aria-label="' + stars + ' of 3 stars">' + [1, 2, 3].map(function (k) { return '<i class="' + (k <= stars ? 'on' : '') + '" style="--d:' + (k * 0.15) + 's">\u2605</i>'; }).join("") + '</div>' : '') + '<h2>' + (pass ? (A.ck ? 'Checkpoint passed!' : stars === 3 ? 'Perfect lesson!' : 'Lesson done!') : 'Almost there') + '</h2><p>You got <strong>' + R.right + ' of ' + nQ + '</strong> right' + (pass ? '' : '. You need 6 to pass. Review the unit and try again') + '. +' + R.gain + ' XP' + (R.sticks ? ', +' + R.sticks + ' sticks' : '') + '.</p></div><div class="actions">' +
       (!pass ? '<button class="btn big" data-bgl="' + R.id + '">Try again</button>' : nx ? '<button class="btn big" data-bgl="' + nx + '">' + (bgPaid(nx) ? 'Next lesson (Plus)' : 'Next lesson') + '</button>' : '') + '<button class="btn ghost" data-bgquit="1">Back to lessons</button></div>';
@@ -38725,11 +38930,16 @@ document.addEventListener("click", function (e) {
 /* ---------- Bug cards: hold any bug to see its stats and lore (owner, Nov 18 2026) ---------- */
 var BUG_LORE = {"warlord-hercules": ["The Agency Challenge scoreboard", "Whatever stops the code", "Motto", "Top of the board, or nothing", "Hatched in the week of Nov 30 to Dec 6, 2026 for the agency leaders who earned it. Bigger than any bug in the shop, armored in spikes and scars from every shift it survived, with eyes that burn red when someone passes it. It was never sold and never will be."], "emperor-beetle": ["The top of the admin tower", "Whatever is in the vault", "Title", "Keeper of the keys", "The Emperor Beetle watches over DrugBug from behind the curtain. It has seen every bug ever drawn and approved every single one with a slow, royal nod."], "admin-stickbug": ["Behind the control panel", "Coffee, black", "Job", "Pushing buttons", "This Stick Bug lives behind the Control Center and blends in with the code. If something breaks at 2 AM, it was already there, holding very still."], "starter": ["The first page of the app", "Acetaminophen", "Motto", "Everyone starts somewhere", "The Field Medic Beetle is the bug everyone meets first. It has a scuffed shell, a can-do attitude and a pocket full of gauze it will never let you borrow."], "grub-medic": ["The back of the rig", "Epinephrine", "Motto", "Load and go", "The Medic Beetle hatched in the jump seat of an ambulance. It knows every bump on the road to the hospital and sleeps sitting up, just in case."], "grub-nurse": ["The med room", "Ondansetron", "Motto", "Two identifiers, every time", "The Scrub Beetle has walked about a million laps of the unit. It double-checks everything, triple-checks insulin and somehow always has a pen."], "grub-imaging": ["Behind the lead wall", "Contrast, gently", "Motto", "Hold still, please", "The Lead Apron Beetle has posed for more X-rays than any bug alive. It knows exactly where your keys are, because it saw them on the scan."], "grub-everyday": ["A sunny windowsill", "Vitamin D", "Motto", "Read the label", "The Garden Beetle is a regular, friendly bug who just wants to understand what is in the medicine cabinet. It is the bug you ask before you ask the internet."], "grub-eager": ["The front row of every class", "Whatever you are reading", "Motto", "Wait, tell me more", "The Eager Bug hatched the day you opened DrugBug. It does not know what a beta blocker is yet, and that is exactly why it is so excited. Every lesson, it grows a little more."], "grub-allied": ["The respiratory department", "Albuterol", "Motto", "Breathe, measure, repeat", "The Field Guide Beetle carries a guidebook for every lab tube, vent setting and meal plan. It has never once drawn the tubes in the wrong order."], "grub-doc": ["The library, third floor", "Whatever is on the exam", "Motto", "One more chapter", "The Bookworm Beetle has read the pharmacology textbook cover to cover, twice. It still adjusts its bow tie before every pop quiz."], "free-mantis": ["Tall grass by the hospital", "Ketamine", "Motto", "Patience is a skill", "The Praying Mantis holds perfectly still until the right moment, then strikes with the correct answer. It has never rushed a decision in its life."], "free-stickbug": ["A twig on the break room plant", "Melatonin", "Motto", "Blend in, chill out", "This Stick Bug has been mistaken for decoration for three years. It prefers it that way."], "garden-ladybug": ["Rose leaves", "Loratadine", "Motto", "Spots are lucky", "The Garden Ladybug counts its spots every morning for luck. It has never sneezed in spring, which it credits entirely to good habits."], "honey-bee": ["The hive by the clinic", "Honey for a sore throat", "Motto", "Busy is good", "The Honey Bee works all day and still has time to tell you that honey is not for babies under one. It is very serious about that."], "leaf-beetle": ["The underside of a big green leaf", "Folic acid", "Motto", "Eat your greens", "The Leaf Beetle eats nothing but leafy greens and will remind anyone on warfarin to keep their vitamin K steady."], "sugar-ant": ["Near the vending machine", "Glucose", "Motto", "Sugar first, questions later", "The Sugar Ant can smell a candy bar from three floors away. It is the first bug on scene for anyone with low blood sugar."], "moss-caterpillar": ["A mossy log", "Fiber", "Motto", "Slow and steady", "The Moss Caterpillar is in no hurry. It knows that one day it will become something amazing, and so will you."], "dusk-moth": ["The porch light at sunset", "Melatonin", "Motto", "Night is just beginning", "The Dusk Moth wakes up as everyone else goes home. It keeps the night shift company and never misses the sunset."], "epi-ladybug": ["Clipped to a backpack strap", "Epinephrine", "Motto", "Thigh, not thumb", "The Epi Ladybug rides along with anyone who has a bad allergy. It has red wings, black spots and very strong opinions about where auto-injectors go."], "pond-dragonfly": ["A lily pad on a quiet pond", "Albuterol", "Motto", "Breathe deep", "The Pond Dragonfly can hover in place for minutes. It says the trick is calm, steady breathing."], "garden-snail": ["A damp garden path", "Lactulose", "Motto", "Get there eventually", "The Garden Snail is slow, but it has never once taken a wrong turn. It carries its home and its study notes on its back."], "meadow-hopper": ["A wildflower meadow", "Pseudoephedrine", "Motto", "Jump right in", "The Meadow Hopper answers before you finish the question. It is right about half the time and fully confident every time."], "rookie-rhino": ["The gym at the fire station", "Ibuprofen", "Motto", "Lift with your legs", "The Rookie Rhino Beetle is strong, eager and still learning. It carries the heaviest bag on every call without being asked."], "sky-mantis": ["A rooftop helipad", "Fentanyl, carefully", "Motto", "Eyes on the horizon", "The Sky Mantis watches the sky for incoming helicopters. It can spot a landing zone from a mile away."], "rapid-centipede": ["The ambulance bay", "Naloxone", "Motto", "A hundred legs, zero wasted steps", "The Rapid Response Centipede gets to every call first. With that many legs, it is never the one tripping over the stretcher."], "sunrise-firefly": ["The east window at dawn", "Caffeine", "Motto", "Show up every day", "The Sunrise Firefly only glows for people who keep coming back. Ten days of showing up, and it lights the way."], "dawn-patrol-dragonfly": ["The flight line before sunrise", "Ondansetron", "Motto", "Wheels up at first light", "The Dawn Patrol Dragonfly has flown more early shifts than anyone can count. It earned its headset one sunrise at a time."], "royal-jelly-bee": ["The center of the hive", "Royal jelly, obviously", "Motto", "Loyalty is royalty", "The Royal Jelly Bee rewards the faithful. It only crowns those who have come back again and again."], "moonlit-mantis": ["A silver branch at midnight", "Melatonin", "Motto", "Quiet focus", "The Moonlit Mantis studies by moonlight and has never once needed a highlighter. Fifty nights of loyalty earn its trust."], "golden-return-stag": ["A sunlit clearing", "Aspirin", "Motto", "Always come back", "The Golden Return Stag guards the path for those who return. Thirty days in, it bows its golden antlers to you."], "hundred-day-hercules": ["A mountain trail", "Electrolytes", "Motto", "Strength is consistency", "The Hundred-Day Hercules does not care how smart you are. It cares that you showed up, day after day after day."], "year-of-the-scarab": ["The temple of the sun", "Time", "Motto", "The long game wins", "The Year of the Scarab rolls the sun across the sky, one day at a time. It only appears to those patient enough to walk the whole road."], "officer-roly-poly": ["Patrolling the terrarium", "Ibuprofen for the knees", "Motto", "Roll with it", "Officer Roly-Poly keeps the peace in the terrarium. When things get tense, it curls into a ball and waits for backup."], "three-am-moth": ["The break room vending machine", "Caffeine", "Sleep", "Not since 2019", "Drawn to the glow of a phone screen in the dead of night, the 3 AM Moth only appears to those who study while everyone else sleeps. It would like you to know it is fine. Totally fine."], "complaint-stick-bug": ["A clipboard", "Antacids", "Motto", "This will be documented", "The Formal Complaint Stick Bug has been poked one too many times. It has filed the paperwork, in triplicate, and would like a meeting."], "dizzy-dung-beetle": ["Wherever it stopped spinning", "Meclizine", "Motto", "Which way is up", "The Dizzy Dung Beetle got shaken and has not been the same since. It is still rolling, just not in a straight line."], "butterfingers-butterfly": ["Under the stretcher", "Gauze", "Motto", "Oops", "The Butterfingers Butterfly has dropped every pen, every cap and one very expensive monitor cable. Everyone loves it anyway."], "stink-bug": ["The window screen", "Activated charcoal", "Motto", "Do not squish", "The Stink Bug has one defense and it is very effective. It would like everyone to keep a respectful distance."], "daddy-long-legs": ["A dusty corner", "Calcium", "Motto", "Technically not a spider", "The Daddy Long Legs wants everyone to know it is not actually a spider. It has explained this many, many times."], "garden-millipede": ["Under a garden stone", "Fiber", "Motto", "One step at a time, times a thousand", "The Garden Millipede is never in a rush. It figures if it has this many legs, it may as well use them carefully."], "dung-beetle": ["A pasture at dawn", "Probiotics", "Motto", "Nothing is wasted", "The Dung Beetle can roll a ball fifty times its own weight. It is the hardest worker in the terrarium and the least appreciated."], "flea": ["A sleeping dog", "Permethrin, its enemy", "Motto", "Small but mighty", "The Flea can jump a hundred times its own height. It wears a bandana to look tough, and honestly, it works."], "deer-tick": ["Tall grass on a hiking trail", "Doxycycline, its nemesis", "Motto", "Check your socks", "The Deer Tick is the reason everyone checks their legs after a hike. It respects anyone who knows about Lyme disease."], "bed-bug": ["A cheap hotel mattress", "Heat treatment, its fear", "Motto", "Sleep tight", "The Bed Bug wears a beanie because it is always cold in the mattress. It is not welcome anywhere, and it knows it."], "head-louse": ["The back of a school bus seat", "Permethrin, its foe", "Motto", "Share nothing", "The Head Louse wears a bandana and a chain to look scary. Its biggest enemy is a fine-tooth comb."], "cockroach": ["Behind the hospital fridge", "Nothing, it will survive", "Motto", "Outlast everything", "The Cockroach has survived every cleaning crew, every pest control visit and probably a few disasters. It is a little proud of that."], "tiger-mosquito": ["A puddle in a flowerpot", "DEET, its arch-enemy", "Motto", "Bzzzz", "The Tiger Mosquito is striped, fast and annoying. It is the reason people learn about mosquito-borne viruses."], "chigger": ["Summer grass", "Hydrocortisone cream, its foe", "Motto", "Itch and run", "The Chigger is so small most people never see it. They just feel the itch hours later and wonder what happened."], "kissing-bug": ["A crack in an old wall", "Benznidazole, its enemy", "Motto", "Not as sweet as it sounds", "The Kissing Bug has a cute name and a bad reputation. It wants you to learn about Chagas disease, mostly so you will avoid it."], "puss-asp": ["A shady tree branch", "Ice packs for its victims", "Motto", "Do not pet", "The Asp looks like a fluffy toy, but its hidden spines sting hard. It is the most misunderstood caterpillar in the terrarium."], "bubblegum-ant": ["The candy aisle", "Glucose gel", "Motto", "Stay sweet", "The Bubblegum Ant is pink, cheerful and always offering snacks. It is the morale officer of the ant colony."], "glow-firefly": ["A summer backyard", "Vitamin B12", "Motto", "Light it up", "The Glow Firefly blinks in a pattern that spells out drug names, if you watch long enough."], "ruby-ladybug": ["A velvet cushion", "Iron supplements", "Motto", "Dress for the job you want", "The Ruby Ladybug wears a bow tie to every exam. It believes looking sharp helps you think sharp."], "midnight-moth": ["The streetlight outside the ER", "Diphenhydramine", "Motto", "Darkness is just a vibe", "The Midnight Moth only comes out after midnight. It knows every night nurse by name."], "teal-jewel": ["A rainforest leaf", "Zinc", "Motto", "Shine on", "The Teal Jewel Beetle sparkles in any light. It spends a lot of time admiring its reflection in stethoscopes."], "blue-morpho": ["The rainforest canopy", "Methylene blue", "Motto", "Be bold", "The Blue Morpho flashes brilliant blue when it flies and vanishes when it lands. Seeing it is said to bring good luck on exam day."], "fire-ant": ["The station bay", "Diphenhydramine for the stings", "Motto", "First in, last out", "The Fire Ant Responder runs toward trouble. It is small, tough and always the first one geared up."], "narcan-ninja": ["The shadows by the bus stop", "Naloxone", "Motto", "Silent, fast, lifesaving", "The Narcan Ninja Ant moves quietly and carries naloxone everywhere. It has saved more bugs than it will ever talk about."], "siren-cicada": ["A tree by the highway", "Ear plugs", "Motto", "Make some noise", "The Siren Cicada can be heard from a mile away. It considers itself the terrarium's emergency alert system."], "iv-pole-mantis": ["Clinging to an IV pole", "Normal saline", "Motto", "Steady drip", "The IV Pole Mantis rides along with every IV pump in the hospital. It has opinions about tubing labels."], "banded-bee": ["A wildflower patch", "Antihistamines", "Motto", "Stripes and scarves", "The Banded Bee wears a cozy scarf all year. It insists bees can get cold too."], "night-nurse-moth": ["The nurses' station at 3 AM", "Ondansetron", "Motto", "Rounds every two hours", "The Night Nurse Moth has done a thousand night shifts. It knows exactly which call light means trouble."], "lab-coat-snail": ["The lab bench", "Microscope oil", "Motto", "Results in 24 to 48 hours", "The Lab Coat Snail runs every culture personally. It is slow, but its results are never wrong."], "jade-mantis": ["A jade plant on the windowsill", "Green tea", "Motto", "Calm mind, quick claws", "The Jade Mantis meditates before every test. It says panic is the only wrong answer."], "medic-rhino": ["The back of a busy rig", "Ketamine", "Motto", "Push through", "The Medic Rhino Beetle has carried patients down more stairs than anyone. Its headset never comes off."], "code-blue-stag": ["Crash carts, bottom drawer", "Epinephrine", "Motto", "Push hard, push fast", "Legend says the Code Blue Stag has run more codes than anyone on the unit and has never once raised its voice. It counts compressions under its breath and taps its stethoscope twice before every rhythm check."], "neon-dragonfly": ["A neon sign outside a 24-hour pharmacy", "Fluorescein", "Motto", "Glow up", "The Neon Dragonfly buzzes with electric color. It wears goggles because its own glow is too bright to look at."], "chopper-dragonfly": ["The rotor wash of a medical helicopter", "Ondansetron", "Motto", "Fly fast, land soft", "The Chopper Dragonfly was born on a helipad. It can hover in a crosswind and never gets airsick, unlike its passengers."], "shadow-mantis": ["Wherever you are not looking", "Midazolam", "Motto", "Unseen, unshaken", "The Shadow Mantis wears a mask and moves without a sound. Nobody has ever caught it studying, but it always knows the answer."], "defib-firefly": ["Mounted on the AED box", "Electricity", "Motto", "Charging, stand clear", "The Defib Firefly glows with a charge of pure energy. It has a lightning bolt on its back and a very serious respect for safety."], "aurora-butterfly": ["The northern sky", "Vitamin D", "Motto", "Every color counts", "The Aurora Butterfly only appears in the darkest, coldest months. Its wings shimmer with every color of the northern lights."], "pager-cicada": ["The on-call room", "Caffeine", "Motto", "Always reachable", "The Pager Cicada has never had a full night of sleep. Its headset buzzes at the worst times, and it always answers."], "thunder-beetle": ["A storm cloud", "Magnesium", "Motto", "Bring the boom", "The Thunder Beetle shows up when things get loud. It has a lightning bolt on its back and a soft spot for calm, quiet patients."], "night-shift-spider": ["The corner of the ICU ceiling", "Caffeine", "Motto", "Eight eyes on every monitor", "The Night Shift Spider watches every monitor at once. It has never missed an alarm in its life."], "trauma-bay-hornet": ["Trauma bay one", "Tranexamic acid", "Motto", "Stop the bleed", "The Trauma Bay Hornet zips between patients faster than anyone. It wears goggles because trauma gets messy."], "flight-hornet": ["The flight helmet rack", "Ketamine", "Motto", "Packaged and moving", "The Flight Hornet has flown every kind of mission. It packs a patient faster than anyone and never forgets the extra blanket."], "charge-nurse-bee": ["The center of the nurses' station", "Everything, organized", "Motto", "Who needs help?", "The Charge Nurse Bee knows where every patient, every nurse and every missing pump is at all times. Nobody knows how."], "cardiac-scarab": ["A heart-shaped stone", "Aspirin", "Motto", "Every beat matters", "The Cardiac Scarab carries a glowing heart on its shell. It beats in perfect rhythm, sixty to a hundred times a minute."], "golden-scarab": ["Atop the leaderboard", "Gold standard therapy", "Motto", "Earn the crown", "The ancient Egyptians believed scarabs rolled the sun across the sky. The Golden Scarab believes it rolls the whole BugDex, and it wears its crown at a slight angle on purpose."], "phoenix-moth": ["The ashes of a hard shift", "Resilience", "Motto", "Rise again", "The Phoenix Moth burns bright, burns out and rises again every morning. It is the patron bug of anyone who failed a test and tried again."], "diamond-beetle": ["A velvet display case", "Nothing, it is flawless", "Motto", "Pressure makes diamonds", "The Diamond Scarab was formed under enormous pressure. It wears a halo and expects to be treated accordingly."], "rainbow-snail": ["The end of a rainbow", "Multivitamin", "Motto", "Slow and colorful", "The Rainbow Snail leaves a shimmering trail wherever it goes. It is never in a hurry and always in a good mood."], "chief-resident-stag": ["The front of morning rounds", "Coffee and evidence", "Motto", "What is the evidence?", "The Chief Resident Stag has a crown, a stethoscope and an answer for everything. It has not been home in four days."], "galaxy-rhino": ["Orbiting the terrarium", "Stardust", "Motto", "Think bigger", "The Galaxy Rhino Beetle carries a whole universe on its shell. When you stare into it, you can see every question you have ever answered."], "cosmic-butterfly": ["Between the stars", "Starlight", "Motto", "Infinite curiosity", "The Cosmic Butterfly drifted down from space to learn about medicine. It finds human bodies fascinating and a little gross."], "queen-bee": ["The royal chamber", "Royal jelly", "Motto", "Long live the queen", "The Queen Bee rules the hive with grace. Every bee in the terrarium bows when she buzzes past."], "tiger-longhorn": ["A fallen log in the jungle", "Iron", "Motto", "Antennae up", "The Tiger Longhorn has antennae longer than its body. It uses them to sense trouble before it starts."], "sunset-longhorn": ["An orange evening sky", "Vitamin A", "Motto", "End every day well", "The Sunset Longhorn glows orange and pink. It likes to review the day's questions while the sun goes down."], "coral-snail": ["A tide pool", "Calcium", "Motto", "Go with the flow", "The Coral Snail lives by the sea and moves with the tide. It has a calm answer for every stressful question."], "desert-scorpion": ["Under a hot rock", "Water, always", "Motto", "Hydrate or else", "The Desert Scorpion lives where it never rains and is obsessed with hydration. It will remind you to drink water."], "mint-hercules": ["A mint garden", "Peppermint oil", "Motto", "Stay fresh", "The Mint Hercules is huge, green and smells surprisingly nice. It lifts heavy things and calms upset stomachs."], "hercules-hero": ["The gym and the library", "Creatine", "Motto", "Brains and brawn", "The Hercules Hero wears a bow tie to the gym. It believes strength and study go together."], "jade-scorpion": ["A jade carving", "Green tea", "Motto", "Precise and patient", "The Jade Scorpion moves with perfect precision. It has never once stung the wrong target."], "aurora-longhorn": ["The northern lights", "Vitamin D", "Motto", "Reach for the sky", "The Aurora Longhorn's antennae glow like the northern sky. It only comes out in winter and always looks magical."], "coal-beetle": ["A coal mine", "Activated charcoal", "Motto", "Absorb it all", "The Coal Beetle is jet black and very absorbent. It is the terrarium's expert on activated charcoal."], "soot-ant": ["A chimney", "Oxygen", "Motto", "Clear the air", "The Soot Ant survived a chimney fire and now lectures everyone about carbon monoxide detectors."], "ink-caterpillar": ["An inkwell", "Ink, unfortunately", "Motto", "Write it down", "The Ink Caterpillar writes everything down. It believes if it is not documented, it did not happen."], "graphite-snail": ["A pencil cup", "Pencil shavings", "Motto", "Erase and retry", "The Graphite Snail leaves a gray trail like a pencil line. It never minds starting over."], "dusk-raven-moth": ["A raven's nest at dusk", "Melatonin", "Motto", "Quoth the moth", "The Raven Moth is dramatic, dark and a little bit poetic. It recites drug side effects like verses."], "onyx-ladybug": ["A black velvet box", "Activated charcoal", "Motto", "Dark and lucky", "The Onyx Ladybug is the rarest of the ladybugs, black with deep red spots. It brings luck to night-time studying."], "smoke-mantis": ["A wisp of smoke", "Albuterol", "Motto", "Now you see me", "The Smoke Mantis fades in and out like smoke. It is a reminder that smoke and lungs do not mix."], "gunmetal-rhino": ["A steel workshop", "Iron", "Motto", "Built tough", "The Gunmetal Rhino Beetle is armored like a tank. It is not afraid of anything except running out of coffee."], "shadow-longhorn": ["The back of the library", "Melatonin", "Motto", "Quiet study", "The Shadow Longhorn studies in the darkest corner of the library. Its antennae pick up every whisper of the answer."], "obsidian-scorpion": ["A volcanic rock", "Calcium gluconate", "Motto", "Sharp and steady", "The Obsidian Scorpion is glossy, black and sharp as volcanic glass. It knows its antidotes cold."], "crimson-widow": ["A dark corner of the attic", "Antivenom, its nemesis", "Motto", "Red means stop", "The Crimson Widow wears a red mark as a warning. It is beautiful, dangerous and very good at pharmacology."], "void-scarab": ["The space between stars", "Nothing at all", "Motto", "Stare into the void", "The Void Scarab is darker than night. Looking into its shell feels like looking into an empty exam room at 3 AM."], "phantom-dragonfly": ["A foggy marsh", "Ghost-white saline", "Motto", "Gone in a blink", "The Phantom Dragonfly appears and disappears in the fog. Some say it is the ghost of a dragonfly that never finished nursing school."], "abyss-firefly": ["The deep ocean", "Bioluminescence", "Motto", "Light in the dark", "The Abyss Firefly glows in the deepest, darkest places. It is a reminder that there is always a light somewhere."], "eclipse-butterfly": ["The moment of a solar eclipse", "Melatonin", "Motto", "Rare moments matter", "The Eclipse Butterfly only appears during an eclipse. Seeing it is rare, and catching it is rarer."], "midnight-hercules": ["A moonlit mountain", "Magnesium", "Motto", "Strength in the dark", "The Midnight Hercules lifts heavy things only at night. It is the strongest night shift worker in the terrarium."], "nightmare-stag": ["A haunted forest", "Prazosin for the nightmares", "Motto", "Face your fears", "The Nightmare Stag has flaming antlers and a terrifying stare. It helps students conquer the questions that scare them most."], "wraith-mantis": ["A cold wind", "Lorazepam", "Motto", "Haunt the test", "The Wraith Mantis floats instead of walks. It haunts the hardest questions until you finally get them right."], "galaxy-scorpion": ["A spiral galaxy", "Stardust", "Motto", "Sting like a supernova", "The Galaxy Scorpion's tail glitters with a thousand stars. It is very proud and slightly vain."], "obsidian-emperor": ["A throne of black glass", "Power", "Motto", "Rule with wisdom", "The Obsidian Emperor is the largest, darkest beetle in the terrarium. It wears a crown and judges every answer."], "hickory": ["The front porch", "Sweet tea", "Motto", "Slow and steady, now", "Hickory is a stick bug from the hills who never stops talking. He runs the L.E.A.R.N round, knows every drug in the patch, and will tell you all about it whether you asked or not."], "atlas-moth": ["A rainforest canopy", "Vitamin B complex", "Motto", "Carry the world", "The Atlas Moth has wings bigger than your hand. It does not eat as an adult, so it studies instead."], "goliath-beetle": ["Deep in the African forest", "Protein", "Motto", "Big brain, bigger body", "The Goliath Beetle is one of the heaviest insects on Earth. It moves slowly and thinks carefully."], "orchid-mantis": ["A pink orchid", "Nothing, it is a flower", "Motto", "Hide in plain sight", "The Orchid Mantis looks exactly like a flower. Most people walk right past it, which is exactly how it likes it."], "emperor-dragonfly": ["Above a royal pond", "Oxygen", "Motto", "Rule the sky", "The Emperor Dragonfly is the largest, fastest dragonfly around. It catches every question mid-flight."], "field-cricket": ["A summer field", "Calcium", "Motto", "Chirp chirp", "The Field Cricket chirps faster when it is warmer. It can tell you the temperature better than a thermometer."], "katydid": ["A leafy tree", "Vitamin K", "Motto", "Katy did, Katy didn't", "The Katydid looks like a leaf and argues with itself every summer night."], "green-lacewing": ["A garden full of aphids", "Natural pest control", "Motto", "Delicate but deadly", "The Green Lacewing has lace-thin wings and an appetite for pests. Gardeners love it."], "giant-hornet": ["A huge paper nest", "Epinephrine for its victims", "Motto", "Respect the sting", "The Giant Hornet is the biggest hornet in the world. It knows exactly why people carry epinephrine."], "tarantula-hawk": ["The desert sky", "Pain relief for its victims", "Motto", "Pain is temporary", "The Tarantula Hawk has one of the most painful stings on Earth. It is honestly sorry about that."], "sky-ace-wasp": ["The cockpit of a vintage plane", "Ondansetron", "Motto", "Top of the class", "The Sky Ace Wasp wears a jet helmet and a flowing scarf. It aces every test and does a victory roll afterward."], "shadow-cricket": ["Under the porch at night", "Melatonin", "Motto", "Chirp quietly", "The Shadow Cricket only chirps in the dark. It is the soundtrack of every late-night study session."], "ghost-moth": ["A haunted house in October", "Pumpkin spice", "Motto", "Boo", "The Ghost Moth appears every autumn and drifts through the terrarium. It loves scaring other bugs and then apologizing."], "frost-firefly": ["A snowy pine tree", "Warm tea", "Motto", "Stay cozy", "The Frost Firefly glows ice blue in the winter. It wears a scarf and shares hot cocoa with every bug."], "bloom-butterfly": ["A spring garden", "Loratadine", "Motto", "Bloom where you are planted", "The Bloom Butterfly arrives with the spring flowers. It sneezes a lot but never lets allergies slow it down."], "sunburst-dragonfly": ["A summer lake", "Sunscreen", "Motto", "Stay bright", "The Sunburst Dragonfly glows like the summer sun. It wears goggles and reminds everyone to reapply sunscreen."], "pumpkin-beetle": ["A pumpkin patch", "Pumpkin pie", "Motto", "Gather and give thanks", "The Pumpkin Beetle appears in the fall harvest. It is thankful for every bug in the terrarium."], "cardiac-crusader": ["The cardiology wing", "Metoprolol", "Motto", "Mastery of the heart", "The Cardiac Crusader only appears to those who master heart medicines. It carries a stethoscope and a sense of duty."], "antidote-ace": ["The poison control center", "Every antidote", "Motto", "There is always an answer", "The Antidote Ace knows every antidote by heart. It earned its halo by saving bugs from every poison."], "airway-ace": ["The respiratory unit", "Albuterol", "Motto", "Airway first", "The Airway Ace mastered the lungs and never lets anyone forget that airway comes first."], "neuro-navigator": ["The neurology floor", "Levetiracetam", "Motto", "Map the mind", "The Neuro Navigator mastered the brain and nerves. It wears a headset to listen to every neuron fire."], "code-commander": ["The center of every code", "Epinephrine", "Motto", "Run the room", "The Code Commander has run five perfect codes. It wears a crown and a stethoscope and calls out every step with calm confidence."], "calc-champion": ["The old Calc Lab", "A calculator", "Motto", "Check your math", "The Calc Champion was earned in the old Calc Lab. It still checks every number twice."], "mb-cluster": ["A microscope slide", "Vancomycin, its rival", "Motto", "Grape-like clusters", "Goldie the Cluster is a friendly staph bacterium. It clusters together like grapes and wants you to learn which antibiotics beat it."], "mb-chain": ["A microscope slide", "Penicillin, its rival", "Motto", "Strength in chains", "Chainy the Strep links up in long chains. It causes strep throat and respects penicillin."], "mb-comma": ["A water sample", "Oral rehydration", "Motto", "Comma, not a period", "Comma the Vibrio is shaped like a comma. It is the reason clean water matters."], "mb-coil": ["A microscope slide", "Doxycycline, its rival", "Motto", "Twist and turn", "Corky the Spirochete is shaped like a corkscrew. It is related to the germ behind Lyme disease."], "mb-yog": ["A cup of yogurt", "Probiotics", "Motto", "Good bacteria are real", "Lacto the Good One is a helpful bacterium that lives in yogurt and in your gut. It wants everyone to know not all germs are bad."], "king-mantis": ["The tallest blade of grass", "Patience", "Motto", "Rule with stillness", "The Mantis King only bows to those who collect every mantis. It is the calmest ruler in the terrarium."], "king-ladybug": ["A crown of rose petals", "Luck", "Motto", "Every spot counts", "The Ladybug King appears for those who collect every ladybug. Its spots form a perfect crown."], "king-bee": ["The golden hive", "Honey", "Motto", "Unite the hive", "The Bee King rules over every bee you collected. It hums a royal tune."], "king-beetle": ["A throne of bark", "Strength", "Motto", "The shell of a king", "The Beetle King is the toughest of all beetles. It appears only to the most dedicated collectors."], "king-ant": ["The center of the colony", "Sugar", "Motto", "Together we lift", "The Ant King commands the entire colony. It can lift a hundred times its own weight and a hundred questions at once."], "king-moth": ["The brightest lamp", "Moonlight", "Motto", "Drawn to light", "The Moth King is drawn to the light of learning. It rules over every moth you caught."], "king-dragonfly": ["Above every pond", "Oxygen", "Motto", "Rule the skies", "The Dragonfly King is the fastest flyer in the terrarium. It appears to those who collect every dragonfly."], "king-snail": ["The slowest throne", "Patience", "Motto", "Slow and steady wins", "The Snail King took a very long time to get here. It respects anyone who collected every snail."], "king-hopper": ["The highest jump", "Calcium", "Motto", "Leap ahead", "The Hopper King jumps higher than any bug. It rules over hoppers and crickets alike."], "king-rhino": ["A mountain throne", "Iron", "Motto", "Unstoppable", "The Rhino King charges through every obstacle. It bows only to complete collectors."], "king-bad": ["The dark side of the terrarium", "Every antiparasitic", "Motto", "Know your enemy", "The Bad Bug King rules over every pest. It wants you to know your enemies well enough to beat them."], "king-firefly": ["The night sky", "Light", "Motto", "Shine brightest", "The Firefly King lights up the whole terrarium at night. It glows for those who collected every firefly."], "king-butterfly": ["A garden of every flower", "Nectar", "Motto", "Transformation", "The Butterfly King knows that every bug starts as something small. It rules over those who transformed."], "king-stag": ["A clearing in the forest", "Strength", "Motto", "Lock antlers, never lose", "The Stag King has antlers like a crown. It respects only the most dedicated collectors."], "king-scarab": ["The temple of the sun", "Sunlight", "Motto", "Roll the sun", "The Scarab King rolls the sun across the sky. It appears to those who collect every scarab."], "king-longhorn": ["The tallest tree", "Iron", "Motto", "Reach further", "The Longhorn King has the longest antennae of any bug. It senses everything in the terrarium."], "king-scorpion": ["A desert throne", "Antivenom", "Motto", "Sting with honor", "The Scorpion King rules the desert. It respects anyone who collected every scorpion."], "king-hercules": ["A mountain peak", "Protein", "Motto", "Strongest of all", "The Hercules King is the strongest bug in the terrarium. It lifts anyone who collected every hercules beetle."], "king-wasp": ["A towering nest", "Epinephrine for everyone else", "Motto", "Respect the hive", "The Hornet King commands every wasp and hornet. It is loud, proud and surprisingly fair."]};
 var BUG_STAT_FIX = { "grub-eager": [10, 3, 4, 8], "code-blue-stag": [6, 8, 10, 3], "three-am-moth": [2, 9, 7, 10], "golden-scarab": [7, 10, 9, 5] };
-var BUG_STATS = ["Eagerness", "Smarts", "Calm under pressure", "Snack drive"];
+/* The five bug stats (owner, Dec 3 2026), a bug and study hybrid. Each bug keeps the four numbers it always had, now under the new names, and gets a fifth:
+     Eagerness -> Brain Buzz (focus and streak momentum)      Snack drive -> Venom (combo power on back-to-back right answers)
+     Calm under pressure -> Carapace (protection against breaking a streak)      Smarts -> Hive IQ (overall clinical recall)
+     Wingspan (breadth of drug classes mastered) is new, worked out from the bug the same way the others are. The stored order stays [Eagerness, Smarts, Calm, Snack, Wingspan]. */
+var BUG_STAT_ROWS = [["Brain Buzz", 0, "Focus level and streak momentum"], ["Venom", 3, "Combo power on back-to-back right answers"], ["Carapace", 2, "Protection against breaking a study streak"], ["Wingspan", 4, "Breadth of drug classes mastered"], ["Hive IQ", 1, "Overall clinical recall"]];
+var BUG_STATS = BUG_STAT_ROWS.map(function (r) { return r[0]; });
 function bugStats(b) {
-  if (BUG_STAT_FIX[b.id]) return BUG_STAT_FIX[b.id];
+  if (BUG_STAT_FIX[b.id]) { var f = BUG_STAT_FIX[b.id]; return f.length >= 5 ? f : f.concat([Math.round(f.reduce(function (a, x) { return a + x; }, 0) / f.length)]); }   /* the hand-set bugs get Wingspan as the average of their four */
   var lo = { common: 2, rare: 3, seasonal: 4, earned: 5, epic: 5, legendary: 6, admin: 7 }[b.rar] || 2, sp = 10 - lo;
-  return [0, 1, 2, 3].map(function (i) { return lo + (parseInt(hashStr("bs" + i + b.id), 36) % (sp + 1)); });
+  return [0, 1, 2, 3, 4].map(function (i) { return lo + (parseInt(hashStr("bs" + i + b.id), 36) % (sp + 1)); });
 }
 function bugFound(b) {
   if (b.grub) return "Your starting path";
@@ -38759,7 +38969,7 @@ function loreOpen(id) {
   if (!dlg) { dlg = document.createElement("div"); dlg.id = "loredlg"; document.body.appendChild(dlg); }
   dlg.innerHTML = '<div class="lorescrim" data-loreclose="1"><div class="lorecard" role="dialog" aria-modal="true" aria-label="' + esc(b.name) + '" style="--rc:' + rc + '"><div class="loregrab"></div>' +
     '<div class="lorehead"><div class="loreart">' + bugArt(b, "", { mood: "happy" }) + '</div><div><span class="lorepill">' + esc(b.rar === "admin" ? "staff" : b.rar) + '</span><h2>' + esc(b.name) + '</h2><span class="muted small">' + esc((b.body || "").replace(/^./, function (c) { return c.toUpperCase(); })) + (own ? ' · In your terrarium' : ' · Locked') + '</span></div></div>' +
-    '<div class="lorestats">' + BUG_STATS.map(function (n, i) { return '<div class="lorestat"><span class="muted">' + n + '</span><span class="loretrack"><i style="width:' + st[i] * 10 + '%"></i></span><b>' + st[i] + '</b></div>'; }).join("") + '</div>' +
+    '<div class="lorestats">' + BUG_STAT_ROWS.map(function (r) { var v = st[r[1]]; return '<div class="lorestat" title="' + esc(r[2]) + '"><span class="muted">' + r[0] + '</span><span class="loretrack"><i style="width:' + Math.max(0, v) * 10 + '%"></i></span><b>' + v + '</b></div>'; }).join("") + '</div>' +
     '<div class="lorefacts"><div><small>Habitat</small><span>' + esc(L[0]) + '</span></div><div><small>Favorite med</small><span>' + esc(L[1]) + '</span></div><div><small>Found</small><span>' + esc(bugFound(b)) + '</span></div><div><small>' + esc(L[2]) + '</small><span>' + esc(L[3]) + '</span></div></div>' +
     '<h3 class="lorehd">Lore</h3><p class="loretx">' + esc(L[4]) + '</p>' + (b.prize ? '<p class="loretx"><b>Scoreboard prize</b> for the week of ' + esc(b.prizeWk || "") + '.' + (own && (Prog.d.prizeAt || {})[b.id] ? ' You won it on ' + esc(new Date(Prog.d.prizeAt[b.id]).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) + '.' : '') + '</p>' : '') + '<div class="actions" style="justify-content:center">' + (typeof B3_READY !== "undefined" && B3_READY ? '<button class="btn small ghost" data-lore3d="' + esc(b.id) + '">See in 3D</button>' : '') + '<button class="btn small" data-loreclose="1">Close</button></div></div></div>';
   dlg.hidden = false;
@@ -41026,7 +41236,7 @@ function hvTeamCard() {
   return '<section class="hvteamcard"><div class="hvshead"><span class="hvseye">Your team this week</span><span class="hvsend">' + (hvWeekLeft() ? "Ends in " + esc(hvWeekLeft()) : "") + '</span></div>' +
     '<button class="hvtname" data-openagency="1"><b>' + esc(A.name) + '</b><span>' + esc(A.city) + ", " + esc(A.state) + " · " + A.members + (A.members === 1 ? " member" : " members") + '</span></button>' +
     '<div class="hvsstats"><div><b>#' + (M.rank || "–") + '</b><span>your rank</span></div><div><b>' + num0(M.pts) + '</b><span>your points</span></div><div><b>' + num0(A.team) + '</b><span>team score (top 3)</span></div></div>' +
-    '<ol class="lb hvtlb">' + B.map(function (r) { return '<li class="' + (r.me ? "me" : "") + '"><span class="rk">' + r.rank + '</span><span class="lbav">' + (r.me ? (function () { try { return myBugArt("lbbug", null, null, myStage()); } catch (e) { return ""; } })() : agxAvArt(r.av)) + '</span><span class="nm">' + esc(r.nick) + (r.me ? " (you)" : "") + (r.rank <= 3 && r.pts > 0 ? ' <em class="axbadge team">Team</em>' : "") + '</span><span class="xp">' + num0(r.pts) + ' pts</span></li>'; }).join("") + '</ol>' +
+    '<ol class="lb hvtlb">' + B.map(function (r) { return '<li class="' + (r.me ? "me" : "") + '"><span class="rk">' + r.rank + '</span><span class="lbav">' + agxAvArt(r.av, "", !!r.me, r.mid, r) + '</span><span class="nm">' + esc(r.nick) + (r.me ? " (you)" : "") + (r.rank <= 3 && r.pts > 0 ? ' <em class="axbadge team">Team</em>' : "") + '</span><span class="xp">' + num0(r.pts) + ' pts</span></li>'; }).join("") + '</ol>' +
     (D.rewards && D.rewards.length ? '<p class="hvrw">Rewards from last week are waiting.</p>' : '') +
     '<button class="btn" data-openagency="1">Open your team</button></section>';
 }
@@ -42100,6 +42310,7 @@ function qeApply(L) {
 function qeFetch() {
   try {
     fnCall("qeLive", { v: QE.v }).then(function (r) {
+      try { qHideSweep(r && !r.same && r.hide ? r.hide : (store("qeLive") || {}).hide); } catch (e) {}
       if (!r || r.same || !(r.v >= 0)) return;
       var L = { v: r.v, edit: r.edit || {}, hide: r.hide || [] };
       try { store("qeLive", L); } catch (e) {}
@@ -42538,7 +42749,7 @@ function annShow(all) {
   if (!list.length && !all) return;
   var groups = {}; list.forEach(function (x) { (groups[x.kind] = groups[x.kind] || []).push(x); });
   var box = document.createElement("div"); box.id = "annbox"; box.className = "otanews"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "annh");
-  var c = '<div class="otacard anncard"><button class="otax" data-ann="close" aria-label="Close">×</button><div class="otak">Clinical &amp; app updates</div><h2 id="annh">' + (all ? "Recent updates" : "What's new") + '</h2>';
+  var c = '<div class="otacard anncard"><button class="otax" data-ann="close" aria-label="Close">×</button><h2 id="annh">' + (all ? "Recent updates" : "What's new") + '</h2>';
   if (!list.length) c += '<p class="muted">No updates right now.</p>';
   ["recall", "label", "qbank", "custom"].forEach(function (k) {
     (groups[k] || []).forEach(function (x) {
@@ -42597,7 +42808,7 @@ function dpCards(d) {
 function dpShow(card) {
   if (document.getElementById("dpbox")) return;
   var box = document.createElement("div"); box.id = "dpbox"; box.className = "otanews"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "dph");
-  box.innerHTML = '<div class="otacard dpcard"><button class="otax" data-dp="close" aria-label="Close">\u00d7</button><div class="otak">' + card.eyebrow + '</div><h2 id="dph">' + card.title + '</h2><p>' + card.body + '</p>' +
+  box.innerHTML = '<div class="otacard dpcard"><button class="otax" data-dp="close" aria-label="Close">\u00d7</button><h2 id="dph">' + card.title + '</h2><p>' + card.body + '</p>' +
     '<div class="otabtns"><button class="btn" data-dp="go">' + esc(card.cta) + '</button><button class="btn ghost" data-dp="close">Skip</button></div></div>';
   function close() { if (box.parentNode) box.parentNode.removeChild(box); document.removeEventListener("keydown", key); }
   function key(e) { if (e.key === "Escape") close(); }
@@ -42619,6 +42830,46 @@ function dpTry() {
     });
   } catch (e) {}
 }
+/* ---------- Hickory and the protocol prompt (owner, Dec 3 2026) ----------
+   Anyone in the Prehospital specialty is told once that they can add their own local protocols and DrugBug will turn them into custom practice questions. New people see it when
+   they first open Prehospital; people already in Prehospital see it the next time they open the app or the Prehospital screen. It never shows to someone who already added protocols
+   (an agency code, or a request sent in), and it never comes back once it has been shown: the flag prehospitalProtocolPromptSeen is saved the moment it opens, so dismissing it, adding
+   protocols or closing the app all leave it gone. It obeys the one-pop-up-per-session rule. */
+function hpPrehospital() {
+  var P0 = Prog.d || {}, I = P0.interests || [], v = S.view, lv = v === "level" ? S.level : "";
+  return P0.role === "ph" || I.indexOf("ph") >= 0 || v === "levels" || (lv && typeof isEMSLv === "function" && isEMSLv(lv));
+}
+function hpUploaded() { return !!(store("agcode") || store("pqSent") || (typeof AGP !== "undefined" && AGP.code)); }
+function hpBlocked() {
+  try {
+    if (!Prog || !Prog.d || !agreeRec() || needDisc() || (typeof tourDone === "function" && !tourDone()) || S.sheet) return true;
+    if (POP.shown && POP.shown !== "hickproto") return true;
+    return !!document.querySelector(".gate, .paywall, #pwdlg:not([hidden]), #tourdlg[open], #fuWall, #otanews, #annbox, #wnbox, #dpbox, #lnkpop, #gtwrap, #secwin.on");
+  } catch (e) { return true; }
+}
+function hpMaybe() {
+  try {
+    if (store("prehospitalProtocolPromptSeen") || hpUploaded() || document.getElementById("hpbox")) return;
+    if (!hpPrehospital() || (S.view !== "home" && S.view !== "levels" && S.view !== "level") || hpBlocked()) return;
+    store("prehospitalProtocolPromptSeen", 1); POP.shown = "hickproto"; hpShow();
+  } catch (e) {}
+}
+function hpShow() {
+  var fun = typeof funOn !== "function" || funOn(), art = ""; try { art = bugArt(bugById("hickory"), "hickart", { mood: "joy" }); } catch (e) {}
+  var box = document.createElement("div"); box.id = "hpbox"; box.className = "otanews"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "hph");
+  box.innerHTML = '<div class="otacard hpcard"><button class="otax" data-hp="close" aria-label="Close">×</button>' + (fun ? '<div class="hpart" aria-hidden="true">' + art + '</div>' : '') +
+    '<h2 id="hph">' + (fun ? "Got your own protocols?" : "Add your local protocols") + '</h2>' +
+    '<p>' + (fun ? "Name's Hickory. Ya can add your own local protocols right here, and DrugBug turns 'em into custom practice questions just for your crew." : "You can add your own local protocols. DrugBug turns them into custom practice questions for your crew.") + '</p>' +
+    '<div class="otabtns"><button class="btn" data-hp="add">Add my protocols</button><button class="btn ghost" data-hp="close">Not now</button></div></div>';
+  function close() { if (box.parentNode) box.parentNode.removeChild(box); document.removeEventListener("keydown", key); }
+  function key(e) { if (e.key === "Escape") close(); }
+  box.addEventListener("click", function (e) { var t = e.target, a = t.closest && t.closest("[data-hp]"); if (t === box) return close(); if (!a) return; var k = a.getAttribute("data-hp"); close();
+    if (k === "add") { try { openProto(); } catch (x) {} } });
+  document.addEventListener("keydown", key); document.body.appendChild(box);
+  var f = box.querySelector("[data-hp]"); if (f) try { f.focus(); } catch (e) {}
+}
+(function () { var go3 = go; go = function (view, opts) { var r = go3(view, opts); if (view === "home" || view === "levels" || view === "level") setTimeout(hpMaybe, 900); return r; }; })();
+setTimeout(hpMaybe, 2500);
 setTimeout(dpTry, 3500);
 document.addEventListener("visibilitychange", function () { if (!document.hidden && store("dpSeen") !== today()) { DP.tries = 0; POP.shown = POP.shown === "daily" ? "" : POP.shown; setTimeout(dpTry, 1500); } });
 
@@ -42651,7 +42902,7 @@ function agxRosterHtml() {
   c += '<div class="axme axrstats"><div><b>' + (rk ? "#" + rk : "–") + '</b><span>' + (stOn ? "rank in " + esc(A2.state) : "national rank") + (rk && rof ? " of " + rof : "") + '</span></div><div><b>' + num0(A2.team) + '</b><span>team score (top 3)</span></div><div><b>' + A2.members + '</b><span>' + (A2.members === 1 ? "member" : "members") + '</span></div></div>';
   if (!D.members.length) return c + '<div class="axrempty"><b>No members yet</b><span>Nobody has joined ' + esc(A2.name) + ' so far this season.</span></div></aside>';
   c += '<ol class="clboard axboard axrlist">' + D.members.map(function (m) {
-    return '<li class="' + (m.me ? "me" : "") + '"><span class="clrk' + (m.badge === "Team" ? " r" + m.rank : "") + '">' + m.rank + '</span>' + agxAvArt(m.av, "", m.me) + '<span class="clal">' + esc(m.nick) + (m.me ? ' <em>you</em>' : '') +
+    return '<li class="' + (m.me ? "me" : "") + (glowOn(m.mid) ? " glow" : "") + '"><span class="clrk' + (m.badge === "Team" ? " r" + m.rank : "") + '">' + m.rank + '</span>' + agxAvArt(m.av, "", m.me, m.mid, m) + '<span class="clal">' + esc(m.nick) + (m.me ? ' <em>you</em>' : '') +
       ' <span class="axbadge' + (m.badge === "Team" ? " team" : "") + '">' + (m.badge === "Team" ? "Team" : "Member") + '</span>' + (m.dept ? '<small class="axsub">' + esc(agxDeptName(A2.type, m.dept)) + '</small>' : '') + '</span>' +
       '<span class="clsc"><b>' + num0(m.pts) + '</b><small>' + (m.acc != null ? m.acc + "% right" : "no answers yet") + '</small></span>' +
       (D.canManage && m.uid ? '<span class="axown"><button class="linkish" data-agxown="hideName" data-u="' + esc(m.uid) + '">Hide name</button> <button class="linkish" data-agxown="remove" data-u="' + esc(m.uid) + '">' + (AGX.rmAsk === m.uid ? "Tap to remove" : "Remove") + '</button></span>' : '') + '</li>';
@@ -42887,7 +43138,7 @@ function xwWord(d) { var b = String((d && d.name) || "").split("(")[0].trim(); i
 function xwPool(t) {
   var ok = function (id) { var d = DB.drugs[id]; return d && xwWord(d) && get(d, 0, 3); };
   var p = gmIds().filter(function (id) { return ok(id) && xwInTopic(id, t); }), wide = false;
-  var sample = typeof freeSample === "function" && freeSample();   /* the free sample stays on the starter medications */
+  var sample = typeof proSample === "function" && proSample();   /* games stay on the starter medications until Pro */
   if (t !== "path" && p.length < 24 && !sample) { p = DB.ALLIDS.filter(function (id) { var d = DB.drugs[id]; return ok(id) && xwInTopic(id, t) && !(typeof expoOf === "function" && expoOf(id) && !get(d, 3, 0)); }); wide = true; }
   /* a small study path gets related drugs from the full library (same field tags), so puzzles don't keep repeating */
   if (t === "path" && p.length < 80 && !sample) {
@@ -43453,6 +43704,49 @@ function nclexQuotas(m, MX) {
 
 
 
+/* ---------- Clickable bugs, the Trophy Case and the Golden Glow (owner, Dec 3 2026) ----------
+   Tap another player's bug on a board and their profile card opens, with a Trophy Case of every Top Players podium finish. The last week's three podium players glow for
+   the current week only: the server (weekWinners) names them, and the list changes at the next Sunday reset, so the glow turns itself off. */
+var GLOW = store("glowSt") || { mids: [], at: 0 }, GLOW_AT = 0, PROF = {}, PROFS = { mid: "", trophies: null, err: "" };
+function glowOn(mid) { return !!mid && GLOW.mids && GLOW.mids.indexOf(mid) >= 0 && Date.now() - (GLOW.at || 0) < 36 * 3600000; }
+function glowFetch() {
+  if (Date.now() - GLOW_AT < 600000) return; GLOW_AT = Date.now();
+  fnCall("weekWinners").then(function (r) { if (!r || !r.mids) return; GLOW = { wk: r.wk, mids: r.mids, at: Date.now() }; try { store("glowSt", GLOW); } catch (e) {} if (S.view === "stats") try { render(); } catch (e) {} }).catch(function () {});
+}
+var profdlg = document.createElement("div"); profdlg.id = "profdlg"; profdlg.className = "otanews"; profdlg.hidden = true; document.body.appendChild(profdlg);
+function trophyDate(wk) { try { return new Date(wk + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); } catch (e) { return wk; } }
+function profOpen(mid) {
+  var p = PROF[mid]; if (!p) return;
+  PROFS = { mid: mid, trophies: null, err: "" }; drawProf(); profdlg.hidden = false;
+  var card = profdlg.querySelector(".otacard"); if (card) card.focus();
+  fnCall("playerTrophies", { mid: mid }).then(function (r) { if (PROFS.mid !== mid) return; PROFS.trophies = (r && r.trophies) || []; drawProf(); })
+    .catch(function () { if (PROFS.mid !== mid) return; PROFS.err = "Couldn’t load the Trophy Case right now."; drawProf(); });
+}
+function drawProf() {
+  var mid = PROFS.mid, p = PROF[mid] || {}, T = PROFS.trophies, nm = p.nick || "Player";
+  var c = '<div class="otacard profcard" role="dialog" aria-modal="true" aria-labelledby="profh" tabindex="-1"><button class="otax" data-prof="close" aria-label="Close">×</button>' +
+    '<div class="profhead"><div class="profav">' + agxAvArt(p.av, "big", p.me) + '</div><div><h2 id="profh">' + esc(nm) + (p.me ? ' <small class="muted">you</small>' : '') + '</h2>' +
+    '<p class="muted small">' + [p.agency ? esc(p.agency) : "", p.pts != null ? Number(p.pts).toLocaleString() + " points this week" : "", p.acc != null ? p.acc + "% right" : ""].filter(Boolean).join(" · ") + '</p>' +
+    (glowOn(mid) ? '<p class="profglow">Finished on last week’s podium</p>' : '') + '</div></div>' +
+    '<h3 class="profth">Trophy Case</h3>';
+  if (PROFS.err) c += '<p class="muted">' + esc(PROFS.err) + '</p>';
+  else if (T == null) c += '<p class="muted" role="status">Loading…</p>';
+  else if (!T.length) c += '<p class="muted">No trophies yet. A podium finish on Top Players adds one here.</p>';
+  else c += '<ul class="proftr">' + T.map(function (t) { return '<li><b>' + esc(t.title) + '</b><span class="muted small">Week of ' + esc(trophyDate(t.wk)) + (t.pts ? ' · ' + Number(t.pts).toLocaleString() + ' points' : '') + '</span></li>'; }).join("") + '</ul>';
+  c += '<div class="otabtns">' + '<button class="btn ghost" data-prof="close">Close</button></div></div>';
+  profdlg.innerHTML = c;
+}
+function profClose() { profdlg.hidden = true; profdlg.innerHTML = ""; PROFS = { mid: "", trophies: null, err: "" }; }
+profdlg.addEventListener("click", function (e) {
+  var t = e.target; if (t === profdlg) return profClose();
+  var b = t.closest && t.closest("[data-prof]"); if (!b) return; var k = b.getAttribute("data-prof");
+  profClose();
+});
+document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-pmid]"); if (!t) return; e.preventDefault(); e.stopPropagation(); profOpen(t.getAttribute("data-pmid")); }, true);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !profdlg.hidden) return profClose();
+  if ((e.key === "Enter" || e.key === " ") && e.target && e.target.getAttribute && e.target.getAttribute("data-pmid")) { e.preventDefault(); profOpen(e.target.getAttribute("data-pmid")); }
+});
 /* ===== Scoreboard opens on National (owner, Nov 23 2026: "I need the score boards automatically displaying the
    leadership for national then have a choice to click to view your team. But I want people to automatically see the
    other people in the game"). Everyone, joined or not, lands on National: the top agencies (tap one to see its people)
@@ -43468,7 +43762,7 @@ function nclexQuotas(m, MX) {
     /* after a failed load, wait before trying again on its own: retrying on every redraw froze the Scoreboard when the
        network or server was down (found Nov 25 2026) */
     if (!force && HN.failAt && Date.now() - HN.failAt < 60000) return;
-    HN.busy = true; HN.err = "";
+    HN.busy = true; HN.err = ""; try { glowFetch(); } catch (e) {}
     /* prizes waiting, also for people not on a team: asked once so "You won" can show on this page (owner, Nov 26 2026) */
     if (!AGX.data && !AGX.busy && !HN.rwAsked) { HN.rwAsked = true; fnCall("agencyBoard", { av: agxMyAv(), feat: 1 }).then(agxOk).then(function (r) { if (AGX.data) return; try { agxAcceptCheck(r); } catch (e) {} AGX.data = r; AGX.at = Date.now(); store("agxJoined", r.member ? 1 : null); store("agxRw", r.rewards && r.rewards.length ? r.rewards.length : null); if (S.view === "stats") render(); }).catch(function () {}); }
     fnCall("agencyTier", { tier: "national", top: 10 }).then(agxOk).then(function (r) {   /* top: 10 = the public Top 10, your own place comes in "you" (Nov 30 2026) */
@@ -43574,7 +43868,7 @@ function nclexQuotas(m, MX) {
       var pz = prizes && prizes[pl - 1];
       return '<div class="bpc p' + pl + (meOf(r) ? ' me' : '') + '" role="listitem">' + (pl === 1 ? agxConfetti() : '') + bub +
         '<button class="bpwho"' + tap + ' aria-label="' + esc(nameOf(r)) + ', ' + ["1st", "2nd", "3rd"][pl - 1] + ' place, ' + num0(ptsOf(r)) + ' points">' +
-        (pl === 1 ? '<span class="bpcrown" aria-hidden="true">👑</span>' : '') + '<span class="bpbug s' + pl + '">' + agxAvArt(r.av, "big", kind === "p" && meOf(r)) + '</span>' +
+        (pl === 1 ? '<span class="bpcrown" aria-hidden="true">👑</span>' : '') + '<span class="bpbug s' + pl + '">' + agxAvArt(r.av, "big", kind === "p" && meOf(r), kind === "p" && r.mid, r) + '</span>' +
         '<b class="bpname">' + esc(nameOf(r)) + (meOf(r) ? ' <em>' + (kind === "a" ? "yours" : "you") + '</em>' : '') + '</b>' + (subOf(r) ? '<small class="bpsub">' + esc(subOf(r)) + '</small>' : '') +
         '<span class="bppts">' + num0(ptsOf(r)) + ' pts</span></button>' +
         '<div class="bpblock" aria-hidden="true"><span class="bptop"></span><span class="bpnum">' + pl + '</span>' + (pl === 1 ? '<span class="bpspark">✦</span><span class="bpspark b">✦</span>' : '') + '</div>' +
@@ -43609,24 +43903,25 @@ function nclexQuotas(m, MX) {
       return rwPrize(G && G["p" + (i + 1)], i) || { rar: x[0], stk: 1, t: num0(K[i]) + " sticks", s: x[1] + " this week" };
     });
   }
+  var ROOKIE_GATE = 100;
   function hnPlayers() {
     hnLoad(false);
     var D = HN.data, left = ""; try { left = hvWeekLeft(); } catch (e) {}
     var c = '<section class="hvnat"><div class="hvshead"><span class="hvseye">Top players · this week</span><span class="hvsend">' + (left ? "Ends in " + esc(left) : "") + '</span></div>';
     if (!D) return c + (HN.err ? '<p class="presult" role="alert">' + esc(HN.err) + '</p><p><button class="btn ghost" data-hnre="1">Try again</button></p>' : '<div class="axrload" role="status"><span class="axspin" aria-hidden="true"></span> Loading Top Players…</div>') + '</section>';
-    var P = (D.players || []).filter(function (r) { return r.rank <= 10; }), Y = D.you, jn = false; try { jn = agxJoined() || !!(Y && Y.aid); } catch (e) {}
+    var P = (D.players || []).filter(function (r) { return r.rank <= 10 && Number(r.pts) > 0; }), Y = D.you, jn = false;   /* only players with points show (owner, Dec 3 2026) */ try { jn = agxJoined() || !!(Y && Y.aid); } catch (e) {}
     if (!P.length) c += '<p class="muted small">Nobody has points yet this week. Answer a few questions and you’re on the board.</p>';
     else c += bigPodium(P, function (r) { return r.nick; }, function (r) { return r.agency || ""; }, function (r) { return r.pts; }, function (r) { return r.me; }, hnPlPrizes(D), "p") +
       '<p class="muted small">' + (rwHasOther("players") ? 'The top 3 players each week win the prizes above, on a team or not. Sticks are cut to the share that matches your percent right that week; bugs and outfits are not.' : 'The top 3 players each week win sticks, on a team or not. You keep the share that matches your percent right that week.') + '</p>';
     c += hnPool(D.prizes);
     if (P.length > 3) c += '<ol class="clboard axboard hvnpl" start="4">' + P.slice(3, 10).map(function (r) {
-      return '<li class="' + (r.me ? "me" : "") + (r.aid ? ' axclick" data-hnag="' + esc(r.aid) + '" data-hnname="' + esc(r.agency) + '" tabindex="0" role="button"' : '"') + '><span class="clrk">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me) +
+      return '<li class="' + (r.me ? "me" : "") + (glowOn(r.mid) ? " glow" : "") + (r.aid ? ' axclick" data-hnag="' + esc(r.aid) + '" data-hnname="' + esc(r.agency) + '" tabindex="0" role="button"' : '"') + '><span class="clrk">' + r.rank + '</span>' + agxAvArt(r.av, "", r.me, r.mid, r) +
         '<span class="clal">' + esc(r.nick) + (r.me ? ' <em>you</em>' : '') + (r.agency ? '<small class="axsub">' + esc(r.agency) + (r.state ? " · " + esc(r.state) : "") + '</small>' : '') + '</span>' +
         '<span class="clsc"><b>' + num0(r.pts) + '</b><small>' + (r.acc != null ? r.acc + "% right" : "") + '</small></span></li>';
     }).join("") + '</ol>';
     /* your own place, only for you, when you're below the top 10 */
     var mine = (D.players || []).filter(function (r) { return r.me; })[0], myRank = mine ? mine.rank : Y && Y.rank;
-    if (myRank && myRank > 10) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + (Y && Y.of ? '<small class="axsub">#' + num0(myRank) + ' of ' + num0(Y.of) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
+    if (myRank && myRank > 10 && Number((mine && mine.pts) != null ? mine.pts : Y && Y.pts) > 0) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true, mine && mine.mid, mine) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + (Y && Y.of ? '<small class="axsub">#' + num0(myRank) + ' of ' + num0(Y.of) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
     if (!agxScores() && !jn && !(Y && Y.nick)) c += '<div class="hvsme"><div><b>Get on the board</b><span>Pick a nickname and every right answer counts.</span></div></div><button class="btn hvsjoin" data-plnick="1">Pick a nickname</button>';
     if (!jn) c += '<div class="hvsme"><div><b>Join a team</b><span>Your hospital, EMS agency, fire department or school. Your points count for your team and you can win team prizes.</span></div></div><button class="btn ' + (agxScores() ? '' : 'ghost ') + 'hvsjoin" data-openagency="1">Join a team</button>';
     /* a Top Players-only nickname can be taken off the board (owner, Nov 25 2026: a second account had made a duplicate) */
@@ -43699,9 +43994,17 @@ function nclexQuotas(m, MX) {
        says "Join a team" inside it when you are not on one yet (owner, Nov 28 2026; it used to relabel the tab itself) */
     var tb = function (k, label) { return '<button role="tab" aria-selected="' + (HN.tab === k) + '" class="' + (HN.tab === k ? "on" : "") + '" data-hntab="' + k + '">' + label + '</button>'; };
     var tabs = '<div class="cltabs axtiers hvntabs" role="tablist">' + tb("pl", "Top Players") + tb("nat", "Agencies") + tb("team", "My Team") + (HN.tab !== "team" ? '<button data-hnre="1" aria-label="Refresh">↻</button>' : '') + '</div>';
-    if (HN.tab === "pl") return tabs + hnWon() + hnPlayers() + '<h2 class="hvsth">Your stats</h2>';
+    /* The 100-point gate (owner, Dec 3 2026): until a player has earned 100 points the Top Players and Agencies boards are frosted behind a banner with the way to unlock them.
+       It counts total points (Prog.d.xp), so it opens once and stays open. My Team stays usable: it is where someone joins a team. */
+    var xp = 0; try { xp = Number(Prog.d.xp) || 0; } catch (e) {}
+    var gate = function (inner) {
+      if (xp >= ROOKIE_GATE) return inner;
+      return '<div class="rkgate" role="status"><b>Earn ' + ROOKIE_GATE + ' points to unlock the Weekly Leaderboard (' + num0(xp) + ' / ' + ROOKIE_GATE + ' pts)</b><span class="rkbar" aria-hidden="true"><i style="width:' + Math.min(100, Math.round(100 * xp / ROOKIE_GATE)) + '%"></i></span>' +
+        '<button class="btn" data-sess="daily">Start a quick quiz</button></div><div class="rkfrost" inert aria-hidden="true">' + inner + '</div>';
+    };
+    if (HN.tab === "pl") return tabs + gate(hnWon() + hnPlayers() + '<h2 class="hvsth">Your stats</h2>');
     if (HN.tab === "team") return tabs + hv0();
-    return tabs + hnWon() + hnNational() + '<h2 class="hvsth">Your stats</h2>';
+    return tabs + gate(hnWon() + hnNational() + '<h2 class="hvsth">Your stats</h2>');
   };
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-hntab],[data-hnre],[data-hnag],[data-hnmore]"); if (!t) return;
@@ -44228,7 +44531,7 @@ function db5Css() {
 
   /* prototype look (owner, Nov 27 2026: "Simplify a lot of my buttons", picked: header 7 -> 3, Home like the prototype, simpler tiles) */
   var H = 'html.hive.db5ui ';
-  var hide = ['#lookbtn', '.topbar .stickplus', '.topbar .srch-btn', '.topbar .menu-btn', '.topbar .musicbtn', '.topbar .gear', '.topbar .crumbs'].map(function (x) { return H + x; }).join(',');
+  var hide = ['#lookbtn', '.topbar .stickplus', '.topbar .srch-btn', '.topbar .menu-btn', '.topbar .musicbtn:not(.tbmus):not(.tbmi)', '.topbar .gear:not(.tbmi)', '.topbar .crumbs'].map(function (x) { return H + x; }).join(',');
   c += hide + '{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important}' +
     H + '.topbar .stickchip{border-radius:50%!important;width:44px!important;height:44px!important;padding:0!important;border:2px solid var(--hv-br)!important;background:var(--hv-tint)!important;overflow:hidden}' + H + '.topbar .stickchip svg{width:40px!important;height:40px!important}' +
     H + '.topbar .stickchip{font-size:0!important;color:transparent!important}' +
