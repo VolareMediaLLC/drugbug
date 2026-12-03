@@ -27,22 +27,26 @@ function pickQs(all) {
 /* a steady shuffle so the right answer is not always first and the page does not change on every build */
 function order(q) { const o = [q.a].concat(q.w.slice(0, 3)); let h = 0; for (const c of q.q) h = (h * 31 + c.charCodeAt(0)) >>> 0; for (let i = o.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
 
-const CSS = `:root{--bg:#f4f6f9;--card:#fff;--ink:#13203a;--muted:#5a6a84;--line:#d8dfea;--accent:#1f5fae;--good:#1c8a63;--bad:#c53b44}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2b;--ink:#e7ecf4;--muted:#8d9bb2;--line:#22304a;--accent:#5a9be0;--good:#3fb68b;--bad:#e5646a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+const CSS = `:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--card2:#f6f8fa;--ink:#111820;--muted:#5b6673;--line:#dce1e7;--line2:#c3cad3;--accent:#1d5ca8;--accent-ink:#fff;--good:#17704e;--bad:#a8303a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1216;--card:#161b21;--card2:#1b2128;--ink:#e8ecf0;--muted:#929ca8;--line:#29313b;--line2:#3a444f;--accent:#72a9ea;--accent-ink:#0c1520;--good:#52c093;--bad:#ee7a82}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1216;--card:#161b21;--card2:#1b2128;--ink:#e8ecf0;--muted:#929ca8;--line:#29313b;--line2:#3a444f;--accent:#72a9ea;--accent-ink:#0c1520;--good:#52c093;--bad:#ee7a82}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}a{color:var(--accent)}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}.top img{width:36px;height:36px;border-radius:9px}.top b{font-size:19px}.top .sp{flex:1}
-.crumb{font-size:14px;color:var(--muted);margin:0 0 6px}h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}h2{font-size:21px;margin:28px 0 10px}
+.top{display:flex;align-items:center;gap:10px;margin:0 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}.top img{width:28px;height:28px;border-radius:7px}.top b{font-size:17px}.top .sp{flex:1}
+.crumb{font-size:14px;color:var(--muted);margin:0 0 6px}h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}h2{font-size:21px;margin:28px 0 10px}
 .lead{color:var(--muted);margin:0 0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
 dl{margin:0;display:grid;grid-template-columns:130px 1fr;gap:8px 14px}dt{color:var(--muted);font-size:14px;font-weight:600}dd{margin:0}
 @media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}h1{font-size:25px}}
-.q{font-weight:650;margin:0 0 10px}.opts{display:grid;gap:8px}.opts button{font:inherit;text-align:left;padding:11px 13px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.q{font-weight:650;margin:0 0 10px}.opts{display:grid;gap:8px}.opts button{font:inherit;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);cursor:pointer}
 .opts button:hover{border-color:var(--accent)}.opts button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}.opts button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
 .opts button:disabled{cursor:default;opacity:1}.why{margin:10px 0 0;font-size:15.5px;color:var(--muted)}.why b{color:var(--ink)}
-.cta{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:18px;margin:26px 0;text-align:center}.cta h2{margin:0 0 6px}.cta p{margin:0 0 14px;color:var(--muted)}
-.btn{display:inline-block;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px;background:var(--accent);color:#fff;margin:4px}.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.cta{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:20px;margin:26px 0}.cta h2{margin:0 0 6px}.cta p{margin:0 0 14px;color:var(--muted)}
+.btn{display:inline-block;font-weight:600;font-size:15px;text-decoration:none;padding:10px 16px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);margin:4px 8px 4px 0}.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line2)}.top .btn{margin:0}
 .fine{font-size:13px;color:var(--muted);line-height:1.5;margin-top:26px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink)}.grid a small{display:block;color:var(--muted)}
 .score{font-weight:700;margin:12px 0 0}`;
+
+/* the site's saved Light / Dark choice (localStorage "dbsite:theme"), applied before first paint */
+const THEME = `(function(){try{var t=localStorage.getItem("dbsite:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
 
 /* the page's small script: answers, the score, and three daily counters (page view, answers, taps into the app). No cookie, nothing about the person. */
 const JS = (id) => `(function(){var camp="seo_${id}",q=location.search,via=((q.match(/[?&]via=([^&#]+)/)||[])[1]||"");
@@ -72,7 +76,7 @@ function page(d) {
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
 <link rel="icon" href="../icon-48.png"><meta property="og:type" content="article"><meta property="og:site_name" content="DrugBug"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/og.png">
-<script type="application/ld+json">${JSON.stringify(ld)}</script><style>${CSS}</style></head>
+<script type="application/ld+json">${JSON.stringify(ld)}</script><style>${CSS}</style><script>${THEME}</script></head>
 <body><div class="wrap"><header class="top"><a href="../" aria-label="DrugBug home"><img src="../icon-48.png" alt=""></a><b>DrugBug</b><span class="sp"></span><a class="btn ghost" data-go="1" href="${app}">Open the app</a></header>
 <p class="crumb"><a href="../">DrugBug</a> › <a href="./">Drug study pages</a> › ${esc(d.name)}</p>
 <h1>${esc(d.name)}${esc(brand)}: study guide and practice questions</h1>
@@ -81,7 +85,7 @@ function page(d) {
 <h2>3 practice questions on ${esc(d.name.toLowerCase())}</h2>
 ${quiz}
 <p class="score" id="score" hidden></p>
-<div class="cta"><h2>Keep studying ${esc(d.name.toLowerCase())} in DrugBug</h2><p>${d.nq > 3 ? d.nq + " questions on this drug, and " : ""}2,100+ medications in plain language. Free to start on iPhone and in your browser.</p>
+<div class="cta"><h2>Keep studying ${esc(d.name.toLowerCase())} in DrugBug</h2><p>${d.nq > 3 ? d.nq + " questions on this drug, and " : ""}${d.total.toLocaleString("en-US")} medication entries in plain language. Free to start on iPhone and in your browser.</p>
 <a class="btn" data-go="1" href="${esc(store)}" target="_blank" rel="noopener">Get DrugBug on the App Store</a><a class="btn ghost" data-go="1" href="${app}">Study in your browser</a></div>
 <p><a href="./">See all drug study pages</a></p>
 <p class="fine">Education only. DrugBug is a study tool for adults 18 and older. Do not use it to assess, diagnose or treat a real person, or to select or give a medication or dose. Content can contain errors or lag behind the current FDA label. For a personal health question, contact a licensed clinician or pharmacist. DrugBug is not affiliated with or endorsed by any examination, certification or professional organization. © Volare Media LLC · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></p>
@@ -93,10 +97,10 @@ function indexPage(list) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><link rel="icon" href="../icon-48.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="DrugBug"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/og.png">
-<style>${CSS}</style></head><body><div class="wrap"><header class="top"><a href="../" aria-label="DrugBug home"><img src="../icon-48.png" alt=""></a><b>DrugBug</b><span class="sp"></span><a class="btn ghost" href="../app/?c=seo_index">Open the app</a></header>
+<style>${CSS}</style><script>${THEME}</script></head><body><div class="wrap"><header class="top"><a href="../" aria-label="DrugBug home"><img src="../icon-48.png" alt=""></a><b>DrugBug</b><span class="sp"></span><a class="btn ghost" href="../app/?c=seo_index">Open the app</a></header>
 <h1>Drug study pages</h1><p class="lead">${esc(desc)} For study only, not for patient care.</p>
 <div class="grid">${list.map((d) => '<a href="' + d.id + '.html">' + esc(d.name) + "<small>" + esc(clip(d.cls || d.brand || "", 46)) + "</small></a>").join("")}</div>
-<div class="cta"><h2>2,100+ medications in the app</h2><p>These pages cover the free medications. DrugBug has the rest, with exam-style questions for your level.</p><a class="btn" href="${STORE}&ct=seo_index" target="_blank" rel="noopener">Get DrugBug on the App Store</a><a class="btn ghost" href="../app/?c=seo_index">Study in your browser</a></div>
+<div class="cta"><h2>${list.length ? list[0].total.toLocaleString("en-US") : ""} medication entries in the app</h2><p>These pages cover the free medications. DrugBug has the rest, with exam-style questions for your level.</p><a class="btn" href="${STORE}&ct=seo_index" target="_blank" rel="noopener">Get DrugBug on the App Store</a><a class="btn ghost" href="../app/?c=seo_index">Study in your browser</a></div>
 <p class="fine">Education only. DrugBug is a study tool for adults 18 and older and is not for patient care. DrugBug is not affiliated with or endorsed by any examination, certification or professional organization. © Volare Media LLC · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></p></div></body></html>
 `;
 }
@@ -106,6 +110,7 @@ function indexPage(list) {
   const b = await pw.chromium.launch(), p = await (await b.newContext()).newPage();
   await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await p.goto(base + "/index.html"); await p.waitForFunction(() => window.DB && window.DB.drugs && window.DB.Q && window.DB.Q.length > 1000, null, { timeout: 60000 });
+  const total = await p.evaluate(() => Object.keys(window.DB.drugs).length);
   const raw = await p.evaluate((ids) => ids.map((id) => { const d = window.DB.drugs[id]; if (!d) return null; const s = d.s || [];
     return { id, name: d.name, s0: s[0] || [], s1: s[1] || [], s2: s[2] || [], qs: window.DB.Q.filter((q) => q.d === id) }; }), ids);
   await b.close(); srv.close();
@@ -114,7 +119,7 @@ function indexPage(list) {
   for (const r of raw) { if (!r) continue; const qs = pickQs(r.qs); if (qs.length < 3) { console.log("skipped (fewer than 3 usable questions):", r.id); continue; }
     /* one real brand name for the title: the first entry of the brand list, only when it looks like a brand (a capitalised word or two, no quotes, digits or ratios) */
     const b0 = String(r.s0[1] || "").split(/[,;]/)[0].replace(/\(.*?\)/g, "").trim(), brand = /^[A-Z][A-Za-z-]{2,}( [A-Z][A-Za-z-]+)?$/.test(b0) && b0.toLowerCase() !== r.name.toLowerCase() && r.name.toLowerCase().indexOf(b0.toLowerCase()) < 0 ? b0 : "";
-    const d = { id: r.id, name: r.name, brand: brand, brands: r.s0[1] || "", cls: r.s0[3] || "", plain: [r.s1[0] || "", r.s1[1] || "", r.s1[2] || ""], moa: r.s2[0] || "", qs, nq: r.qs.length };
+    const d = { id: r.id, name: r.name, brand: brand, brands: r.s0[1] || "", cls: r.s0[3] || "", plain: [r.s1[0] || "", r.s1[1] || "", r.s1[2] || ""], moa: r.s2[0] || "", qs, nq: r.qs.length, total };
     fs.writeFileSync(path.join(OUT, d.id + ".html"), page(d)); list.push(d); }
   list.sort((a, b2) => a.name.localeCompare(b2.name)); fs.writeFileSync(path.join(OUT, "index.html"), indexPage(list));
   /* sitemap: replace the learn block */
