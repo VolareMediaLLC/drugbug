@@ -3,6 +3,7 @@
 const vm = require("vm"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..", "app");
 const ctx = { DB: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(root, "pilot.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "qnew.js"), "utf8"), ctx);   /* the Dec 3 2026 batch adds to DB.PILOT */
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const tac = (app.match(/var TAC_LV = \{([^}]*)\}/) || [, ""])[1].split(",").map((x) => x.split(":")[0].trim()).filter(Boolean);
 const P = ctx.DB.PILOT || [], errs = [], ids = new Set(), stems = {}, byLv = {};

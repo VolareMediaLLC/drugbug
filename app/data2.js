@@ -13707,8 +13707,8 @@ paramedic|calcium-gluconate|Hydrofluoric acid burns to the hand are treated topi
 DB.addQ(`
 paramedic|-|An order calls for 0.5 mg/kg of a drug for a 30 kg child. The dose is:|15 mg|1.5 mg|150 mg|60 mg|0.5 x 30 = 15 mg.
 paramedic|-|A drug is supplied as 100 mg/10 mL. To give 25 mg, you draw up:|2.5 mL|25 mL|0.25 mL|10 mL|The concentration is 10 mg/mL; 25/10 = 2.5 mL.
-paramedic|-|You need 150 mg of amiodarone, supplied as 50 mg/mL. The volume to draw up is:|3 mL|30 mL|0.3 mL|15 mL|150/50 = 3 mL.
-paramedic|-|Fentanyl is supplied as 50 mcg/mL. A 100 mcg dose equals:|2 mL|0.5 mL|5 mL|20 mL|100/50 = 2 mL.
+paramedic|-|You need 150 mg of amiodarone, supplied as 50 mg/mL. The volume to draw up is:|3 mL|30 mL|0.3 mL|15 mL|Volume = dose / concentration = 150 mg / 50 mg per mL = 3 mL. 30 mL is a decimal slip, 0.3 mL divides the wrong way, and 15 mL uses the wrong strength.
+paramedic|-|Fentanyl is supplied as 50 mcg/mL. A 100 mcg dose equals:|2 mL|0.5 mL|5 mL|20 mL|Volume = dose / concentration = 100 mcg / 50 mcg per mL = 2 mL. 0.5 mL divides the wrong way, and 5 mL and 20 mL are decimal slips.
 paramedic|-|Midazolam is supplied as 5 mg/mL. A 2.5 mg dose equals:|0.5 mL|5 mL|2.5 mL|0.25 mL|2.5/5 = 0.5 mL.
 paramedic|-|Ketamine is supplied as 100 mg/mL. A 0.2 mg/kg dose for an 80 kg patient equals:|0.16 mL|1.6 mL|16 mL|0.016 mL|0.2 x 80 = 16 mg; 16/100 = 0.16 mL.
 paramedic|-|A dopamine infusion of 5 mcg/kg/min for an 80 kg patient equals:|400 mcg/min|40 mcg/min|4,000 mcg/min|4 mcg/min|5 x 80 = 400 mcg/min.

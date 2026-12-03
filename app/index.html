@@ -4512,6 +4512,52 @@ html.hive:root #prevdlg .prevcta{width:100%;min-height:52px;border:0;border-radi
 #profdlg h2{margin:0 36px 2px 0;font:800 22px/1.2 var(--f-display)}.profglow{margin:4px 0 0;font-weight:700;font-size:13px;color:#B45309}
 .profth{margin:6px 0 8px;font:800 16px var(--f-display)}.proftr{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .proftr li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+/* Dec 3 2026 (owner: header pushed too far right on iPhone after the music button came back): on phones the right-hand group shrinks to fit inside the bar */
+@media (max-width:430px){
+html.hive:root .topbar{gap:6px;min-width:0;max-width:100%;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+html.hive:root .topbar .brand{font-size:20px;min-width:0;flex:0 1 auto;overflow:hidden}
+html.hive:root .topbar .spacer{flex:1 1 0;min-width:0}
+html.hive:root .topbar .tbacts{gap:5px!important;min-width:0;max-width:100%;flex:0 1 auto!important}
+html.hive:root .topbar .tbgear,html.hive:root .topbar .tbmus{height:38px;min-width:38px;width:38px;padding:0;border-radius:19px;flex:none}
+html.hive:root .topbar .tbgear .tbgl{display:none}
+html.hive:root .topbar .tbgear svg{width:18px;height:18px}
+html.hive:root .topbar .tbav{width:38px;height:38px;flex:none}
+html.hive:root .topbar .tbpill{height:34px;padding:0 9px 0 8px;font-size:14px;gap:4px;flex:0 1 auto;min-width:0}
+html.hive:root .topbar .tbpill svg{width:16px;height:16px}
+}
+@media (max-width:350px){html.hive:root .topbar .brand{font-size:18px}html.hive:root .topbar .tbacts{gap:4px!important}html.hive:root .topbar .tbgear,html.hive:root .topbar .tbmus,html.hive:root .topbar .tbav{width:34px;min-width:34px;height:34px}}
+/* Questions: keyword search and topic tree (Dec 3 2026): 12px boxes, no capsules */
+.qkpanel{margin:0 0 14px;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.qkbar{position:relative}.qkin{width:100%;box-sizing:border-box;height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px var(--f-body)}.qkin:focus{outline:2px solid var(--hv-br,var(--accent,#4f8cff));outline-offset:1px}
+.qksug{display:flex;flex-direction:column;gap:4px;margin-top:6px}.qksug:empty{display:none}
+.qks{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px var(--f-body);cursor:pointer;min-height:42px}.qks:hover,.qks:focus-visible{border-color:var(--hv-br,var(--accent,#4f8cff))}
+.qksl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qksk{font:600 11.5px var(--f-body);opacity:.65;text-transform:uppercase;letter-spacing:.04em}.qksn{font-weight:800;min-width:34px;text-align:right}
+.qktags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;align-items:center}
+.qktag{display:inline-flex;align-items:center;gap:4px;padding:5px 4px 5px 10px;border-radius:12px;border:1.5px solid var(--hv-br,var(--accent,#4f8cff));background:var(--hv-tint,transparent);font:700 13.5px var(--f-body);color:var(--ink)}
+.qktag button{border:0;background:none;color:inherit;font:700 18px/1 var(--f-body);width:28px;height:28px;border-radius:8px;cursor:pointer}.qktag button:hover{background:rgba(127,127,127,.2)}
+.qkclear{border:0;background:none;color:var(--hv-br,var(--accent,#4f8cff));font:700 13px var(--f-body);cursor:pointer;padding:6px}
+.qklv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 0}.qklv button,.qkn-seg button{height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px var(--f-body);cursor:pointer}
+.qklv button[aria-pressed=true],.qkn-seg button[aria-pressed=true]{border-color:var(--hv-br,var(--accent,#4f8cff));background:var(--hv-tint,rgba(79,140,255,.15))}.qkn-seg button:disabled{opacity:.4}
+.qkgo{display:flex;flex-direction:column;gap:8px;margin-top:12px}.qktot{font:800 16px var(--f-body)}.qkn-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.qkstart{width:100%}
+.qktree{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.qktree>summary{cursor:pointer;font:700 15px var(--f-body);list-style:none;min-height:36px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qktree>summary::-webkit-details-marker{display:none}
+.qkl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.qkl .qkl{margin-left:14px;padding-left:10px;border-left:2px solid var(--line)}
+.qkn>.qkrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.qkck{position:relative;width:24px;height:24px;flex:none;display:block}.qkck input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.qkbox{display:block;width:22px;height:22px;border-radius:7px;border:2px solid var(--muted,#8a93a6);box-sizing:border-box}
+.qkck input:checked+.qkbox{background:var(--hv-br,var(--accent,#4f8cff));border-color:var(--hv-br,var(--accent,#4f8cff));box-shadow:inset 0 0 0 4px var(--bg)}.qkck input:indeterminate+.qkbox{border-color:var(--hv-br,var(--accent,#4f8cff));box-shadow:inset 0 0 0 7px var(--bg);background:var(--hv-br,var(--accent,#4f8cff))}
+.qkck input:focus-visible+.qkbox{outline:2px solid var(--hv-br,var(--accent,#4f8cff));outline-offset:2px}
+.qkname{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:700 14.5px var(--f-body);cursor:pointer;display:flex;align-items:center;gap:6px;min-height:42px;padding:0}.qkname.leaf{cursor:default;font-weight:600}
+.qkchev{display:inline-block;transition:transform .15s;font-size:18px;line-height:1}.qkn.open>.qkrow .qkchev{transform:rotate(90deg)}.qkcnt{font:800 13px var(--f-body);opacity:.75}
+.qkexam{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 0 8px;font:600 13px var(--f-body)}.qkexam span{flex:1 1 100%}.qkexam button{height:36px;min-width:52px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 13.5px var(--f-body);cursor:pointer}.qkexam button:disabled{opacity:.4}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Read and Master (Dec 3 2026) */
+#rmdlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;overflow:auto;padding:0}#rmdlg[hidden]{display:none}
+.rmbox{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px 12px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){#rmdlg{align-items:center}.rmbox{border-radius:12px}}
+.rmhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.rmhead h2{margin:2px 0 6px;font:800 21px var(--f-display)}.rmk{font:700 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.rmx{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 22px/1 var(--f-body);cursor:pointer;flex:none}
+.rmsec{margin:10px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}.rmsec h3{margin:0 0 6px;font:800 15.5px var(--f-body)}.rmsec p{margin:0 0 10px;line-height:1.5;font-size:15px}.rmsec.skip{opacity:.65;padding:8px 14px}.rmsec.skip h3{margin:0}
+.rmbtns,.rmfoot{display:flex;gap:8px;flex-wrap:wrap}.rmfoot{margin-top:14px}.rmfoot .btn{flex:1 1 150px}.rmopts{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.rmgo{margin-top:10px;display:block;width:100%;text-align:left;white-space:normal}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */
@@ -4526,8 +4572,8 @@ if(!window.DRUGBUG_NATIVE){(function(){var s=document.createElement("script");s.
 <script defer src="data5.js" onload="__bl(0.71)" onerror="window.__blErr=1"></script>
 <script defer src="data6.js" onload="__bl(0.3)" onerror="window.__blErr=1"></script>
 <script defer src="data7.js" onload="__bl(0.3)" onerror="window.__blErr=1"></script>
-<script defer src="pilot.js" onload="__bl(0.4)" onerror="window.__blErr=1"></script><script defer src="guides.js" onload="__bl(0.05)" onerror="window.__blErr=1"></script>
-<script defer src="data9.js"></script><script defer src="data10.js"></script><script defer src="app.js" onload="__bl(1.4)" onerror="window.__blErr=1"></script>
+<script defer src="pilot.js" onload="__bl(0.4)" onerror="window.__blErr=1"></script><script defer src="qnew.js"></script><script defer src="guides.js" onload="__bl(0.05)" onerror="window.__blErr=1"></script>
+<script defer src="data9.js"></script><script defer src="data10.js"></script><script defer src="calls_bls.js"></script><script defer src="scope.js"></script><script defer src="qtree.js"></script><script defer src="app.js" onload="__bl(1.4)" onerror="window.__blErr=1"></script>
 
 </body>
 </html>
