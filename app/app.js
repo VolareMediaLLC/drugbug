@@ -44706,6 +44706,18 @@ function scopeApply() {
   });
   (DB.CASES || []).forEach(function (c) { if (!c || c._sc || !SCOPE.move[c.lv]) return; c._sc = 1; var to = SCOPE.callOwner(c); if (to !== c.lv) { SCOPE_DONE.by["call:" + c.lv + ">" + to] = (SCOPE_DONE.by["call:" + c.lv + ">" + to] || 0) + 1; SCOPE_DONE.n++; c.sfrom = c.lv; c.lv = to; } });
 }
+/* ======== Board-exam upgrade (Dec 3 2026): DB.QBOARD (qboard.js) holds vignette rewrites of flat recall questions, keyed by "level|old stem".
+   The old id is frozen first (qid reads the text), so saved progress, seen marks and reports stay attached to the same question. ======== */
+var BOARD_DONE = { n: 0, miss: 0 };
+function boardApply() {
+  var B = DB.QBOARD; if (!B || !B.length) return;
+  var idx = {}; (DB.Q || []).forEach(function (q) { if (q && q.q && !q.board) idx[q.lv + "|" + q.q] = q; });
+  B.forEach(function (b) {
+    var q = idx[b.k]; if (!q) { BOARD_DONE.miss++; return; }
+    qid(q); q.q = b.q; q.a = b.a; q.w = b.w.slice(); q.x = b.x; q.board = 1; q._qtx = null; q._qt = null; BOARD_DONE.n++;
+  });
+}
+try { boardApply(); } catch (e) {}
 try { scopeApply(); } catch (e) {}   /* pilApply ran earlier, before this was set up, so run it once now */
 /* ======== Questions: keyword search + topic tree (owner, Dec 3 2026) ========
    Type to find a keyword (a topic, a body part, a drug, a drug class, a condition or any word the questions use), tap to add it as a tag,
