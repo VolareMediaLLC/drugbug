@@ -4558,6 +4558,39 @@ html.hive:root .topbar .tbpill svg{width:16px;height:16px}
 .rmsec{margin:10px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}.rmsec h3{margin:0 0 6px;font:800 15.5px var(--f-body)}.rmsec p{margin:0 0 10px;line-height:1.5;font-size:15px}.rmsec.skip{opacity:.65;padding:8px 14px}.rmsec.skip h3{margin:0}
 .rmbtns,.rmfoot{display:flex;gap:8px;flex-wrap:wrap}.rmfoot{margin-top:14px}.rmfoot .btn{flex:1 1 150px}.rmopts{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
 .rmgo{margin-top:10px;display:block;width:100%;text-align:left;white-space:normal}
+/* Dec 3 2026 UI pass (owner screenshots, 390px): drug card row and bars, Gym Beetle hub, header, floating bug, scoreboard tabs. Boxes, not capsules. */
+html.hive:root .sheetacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+html.hive:root .sheetacts .btn,html.hive:root .sheetacts .btn.ghost{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px var(--f-body);box-shadow:none;text-align:center;white-space:normal;line-height:1.15}
+html.hive:root .sheetacts .btn:hover,html.hive:root .sheetacts .btn:focus-visible{border-color:var(--hv-br,var(--accent,#4f8cff))}
+html.hive:root .markhint{margin:-4px 0 8px}
+html.hive:root .dtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:3px;margin:12px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+html.hive:root .dtabs button{padding:9px 6px;border:0;border-radius:8px;background:none;color:var(--muted);font:700 13.5px var(--f-body);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.hive:root .dtabs button[aria-selected=true]{background:var(--hv-hn,var(--accent,#4f8cff));color:#3D2700;box-shadow:none}
+html.hive:root .panel .badges{display:flex;flex-wrap:wrap;gap:0;margin:8px 0 0;align-items:center}
+html.hive:root .panel .badges>*{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 10px!important;font:600 13px var(--f-body)!important;color:var(--muted)!important;border-left:1px solid var(--line)!important;line-height:1.5}
+html.hive:root .panel .badges>*:first-child{padding-left:0!important;border-left:0!important}
+html.hive:root .panel .badges .ctrl{color:var(--ink)!important;font-weight:800!important}
+.dsrcline{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.gymov{display:flex;gap:14px;align-items:center;padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.gymov h2{margin:0 0 4px;font:800 20px var(--f-display)}.gymov p{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}.gymart{flex:none;width:64px;height:64px}.gymart svg{width:64px;height:64px}
+.gymcats{display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 14px}@media (min-width:640px){.gymcats{grid-template-columns:1fr 1fr}}
+.gymcat{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 44px 12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:56px}.gymcat b{font:800 15px var(--f-body)}.gymcat span{font-size:13px;color:var(--muted);line-height:1.35}.gymcat em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:800 13px var(--f-body);font-style:normal;opacity:.7}.gymcat:hover,.gymcat:focus-visible{border-color:var(--hv-br,var(--accent,#4f8cff))}
+.gymlt{margin:6px 0 4px;font:800 20px var(--f-display)}
+#buddy .bmin{pointer-events:auto;position:absolute;left:56px;top:-6px;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:800 16px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;padding:0}
+#buddy{position:fixed}#buddy .bbtn{position:relative}
+#buddy.min{left:0}#buddy.min .btab{pointer-events:auto;width:22px;height:56px;border-radius:0 10px 10px 0;border:1px solid var(--line);border-left:0;background:var(--surface);color:var(--ink);font:800 18px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:var(--shadow)}
+body:has(#buddy:not([hidden]):not(.min)) #app{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+html.hive:root .settabs,html.hive:root .hvntabs{display:flex;gap:0;padding:3px;margin:6px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+html.hive:root .settabs button,html.hive:root .hvntabs button{flex:1 1 0;min-width:0;padding:9px 6px;border:0;border-radius:8px;background:none;color:var(--muted);font:700 14px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hive:root .settabs button[aria-selected=true],html.hive:root .hvntabs button.on{background:var(--hv-hn,var(--accent,#4f8cff));color:#3D2700;box-shadow:none}
+html.hive:root .hvntabs button[data-hnre]{flex:none;width:38px;padding:9px 0}
+@media (max-width:430px){
+html.hive:root .topbar .db5streak{height:34px;padding:0 7px;gap:3px;font-size:13px;flex:none}
+html.hive:root .topbar .db5streak svg{width:14px;height:14px}
+html.hive:root .topbar .tbpill strong{font-size:14px}
+html.hive:root .topbar .tbacts{gap:4px!important}
+html.hive:root .topbar .brand{font-size:19px}
+}
+@media (max-width:370px){html.hive:root .topbar .brand{font-size:17px}html.hive:root .topbar .tbpill{padding:0 7px 0 6px}html.hive:root .topbar .db5streak{padding:0 6px}}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */

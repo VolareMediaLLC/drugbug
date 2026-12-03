@@ -831,7 +831,7 @@ function go(view, opts) {
   if (UTIL_VIEWS[view] && !UTIL_VIEWS[S.view] && S.view !== view && S.view !== "terrarium") S.utilBack = { view: S.view, level: S.level, tab: S.tab };
   try { var hp0 = document.querySelector(".hickpop"); if (hp0) hp0.remove(); } catch (e) {}   /* Hickory's speech bubble does not follow you to the next screen (Nov 20 2026) */
   if (view === "home" && S.sheet && typeof closeSheet === "function") { try { closeSheet(); } catch (e) {} }   /* an open drug card does not sit on top of the Main Menu */
-  clearTimeout(S.qT); S.view = view; S.hvPage = false; Object.assign(S, { bgRun: null, cmpOn: 0, cmpB: null, cmpQ: "", pointGo: null, showFilt: false, onlyMarks: false, tool: null, shopF: null, tab: "hub", q: "", tags: {}, group: "all", scen: null, fc: null, nr: null, sess: null, prepNr: null, unit: null, fam: null, famq: "", cn: null, menu: false, mupop: false, fmq: "", trId: null, blT: "", disId: null }, opts || {});
+  clearTimeout(S.qT); S.view = view; S.hvPage = false; Object.assign(S, { gymCat: null, bgRun: null, cmpOn: 0, cmpB: null, cmpQ: "", pointGo: null, showFilt: false, onlyMarks: false, tool: null, shopF: null, tab: "hub", q: "", tags: {}, group: "all", scen: null, fc: null, nr: null, sess: null, prepNr: null, unit: null, fam: null, famq: "", cn: null, menu: false, mupop: false, fmq: "", trId: null, blT: "", disId: null }, opts || {});
   if ((S.view === "flevels" || S.view === "field" || (S.view === "level" && isF(S.level))) && typeof fmUnlocked === "function" && !fmUnlocked()) { S.view = "home"; view = "home"; } /* Field Medic is hidden until a code is redeemed */
   fixTab();
   Admin.on = view === "admin"; if (view === "level") { store("lastLevel", S.level); S.lvWheelFor = null; S.obI = null; }   /* the level wheel reopens on the bug you just picked (owner, Nov 19 2026) */
@@ -3207,7 +3207,7 @@ function drawSheet() {
   if (scopeNote(id) && !S.full) c += '<div class="scopenote">' + esc(scopeNote(id)) + '</div>';
   var rw = (DB.RW || {})[id] || {}, line = lang() !== "es" && nurseCtx() && rw.rl ? ["rn", "Nursing summary", rw.rl] : lang() !== "es" && medCtx() && rw.ml ? ["md", "Clinical summary", rw.ml] : lang() !== "es" && imCtx() && (DB.RWI || {})[id] ? ["im", "In imaging", DB.RWI[id].use] : get(d, 16, 0) ? ["", "", get(d, 16, 0)] : null;
   if (line) c += '<p class="plain' + (line[0] ? ' plain-' + line[0] : '') + '">' + (line[1] ? '<span class="plainlab">' + line[1] + '</span>' : '') + esc(line[2]) + '</p>';
-  c += '<div class="sheetacts"><button class="btn small" data-sess="study" data-drug-id="' + id + '">Study it</button><button class="btn small ghost" data-cmpgo="' + id + '">Compare</button>' + (medCtx() ? '<button class="btn small ghost" data-altgo="' + id + '">Alternatives</button>' : '') + '<button class="btn small ghost" data-mark="' + id + '" aria-pressed="' + isMarked(id) + '">' + (isMarked(id) ? "In Favorites ✓" : "Save to Favorites" + (typeof PAYWALL !== "undefined" && PAYWALL && !hasTier("plus") ? " " + tierBadge("plus") : "")) + '</button>' + (S.markHint === id && isMarked(id) ? '<span class="muted small markhint">Saved. Open it any time from the <strong>Favorites</strong> tile.</span>' : '') + '<button class="btn small ghost" data-act="srcjump">Sources</button>' + (typeof canPrint === "function" && canPrint() ? '<button class="btn small ghost" data-print="drug:' + id + '|cards">Print</button>' : '') + (Admin.can ? '<button class="btn small ghost" data-go-edit="' + id + '">Edit in Control Center</button>' : '') + '</div>' + famLinks(id) + eduBanner(true);   /* Study it and Compare first (owner, Nov 19 2026) */
+  c += '<div class="sheetacts"><button class="btn small ghost" data-cmpgo="' + id + '">Compare</button><button class="btn small ghost" data-act="srcjump">Sources</button>' + (typeof canPrint === "function" && canPrint() ? '<button class="btn small ghost" data-print="drug:' + id + '|cards">Print</button>' : '') + (medCtx() ? '<button class="btn small ghost" data-altgo="' + id + '">Alternatives</button>' : '') + (Admin.can ? '<button class="btn small ghost" data-go-edit="' + id + '">Edit in Control Center</button>' : '') + '</div>' + (S.markHint === id && isMarked(id) ? '<p class="muted small markhint">Saved. Open it any time from the <strong>Favorites</strong> tile.</p>' : '') + famLinks(id) + eduBanner(true);   /* Compare, Sources and Print in one even row; the star at the top saves to Favorites (owner, Dec 3 2026) */
   if (typeof agpDrugBox === "function") c += agpDrugBox(id);
   if (typeof antiBox === "function") c += antiBox(id);
   if (typeof worldBox === "function") c += worldBox(id);
@@ -4000,7 +4000,7 @@ function doseWarn(id, compact) {
     "Do not use DrugBug for patient care or clinical decisions. Study summaries may cite FDA labeling and other educational sources, and they can contain errors or fall behind current references.";
   var src = L ? (es ? "Fuente: Información de prescripción de la FDA" + (L.s ? " (DailyMed)" : "") : "Reference cited: FDA Prescribing Information" + (L.s ? " (DailyMed)" : "")) + ' — ' + esc([L.b, L.m].filter(Boolean).join(", ")) + (L.d ? (es ? ", etiqueta del " : ", label dated ") + esc(L.d) : "") + '. <a href="' + (L.s ? 'https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=' + encodeURIComponent(L.s) : esc(L.u)) + '" target="_blank" rel="noopener">' + (es ? "Ver la etiqueta" : "View the label") + '</a>. ' + (es ? "Las dosis marcadas “fuera de etiqueta” provienen de la guía indicada." : "Doses marked “Off-label” come from the guideline named with them.")
     : (es ? "Fuente: no hay una etiqueta actual de la FDA en EE. UU.; las dosis provienen de la guía o referencia indicada en el texto." : "Reference cited: no current US FDA label; the study text names the guideline or reference it draws on.");
-  if (compact) return '<div class="dosewarn small" role="note"><strong>' + head + '</strong> ' + (es ? "Solo para estudio. No es para la atención de pacientes." : "Study only. Not for patient care.") + ' <span class="dsrc">' + src + '</span></div>';
+  if (compact) return '<p class="dsrc dsrcline">' + src + '</p>';   /* the one "For adult study only" box sits above; this is just the source line (owner, Dec 3 2026) */
   var q = L && L.q && L.q.length && !es ? '<details class="dlabel"><summary>FDA label wording</summary>' + L.q.map(function (x) { return '<p><b>' + esc(x[0]) + ':</b> “' + esc(x[1]) + '”</p>'; }).join("") + '</details>' : '';
   return '<div class="dosewarn" role="note">' + curiousHTML("drug") + '<strong>' + head + '</strong> ' + body + '<div class="dsrc">' + src + '</div>' + q + '</div>';
 }
@@ -8620,9 +8620,12 @@ function buddyOn() { return SET().buddy !== false && (typeof funOn !== "function
 function drawBuddy() {
   if (!buddyOn()) { buddy.hidden = true; return; }
   buddy.hidden = false;
-  var mood = BD.mood || myFace(); buddy.className = "buddy m-" + mood;
-  buddy.innerHTML = (BD.msg ? '<div class="bubble" role="status">' + esc(BD.msg) + '</div>' : '<div class="bubble" role="status" hidden></div>') + '<button class="bbtn" data-buddy="1" aria-label="Your bug, ' + esc(myBug().name) + '. Tap to say hi.">' + myBugArt("buddyart", mood, null, (typeof myStage === "function" ? myStage() : null)) + (typeof pkSide === "function" ? pkSide("bud") : "") + '</button>';
+  var mood = BD.mood || myFace(); buddy.className = "buddy m-" + mood + (BUDMIN() ? " min" : "");
+  if (BUDMIN()) { buddy.innerHTML = '<button class="btab" data-buddy="open" aria-label="Show your bug buddy"><span aria-hidden="true">&rsaquo;</span></button>'; return; }
+  buddy.innerHTML = (BD.msg ? '<div class="bubble" role="status">' + esc(BD.msg) + '</div>' : '<div class="bubble" role="status" hidden></div>') + '<button class="bbtn" data-buddy="1" aria-label="Your bug, ' + esc(myBug().name) + '. Tap to say hi.">' + myBugArt("buddyart", mood, null, (typeof myStage === "function" ? myStage() : null)) + (typeof pkSide === "function" ? pkSide("bud") : "") + '</button><button class="bmin" data-buddy="min" aria-label="Tuck your bug buddy away">&minus;</button>';
 }
+/* The floating bug never sits on top of what you are reading (owner, Dec 3 2026): tuck it away with the little minus, or it tucks itself away when you scroll; tap the tab to bring it back. */
+function BUDMIN() { return !!(BD.minUser || BD.minScroll); }
 function buddySet(mood, msg, ms) {
   if (msg && typeof BDC !== "undefined") BDC.last = Date.now(); BD.asleep = false;
   BD.mood = mood; BD.msg = msg || ""; drawBuddy();
@@ -8746,7 +8749,14 @@ setInterval(function () {
     buddySet(pick(["joy", "wink", "think", "joy"]), t, 3800);
   } catch (e) {}
 }, 10000);
-buddy.addEventListener("click", function (e) { if (e.target.closest("[data-buddy]")) buddyTap(); });
+buddy.addEventListener("click", function (e) {
+  var t = e.target.closest("[data-buddy]"); if (!t) return; var k = t.getAttribute("data-buddy");
+  if (k === "min") { BD.minUser = true; store("buddyMin", 1); drawBuddy(); return; }
+  if (k === "open") { BD.minUser = false; BD.minScroll = false; store("buddyMin", 0); drawBuddy(); return; }
+  buddyTap();
+});
+try { BD.minUser = !!store("buddyMin"); } catch (e) {}
+(function () { var y0 = 0, t = 0; window.addEventListener("scroll", function () { var y = window.pageYOffset || 0; if (Math.abs(y - y0) > 24 && y > 60 && !BD.minScroll && !BD.minUser) { BD.minScroll = true; try { drawBuddy(); } catch (e) {} } if (y < 20 && BD.minScroll) { BD.minScroll = false; try { drawBuddy(); } catch (e) {} } y0 = y; }, { passive: true }); })();
 function feedback(ok) { sfx(ok); buddyReact(ok); }
 /* special days */
 (function () { var d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if ((m === 10 && day === 31) || (m === 12 && day === 25) || (m === 1 && day === 1)) setTimeout(function () { if (buddyOn()) { buddySet("heart", m === 10 ? "Happy Halloween!" : m === 12 ? "Happy holidays!" : "Happy New Year!", 5000); } }, 1500); })();
@@ -15052,11 +15062,12 @@ function evView() {
     return c;
   }
   var T = EVTABS.filter(function (x) { return x[0] === t; })[0] || EVTABS[0];
-  c += '<div class="backrow"><button class="backbtn" data-evtab=""><span aria-hidden="true">&larr;</span> Everyday Health</button></div><div class="tabhero evhero"><span class="thic">' + icon({ cabinet: "pillq", sick: "scenarios", normals: "labs", body: "body", peptides: "families", probiotics: "vegc", all: "registry" }[t] || "registry") + '</span><div class="thtx"><h2>' + esc(T[1]) + '</h2><p>' + esc(T[2].replace(/(\.)\s[\s\S]*$/, "$1")) + '</p></div></div>';
+  if (t === "gym") c += '<div class="backrow"><button class="backbtn" data-go="home"><span aria-hidden="true">&larr;</span> Home</button></div>';   /* Gym Beetle is its own track: its hub has its own overview, so no Everyday Health header */
+  else c += '<div class="backrow"><button class="backbtn" data-evtab=""><span aria-hidden="true">&larr;</span> Everyday Health</button></div><div class="tabhero evhero"><span class="thic">' + icon({ cabinet: "pillq", sick: "scenarios", normals: "labs", body: "body", peptides: "families", probiotics: "vegc", all: "registry" }[t] || "registry") + '</span><div class="thtx"><h2>' + esc(T[1]) + '</h2><p>' + esc(T[2].replace(/(\.)\s[\s\S]*$/, "$1")) + '</p></div></div>';
   if (t === "cabinet") c += evList(["Over-the-Counter Remedies", "Vitamins & Supplements"], "Search the medicine cabinet");
   else if (t === "illicit") c += '' + eduNote("<strong>Education only.</strong> If someone will not wake up or is not breathing, call 911.", "These pages explain effects, risks and overdose signs. They never give instructions for using any drug. Naloxone reverses opioid overdoses.") + evList(["Illicit & Recreational Drugs"], "Search drugs");
   else if (t === "peptides") c += eduNote("<strong>Education only.</strong> NOT FDA APPROVED peptides have no approved use or dose.", "DrugBug is not telling anyone to use them.") + evList(["Peptides"], "Search peptides");
-  else if (t === "gym") c += eduNote("<strong>Education only.</strong> Steroids and research peptides carry real risks.", "DrugBug is not telling anyone to use anything. Ask your doctor or pharmacist before starting a supplement.") + evList(["Sports, Brain & Wellness Supplements", "Nootropics & Pre-workout Ingredients", "Vitamins & Supplements", "Peptides", "Steroids", "IV Fluids & Electrolytes"], "Search gym and performance");
+  else if (t === "gym") c += S.gymCat ? gymList() : gymHub();   /* Gym Beetle opens its own hub first (owner, Dec 3 2026) */
   else if (t === "sick") c += sickView();
   else if (t === "normals") c += normalsView();
   else if (t === "body") c += bodyView();
@@ -44711,7 +44722,7 @@ function scopeApply() {
 var BOARD_DONE = { n: 0, miss: 0 };
 function boardApply() {
   var B = DB.QBOARD; if (!B || !B.length) return;
-  var idx = {}; (DB.Q || []).forEach(function (q) { if (q && q.q && !q.board) idx[q.lv + "|" + q.q] = q; });
+  var idx = {}; (DB.Q || []).concat(DB.RQ || [], DB.QX || []).forEach(function (q) { if (q && q.q && !q.board && !q.t) idx[q.lv + "|" + q.q] = q; });
   B.forEach(function (b) {
     var q = idx[b.k]; if (!q) { BOARD_DONE.miss++; return; }
     qid(q); q.q = b.q; q.a = b.a; q.w = b.w.slice(); q.x = b.x; q.board = 1; q._qtx = null; q._qt = null; BOARD_DONE.n++;
@@ -44982,4 +44993,37 @@ document.addEventListener("click", function (e) {
   if (b.hasAttribute("data-rmdis")) { var did = b.getAttribute("data-rmdis"); rmClose(); try { if (S.nr && S.nr.phase === "quiz") nrBank(S.nr, false); } catch (x) {} disOpen(did); return; }
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && RM.open) { e.preventDefault(); rmClose(); } });
+
+/* ===== Gym Beetle hub (owner, Dec 3 2026): its own menu with an overview, categories, questions and study tools, like the other tracks ===== */
+var GYM_CATS = [["Sports, Brain & Wellness Supplements", "Sports and brain", "Creatine, caffeine, protein and everyday sports supplements."], ["Nootropics & Pre-workout Ingredients", "Pre-workout", "Stimulants, focus ingredients and what is in the tub."], ["Vitamins & Supplements", "Vitamins", "Vitamins and minerals athletes ask about."], ["Peptides", "Peptides", "Approved peptide medicines and research peptides that are NOT FDA approved."], ["Steroids", "Steroids", "Anabolic steroids and hormones: effects and real risks."], ["IV Fluids & Electrolytes", "Hydration", "Electrolytes, fluids and recovery."]];
+function gymIds() { var out = [], seen = {}; GYM_CATS.forEach(function (c) { evGroup(c[0]).forEach(function (id) { if (!seen[id]) { seen[id] = 1; out.push(id); } }); }); return out; }
+function gymHub() {
+  var ids = gymIds(), c = eduNote("<strong>Education only.</strong> Steroids and research peptides carry real risks.", "DrugBug is not telling anyone to use anything. Ask your doctor or pharmacist before starting a supplement.");
+  c += '<section class="gymov"><span class="gymart" aria-hidden="true">' + gymBeetleSVG() + '</span><div><h2>Gym Beetle</h2><p>Supplements, performance and recovery, explained plainly: what each one is, what the evidence says, and what can go wrong. ' + ids.length + ' medicines and supplements.</p></div></section>';
+  c += '<h3 class="homegh">Browse by category</h3><div class="gymcats">' + GYM_CATS.map(function (x) { var n = evGroup(x[0]).length; return n ? '<button class="gymcat" data-gymcat="' + esc(x[0]) + '"><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span><em>' + n + '</em></button>' : ""; }).join("") + '</div>';
+  c += '<h3 class="homegh">Practice</h3><div class="gymcats two"><button class="gymcat" data-gymq="10"><b>Quick quiz</b><span>10 questions on these medicines and supplements.</span></button><button class="gymcat" data-gymq="25"><b>Longer quiz</b><span>25 questions' + (typeof isPro === "function" && !isPro() ? ' (Pro)' : '') + '.</span></button></div>';
+  c += '<h3 class="homegh">Study tools</h3><div class="gymcats two"><button class="gymcat" data-gymfc="1"><b>Flashcards</b><span>Flip through every Gym Beetle medicine.</span></button><button class="gymcat" data-gymcat="*"><b>Search everything</b><span>One list with search for all ' + ids.length + '.</span></button></div>';
+  return c;
+}
+function gymList() {
+  var all = S.gymCat === "*", names = all ? GYM_CATS.map(function (x) { return x[0]; }) : [S.gymCat], t = all ? "All of Gym Beetle" : (GYM_CATS.filter(function (x) { return x[0] === S.gymCat; })[0] || [0, S.gymCat])[1];
+  return '<div class="backrow"><button class="backbtn" data-gymhub="1"><span aria-hidden="true">&larr;</span> Gym Beetle</button></div><h2 class="gymlt">' + esc(t) + '</h2>' + evList(names, "Search " + t.toLowerCase());
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-gymcat],[data-gymhub],[data-gymq],[data-gymfc]"); if (!t) return;
+  if (t.hasAttribute("data-gymcat")) { S.gymCat = t.getAttribute("data-gymcat"); S.evq = ""; render(); return window.scrollTo(0, 0); }
+  if (t.hasAttribute("data-gymhub")) { S.gymCat = null; S.evq = ""; render(); return window.scrollTo(0, 0); }
+  if (t.hasAttribute("data-gymfc")) {
+    var ids = gymIds().filter(function (id) { return !drugLocked(id); }); if (!ids.length) { openPaywall("Gym Beetle flashcards", "plus"); return; }
+    go("level", { level: "gen" }); S.tab = "cards"; S.fc = { mode: "basics", deck: shuffle(ids), i: 0, flipped: false }; render(); return window.scrollTo(0, 0);
+  }
+  if (t.hasAttribute("data-gymq")) {
+    var n = +t.getAttribute("data-gymq"); if (n > 10 && !isPro()) { openPaywall("Longer practice quizzes", "pro"); return; }
+    var set = {}; gymIds().forEach(function (id) { set[id] = 1; });
+    QK.all = true; QK.base = null; var pool = qkBase().filter(function (q) { return q.d && set[q.d] && !q.t; }); QK.all = false; QK.base = null;
+    if (!pool.length) { openPaywall("Gym Beetle questions", "plus"); return; }
+    if (tasteGate()) return;
+    go("level", { level: "gen" }); S.tab = "prep"; var st = nrState(); st.kind = "drug"; st.mode = "practice"; nrStart(shuffle(pool).slice(0, n)); render(); window.scrollTo(0, 0);
+  }
+});
 })();
