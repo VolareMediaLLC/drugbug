@@ -2553,6 +2553,11 @@ function regCompose(pool, n, adaptive) {
 /* A note from the creator (owner, Nov 14 2026). Shows on the Questions screen until closed (store "cnote1").
    The website invites people to become evaluators and use DrugBug free. The iPhone app leaves out "free" and opens an email
    instead of a web page, because App Store rules (3.1.1) don't allow pointing people to other ways to unlock the app. */
+/* claude/ui-practice (Dec 3 2026): on the Practice tab the Free sample note is one compact line, "100 free questions  +1,139 with Pro  [See Pro]", so Start stays on screen */
+function nrFreeBar(n, all) {
+  if (all > n) return '<div class="freesamp prosee nrfree"><span class="nrfree-t"><strong>' + n.toLocaleString() + ' free<span class="nrfree-q"> questions</span></strong> <span class="nrfree-pro">+' + (all - n).toLocaleString() + ' with Pro</span></span><button type="button" class="btn small" data-freepro="questions">See Pro</button></div>';
+  return freeNote("questions", n, all);
+}
 function creatorNote() {
   if (store("cnote1")) return "";
   return '<aside class="cnote" role="note"><button class="cnx" type="button" data-act="cnoteclose" aria-label="Close the note">&times;</button>' +
@@ -2575,31 +2580,38 @@ function nrPrep() {
   if (isF(ctxKey())) st.kind = "reg";
   var regN = regCount(), reg = st.kind === "reg", filters = nrLevelsFor(ctxKey()).concat(["all"]), n = Math.min(st.n, pool.length);
   /* one simple screen: pick a deck, a length and a mode, then go. Everything else sits under More options. */
-  var c = freeSample() ? freeNote("questions", (function () { var cap = freeQsCap(); return regN && !isF(ctxKey()) ? Math.min(cap, drugCount()) + Math.min(cap, regN) : Math.min(FREE_QS, pool.length); })(), fullCount(function () { return (regN && !isF(ctxKey()) ? drugCount() + regCount() : nrPool(st.filter).length); })) : '';
-  var drugAll = freeSample() ? fullCount(drugCount) : 0, regAll = freeSample() ? fullCount(regCount) : 0;
-  c += '<section class="nrsetup nrfun"><div class="nrtop">' + myBugArt("nrbug", null, null, myStage()) + '<p class="nrtag"><strong>' + (exam && lmStudent() ? esc(exam) + '-style practice.' : lmStudent() ? 'Adaptive practice.' : 'Practice for the job.') + '</strong> <span class="muted">' + (isF(ctxKey()) ? 'Pick a length, go.' : 'Pick a deck, pick a length, go.') + '</span></p></div>' + examPill(pool) + creatorNote();
-  c += (typeof qkPanel === "function" && !isF(ctxKey()) ? qkPanel() : "");   /* keyword search and topic tree (Dec 3 2026) */
-  c += adpNote();
-  if (typeof ngnPrepNote === "function" && reg) c += ngnPrepNote();
+  var c = freeSample() ? nrFreeBar((function () { var cap = freeQsCap(); return regN && !isF(ctxKey()) ? Math.min(cap, drugCount()) + Math.min(cap, regN) : Math.min(FREE_QS, pool.length); })(), fullCount(function () { return (regN && !isF(ctxKey()) ? drugCount() + regCount() : nrPool(st.filter).length); })) : '';
+  var drugAll = freeSample() ? fullCount(drugCount) : 0, regAll = freeSample() ? fullCount(regCount) : 0, nrDeptP = "";   /* claude/ui-practice: the department weighting note is shown under Start */
+  c += '<section class="nrsetup nrfun"><div class="nrtop">' + myBugArt("nrbug", null, null, myStage()) + '<p class="nrtag"><strong>' + (exam && lmStudent() ? esc(exam) + '-style practice.' : lmStudent() ? 'Adaptive practice.' : 'Practice for the job.') + '</strong> <span class="muted">' + (isF(ctxKey()) ? 'Pick a length, go.' : 'Pick a deck, pick a length, go.') + '</span></p></div>' + examPill(pool);   /* claude/ui-practice: the creator note now sits below Weak spots so Start stays on screen */
   if (regN && isF(ctxKey())) c += '<p class="muted small">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + ' questions on medications, blood, trauma, prolonged care, ventilators, labs, CBRN, K9, dive and evacuation.</p>';
   else if (regN) c += '<div class="nrdecks" role="group" aria-label="Question type">' +
-    '<button class="nrdeck" data-nrkind="drug" aria-pressed="' + !reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("pillq") + '</span><strong>Drug questions</strong><span class="nrdk-n">' + drugCount() + '</span>' + proMore(drugCount(), drugAll, "questions") + '<span class="nrdk-sub">' + (nurse ? "Medicines: what to check, report and teach on your unit" : "Doses, actions, uses and side effects") + '</span></button>' +
-    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, communication and your role" : nclexName() ? "Priority, delegation, safety, care and the whole test plan" : "Priority, delegation, safety and whole-patient care") : "Airway, cardiology, trauma, medical and operations") + '</span></button></div>' +
-    (function () { if (!nurse || (S.level !== "rn" && S.level !== "lvn") || typeof myUnit !== "function") return ""; var us0 = myUnits(S.level), u0 = us0[0], uo0 = u0 && typeof unitObj === "function" ? unitObj(u0) : null; return (S.level === "rn" ? nFocusRow(false) : "") + (uo0 && !reg ? '<p class="muted small nrdept">About 3 of every 4 drug questions come from ' + (us0.length > 1 ? 'your departments' : 'your department') + ': <strong>' + esc(us0.map(function (x) { var o = unitObj(x); return o ? o.name : x; }).join(", ")) + '</strong>, weighted to its most-used medicines and most common cases' + (deptTopCases(u0).length ? ' (' + esc(deptTopCases(u0).join(', ')) + ')' : '') + '. The rest cover other medicines.</p>' : ""); })();
+    '<button class="nrdeck" data-nrkind="drug" aria-pressed="' + !reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("pillq") + '</span><strong>Drug questions</strong><span class="nrdk-n">' + drugCount() + '</span>' + proMore(drugCount(), drugAll, "questions") + '<span class="nrdk-sub">' + (nurse ? "What to check, report and teach" : "Doses, actions, uses and side effects") + '</span></button>' +
+    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, your role, communication" : nclexName() ? "Priority, delegation, the test plan" : "Priority, delegation, whole-patient care") : "Airway, cardiology, trauma, medical, ops") + '</span></button></div>' +
+    (function () { if (!nurse || (S.level !== "rn" && S.level !== "lvn") || typeof myUnit !== "function") return ""; var us0 = myUnits(S.level), u0 = us0[0], uo0 = u0 && typeof unitObj === "function" ? unitObj(u0) : null; nrDeptP = (uo0 && !reg ? '<p class="muted small nrdept">About 3 of every 4 drug questions come from ' + (us0.length > 1 ? 'your departments' : 'your department') + ': <strong>' + esc(us0.map(function (x) { var o = unitObj(x); return o ? o.name : x; }).join(", ")) + '</strong>, weighted to its most-used medicines and most common cases' + (deptTopCases(u0).length ? ' (' + esc(deptTopCases(u0).join(', ')) + ')' : '') + '. The rest cover other medicines.</p>' : ""); return (S.level === "rn" ? nFocusRow(false) : ""); })();
+  /* claude/ui-practice (Dec 3 2026): progress and difficulty in ONE slim strip right under the deck cards; tapping it opens the full numbers, the unseen-only chip and the difficulty note */
   (function () {
-    var st2 = seenStats();
+    var st2 = seenStats(), ks = starsFor(ctxKey()), r = adpRate(), pct = st2.total ? Math.round(st2.done / st2.total * 100) : 0;
+    var lvl = ks.map(function (n) { return starHTML(n, "nrsum-st") + '<b>' + starLabel(n) + '</b>'; }).join('<span class="sep">and</span>');
+    var diff = r == null ? "" : '<span>' + Math.round(r * 100) + '% right lately</span><span class="nrsum-sep" aria-hidden="true">&middot;</span><span class="nrsum-lv">Question level ' + adpCenter().toFixed(1) + ' of 5</span>';
+    c += '<details class="nrsum"' + (S.nrSumOpen ? " open" : "") + '><summary aria-label="Progress and difficulty"><span class="nrsum-top">' + (st2.total ? '<strong>' + st2.done.toLocaleString() + ' of ' + st2.total.toLocaleString() + ' answered</strong>' : '<strong>Progress</strong>') + (S.nrFresh ? '<span class="nrsum-new">New only</span>' : '') + '<span class="nrsum-diff nrsum-lvl">' + lvl + '</span><span class="nrsum-chev" aria-hidden="true">&rsaquo;</span></span>' +
+      (st2.total ? '<span class="seenmeter nrsum-meter"><i style="width:' + pct + '%"></i></span>' : '') +
+      (diff ? '<span class="nrsum-diff">' + diff + '</span>' : '') + '</summary><div class="nrsum-body">';
     if (st2.total) {
-      var pct = Math.round(st2.done / st2.total * 100);
-      c += '<div class="seenbar"><div class="seenhead"><strong>' + st2.done.toLocaleString() + ' of ' + st2.total.toLocaleString() + ' answered</strong><span class="muted small">' + st2.left.toLocaleString() + ' you have not seen yet</span></div>' + (function () { if (!freeSample()) return ""; var all = fullCount(function () { return seenStats().total; }); return all > st2.total ? '<p class="seenpro">Pro adds <b>' + (all - st2.total).toLocaleString() + '</b> more questions here. <span class="promore" role="button" tabindex="0" data-freepro="questions">See Pro</span></p>' : ""; })() +
-        '<div class="seenmeter"><i style="width:' + pct + '%"></i></div>' + deckLine() +
+      c += '<div class="seenbar"><div class="seenhead"><span class="muted small">' + st2.left.toLocaleString() + ' you have not seen yet</span></div>' + (function () { if (!freeSample()) return ""; var all = fullCount(function () { return seenStats().total; }); return all > st2.total ? '<p class="seenpro">Pro adds <b>' + (all - st2.total).toLocaleString() + '</b> more questions here. <span class="promore" role="button" tabindex="0" data-freepro="questions">See Pro</span></p>' : ""; })() +
+        deckLine() +
         (st2.left ? '<button class="chip" data-act="nrfresh" aria-pressed="' + !!S.nrFresh + '">Only questions I have not seen</button>' : '<p class="muted small">You have been through every question at this level. Starting over will repeat them.</p>') +
         '</div>';
     }
+    c += '<div class="starbar">' + ks.map(function (n) { return starHTML(n) + '<b>' + starLabel(n) + '</b>'; }).join('<span class="sep">and</span>') + '<p class="muted small">Questions here are written at ' + (ks.length > 1 ? 'these difficulty levels' : 'this difficulty level') + '. Each role studies its own.</p></div>';
+    c += adpNote() + '</div></details>';
   })();
-  (function () { var ks = starsFor(ctxKey()); c += '<div class="starbar">' + ks.map(function (n) { return starHTML(n) + '<b>' + starLabel(n) + '</b>'; }).join('<span class="sep">and</span>') + '<p class="muted small">Questions here are written at ' + (ks.length > 1 ? 'these difficulty levels' : 'this difficulty level') + '. Each role studies its own.</p></div>'; })();
+  c += (typeof qkPanel === "function" && !isF(ctxKey()) ? qkPanel() : "");   /* keyword search and topic tree (Dec 3 2026) */
+  c += '<div class="nrcard" role="group" aria-label="Quiz setup">';
   c += '<div class="nrrow"><span class="nrlbl">How many?</span><div class="nrseg" role="group" aria-label="Number of questions">' + [10, 25, 50, 100].map(function (k) { return '<button data-nrlen="' + k + '" aria-pressed="' + (st.n === k) + '"' + (k > pool.length ? " disabled" : "") + '>' + k + (k > 10 && !isPro() ? '<i class="nrlock" aria-label="Pro">&#9733;</i>' : '') + '</button>'; }).join("") + '</div></div>';
   c += '<div class="nrmodes" role="group" aria-label="Mode"><button class="nrmode" data-nrmode="practice" aria-pressed="' + (st.mode === "practice") + '"><strong>Practice</strong><span>See each answer as you go</span></button><button class="nrmode" data-nrmode="exam" aria-pressed="' + (st.mode === "exam") + '"><strong>' + (lmStudent() ? 'Exam' : 'Timed check') + (!isPro() ? ' ' + proBadge() : '') + '</strong><span>' + (lmStudent() ? 'Answers at the end, like test day' : 'Answers at the end, then review') + '</span></button></div>';
-  c += '<button class="btn nrgo" data-act="nrstart"' + (pool.length ? "" : " disabled") + '>Start ' + n + ' question' + (n === 1 ? '' : 's') + ' <span aria-hidden="true">&rarr;</span></button>';
+  c += '<button class="btn nrgo" data-act="nrstart"' + (pool.length ? "" : " disabled") + '>Start ' + n + ' question' + (n === 1 ? '' : 's') + ' <span aria-hidden="true">&rarr;</span></button></div>';
+  c += nrDeptP;
+  if (typeof ngnPrepNote === "function" && reg) c += ngnPrepNote();   /* claude/ui-practice: the NGN note now sits under Start so Start stays on screen */
   var wn = weakPool().length;
   if (wn) c += '<button class="nrweak" data-act="weakgo"><span class="nrweak-n">' + wn + '</span><span><strong>Weak spots</strong><span class="muted small">Questions you missed and drugs under 70%. Drill ' + Math.min(wn, 20) + ' now.</span></span><span aria-hidden="true">&rsaquo;</span></button>';
   if (nurseCtx()) c += '<div class="lbl">Clinical judgment step' + (nclexName() ? ' (NCLEX)' : '') + '</div><div class="chips cjchips"><button class="chip" data-cjf="" aria-pressed="' + !S.cjF + '">All six</button>' + CJ_STEPS.map(function (s, i) { return '<button class="chip cj-' + s[0] + '" data-cjf="' + s[0] + '" aria-pressed="' + (S.cjF === s[0]) + '">' + (i + 1) + '. ' + esc(s[1]) + '</button>'; }).join("") + '</div>';
@@ -2611,6 +2623,7 @@ if (filters.length > 2 && !reg && !isM(ctxKey())) c += '<div class="lbl">Questio
     c += '<div class="lbl">Question choice</div><div class="chips"><button class="chip" data-nradapt="1" aria-pressed="' + (st.adaptive !== false) + '">Adaptive: more of what I miss</button><button class="chip" data-nradapt="0" aria-pressed="' + (st.adaptive === false) + '">Random</button></div>';
     c += (lmStudent() ? examCard(pool) : '') + '</div>';
   }
+  c += creatorNote();
   c += '<p class="muted small nrfine">Original practice questions' + (exam && lmStudent() ? ', not official ' + esc(exam) + ' items' : '') + '. Your protocols and medical direction come first. ' + (S.level === "flight" && S.view === "level" ? 'Not affiliated with IBSC or BCEN. ' : '') + '<span class="nonaff">' + NONAFF + '</span></p></section>';
   return c + scoreArea();
 }
@@ -44933,12 +44946,20 @@ function qkInner() {
   var c = '<div class="qkbar"><label class="sr-only" for="qkq">Search keywords</label><input id="qkq" class="qkin" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search keywords like stroke, sepsis, EKG, beta blocker..." value="' + esc(QK.q) + '"></div>' +
     '<div class="qksug" id="qksug" role="listbox" aria-label="Matching keywords"></div>' +
     '<div class="qktags" id="qktags">' + (tags.length ? tags.map(function (x) { return '<span class="qktag">' + esc(x.label) + '<button type="button" data-qkrm="' + esc(x.k + ":" + x.id) + '" aria-label="Remove ' + esc(x.label) + '">&times;</button></span>'; }).join("") + '<button type="button" class="qkclear" data-qkclear="1">Clear all</button>' : '<span class="muted small">Pick one or more keywords, or tick topics below.</span>') + '</div>' +
-    '<div class="qklv" role="group" aria-label="Which levels"><button type="button" data-qkall="0" aria-pressed="' + !QK.all + '">My level only</button><button type="button" data-qkall="1" aria-pressed="' + QK.all + '">All levels</button></div>' +
-    '<div class="qkgo"><strong class="qktot">' + (QK.sel.length ? total.toLocaleString() + ' matching question' + (total === 1 ? '' : 's') : 'No keywords picked yet') + '</strong>' + (QK.sel.length && freeSample() && total > cap ? '<span class="muted small">Free sample: ' + cap + ' of them</span>' : '') +
+    (QK.sel.length ? '<div class="qkgo"><strong class="qktot">' + (QK.sel.length ? total.toLocaleString() + ' matching question' + (total === 1 ? '' : 's') : 'No keywords picked yet') + '</strong>' + (QK.sel.length && freeSample() && total > cap ? '<span class="muted small">Free sample: ' + cap + ' of them</span>' : '') +
     '<div class="nrseg qkn-seg" role="group" aria-label="How many questions">' + [10, 25, 50, 0].map(function (k) { var lock = k !== 10 && !isPro(); return '<button type="button" data-qklen="' + k + '" aria-pressed="' + (QK.n === k) + '"' + (QK.sel.length && k && k > cap ? " disabled" : "") + '>' + (k || "Max") + (lock ? ' <i class="lockpill">Pro</i>' : '') + '</button>'; }).join("") + '</div>' +
-    '<button type="button" class="btn nrgo qkstart" data-qkstart="1"' + (cap ? "" : " disabled") + '>Start quiz' + (cap ? ' (' + Math.min(QK.n || 200, cap) + ')' : '') + ' <span aria-hidden="true">&rarr;</span></button></div>';
-  c += '<details class="qktree"' + (QK.treeOpen ? " open" : "") + '><summary>Browse topics <span class="muted small">body regions, systems, areas and conditions</span></summary><ul class="qkl root">' + QTREE.roots.map(function (r) { return qkNodeRow(r, 1); }).join("") + '</ul></details>';
+    '<button type="button" class="btn nrgo qkstart" data-qkstart="1"' + (cap ? "" : " disabled") + '>Start quiz' + (cap ? ' (' + Math.min(QK.n || 200, cap) + ')' : '') + ' <span aria-hidden="true">&rarr;</span></button></div>' : '') +
+    '<details class="qkfilt"' + (QK.filtOpen === true || (QK.filtOpen == null && QK.treeOpen) ? " open" : "") + '><summary><span class="qkfilt-t">Topics &amp; Specialty Filter</span><span class="qkfilt-v">' + esc(qkFiltLabel()) + '</span><span class="qkfilt-chev" aria-hidden="true">&rsaquo;</span></summary>' +
+    '<div class="qklv" role="group" aria-label="Which levels"><button type="button" data-qkall="0" aria-pressed="' + !QK.all + '">My level only</button><button type="button" data-qkall="1" aria-pressed="' + QK.all + '">All levels</button></div>';
+  c += '<details class="qktree"' + (QK.treeOpen ? " open" : "") + '><summary>Browse topics <span class="muted small">body regions, systems, areas and conditions</span></summary><ul class="qkl root">' + QTREE.roots.map(function (r) { return qkNodeRow(r, 1); }).join("") + '</ul></details></details>';
   return c;
+}
+/* claude/ui-practice: what the collapsed filter row says, e.g. "My level only · Prehospital · Paramedic · 2 topics" */
+function qkFiltLabel() {
+  var bits = [QK.all ? "All levels" : "My level only"];
+  try { var r = typeof HV_ROUTE_NAME === "object" ? HV_ROUTE_NAME[routeOfLevel(S.level)] : "", lo = levelObj(S.level); if (r) bits.push(r); if (lo && lo.name) bits.push(lo.name); } catch (e) {}
+  var nt = qkTags().filter(function (x) { return x.k === "n"; }).length; if (nt) bits.push(nt + (nt === 1 ? " topic" : " topics"));
+  return bits.join(" \u00b7 ");
 }
 function qkPanel() { return '<section class="qkpanel" id="qk" aria-label="Quiz on keywords and topics">' + qkInner() + '</section>'; }
 function qkRepaint(keepFocus) {
@@ -44979,7 +45000,7 @@ document.addEventListener("change", function (e) {
   var t = e.target; if (!t || !t.getAttribute || !t.hasAttribute("data-qknode")) return;
   qkSetNode(t.getAttribute("data-qknode"), !!t.checked); QK.treeOpen = true; qkRepaint();
 });
-document.addEventListener("toggle", function (e) { var t = e.target; if (t && t.classList && t.classList.contains("qktree")) QK.treeOpen = t.open; }, true);
+document.addEventListener("toggle", function (e) { var t = e.target; if (t && t.classList && t.classList.contains("qktree")) QK.treeOpen = t.open; if (t && t.classList && t.classList.contains("qkfilt")) QK.filtOpen = t.open; if (t && t.classList && t.classList.contains("nrsum")) S.nrSumOpen = t.open; }, true);
 
 /* ======== Read & Master (Dec 3 2026): after a miss, one tap opens a short, interactive read on exactly what was missed, then back to the same question ========
    The target is a Disease Lab condition, a medication, or a topic from the tree. Sections can be skipped ("Got it") or opened ("Go deeper"), and a quick check closes the loop. */
