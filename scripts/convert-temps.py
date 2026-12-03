@@ -34,9 +34,39 @@ def conv(text):
         return f(c)+m.group(2)+unit(m.group(3))
     text=SINGLE.sub(sg,text)
     return text,n[0]
+
+# ---- second pass (no degree sign): "38.3 C (100.9 F)" -> "100.9 F"; "(36.5 to 37.5 C)" after a Fahrenheit value is dropped; "T 37.1 C" -> "98.8 F" ----
+NUM=r"\d+(?:\.\d+)?"
+RNG=NUM+r"(?:\s*(?:to|-|–)\s*"+NUM+r")?"
+DUAL=re.compile(r"("+RNG+r")\s?C\s*\(\s*("+RNG+r")\s?(?:°|º)?\s?F\s*\)")
+AFTERF=re.compile(r"(?<=F)\s*\(\s*"+RNG+r"\s?C\s*\)")
+BARE=re.compile(r"(?<![\w.])("+NUM+r")(\s*(?:to|-|–)\s*("+NUM+r"))?\s?C(?![\w(])")
+TEMPCTX=re.compile(r"(temp|temperature|\bT\b|fever|core|febrile|hypotherm|hyperthermia|warm|cool|refrigerat|stor|room)",re.I)
+def conv2(text):
+    n=[0]
+    def d1(m):
+        if skip(text_h[0],m.start()): return m.group(0)
+        n[0]+=1; r=m.group(2); return re.sub(r"\s+"," ",r)+" F"
+    text_h=[text]; text=DUAL.sub(d1,text); text_h[0]=text
+    def d2(m):
+        if skip(text_h[0],m.start()): return m.group(0)
+        n[0]+=1; return ""
+    text=AFTERF.sub(d2,text); text_h[0]=text
+    def b(m):
+        a=float(m.group(1))
+        if skip(text_h[0],m.start()): return m.group(0)
+        if not (25<=a<=45 or (m.group(3) and 2<=a<=45)): return m.group(0)
+        pre=text_h[0][max(0,m.start()-45):m.start()]
+        if not TEMPCTX.search(pre): return m.group(0)
+        n[0]+=1
+        if m.group(3): return f(a)+m.group(2).replace(m.group(3),f(float(m.group(3))))+" F"
+        return f(a)+" F"
+    text=BARE.sub(b,text)
+    return text,n[0]
+
 if __name__=="__main__":
     tot=0
     for p in sys.argv[1:]:
-        s=open(p,encoding="utf-8").read(); t,n=conv(s)
+        s=open(p,encoding="utf-8").read(); t,n=conv(s); t,n2=conv2(t); n+=n2
         if n: open(p,"w",encoding="utf-8").write(t); print(p,n); tot+=n
     print("total",tot)
