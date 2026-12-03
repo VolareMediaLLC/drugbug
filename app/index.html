@@ -4591,6 +4591,14 @@ html.hive:root .topbar .tbacts{gap:4px!important}
 html.hive:root .topbar .brand{font-size:19px}
 }
 @media (max-width:370px){html.hive:root .topbar .brand{font-size:17px}html.hive:root .topbar .tbpill{padding:0 7px 0 6px}html.hive:root .topbar .db5streak{padding:0 6px}}
+/* ? info button and its popover (Dec 3 2026): a plain ring, no pill, with a 44px tap area */
+.qinfo{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;padding:0;border-radius:50%;border:1.5px solid var(--muted);background:none;color:var(--muted);font:700 12px/1 var(--f-body);cursor:pointer;vertical-align:middle;flex:none}
+.qinfo::after{content:"";position:absolute;inset:-12px}.qinfo:hover,.qinfo:focus-visible{color:var(--ink);border-color:var(--ink)}
+.tabhero h2 .qinfo{vertical-align:2px}
+.qipanel{position:relative;max-width:420px;width:calc(100% - 24px);max-height:calc(100vh - 40px);overflow:auto;padding:20px 18px 16px;border-radius:12px;text-align:left}
+.qipanel:focus,.qipanel:focus-visible{outline:none}.qipanel h2{margin:0 36px 12px 0;font:800 19px var(--f-display)}
+.qix{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 22px/1 var(--f-body);cursor:pointer}
+.qilist{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}.qilist li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.qilist b{font:800 14.5px var(--f-body)}.qilist span{font-size:14px;line-height:1.45;color:var(--muted)}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */

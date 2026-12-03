@@ -1786,7 +1786,7 @@ function sectionHead() {
   if (S.tab === "session" || inUnit) return '<div class="sechead">' + back + '<h2>' + esc(tabName(S.tab)) + '</h2></div>';
   /* every tab opens with the same friendly header: icon bubble, name and a one-line hook (cleanup, Oct 28 2026) */
   var sub = S.tab === "prep" ? "" : hubShort(S.tab);
-  return '<div class="sechead slim">' + back + '</div><div class="tabhero t-' + S.tab + '"><span class="thic">' + icon(S.tab) + '</span><div class="thtx"><h2>' + esc(S.tab === "prep" ? prepHead() : tabName(S.tab)) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>';
+  return '<div class="sechead slim">' + back + '</div><div class="tabhero t-' + S.tab + '"><span class="thic">' + icon(S.tab) + '</span><div class="thtx"><h2>' + esc(S.tab === "prep" ? prepHead() : tabName(S.tab)) + (S.tab === "prep" && typeof qInfoBtn === "function" ? qInfoBtn() : "") + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>';
 }
 /* the exam name is only the title while the exam-type (registry, NCLEX, Step...) deck is picked; the regular drug questions
    just say Questions (owner, Nov 16 2026: "Normal questions shouldn't say registry exam prep. That should be the exam type
@@ -2732,7 +2732,7 @@ function caseBox(q) {
 function nrQuiz(st) {
   var x = st.qs[st.i], q = x.q, picked = st.ans[st.i], reveal = st.mode === "practice" && picked != null, total = st.qs.length;
   var answered = Object.keys(st.ans).length;
-  var c = '<section class="quiz"><div class="qtop"><span class="lbl">Question ' + (st.i + 1) + ' of ' + total + ' ' + starHTML(qStar(q)) + curiousHTML("q") + (nurseCtx() ? ' ' + cjTag(q) : '') + '</span><span class="muted small">' + (NRLV[q.lv] || "") + (st.mode === "practice" ? " · Score so far " + nrScore({ qs: st.qs.slice(0, st.i + 1), ans: st.ans }) + "/" + answered : " · " + answered + " answered") + '</span><button class="linkish" data-act="nrquit">Exit</button></div>';
+  var c = '<section class="quiz"><div class="qtop"><span class="lbl">Question ' + (st.i + 1) + ' of ' + total + ' ' + starHTML(qStar(q)) + curiousHTML("q") + (nurseCtx() ? ' ' + cjTag(q) : '') + (typeof qInfoBtn === "function" ? qInfoBtn() : "") + '</span><span class="muted small">' + (NRLV[q.lv] || "") + (st.mode === "practice" ? " · Score so far " + nrScore({ qs: st.qs.slice(0, st.i + 1), ans: st.ans }) + "/" + answered : " · " + answered + " answered") + '</span><button class="linkish" data-act="nrquit">Exit</button></div>';
   c += '<div class="prog"><i style="width:' + Math.round(100 * (st.i + (picked != null ? 1 : 0)) / total) + '%"></i></div>';
   if (q.cs) c += caseBox(q);
   if (q.pilot && !pilLive(q.id) && typeof isReviewer === "function" && isReviewer()) c += pilBanner(q);
@@ -3738,7 +3738,7 @@ function wnShow(manual) {
   var b = box.querySelector(".btn"); if (b) try { b.focus(); } catch (e) {}
 }
 document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-wn=open]"); if (t) wnShow(true); });
-function topLayerOpen() { return ["sbdlg", "accdlg", "rvdlg", "pwdlg", "wdwdlg", "evodlg", "pkdlg", "chemdlg", "tourdlg", "rdlg", "idlg"].some(function (i) { var el = document.getElementById(i); return el && !el.hidden; }); }
+function topLayerOpen() { return ["sbdlg", "accdlg", "rvdlg", "qidlg", "pwdlg", "wdwdlg", "evodlg", "pkdlg", "chemdlg", "tourdlg", "rdlg", "idlg"].some(function (i) { var el = document.getElementById(i); return el && !el.hidden; }); }
 /* Back (Android back button, and the iPhone app's left-edge swipe through window.DrugBugBack, Nov 28 2026).
    Closes the topmost thing that is open, highest layer first, or steps back one screen. Returns true when it
    closed or went back, false when it is already on the home screen with nothing open, so the native side
@@ -4958,7 +4958,12 @@ function finishSession() {
   if (sc) ss.perfect = perfectBonus(ss, full ? sc.n : 0, sc.c);
   if (sc && sc.n >= 5) addScore({ id: "s" + (S.nr.start || Date.now()), ts: Date.now(), route: curRoute(), lvl: S.view === "gen" ? "all" : S.level, n: sc.n, of: sc.of, correct: sc.c, pct: sc.pct, mode: ss.kind === "daily" ? "daily" : "practice", secs: Math.round((Date.now() - (S.nr.start || Date.now())) / 1000) });
   setTimeout(toastAch, 300);
-  if (typeof rateMaybe === "function" && ss.kind !== "class" && ss.kind !== "assign") rateMaybe(sc);
+  if (typeof rvSession === "function" && ss.kind !== "class" && ss.kind !== "assign") {
+    rvSession(sc);
+    try { var rvr = rvState(), sk = typeof liveStreak === "function" ? liveStreak() : 0;
+      if (ss.streakSaved && (sk === 3 || sk === 7) && !(rvr.ms || {})[sk]) { (rvr.ms = rvr.ms || {})[sk] = Date.now(); saveProg(); rateMaybe("streak_" + sk); }
+      else if (sc && sc.n >= RV_SCORE_N && sc.pct >= RV_SCORE_PCT) rateMaybe("score"); } catch (e) {}
+  }
   if (typeof accAskMaybe === "function") accAskMaybe(2600);
 }
 function endSession() { var back = S.prevTab || "hub"; S.sess = null; S.tab = back; S.nr = S.prepNr || null; S.prepNr = null; S.scen = null; render(); window.scrollTo(0, 0);
@@ -7890,7 +7895,7 @@ document.addEventListener("click", function (e) {
   if (a === "go") { try { openAgency(); } catch (err) {} }
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sbdlg.hidden) sbIntroClose(); });
-function evoClose() { evodlg.hidden = true; evodlg.innerHTML = ""; }
+function evoClose() { var was = !evodlg.hidden; evodlg.hidden = true; evodlg.innerHTML = ""; if (was) { try { rateMaybe("evolve"); } catch (e) {} } }
 document.addEventListener("click", function (e) {
   var t = e.target.closest("[data-evo]"); if (!t) { if (e.target === evodlg) evoClose(); return; }
   var a = t.getAttribute("data-evo"); evoClose();
@@ -12106,14 +12111,14 @@ function sendReport() {
   if (o.text.length < 5) { RP.err = "Add a few words about what is wrong."; return drawReport(); }
   if (o.kind === "question") qHideAdd(o.ref);   /* leaves this device's quizzes at once, even if the send below needs the email fallback */
   var db = Prog.db || Dex.db, uid = Prog.uid;
-  if (!HASDB) { window.location.href = reportMail(o); RP.sent = "ok"; return drawReport(); }
+  if (!HASDB) { window.location.href = reportMail(o); RP.sent = "ok"; try { rvQuiet(); } catch (e) {} return drawReport(); }
   if (!db || !uid) { RP.err = "Reports need an internet connection and a signed-in DrugBug account."; return drawReport(); }
   var item = { id: "r" + Date.now().toString(36), ts: Date.now(), kind: o.kind, ref: o.ref, drug: o.drug || "", qtext: (o.qtext || "").slice(0, 400), type: o.type, text: o.text.slice(0, 1500), email: o.email.slice(0, 200), ctx: ctxKey() || "", lang: lang(), status: "open" };
   if (o.kind === "question") { if (o.picked) { item.picked = o.picked; item.pickedOk = !!o.pickedOk; } qHideAdd(o.ref); }   /* gone from this device's quizzes the moment it is sent */
   RP.busy = true; drawReport();
   var ref = db.doc("reports/" + uid);
   ref.get().then(function (s) { var items = (s.exists && s.data().items) || []; items.push(item); return ref.set({ items: items.slice(-100) }); })
-    .then(function () { RP.sent = "ok"; RP.err = ""; RP.list = null; }).catch(function () { RP.err = "Could not send the report right now."; })
+    .then(function () { RP.sent = "ok"; RP.err = ""; RP.list = null; try { rvQuiet(); } catch (e) {} }).catch(function () { RP.err = "Could not send the report right now."; })
     .then(function () { RP.busy = false; drawReport(); });
 }
 rdlg.addEventListener("click", function (e) {
@@ -14598,7 +14603,7 @@ function pwSave(mStr, yStr) {
 }
 function pwTrust() { return '<p class="pwtrust">' + (NATIVE ? 'Cancel any time in your Apple Account settings. Payment is handled securely by Apple.' : 'Cancel any time. Secure checkout by Stripe. No hidden fees.') + '</p>'; }
 function openPaywall(why, need, lead) { if (!PAYWALL) return; PRO.open = true; PRO.busy = false; clearTimeout(PRO.busyT); PRO.why = why || ""; PRO.lead = lead || ""; PRO.fw = fnlWhy(why, need, lead); PRO.done = false; fnl("paywall_shown", { why: PRO.fw }); PRO.need = need || "pro"; PRO.tab = "pro"; PRO.sel = "annual"; PRO.msg = ""; if (NATIVE) storeCall("products"); drawPaywall(); pwdlg.hidden = false; var p = $(".panel", pwdlg); if (p) p.focus(); }
-function closePaywall() { if (PRO.open && !PRO.done) fnl("paywall_dismissed", { why: PRO.fw }); PRO.open = false; pwdlg.hidden = true; pwdlg.innerHTML = ""; }
+function closePaywall() { if (PRO.open && !PRO.done) { fnl("paywall_dismissed", { why: PRO.fw }); try { rvQuiet(); } catch (e) {} } PRO.open = false; pwdlg.hidden = true; pwdlg.innerHTML = ""; }
 /* Terms of Use (EULA) and Privacy Policy on the purchase screen (App Review 3.1.2, Nov 30 2026). On the iPhone they open the in-app pages, never a new
    window: a target="_blank" link can do nothing inside the app's WKWebView. The paywall closes, the page opens, and Back brings the paywall back. */
 function pwLegalRow() {
@@ -18628,7 +18633,6 @@ sbSchedule(true);
    Rating: after a few good study sessions the app asks iOS / Google Play for their own rating box
    (the store decides whether it actually appears; Apple shows it at most 3 times a year). Never during a quiz or game.
    Ideas: a short form that opens the person's email app with their suggestion filled in, addressed to the DrugBug inbox. */
-var RV_MIN_SESS = 5, RV_GAP_DAYS = 120;
 var IDEA_TYPES = ["General feedback", "Field Medic: comment, request or thought", "Something is wrong (a bug)", "A content correction", "A feature I would like", "A drug to add", "A topic, exam or specialty to cover", "Something that is confusing", "Other"];
 var ID = { open: null, sent: false, err: "" };
 /* what senders can and cannot include (owner, Oct 28 2026). Shown before anything is sent. */
@@ -18663,26 +18667,46 @@ function rateUrl() {
    opens feedback so a problem comes to us instead of a 1-star. "Not now" waits 30 days. At most
    3 asks ever, and never again once they say yes. */
 var APP_STORE_ID = "6820225080";
-var RV_ASK_SESS = 3, RV_ASK_GAP = 30;
+/* Rating rules (owner, Dec 3 2026). Ask only at a happy moment, only in the iPhone app (Apple's own sheet, Guideline 5.6.1), never after a bad moment. Apple shows it at most 3 times a year, so we ask rarely.
+   Eligible: 3+ days since install, 3+ finished quizzes, Enhanced mode, 90+ days since the last ask, 3 asks in total, never again after they tap to review.
+   Quiet: 14 days after a question report, feedback or a dismissed paywall; 10 minutes after a quiz under 50%.
+   Moments: a bug evolves, a 3 or 7 day streak, a weekly podium prize collected, 80%+ on a quiz of 10+ questions or on a Critical Call. */
+var RV_MIN_DAYS = 3, RV_NEED_SESS = 3, RV_COOL_DAYS = 90, RV_MAX_ASKS = 3, RV_QUIET_DAYS = 14, RV_FAIL_MIN = 10, RV_SCORE_N = 10, RV_SCORE_PCT = 80;
 var rvdlg = document.createElement("div"); rvdlg.id = "rvdlg"; rvdlg.className = "sheet rsheet"; rvdlg.hidden = true; document.body.appendChild(rvdlg);
 function rvStoreUrl() {
   if (isAndroid()) return "https://play.google.com/store/apps/details?id=com.volaremedia.drugbug";
   var id = String((window.DRUGBUG_CONFIG || {}).appStoreId || APP_STORE_ID).replace(/\D/g, "");
   return "https://apps.apple.com/app/id" + id + "?action=write-review";
 }
-function rateMaybe(sc) {
+function rvState() { return Prog.d.rv || (Prog.d.rv = { s: 0, last: 0 }); }
+function rvQuiet() { try { rvState().quiet = Date.now(); saveProg(); } catch (e) {} }   /* a question report, feedback or a dismissed paywall: stay quiet for 14 days */
+function rvSession(sc) {   /* every finished quiz: count it, and remember a bad score */
+  try { if (!sc || sc.n < 5) return; var r = rvState(); r.s = (r.s || 0) + 1; if (sc.pct < 50) r.fail = Date.now(); saveProg(); } catch (e) {}
+}
+function rvOk() {
+  if (!hasReview()) return false;                                   /* the iPhone app only */
+  if (typeof funOn === "function" && !funOn()) return false;        /* Enhanced mode */
+  var r = rvState(), now = Date.now(), D = 864e5;
+  if (r.yes || (r.asks || 0) >= RV_MAX_ASKS) return false;
+  if (installTs() > now - RV_MIN_DAYS * D) return false;
+  if ((r.s || 0) < RV_NEED_SESS) return false;
+  if (r.last && now - r.last < RV_COOL_DAYS * D) return false;
+  if (r.quiet && now - r.quiet < RV_QUIET_DAYS * D) return false;
+  if (r.fail && now - r.fail < RV_FAIL_MIN * 60000) return false;
+  return true;
+}
+function rateMaybe(trigger) {
   try {
-    if (!sc || sc.n < 5 || sc.pct < 70) return;
-    if (typeof funOn === "function" && !funOn()) return;
-    var r = Prog.d.rv || (Prog.d.rv = { s: 0, last: 0 }); r.s = (r.s || 0) + 1; saveProg();
-    if (r.yes || (r.asks || 0) >= 3 || r.s < RV_ASK_SESS || (r.last && Date.now() - r.last < RV_ASK_GAP * 864e5)) return;
+    if (!rvOk()) return;
     setTimeout(function () {
-      if (S.sess && !S.sess.result) return; /* a new quiz already started */
-      if (topLayerOpen()) return;
-      r.last = Date.now(); r.asks = (r.asks || 0) + 1; saveProg();
-      /* iPhone app with Apple's rating sheet: show only Apple's sheet, no custom screen first (Guideline 5.6.1, Nov 15 2026) */
-      if (hasReview()) { try { window.webkit.messageHandlers.review.postMessage({}); return; } catch (x) {} }
-      rvAskOpen();
+      try {
+        if (!rvOk() || document.hidden) return;
+        if (S.sess && !S.sess.result) return; /* a new quiz already started */
+        if (topLayerOpen()) return;
+        var r = rvState(); r.last = Date.now(); r.asks = (r.asks || 0) + 1; saveProg();
+        try { fnl("rate_prompt_shown", { why: trigger || "other" }); } catch (e2) {}
+        window.webkit.messageHandlers.review.postMessage({});   /* Apple decides whether the sheet really appears */
+      } catch (x) {}
     }, 1800);
   } catch (e) {}
 }
@@ -18707,8 +18731,10 @@ document.addEventListener("click", function (e) {
 function ideasRow() {
   var u = rateUrl();
   return setRow("Enjoying DrugBug?", (u ? "Ratings help other students find the app. " : "") + "Feedback and ideas go straight to the DrugBug team.",
-    (u ? '<a class="btn small ghost" href="' + esc(u) + '" target="_blank" rel="noopener">Rate DrugBug</a> ' : '') + '<button class="btn small ghost" data-idea="1">Send feedback</button>');
+    (u ? '<a class="btn small ghost" href="' + esc(u) + '" target="_blank" rel="noopener" data-ratelink="1">Rate DrugBug</a> ' : '') + '<button class="btn small ghost" data-idea="1">Send feedback</button>');
 }
+/* tapping Rate DrugBug in Settings counts as "went to review": no automatic ask after that */
+document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-ratelink]"); if (!a) return; try { var r = rvState(); r.yes = Date.now(); saveProg(); fnl("rate_prompt_action", { why: "settings_link" }); } catch (x) {} });
 function openIdeas(type) { ID.open = { type: type || IDEA_TYPES[0], text: "" }; ID.sent = false; ID.err = ""; ID.ok = false; S.menu = false; drawIdeas(); idlg.hidden = false; var f = $("#idtext", idlg); if (f) f.focus(); }
 function closeIdeas() { idlg.hidden = true; idlg.innerHTML = ""; ID.open = null; }
 function ideaMail(o) {
@@ -18734,7 +18760,7 @@ function sendIdea() {
   var o = ID.open; o.type = $("#idtype", idlg).value; o.text = $("#idtext", idlg).value.trim();
   if (o.text.length < 3) { ID.err = "Add a few words to your message."; return drawIdeas(); }
   if (!($("#idok", idlg) || {}).checked) { ID.err = "Please confirm that your message follows the limits above."; return drawIdeas(); }
-  ID.err = ""; window.location.href = ideaMail(o); ID.sent = true; drawIdeas();
+  ID.err = ""; window.location.href = ideaMail(o); ID.sent = true; try { rvQuiet(); } catch (e) {} drawIdeas();
 }
 idlg.addEventListener("click", function (e) {
   if (e.target === idlg) return closeIdeas();
@@ -19663,6 +19689,7 @@ function callQuizHTML(C) {
     return '<div class="cq start"><div><b>Quiz me</b><span>' + Math.min(10, pool.length) + ' of ' + pool.length + ' questions' + (need ? '. Pick your stroke scale first so it only asks about yours.' : '') + '</span></div><button class="btn small" data-cqstart="' + C.id + '">Start</button></div>';
   }
   if (Z.i >= Z.list.length) {
+    if (!Z.rated) { Z.rated = 1; if (Z.list.length >= RV_SCORE_N && Z.score / Z.list.length >= RV_SCORE_PCT / 100) setTimeout(function () { try { rateMaybe("call"); } catch (e) {} }, 0); }
     return '<div class="cq done"><b>' + Z.score + ' of ' + Z.list.length + ' right</b><div class="cqacts"><button class="btn small" data-cqstart="' + C.id + '">Another 10</button><button class="btn small ghost" data-cqend="1">Done</button></div></div>';
   }
   var q = CALLQ[Z.list[Z.i]], h = '<div class="cq"><div class="cqtop"><span>Question ' + (Z.i + 1) + ' of ' + Z.list.length + '</span>' + (q.scale ? '<span class="pill">' + esc((scaleById(q.scale) || {}).short || "") + '</span>' : '') + '</div><p class="cqq">' + esc(q.q) + '</p>';
@@ -36671,15 +36698,16 @@ function agxRewardBox(D) {
 function agxCollect() {
   var R = (AGX.data && AGX.data.rewards) || []; if (!R.length || AGX.collecting) return;
   AGX.collecting = true; agxDraw();
-  var got = [], sticks = 0;
+  var got = [], sticks = 0, pod = false;
   var next = function (i) {
     if (i >= R.length) {
       AGX.collecting = false; AGX.data.rewards = []; store("agxRw", null); try { saveProg(); } catch (e) {}
       AGX.msg = got.length || sticks ? "Collected" + (sticks ? " " + num0(sticks) + " sticks" : "") + (got.length ? (sticks ? " and " : " ") + got.join(", ") : "") + "." : "Already collected."; AGX.err = false;
-      try { render(); } catch (e2) {} return agxDraw(true);
+      try { render(); } catch (e2) {} if (pod) setTimeout(function () { try { rateMaybe("podium"); } catch (e) {} }, 600); return agxDraw(true);
     }
     fnCall("agencyRewardClaim", { wk: R[i].wk, feat: 1 }).then(function (r) {
       (r && r.items || []).forEach(function (it) {
+        if (/\b(1st|2nd|3rd)\b.*Top Players/i.test(String(it.label || ""))) pod = true;
         try { var W0 = store("agxWon") || []; W0.unshift({ wk: R[i].wk, label: it.label || "", kind: it.kind, rar: it.rar || "", sticks: it.sticks || 0, at: Date.now() }); store("agxWon", W0.slice(0, 30)); } catch (x) {}
         if (it.kind === "sticks") { earn(it.sticks || 0, "prize"); sticks += it.sticks || 0; return; }
         if (it.kind === "items") { var IS = (it.items || []).filter(function (x) { return ITEMS_BY[x]; }), fresh0 = {}; IS.forEach(function (x) { if (!ownsItem(x)) fresh0[x] = 1; }); Prog.d.items = (Prog.d.items || []).concat(IS.filter(function (x) { return !ownsItem(x); })); Prog.d.prizeAt = Prog.d.prizeAt || {}; IS.forEach(function (x) { if (!Prog.d.prizeAt[x]) Prog.d.prizeAt[x] = Date.now(); }); got.push("the " + (it.name || "outfit") + (IS.length && IS.every(function (x) { return !fresh0[x]; }) ? " (already in your wardrobe)" : "")); return; }
@@ -44667,7 +44695,7 @@ function db5Streak() {
 var DB5_IC = {
   home: '<path d="M12 3 3 10.500V21h6.500v-6h5v6H21V10.500z"/>',
   learn: '<path d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2zm2 14v2h10v-2zm2-10v2h6V7z"/>',
-  practice: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+  practice: '<path fill-rule="evenodd" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 2.500a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/><circle cx="12" cy="12" r="3.800"/>',   /* the target: a ring with a solid center, as in the App Store screenshot (owner, Dec 3 2026) */
   terr: '<path d="M9 3l1.500 2h3L15 3l1.500 1-1.300 1.800A5 5 0 0 1 17 9h3v2h-3v2h3v2h-3a5 5 0 0 1-10 0H4v-2h3v-2H4V9h3a5 5 0 0 1 1.800-3.200L7.500 4z"/>',
   ranks: '<path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/>'
 };
@@ -45026,4 +45054,26 @@ document.addEventListener("click", function (e) {
     go("level", { level: "gen" }); S.tab = "prep"; var st = nrState(); st.kind = "drug"; st.mode = "practice"; nrStart(shuffle(pool).slice(0, n)); render(); window.scrollTo(0, 0);
   }
 });
+
+/* ===== How the questions are built and checked (owner, Dec 3 2026): a small ? next to the Questions header and on quiz cards ===== */
+var qidlg = document.createElement("div"); qidlg.id = "qidlg"; qidlg.className = "sheet rsheet"; qidlg.hidden = true; document.body.appendChild(qidlg);
+function qInfoBtn() { return '<button type="button" class="qinfo" data-qinfo="1" aria-label="How DrugBug questions are built and checked" aria-haspopup="dialog">?</button>'; }
+var QI_POINTS = [
+  ["Written by clinicians", "Created by a Paramedic, FP-C, with review by medical educators. Many questions are drafted with AI assistance, then checked and reviewed before they go live."],
+  ["Checked against the sources", "Compared with current exam blueprints (NREMT, NCLEX, USMLE, NAPLEX, PTCB), AHA guidelines and FDA prescribing labels."],
+  ["Scaled to your license", "Each question stays inside its scope of practice. EMTs never get Paramedic-only 12-lead EKGs, and CNAs and Pharmacy Technicians stay inside their exam scope."],
+  ["Watched by you", "Report any question and it leaves quizzes right away and goes to clinical review before it can come back."]
+];
+function qInfoOpen() {
+  qidlg.innerHTML = '<div class="panel pwpanel qipanel" role="dialog" aria-modal="true" aria-labelledby="qit" tabindex="-1"><button type="button" class="qix" data-qiclose="1" aria-label="Close">&times;</button><h2 id="qit">How DrugBug questions are built</h2>' +
+    '<ul class="qilist">' + QI_POINTS.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join("") + '</ul>' +
+    '<p class="muted small">17,000+ questions. For study only: not medical advice, and your protocols and medical direction come first.</p></div>';
+  qidlg.hidden = false; document.body.style.overflow = "hidden"; var p = qidlg.querySelector(".panel"); if (p) p.focus();
+}
+function qInfoClose() { qidlg.hidden = true; qidlg.innerHTML = ""; document.body.style.overflow = ""; }
+document.addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("[data-qinfo]")) { e.preventDefault(); e.stopPropagation(); qInfoOpen(); return; }
+  if (!qidlg.hidden && (e.target === qidlg || (e.target.closest && e.target.closest("[data-qiclose]")))) qInfoClose();
+}, true);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !qidlg.hidden) { e.preventDefault(); qInfoClose(); } });
 })();
