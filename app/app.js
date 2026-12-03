@@ -12930,7 +12930,13 @@ function sfx(ok) {
 function gearBtn() { return '<button class="theme-btn gear" data-go="settings" aria-label="Settings"' + (S.view === "settings" ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Settings</span></button>'; }
 
 /* view */
-function setOpts(name, cur, list) { return '<div class="segs" role="radiogroup" aria-label="' + esc(name) + '">' + list.map(function (o) { return '<button class="seg" role="radio" data-set="' + esc(name) + '" data-val="' + esc(String(o[0])) + '" aria-checked="' + (String(cur) === String(o[0])) + '">' + esc(o[1]) + '</button>'; }).join("") + '</div>'; }
+function setOpts(name, cur, list) { return segGrid(name, list.map(function (o) { return ['data-set="' + esc(name) + '" data-val="' + esc(String(o[0])) + '"', o[1], String(cur) === String(o[0])]; })); }
+/* option grid (Dec 3 2026): one even row for a few short options, 2 or 1 columns of 10px cards when labels are long. items: [attrs, label, on] */
+function segGrid(aria, items) {
+  var n = items.length, mx = Math.max.apply(null, items.map(function (o) { return String(o[1]).length; }));
+  var lay = n <= 4 && mx <= (n <= 2 ? 16 : n === 3 ? 11 : 6) ? "row" : n % 2 === 0 && mx <= 14 ? "two" : "one";
+  return '<div class="segs segg segg-' + lay + '" role="radiogroup" aria-label="' + esc(aria) + '" style="--n:' + n + '">' + items.map(function (o) { return '<button class="seg" role="radio" ' + o[0] + ' aria-checked="' + !!o[2] + '"><span>' + esc(o[1]) + '</span></button>'; }).join("") + '</div>';
+}
 function setTog(name, on, label) { return '<label class="tog"><input type="checkbox" data-settog="' + esc(name) + '"' + (on ? " checked" : "") + '><span class="tgl" aria-hidden="true"></span><span>' + esc(label) + '</span></label>'; }
 /* Ad measurement opt-out (Nov 14 2026). iPhone only: the switch tells the app shell to stop the Meta SDK's automatic
    app events (install, app open, App Store purchases) and remembers the choice for every later launch. On by default. */
@@ -13005,95 +13011,110 @@ function myAnalyticsView() {
   c += xAnalyticsView();
   return c;
 }
+/* Settings: one scrollable bar of full-label tabs; each tab is a few short cards. The plan, code and sync
+   buttons live only on Account and the Stats dashboard button only on Stats (claude/ui-settings, Dec 3 2026) */
+function setSec(id, title, body, cls) { return '<section class="setcard' + (cls ? ' ' + cls : '') + '" id="set-' + id + '"><h2>' + esc(title) + '</h2>' + body + '</section>'; }
+function setTabScroll() {   /* keep the active tab in view in the scrolling bar, without moving the page */
+  var nav = document.querySelector(".settings .settabs.settop"), b = nav && nav.querySelector('[aria-selected="true"]'); if (!b) return;
+  var l = b.offsetLeft - nav.clientLeft, r = l + b.offsetWidth;
+  if (l < nav.scrollLeft + 8) nav.scrollLeft = Math.max(0, l - 24); else if (r > nav.scrollLeft + nav.clientWidth - 8) nav.scrollLeft = r - nav.clientWidth + 24;
+}
 function settingsView() {
-  var s = SET(), P = Prog.d, ag = agreeRec(), c = topbar() + '<div class="settings lvl-gen"><header class="pagehead"><h1>Settings</h1><p>' + (!HASDB ? 'Saved on this device.' : 'Saved on this device. Your progress, bugs and scores also sync to your account.') + '</p></header>' + '<!--SETTABS-->' + proCard();
-  if (S.setMsg) { c += '<div class="presult good" role="status">' + esc(S.setMsg) + '</div>'; S.setMsg = ""; }
-  { var acctOn = typeof acctUI === "function" && acctUI() && HASDB;   /* the code button always shows at the top of Settings (owner, Nov 29 2026) */
-    c += '<div class="setquick"><button class="btn" data-act="codesgo">Have a code or class key?</button>' + (acctOn ? '<button class="btn ghost" data-act="linkgo">' + (NATIVE ? 'Sync with drugbugapp.com' : 'Sync with my iPhone') + '</button>' + (typeof stxAny === "function" && stxAny() ? '<button class="btn ghost" data-go="stats">Stats dashboard</button>' : '') : '') + '</div>'; }
-  /* most used first (owner, Nov 24 2026: "make account the first and put the Study second things like printing can go last") */
-  var tabs = [["privacy", "Account"], ["study", "Study"], ["display", "Display"], ["sound", "Sound"], ["protocols", "Protocols"], ["feedback", "Feedback"], ["analytics", "Analytics"], ["about", "About"]].concat(!canPrint() ? [] : [["print", "Printing"]]);
+  var s = SET(), P = Prog.d, ag = agreeRec(), c = topbar() + '<div class="settings lvl-gen"><header class="pagehead"><h1>Settings</h1><p>' + (!HASDB ? 'Saved on this device.' : 'Saved on this device. Your progress, bugs and scores also sync to your account.') + '</p></header>';
+  /* most used first (owner, Nov 24 2026); full labels in one scrolling bar (Dec 3 2026) */
+  var tabs = [["privacy", "Account"], ["study", "Study"], ["display", "Display"], ["sound", "Audio"], ["protocols", "Protocols"]].concat(!canPrint() ? [] : [["print", "Printing"]], [["analytics", "Stats"], ["feedback", "Feedback"], ["about", "About"]]);
   if (!tabs.some(function (x) { return x[0] === S.setTab; })) S.setTab = "privacy";
-  /* the section slider sits at the top, above the plan card, so Account is one tap away (owner, Nov 18 2026) */
-  c = c.replace('<!--SETTABS-->', '<nav class="settabs settop" role="tablist" aria-label="Settings sections">' + tabs.map(function (x) { return '<button role="tab" data-settab="' + x[0] + '" aria-selected="' + (S.setTab === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</nav>');
-  // display
-  c += setCard("display", "Display",
+  var T = S.setTab;
+  c += '<nav class="settabs settop" role="tablist" aria-label="Settings sections">' + tabs.map(function (x) { return '<button role="tab" data-settab="' + x[0] + '" aria-selected="' + (T === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</nav>';
+  try { Promise.resolve().then(setTabScroll); } catch (e) {}
+  if (S.setMsg) { c += '<div class="presult good" role="status">' + esc(S.setMsg) + '</div>'; S.setMsg = ""; }
+  if (T === "display") c += setSec("display", "Display",
     setRow("Theme", "", setOpts("theme", themePref(), [["dark", "Night Shift Gold"], ["light", "Daylight Clinical"], ["system", "Match my device"]])) +
-    setRow("Look", "The Hive is the new design. Classic is the one from before.", '<div class="segs" role="radiogroup" aria-label="Look"><button class="seg" role="radio" data-hvlook="hive" aria-checked="' + hvOn() + '">The Hive</button><button class="seg" role="radio" data-hvlook="classic" aria-checked="' + !hvOn() + '">Classic</button></div>') +
+    setRow("Look", "The Hive is the new design. Classic is the one from before.", segGrid("Look", [['data-hvlook="hive"', "The Hive", hvOn()], ['data-hvlook="classic"', "Classic", !hvOn()]])) +
     setRow("Text size", "", setOpts("text", s.text, [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]])) +
     setRow("High contrast", "Darker text and borders.", setTog("contrast", s.contrast, "High contrast")) +
-        setRow("Reduce motion", "Turns off card flips, animations and the flashing in level transitions.", setTog("motion", s.motion, "Reduce motion")));
-  // study
-  var lvls = DB.LEVELS.concat(DB.NLEVELS, DB.MLEVELS);
-  c += setCard("study", "Study preferences",
-    /* first thing in Study: go back and pick your specialty and level again (owner, Nov 5 2026) */
-    setRow("Your specialty", obIntLine() + (store("lastLevel") && levelObj(store("lastLevel")) ? " \u00b7 level: " + levelObj(store("lastLevel")).name : "") + ". Go back to the start and choose a different specialty or level. Your progress, bugs and sticks stay.", '<button class="btn small" data-obagain="1">Choose my specialty</button>') +
-    (lmChoice() ? setRow("I am a", "Students see board exam prep next to drug questions. Professionals see clinical practice, field scenarios and drug mastery instead. Switch any time.", '<div class="segs" role="radiogroup" aria-label="Learner mode"><button class="seg" role="radio" aria-checked="' + lmStudent() + '" data-lmset="student">Student</button><button class="seg" role="radio" aria-checked="' + !lmStudent() + '" data-lmset="pro">Working professional</button></div>') : "") +
-    (!FOCUSED_READY ? "" : setRow("Focused or Enhanced", "Focused is for studying: just the medicine, the questions and your progress, with no bugs, music, sound or animations. Enhanced is the full DrugBug: your bug and the Terrarium, Hickory, music, sounds and the level animations. The medicine and the questions are the same in both.", '<span class="seg2">' + ['focused', 'enhanced'].map(function (m) { var on = (m === 'enhanced') === funOn(); return '<button class="chip" data-obmodeset="' + m + '" aria-pressed="' + on + '">' + (m === 'focused' ? 'Focused' : 'Enhanced') + '</button>'; }).join('') + '</span>')) +
-    setRow("Open DrugBug to", "Where the app starts each time you open it.", '<select class="pinput" data-setsel="homeLevel"><option value="">The main menu (default)</option><option value="path"' + (s.homeLevel === "path" ? " selected" : "") + '>My path</option><option value="gen"' + (s.homeLevel === "gen" ? " selected" : "") + '>BugDex</option>' + lvls.map(function (l) { return '<option value="' + l.key + '"' + (s.homeLevel === l.key ? " selected" : "") + '>' + esc(l.name) + '</option>'; }).join("") + '</select>') +
-    setRow("Daily goal", "Questions in the Daily DrugBug.", setOpts("dailyGoal", s.dailyGoal, [[5, "5"], [10, "10"], [20, "20"]])) +
-    setRow(lmStudent() ? "Exam prep length" : "Quiz length", "Default number of questions.", setOpts("nrN", s.nrN, [[10, "10"], [25, "25"], [50, "50"], [100, "100"]])) +
-    setRow("Exam prep mode", "", setOpts("nrMode", s.nrMode, [["practice", "Practice"], ["exam", "Exam"]])) +
-    setRow("Medication names in questions", "Generic names by default. Pick Brand names to be asked by brand, or mix both.", setOpts("qnames", s.qnames || "generic", [["generic", "Generic names (default)"], ["brand", "Brand names"], ["all", "Generic and brand mixed"]])) +
-    setRow("Question choice", "", setOpts("adaptive", s.adaptive ? "1" : "0", [["1", "Adaptive"], ["0", "Random"]])) +
-    setRow("Code timer", "Relaxed doubles the time. Off removes the clock.", setOpts("megaTimer", s.megaTimer, [["on", "On"], ["relaxed", "Relaxed"], ["off", "Off"]])) +
-    setRow("Drug pages open in", "", setOpts("fullDefault", s.fullDefault ? "1" : "0", [["0", "Simple view"], ["1", "Full record"]])) +
-    (NATIVE ? setRow("Daily reminder", "A notification once a day to come learn and collect your daily sticks.", setTog("remind", s.remind !== false, "Daily reminder") + (s.remind ? ' <input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time">' : '')) : "") +
-    (!NATIVE ? setRow("Daily reminder", "Add a daily reminder to your phone's calendar to come learn and collect your sticks. Pick a time, then open the file it saves.", '<input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time"> <button class="btn small ghost" data-act="remindcal">Add to my calendar</button>') : "") +
-    setRow("Weird Drug Wednesday", (NATIVE ? "A strange-but-true drug fact every Wednesday as a notification. " : "A strange-but-true drug fact every Wednesday. ") + "Education only.", setTog("weird", s.weird !== false, "On") + (NATIVE && s.weird !== false ? ' <input class="pinput" type="time" data-setsel="weirdAt" value="' + esc(s.weirdAt || "12:00") + '" aria-label="Weird Drug Wednesday time">' : '') + ' <button class="btn small ghost" data-wdw="show">See this week\'s fact</button>') +
-    setRow("What\u2019s New", "See what changed in this version.", '<button class="btn small ghost" data-wn="open">Read it</button>') +
-    setRow("App tour", "See the quick welcome tour again.", '<button class="btn small ghost" data-tour="again">Show the tour</button>') +
-    setRow("Drug updates", OTA.data && OTA.data.news && OTA.data.news.length ? "Updated from FDA labeling " + otaDay(OTA.data.ts) + ". DrugBug checks for new drug data each time you open it." : "DrugBug checks for new drug data each time you open it.", OTA.data && OTA.data.news && OTA.data.news.length ? '<button class="btn small ghost" data-ota-news="1">See what\'s new</button>' : '') +
-    setRow("Other study paths", homeAll() ? "Every path is listed on the main menu." : "The main menu lists only the paths you picked.",
-      '<button class="btn small ghost" data-act="allpaths">' + (homeAll() ? "Show only mine" : "Show every path") + '</button>'));
-  // sound
-  c += setCard("sound", "Sound & pronunciation",
+    setRow("Reduce motion", "Turns off card flips, animations and the flashing in level transitions.", setTog("motion", s.motion, "Reduce motion")));
+  if (T === "study") {
+    var lvls = DB.LEVELS.concat(DB.NLEVELS, DB.MLEVELS), news = !!(OTA.data && OTA.data.news && OTA.data.news.length);
+    c += setSec("study", "Role & Specialty",
+      /* first thing in Study: go back and pick your specialty and level again (owner, Nov 5 2026) */
+      setRow("Your specialty", obIntLine() + (store("lastLevel") && levelObj(store("lastLevel")) ? " · level: " + levelObj(store("lastLevel")).name : "") + ". Go back to the start and choose a different specialty or level. Your progress, bugs and sticks stay.", '<button class="btn small" data-obagain="1">Choose my specialty</button>') +
+      (lmChoice() ? setRow("I am a", "Students see board exam prep next to drug questions. Professionals see clinical practice, field scenarios and drug mastery instead. Switch any time.", segGrid("Learner mode", [['data-lmset="student"', "Student", lmStudent()], ['data-lmset="pro"', "Working professional", !lmStudent()]])) : "") +
+      (!FOCUSED_READY ? "" : setRow("Focused or Enhanced", "Focused is for studying: just the medicine, the questions and your progress, with no bugs, music, sound or animations. Enhanced is the full DrugBug: your bug and the Terrarium, Hickory, music, sounds and the level animations. The medicine and the questions are the same in both.", '<span class="seg2">' + ['focused', 'enhanced'].map(function (m) { var on = (m === 'enhanced') === funOn(); return '<button class="chip" data-obmodeset="' + m + '" aria-pressed="' + on + '">' + (m === 'focused' ? 'Focused' : 'Enhanced') + '</button>'; }).join('') + '</span>')) +
+      setRow("Other study paths", homeAll() ? "Every path is listed on the main menu." : "The main menu lists only the paths you picked.", '<button class="btn small ghost" data-act="allpaths">' + (homeAll() ? "Show only mine" : "Show every path") + '</button>') +
+      setRow("Open DrugBug to", "Where the app starts each time you open it.", '<select class="pinput" data-setsel="homeLevel"><option value="">The main menu (default)</option><option value="path"' + (s.homeLevel === "path" ? " selected" : "") + '>My path</option><option value="gen"' + (s.homeLevel === "gen" ? " selected" : "") + '>BugDex</option>' + lvls.map(function (l) { return '<option value="' + l.key + '"' + (s.homeLevel === l.key ? " selected" : "") + '>' + esc(l.name) + '</option>'; }).join("") + '</select>'));
+    c += setSec("quiz", "Quiz & Question Behavior",
+      setRow("Daily goal", "Questions in the Daily DrugBug.", setOpts("dailyGoal", s.dailyGoal, [[5, "5"], [10, "10"], [20, "20"]])) +
+      setRow(lmStudent() ? "Exam prep length" : "Quiz length", "Default number of questions.", setOpts("nrN", s.nrN, [[10, "10"], [25, "25"], [50, "50"], [100, "100"]])) +
+      setRow("Exam prep mode", "", setOpts("nrMode", s.nrMode, [["practice", "Practice"], ["exam", "Exam"]])) +
+      setRow("Medication names in questions", "Generic names by default. Pick Brand names to be asked by brand, or mix both.", setOpts("qnames", s.qnames || "generic", [["generic", "Generic names (default)"], ["brand", "Brand names"], ["all", "Generic and brand mixed"]])) +
+      setRow("Question choice", "", setOpts("adaptive", s.adaptive ? "1" : "0", [["1", "Adaptive"], ["0", "Random"]])) +
+      setRow("Code timer", "Relaxed doubles the time. Off removes the clock.", setOpts("megaTimer", s.megaTimer, [["on", "On"], ["relaxed", "Relaxed"], ["off", "Off"]])) +
+      setRow("Drug pages open in", "", setOpts("fullDefault", s.fullDefault ? "1" : "0", [["0", "Simple view"], ["1", "Full record"]])));
+    c += setSec("adv", "Advanced & Notifications",
+      /* shared contract: store("missedOnly", 1|0); the question engine reads it */
+      setRow("Practice missed questions only", "Drill only the questions you missed. Your unseen-question progress is not affected.", setTog("missedOnly", store("missedOnly") === 1, "Practice missed questions only")) +
+      (NATIVE ? setRow("Daily reminder", "A notification once a day to come learn and collect your daily sticks.", setTog("remind", s.remind !== false, "Daily reminder") + (s.remind ? ' <input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time">' : '')) : "") +
+      (!NATIVE ? setRow("Daily reminder", "Add a daily reminder to your phone's calendar to come learn and collect your sticks. Pick a time, then open the file it saves.", '<input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time"> <button class="btn small ghost" data-act="remindcal">Add to my calendar</button>') : "") +
+      setRow("Weird Drug Wednesday", (NATIVE ? "A strange-but-true drug fact every Wednesday as a notification. " : "A strange-but-true drug fact every Wednesday. ") + "Education only.", setTog("weird", s.weird !== false, "On") + (NATIVE && s.weird !== false ? ' <input class="pinput" type="time" data-setsel="weirdAt" value="' + esc(s.weirdAt || "12:00") + '" aria-label="Weird Drug Wednesday time">' : '') + ' <button class="btn small ghost" data-wdw="show">See this week\'s fact</button>') +
+      '<div class="setrow setutil"><div class="setutilbtns"><button class="btn small ghost" data-wn="open">What’s New</button><button class="btn small ghost" data-tour="again">App tour</button><button class="btn small ghost" data-ota-news="1"' + (news ? '' : ' disabled') + '>Drug updates</button></div>' +
+      '<span class="muted small">' + esc(news ? "Drug data updated from FDA labeling " + otaDay(OTA.data.ts) + ". DrugBug checks for new drug data each time you open it." : "DrugBug checks for new drug data each time you open it.") + '</span></div>');
+  }
+  if (T === "sound") c += setSec("sound", "Sound & pronunciation",
     setRow("Written pronunciation", "Shows a guide like ep-ih-NEF-rin.", setTog("showPhon", s.showPhon, "Show pronunciation")) +
     setRow("Bug buddy", "Your bug on the side of the screen, reacting to your answers.", setTog("buddy", s.buddy, "Show my bug buddy")) +
     setRow("Background music", "Jazz, house, bugstep, rock, banjo or pop while you study. You can also tap the music note at the top of any page.", setTog("music", s.music !== false, "Background music") + '<label class="muvol"><span>Volume</span><input type="range" min="0" max="100" step="5" id="muvolset" value="' + muLevel() + '" aria-label="Music volume"><output id="muvolsetv">' + muLevel() + '%</output></label>') +
     setRow("Sound effects", "Answer tones, the game sounds and the level transitions.", setTog("sfx", s.sfx, "Sound effects") + ' <button class="btn small ghost" data-act="sfxtest">Test</button>'));   /* the "Is sound working?" check is gone (owner, Nov 5 2026) */
-  // protocols
-  var ap = activeProtocol(), sets = PS.sets.filter(function (p) { return p.status !== "unpublished"; });
-  c += setCard("protocols", "Protocols",
-    setRow("My state", "Used to filter protocol sets.", '<select class="pinput" data-setsel="state"><option value="">Not set</option>' + DB.STATES.map(function (x) { return '<option value="' + x[0] + '"' + (s.state === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select>') +
-    setRow("Protocols in use", ap ? "Used with permission of " + (ap.permBy || ap.agency || ap.name) + "." : "National scope of practice and national dosing.", '<select class="pinput" data-setsel="protocol"><option value="">National defaults</option>' + sets.filter(function (p) { return !s.state || p.state === s.state || (ap && ap.id === p.id); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (ap && ap.id === p.id ? " selected" : "") + '>' + esc((p.agency || p.name) + " (" + stateName(p.state) + ")") + '</option>'; }).join("") + '</select>') +
-    '<p class="muted small">Don\'t see yours? Open Protocols in your EMT, AEMT, Paramedic or Flight menu to request it.</p>');
-  // printing
-  if (canPrint()) c += setCard("print", "Printing",
+  if (T === "protocols") {
+    var ap = activeProtocol(), sets = PS.sets.filter(function (p) { return p.status !== "unpublished"; });
+    c += setSec("protocols", "Protocols",
+      setRow("My state", "Used to filter protocol sets.", '<select class="pinput" data-setsel="state"><option value="">Not set</option>' + DB.STATES.map(function (x) { return '<option value="' + x[0] + '"' + (s.state === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select>') +
+      setRow("Protocols in use", ap ? "Used with permission of " + (ap.permBy || ap.agency || ap.name) + "." : "National scope of practice and national dosing.", '<select class="pinput" data-setsel="protocol"><option value="">National defaults</option>' + sets.filter(function (p) { return !s.state || p.state === s.state || (ap && ap.id === p.id); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (ap && ap.id === p.id ? " selected" : "") + '>' + esc((p.agency || p.name) + " (" + stateName(p.state) + ")") + '</option>'; }).join("") + '</select>') +
+      '<p class="muted small">Don\'t see yours? Open Protocols in your EMT, AEMT, Paramedic or Flight menu to request it.</p>');
+  }
+  if (T === "print") c += setSec("print", "Printing",
     setRow("Default layout", "Used by \"Print study card\" on a drug page.", setOpts("printMode", s.printMode, [["cards", "Study cards"], ["sheet", "Cheat sheet"]])) +
     setRow("Card size", "", setOpts("printDense", s.printDense ? "1" : "0", [["0", "Regular (2 across)"], ["1", "Compact (3 across)"]])));
-  // privacy & account
-  var R = CL.roster, cls = (R && R.classIds) || [];
-  var pv = !SOCIAL ? "" : setRow("Leaderboard", isMinor() ? "The public leaderboard is for users 18 and older." : P.lbName ? "Showing as " + P.lbName + "." : "You are not on the leaderboard.", isMinor() ? '' : '<form class="inl" data-setlb="1"><input class="pinput" id="setlbname" maxlength="40" placeholder="Display name" value="' + esc(P.lbName || "") + '"><button class="btn small" type="submit">' + (P.lbName ? "Change" : "Join") + '</button>' + (P.lbName ? '<button class="btn small ghost" type="button" data-act="lbleave">Leave</button>' : '') + '</form>');
-  pv += !SOCIAL ? "" : setRow("Classes", R ? (cls.length ? "In " + cls.length + " class" + (cls.length > 1 ? "es" : "") + ". Instructors see this name." : "Not in any classes.") : "Open Classes to load your memberships.", (R && cls.length ? '<form class="inl" data-setcl="1"><input class="pinput" id="setclname" maxlength="60" value="' + esc(R.name || "") + '"><button class="btn small" type="submit">Change name</button></form>' : '') + '<button class="btn small ghost" data-go="classes">Manage classes</button>');
-  pv += setRow("Age group", ag ? "18 or older" + (ag.ts && !isNaN(new Date(ag.ts)) ? " · agreed " + fmtDate(ag.ts) : "") : "", '<button class="linkish" data-legal="terms">Terms of Use</button> <button class="linkish" data-legal="privacy">Privacy Policy</button>');
-  if (NATIVE && HASDB) pv += setRow("Account ID", "Give this to DrugBug support, or add it to ownerUids to unlock the Control Center.", '<code class="small">' + esc(Prog.uid || (window.__fbDiag && /timeout|failed|error|missing/.test(window.__fbDiag.stage) ? "not connected (" + window.__fbDiag.stage + (window.__fbDiag.err ? ": " + window.__fbDiag.err : "") + ")" : "connecting…")) + '</code>');
-  if (typeof evPausedFor === "function" && evPausedFor()) pv += setRow("Evaluator", EV_PAUSE_MSG, "");
-  else if (typeof isReviewer === "function" && isReviewer()) pv += setRow("Evaluator", "You are a DrugBug question evaluator. After each answer, a reviewer panel lets you grade the question. DrugBug Pro is included while you are an evaluator.", '<span class="pill">Evaluator</span>');   /* (owner, Nov 13 2026) */
-  /* sent here from the Agency Challenge with statistics off: the row flashes, and once it's on there's a way back (owner, Nov 16 2026) */
-  var fst = S.flashStats && Date.now() - S.flashStats < 600000;
-  /* the statistics on/off switch was removed: basic study statistics are part of the Terms (owner, Nov 17 2026) */
-  pv += setRow("Agency Challenge", "Study for your fire department, EMS agency, hospital or school and compete with agencies across the country for weekly rewards. Only your nickname shows.", '<button class="btn small ghost" data-openagency="1">' + (agxJoined() ? "Open" : "Join") + '</button>');
-  /* the age range is no longer collected (owner, Nov 17 2026) */
-  pv += setRow("Study statistics", "Basic study statistics: time in the app, questions answered and how many were right, your path, level and plan. Never the medicines you study. Turn off to stop sending them and delete this device's record. The Agency Challenge needs them on.", setTog("statsOpt", statsOn(), statsOn() ? "On" : "Off"));
-  if (NATIVE) pv += setRow("Ad measurement", "Lets Meta count whether our Facebook and Instagram ads led to installs and app use. Turn off to stop sending these app events to Meta. No name, email, progress or scores are sent.", setTog("adMeas", adMeasOn(), adMeasOn() ? "On" : "Off"));
-  pv += setRow("Download my data", "A file with your progress, scores, saved list and settings.", '<button class="btn small ghost" data-act="exportdata">Download</button>');
-  pv += setRow("Reset my progress", "Clears mastery, XP, streaks, achievements and scores. Keeps your bugs, sticks, saved list and settings.", S.resetAsk ? '<span class="confirm">Reset everything? <button class="btn small again" data-act="resetyes">Reset</button><button class="btn small ghost" data-act="resetno">Cancel</button></span>' : '<button class="btn small ghost" data-act="resetask">Reset progress</button>');
-  pv += setRow("Delete all my data", "Removes everything DrugBug stores about you, here and online. Cannot be undone.", '<button class="btn small again" data-legal="data">Delete…</button>');
-  c += setCard("analytics", "Your analytics", myAnalyticsView());
-  /* join a class right from Settings, on the phone too (owner, Nov 19 2026) */
-  /* in the iPhone app class keys stay on the website (App Store 3.1.1); phone browsers get the box */
-  var joinRow = (typeof seatActive === "function" && seatActive()) ? setRow("Your class", (typeof SEAT !== "undefined" && SEAT.orgName) || "You are in a class.", '<span class="muted small">Joined</span>') : '<div class="setrow" id="setjoin"><div class="sl"><strong>Join a class</strong><p class="muted small">Type the class key your instructor gave you (it starts with DB-).' + (NATIVE ? ' In this app it connects you to your class results and scoreboard.' : '') + '</p>' + clJoinForm("set") + '</div></div>';
-  c += setCard("privacy", "Account & privacy", joinRow + fmCodeRow() + (typeof accCard === "function" ? accCard() : "")
-    + (NATIVE ? '<div class="setrow codesteps"><div class="sl"><strong>Have a code?</strong>' + codeSteps() + '</div></div>' + setRow("App Store offer code", "Redeem an App Store offer code on Apple's own screen.", '<button class="btn small ghost" data-pw="redeem">Redeem offer code</button>') : typeof giftBox === "function" ? setRow("Redeem a code", "Every code goes here: gift codes, access codes, school or agency codes, and your agency's protocol code." + (NATIVE ? " App Store offer codes open Apple's own screen." : ""), NATIVE ? '<button class="btn small ghost" data-pw="redeem">App Store offer code</button>' : "") + giftBox() : "")
-    + pv);
-  // feedback
-  c += setCard("feedback", "Feedback",
+  if (T === "analytics") {
+    if (typeof stxAny === "function" && stxAny() && typeof acctUI === "function" && acctUI() && HASDB) c += '<div class="setquick"><button class="btn" data-go="stats">Stats dashboard</button></div>';
+    c += setSec("analytics", "Your analytics", myAnalyticsView());
+  }
+  if (T === "privacy") {
+    var acctOn = typeof acctUI === "function" && acctUI() && HASDB;
+    /* 1. Plan & Sync: the plan, the code button (always here, owner Nov 29 2026), sync, sign-in and codes */
+    var plan = proCard() + '<div class="setquick"><button class="btn" data-act="codesgo">Have a code or class key?</button>' + (acctOn ? '<button class="btn ghost" data-act="linkgo">' + (NATIVE ? 'Sync with drugbugapp.com' : 'Sync with my iPhone') + '</button>' : '') + '</div>' +
+      fmCodeRow() + (typeof accCard === "function" ? accCard(true) : "") +
+      (NATIVE ? setRow("App Store offer code", "Redeem an App Store offer code on Apple's own screen.", '<button class="btn small ghost" data-pw="redeem">Redeem offer code</button>') + '<details class="sethow codesteps"><summary>How to redeem a code</summary>' + codeSteps() + '</details>'
+        : typeof giftBox === "function" ? setRow("Redeem a code", "Every code goes here: gift codes, access codes, school or agency codes, and your agency's protocol code.", "") + giftBox() : "");
+    c += setSec("privacy", "Plan & Sync", plan, "setplan");
+    /* 2. Class & Agency */
+    var R = CL.roster, cls = (R && R.classIds) || [];
+    /* join a class right from Settings, on the phone too (owner, Nov 19 2026) */
+    var cl = (typeof seatActive === "function" && seatActive()) ? setRow("Your class", (typeof SEAT !== "undefined" && SEAT.orgName) || "You are in a class.", '<span class="muted small">Joined</span>') : '<div class="setrow" id="setjoin"><div class="sl"><strong>Join a class</strong><p class="muted small">Type the class key your instructor gave you (it starts with DB-).' + (NATIVE ? ' In this app it connects you to your class results and scoreboard.' : '') + '</p>' + clJoinForm("set") + '</div></div>';
+    cl += !SOCIAL ? "" : setRow("Classes", R ? (cls.length ? "In " + cls.length + " class" + (cls.length > 1 ? "es" : "") + ". Instructors see this name." : "Not in any classes.") : "Open Classes to load your memberships.", (R && cls.length ? '<form class="inl" data-setcl="1"><input class="pinput" id="setclname" maxlength="60" value="' + esc(R.name || "") + '"><button class="btn small" type="submit">Change name</button></form>' : '') + '<button class="btn small ghost" data-go="classes">Manage classes</button>');
+    cl += setRow("Agency Challenge", "Study for your fire department, EMS agency, hospital or school and compete with agencies across the country for weekly rewards. Only your nickname shows.", '<button class="btn small ghost" data-openagency="1">' + (agxJoined() ? "Open" : "Join") + '</button>');
+    cl += !SOCIAL ? "" : setRow("Leaderboard", isMinor() ? "The public leaderboard is for users 18 and older." : P.lbName ? "Showing as " + P.lbName + "." : "You are not on the leaderboard.", isMinor() ? '' : '<form class="inl" data-setlb="1"><input class="pinput" id="setlbname" maxlength="40" placeholder="Display name" value="' + esc(P.lbName || "") + '"><button class="btn small" type="submit">' + (P.lbName ? "Change" : "Join") + '</button>' + (P.lbName ? '<button class="btn small ghost" type="button" data-act="lbleave">Leave</button>' : '') + '</form>');
+    if (typeof evPausedFor === "function" && evPausedFor()) cl += setRow("Evaluator", EV_PAUSE_MSG, "");
+    else if (typeof isReviewer === "function" && isReviewer()) cl += setRow("Evaluator", "You are a DrugBug question evaluator. After each answer, a reviewer panel lets you grade the question. DrugBug Pro is included while you are an evaluator.", '<span class="pill">Evaluator</span>');   /* (owner, Nov 13 2026) */
+    c += setSec("class", "Class & Agency", cl);
+    /* 3. Privacy & Data. The statistics switch is where the Agency Challenge sends people (agxNeedStats: #statsRow) */
+    var pv = setRow("Study statistics", "Basic study statistics: time in the app, questions answered and how many were right, your path, level and plan. Never the medicines you study. Turn off to stop sending them and delete this device's record. The Agency Challenge needs them on.", setTog("statsOpt", statsOn(), statsOn() ? "On" : "Off")).replace('<div class="setrow">', '<div class="setrow" id="statsRow">');
+    if (NATIVE) pv += setRow("Ad measurement", "Lets Meta count whether our Facebook and Instagram ads led to installs and app use. Turn off to stop sending these app events to Meta. No name, email, progress or scores are sent.", setTog("adMeas", adMeasOn(), adMeasOn() ? "On" : "Off"));
+    pv += setRow("Download my data", "A file with your progress, scores, saved list and settings.", '<button class="btn small ghost" data-act="exportdata">Download</button>');
+    pv += setRow("Age group", ag ? "18 or older" + (ag.ts && !isNaN(new Date(ag.ts)) ? " · agreed " + fmtDate(ag.ts) : "") : "", '<button class="linkish" data-legal="terms">Terms of Use</button> <button class="linkish" data-legal="privacy">Privacy Policy</button>');
+    if (NATIVE && HASDB) pv += setRow("Account ID", "Give this to DrugBug support, or add it to ownerUids to unlock the Control Center.", '<code class="small">' + esc(Prog.uid || (window.__fbDiag && /timeout|failed|error|missing/.test(window.__fbDiag.stage) ? "not connected (" + window.__fbDiag.stage + (window.__fbDiag.err ? ": " + window.__fbDiag.err : "") + ")" : "connecting…")) + '</code>');
+    c += setSec("data", "Privacy & Data", pv);
+    /* 4. Danger Zone, last */
+    var dz = setRow("Reset my progress", "Clears mastery, XP, streaks, achievements and scores. Keeps your bugs, sticks, saved list and settings.", S.resetAsk ? '<span class="confirm">Reset everything? <button class="btn small again" data-act="resetyes">Reset</button><button class="btn small ghost" data-act="resetno">Cancel</button></span>' : '<button class="btn small ghost" data-act="resetask">Reset progress</button>');
+    dz += typeof accDelRow === "function" ? accDelRow() : "";
+    dz += setRow("Delete all my data", "Removes everything DrugBug stores about you, here and online. Cannot be undone.", '<button class="btn small again" data-legal="data">Delete…</button>');
+    c += setSec("danger", "Danger Zone", dz, "setdanger");
+  }
+  if (T === "feedback") c += setSec("feedback", "Feedback",
     setRow("Send feedback", "Bugs, content corrections, ideas or anything else. It opens your email app.", '<button class="btn small" data-idea="1">Write feedback</button>') +
     setRow("Report a problem on a page", "Every drug page also has a Report button at the bottom.", '<button class="btn small ghost" data-report="app||">Report a problem</button>') +
     fbLimitsHTML(false));
-  // about
-  var all = Object.keys(DB.drugs), rv = reviewedCount(all);
-  c += setCard("about", "About",
+  if (T === "about") c += setSec("about", "About",
     setRow("Version", "", '<span>DrugBug ' + APP_VERSION + ' · content updated ' + esc(latestUpdate()) + '</span>') +
     ideasRow() +
     setRow("Something wrong?", "", '<button class="btn small ghost" data-report="app||">Report a problem</button>') +
@@ -13135,7 +13156,7 @@ function settingsClick(t, a) {
     if (k === "nrN" || k === "nrMode" || k === "adaptive") S.nr = null;
     render(); var f = $('[data-set="' + k + '"][data-val="' + v + '"]'); if (f) f.focus(); return true;
   }
-  if (a.settab) { S.setTab = a.settab; render(); var tb = $('[data-settab="' + a.settab + '"]'); if (tb) tb.focus(); return true; }
+  if (a.settab) { S.setTab = a.settab; render(); setTabScroll(); var tb = $('[data-settab="' + a.settab + '"]'); if (tb) try { tb.focus({ preventScroll: true }); } catch (e) { tb.focus(); } return true; }
   if (a.setjump) { var el = document.getElementById("set-" + a.setjump); if (el) el.scrollIntoView({ behavior: SET().motion ? "auto" : "smooth", block: "start" }); return true; }
   switch (a.act) {
     case "music": MU.armed = true; S.mupop = !S.mupop;
@@ -13165,6 +13186,7 @@ document.addEventListener("change", function (e) {
   var t = e.target; if (!t.getAttribute) return;
   var k = t.getAttribute("data-settog");
   if (k === "adMeas") { store("adMeasOff", !t.checked); adMeasSync(); render(); var f1 = $('[data-settog="adMeas"]'); if (f1) f1.focus(); return; }
+  if (k === "missedOnly") { store("missedOnly", t.checked ? 1 : 0); render(); var fm = $('[data-settog="missedOnly"]'); if (fm) fm.focus(); return; }   /* shared contract: the question engine reads store("missedOnly") */
   if (k === "statsOpt") { statsSet(t.checked, "settings"); render(); var f0 = $('[data-settog="statsOpt"]'); if (f0) f0.focus(); return; }
   if (k) { setSet(k, t.checked); render(); var f = $('[data-settog="' + k + '"]'); if (f) f.focus(); return; }
   k = t.getAttribute("data-setsel");
@@ -17052,7 +17074,7 @@ function accAppleMark() { return '<svg class="accmark" viewBox="0 0 24 24" width
 function accGoogleMark() { return '<svg class="accmark" viewBox="0 0 48 48" width="15" height="15" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12.1c-.2 1.8-1.6 4.6-4.5 6.5l-.1.3 6.5 5 .5.1c4.1-3.8 6.6-9.5 6.6-15.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.8 1.3-4.3 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-.3028.1L4 33.7l-.1.2C7.5 41.1 15.1 46 24 46z"/><path fill="#FBBC05" d="M11.5 28.4c-.5-1.4-.7-2.9-.7-4.4s.3-3 .7-4.4v-.3L4.6 14l-.2.1C2.9 17 2 20.4 2 24s.9 7 2.4 9.9l7.1-5.5z"/><path fill="#EB4335" d="M24 10.5c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.4 29.9 2 24 2 15.1 2 7.5 6.9 4.4 14.1l7.1 5.5C13.3 14.3 18.2 10.5 24 10.5z"/></svg> '; }
 /* the iPhone app can run Firebase only for class keys, with no sign-in screens (accountsUI: false) */
 function acctUI() { return !(NATIVE && (window.DRUGBUG_CONFIG || {}).accountsUI === false); }
-function accCard() {
+function accCard(noDel) {   /* noDel: Settings shows Delete account in its Danger Zone card instead (Dec 3 2026) */
   if (!ACCT.api || !acctUI()) return "";
   var s = ACCT.api.state() || {}, c = "", m = ACCT.mode;
   var flash = ""; try { flash = sessionStorage.getItem("drugbug:accmsg") || ""; sessionStorage.removeItem("drugbug:accmsg"); } catch (e) {}
@@ -17070,13 +17092,22 @@ function accCard() {
       if (ACCT.mode === "addpw") c += '<form class="pform" data-accform="1"><p class="small">Then sign in on ' + (NATIVE ? 'drugbugapp.com' : 'the iPhone app') + ' with <strong>' + esc(s.email || "your email") + '</strong> and this password.</p><label>New password (8+ characters)<input class="pinput" id="accnewpw" type="password" autocomplete="new-password" minlength="8" required></label><div class="actions"><button class="btn small" type="submit" data-accgo="addpw">Save password</button><button class="linkish" type="button" data-acc="mode" data-m="">Cancel</button></div></form>';
       else c += setRow("Use it on " + (NATIVE ? "the website" : "your iPhone"), (NATIVE ? "The website signs in with Google or email, not Apple." : "The iPhone app signs in with Apple or email, not Google.") + " Add a password and sign in there with your email.", '<button class="btn small ghost" data-acc="mode" data-m="addpw">Add a password</button>');
     }
+    if (!noDel) c += accDelHTML(s);
+    return c;
+  }
+  return accCardOut(c, m);
+}
+function accDelRow() { if (!ACCT.api || !acctUI()) return ""; var s = ACCT.api.state() || {}; return s.signedIn ? accDelHTML(s) : ""; }
+function accDelHTML(s) {
+  var c = "";
     if (ACCT.del) {
       c += '<div class="presult"><strong>Delete your DrugBug account?</strong> This permanently deletes your account and everything stored with it: progress, scores, saved list, Terrarium, error reports and protocol requests. It cannot be undone. Deleting your account does not cancel a subscription: cancel an App Store subscription in iPhone Settings → your name → Subscriptions' + (NATIVE ? '' : ', or a website subscription from Manage subscription') + ' before deleting to avoid further charges. Paid access and purchased Sticks stored with the account may no longer be available.' + (NATIVE && typeof PRO !== "undefined" && PRO.store ? ' <button class="linkish" data-pw="manage">Manage subscriptions</button>' : '') +
         (s.provider === "email" ? '<label class="small">Confirm your password<input class="pinput" id="accdelpw" type="password" autocomplete="current-password"></label>' : '<p class="small">You will be asked to confirm with Apple.</p>') +
         '<div class="actions"><button class="btn small" data-acc="delyes"' + (ACCT.busy ? " disabled" : "") + '>Delete my account</button><button class="btn small ghost" data-acc="delno">Keep my account</button></div></div>';
     } else c += setRow("Delete account", "Permanently delete your account and its data.", '<button class="btn small ghost" data-acc="delask">Delete account</button>');
     return c;
-  }
+}
+function accCardOut(c, m) {
   c += linkBox(false);
   c += setRow("Account (optional)", "DrugBug works without an account. Create one to back up your progress and sync it across devices" + (NATIVE ? ", including drugbugapp.com" : "") + (Prog.d.acctBonus || NATIVE ? "" : ". Eligible new accounts receive seven days of Pro access once, with no payment method and no charge") + ". We never show your email or account to other users.", "");
   /* Sign in with Apple needs the native AuthenticationServices bridge, so it only appears in the
