@@ -1398,7 +1398,7 @@ function homeContinue() {
 function viewLevels() {
   if (routeCtx() === "fm") { S.view = "level"; S.level = "cpp"; S.tab = "hub"; return viewLevel(); }
   var rt = routeCtx(), nurse = rt === "rn", med = rt === "md", img = rt === "im", ally = rt === "ah", rxp = rt === "rx", fm = rt === "fm", L = rxp ? DB.RXLEVELS : nurse ? DB.NLEVELS : med ? DB.MLEVELS : img ? DB.ILEVELS : ally ? DB.ALEVELS : fm ? DB.FLEVELS : DB.LEVELS;
-  var c = topbar() + '<header class="pagehead lvhero ' + (nurse ? "rn" : med ? "md" : img ? "im" : ally ? "ah" : fm ? "fm" : "ph") + '"><h1>' + (rxp ? 'Pharmacy: choose your role <span class="pill proto">Being built</span>' : fm ? 'Field Medic: choose your tier <span class="pill proto">In development</span>' : nurse ? "Nursing: choose your license" : med ? "Medical school: choose your year" : img ? "Imaging: choose your modality" : ally ? "Allied Health: choose your field" : "Choose your level") + '</h1><p>' + (rxp ? "This path is new and actively being built. Questions are being added and reviewed every week, so expect more medicines, more questions and Bug Rush calls soon. Everything here already works." : fm ? "Tactical Combat Casualty Care in four tiers, from every service member to the combat paramedic with prolonged casualty care. Each tier includes every skill and medication from the tiers before it." : img ? "Each modality covers the reaction cart and sedation drugs every tech needs, plus the contrast agents and radiopharmaceuticals for that modality." : ally ? "Each field has its own medicines and its own questions: mental health, nutrition, or airway and breathing." : med ? "Every year studies the full drug library; the exam prep, scenarios and focus change as you advance. Your bug evolves with you." : "Each level includes every drug from the levels before it. Your bug evolves as you level up.") + '</p></header><section class="levels' + (fm ? " flv" : (L.length === 3 || L.length === 5 ? " three" : "")) + '">';
+  var c = topbar() + '<header class="pagehead lvhero ' + (nurse ? "rn" : med ? "md" : img ? "im" : ally ? "ah" : fm ? "fm" : "ph") + '"><h1>' + (rxp ? 'Pharmacy: choose your role <span class="pill proto">Being built</span>' : fm ? 'Field Medic: choose your tier <span class="pill proto">In development</span>' : nurse ? "Nursing: choose your license" : med ? "Medical school: choose your year" : img ? "Imaging: choose your modality" : ally ? "Allied Health: choose your field" : "Choose your level") + '</h1><p>' + (rxp ? "This path is new and actively being built. Questions are being added and checked against their sources every week, so expect more medicines, more questions and Bug Rush calls soon. Everything here already works." : fm ? "Tactical Combat Casualty Care in four tiers, from every service member to the combat paramedic with prolonged casualty care. Each tier includes every skill and medication from the tiers before it." : img ? "Each modality covers the reaction cart and sedation drugs every tech needs, plus the contrast agents and radiopharmaceuticals for that modality." : ally ? "Each field has its own medicines and its own questions: mental health, nutrition, or airway and breathing." : med ? "Every year studies the full drug library; the exam prep, scenarios and focus change as you advance. Your bug evolves with you." : "Each level includes every drug from the levels before it. Your bug evolves as you level up.") + '</p></header><section class="levels' + (fm ? " flv" : (L.length === 3 || L.length === 5 ? " three" : "")) + '">';
   /* Combat Paramedic & Prolonged Care sits in Prehospital, just before Flight Paramedic, once Field Medic is unlocked (owner, Oct 29 2026) */
   if (!nurse && !med && !img && !ally && !rxp && !fm && typeof fmUnlocked === "function" && fmUnlocked()) {   /* Prehospital only, never Allied Health (owner, Nov 5 2026) */
     var cp = DB.FLEVELS.filter(function (x) { return x.key === "cpp"; })[0], fi = L.map(function (x) { return x.key; }).indexOf("flight");
@@ -2749,7 +2749,7 @@ function nrQuiz(st) {
   var answered = Object.keys(st.ans).length;
   var c = '<section class="quiz"><div class="qtop"><span class="lbl">Question ' + (st.i + 1) + ' of ' + total + ' ' + starHTML(qStar(q)) + curiousHTML("q") + (nurseCtx() ? ' ' + cjTag(q) : '') + (typeof qInfoBtn === "function" ? qInfoBtn() : "") + '</span><span class="muted small">' + (NRLV[q.lv] || "") + (st.mode === "practice" ? " · Score so far " + nrScore({ qs: st.qs.slice(0, st.i + 1), ans: st.ans }) + "/" + answered : " · " + answered + " answered") + '</span><button class="linkish" data-act="nrquit">Exit</button></div>';
   c += '<div class="prog"><i style="width:' + Math.round(100 * (st.i + (picked != null ? 1 : 0)) / total) + '%"></i></div>';
-  c += founderNoteHTML();
+  c += founderNoteHTML(q);
   if (q.cs) c += caseBox(q);
   if (q.pilot && !pilLive(q.id) && typeof isReviewer === "function" && isReviewer()) c += pilBanner(q);
   else if (!q.pilot) { if (reveal) chkSeen(q); c += chkHTML(q); }
@@ -3231,7 +3231,7 @@ function drawSheet() {
   else c += (dexCtx() ? dexBox(d) : tierBox(d, tier)) + (typeof probioSection === "function" ? probioSection(id) : "") + lensCard(d) + (lang() === "es" && DB.ES[id] ? esView(id) : simpleView(d, tier)) + '<button class="toggle-full" data-act="full">' + (dexCtx() ? "Show the full DrugDex record" : "Show everything (full monograph)") + '</button>';
   /* FDA recalls folded into a dropdown near the bottom (owner, Nov 19 2026) */
   if (typeof recallBox === "function") { var rcb = recallBox(id); if (rcb) { var rcn = RC.data && RC.data.drugs[id] && RC.data.drugs[id].items ? RC.data.drugs[id].items.length : 0; c += '<details class="sec rcdrop"><summary>FDA recalls' + (rcn ? ' (' + rcn + ')' : '') + '</summary>' + rcb.replace(/<h3 class="eh small">FDA recalls<\/h3>/, "") + '</details>'; } }
-  c += sourcesPanel(d) + '<div class="sheetfoot">' + reportBtn("drug", id, id) + '</div>';
+  c += (typeof srcBlockHTML === "function" && typeof srcFor === "function" ? srcBlockHTML(srcFor(id)) : "") + sourcesPanel(d) + '<div class="sheetfoot">' + reportBtn("drug", id, id) + '</div>';   /* Sources on every card (sources.js, Dec 3 2026) */
   if (!phCtx() && routeCtx()) c = c.replace(/Common EMS Name/g, "Common Name").replace(/EMS \/ Clinical Pearls/g, "Clinical Pearls").replace(/What EMS Should Know/g, "What to Know").replace(/What Should EMS Ask About\?/g, "What to Ask About");   /* EMS wording stays on the prehospital path (owner, Nov 24 2026) */
   sheet.innerHTML = c + '</div>'; translateDom(sheet);
   try { agxLearn(id, S.dtab === "deep" || S.dtab === "chem" ? S.dtab : "main"); } catch (e) {}
@@ -4240,7 +4240,7 @@ function sourcesBlock(d) {
 function sourcesPanel(d) {
   return '<details class="sec srcpanel" id="srcpanel"><summary>Sources &amp; Content Review</summary><div class="fields">' + reviewBlock(d) +
     '<h4 class="eh small">Where this information comes from</h4>' + sourcesBlock(d) +
-    '<p class="muted small">How DrugBug content is made: each entry is written against the FDA-approved label and the standard references and guidelines above, then queued for review by a licensed clinician. Reviewed entries show the reviewer and date. Always follow your local protocols and current prescribing information.</p></div></details>';
+    '<p class="muted small">How DrugBug content is made: DrugBug is compiled from published clinical references (FDA drug labeling on DailyMed, AHA guidelines and national EMS protocols) for educational study only. It has not been reviewed by a medical director. Always follow your local protocols and current prescribing information.</p></div></details>';
 }
 
 /* ---------- learning engine: per-drug progress, mastery, adaptive review, XP, streaks ---------- */
@@ -11804,7 +11804,7 @@ var ES_UI = {
 "Send report": "Enviar reporte",
 "Cancel": "Cancelar",
 "Done": "Listo",
-"Thanks. Your report was sent to the DrugBug team for clinical review.": "Gracias. Su reporte se envió al equipo de DrugBug para revisión clínica.",
+"Thanks. Your report was sent to the DrugBug team to check against the sources.": "Gracias. Su reporte se envió al equipo de DrugBug para revisarlo con las fuentes.",
 "Wrong or unsafe dose": "Dosis incorrecta o insegura",
 "Wrong fact or outdated info": "Dato incorrecto o desactualizado",
 "Answer marked wrong is actually right": "La respuesta marcada como incorrecta es correcta",
@@ -12184,7 +12184,7 @@ function drawReport() {
   var o = RP.open; if (!o) return;
   var c = '<div class="panel" role="dialog" aria-modal="true" aria-label="Report an error" tabindex="-1"><div class="navrow"><h2 class="dname">Report an error</h2><span class="spacer"></span><button class="iconbtn" data-ract="close">Close</button></div>';
   c += '<p class="muted">' + (o.kind === "app" ? 'About: <strong>the DrugBug app</strong>' : o.kind === "question" ? 'Question: <em>' + esc(o.qtext.slice(0, 220)) + '</em>' : 'Drug: <strong>' + esc(nameOf(o.drug)) + '</strong>') + '</p>';
-  if (RP.sent === "ok") return rdlg.innerHTML = c + '<div class="presult good" role="status">' + (!HASDB ? 'Your email app opened with the report filled in. Tap Send there to reach the DrugBug team.' : 'Thanks. Your report was sent to the DrugBug team for clinical review.') + '</div><div class="actions"><button class="btn" data-ract="close">Done</button></div></div>';
+  if (RP.sent === "ok") return rdlg.innerHTML = c + '<div class="presult good" role="status">' + (!HASDB ? 'Your email app opened with the report filled in. Tap Send there to reach the DrugBug team.' : 'Thanks. Your report was sent to the DrugBug team to check against the sources.') + '</div><div class="actions"><button class="btn" data-ract="close">Done</button></div></div>';
   c += '<div class="pform"><label>What is wrong?<select class="pinput" id="rptype">' + RTYPES.map(function (t) { return '<option' + (o.type === t ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") + '</select></label>';
   c += phiWarn() + '<label>Details (what it says, what it should say, and your source if you have one)<textarea class="pinput" id="rptext" rows="5" maxlength="1500">' + esc(o.text) + '</textarea></label>';
   c += '<label>Your email (optional, only if you want a reply)<input class="pinput" id="rpemail" type="email" maxlength="200" value="' + esc(o.email) + '"></label>' + phiWarn();
@@ -13203,7 +13203,7 @@ function settingsView() {
     setRow("Something wrong?", "", '<button class="btn small ghost" data-report="app||">Report a problem</button>') +
     setRow("Contact", "", '<a href="mailto:' + CONTACT + '">' + CONTACT + '</a>') +
     setRow("Legal", "", '<button class="linkish" data-legal="disclaimers">Disclaimers &amp; Attributions</button>') +
-    '<p class="muted small">' + esc(NONAFF) + ' Educational use only.</p>');
+    '<p class="muted small">DrugBug is compiled from published clinical references (FDA drug labeling on DailyMed, AHA guidelines and national EMS protocols) for educational study only. It has not been reviewed by a medical director.</p><p class="muted small">' + esc(NONAFF) + ' Educational use only.</p>');
   return c + '</div>';
 }
 function latestUpdate() {
@@ -18829,13 +18829,19 @@ function rateMaybe(trigger) {
 }
 /* Founder note above the quiz question (owner, Dec 3 2026): one understated line; tapping it asks for the App Store review
    (native sheet on iPhone, apple.com on the web) and the x tucks it away for good. */
-function founderNoteHTML() {
+/* Dec 3 2026: tapping the line now opens one short instruction on what to flag and how, with the review link inside it. */
+function founderNoteHTML(q) {
   try { if (store("fnoteOff")) return ""; } catch (e) {}
-  return '<div class="fnote" role="note"><button type="button" class="fnbody" data-fnote="go">A review on the App Store would help a bunch. Thanks for using! — Adam Ficklen, Paramedic, FP-C</button><button type="button" class="fnx" data-fnote="x" aria-label="Dismiss this note">×</button></div>';
+  var rv = typeof isReviewer === "function" && isReviewer();
+  return '<div class="fnote" role="note"><div class="fnrow"><button type="button" class="fnbody" data-fnote="more" aria-expanded="false" aria-controls="fnmore">A review on the App Store would help a bunch. Thanks for using! — Adam Ficklen, Paramedic, FP-C</button><button type="button" class="fnx" data-fnote="x" aria-label="Dismiss this note">×</button></div>' +
+    '<div class="fnmore" id="fnmore" hidden><p>Users and evaluators: flag unclear question stems, weak distractors, doses that do not match the cited source and outdated guidelines with Report a problem' + (rv ? ', or grade them in the reviewer panel after you answer' : ' under the question') + '.</p>' +
+    '<div class="fnacts">' + (q && typeof reportBtn === "function" && typeof qRef === "function" ? reportBtn("question", qRef(q), q.d).replace("Report a problem with this question", "Report a problem") : '<button type="button" class="linkish" data-report="app||">Report a problem</button>') +
+    '<button type="button" class="linkish" data-fnote="go">Leave a review</button></div></div></div>';
 }
 document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("[data-fnote]"); if (!t) return;
   var k = t.getAttribute("data-fnote");
+  if (k === "more") { var nb = t.closest(".fnote"), mo = nb && nb.querySelector(".fnmore"); if (mo) { mo.hidden = !mo.hidden; t.setAttribute("aria-expanded", String(!mo.hidden)); } return; }
   try { store("fnoteOff", 1); } catch (x) {}
   var box = t.closest(".fnote"); if (box) box.remove();
   if (k !== "go") return;
@@ -38417,7 +38423,7 @@ function fireView() {
       var n = fireQs(l.k).length, b = P.lv[l.k] && P.lv[l.k].best;
       c += '<button class="firecard" data-fire-lv="' + l.k + '"><span class="fcn">' + esc(l.n) + (fireLocked(l.k) ? ' <span class="lockpill">Pro</span>' : fireFree(l.k) ? ' <span class="pill">Free</span>' : '') + '</span><span class="fcd">' + esc(l.d) + '</span><span class="fcm">' + n + ' questions' + (b != null ? ' · best ' + b + '%' : '') + '</span></button>';
     });
-    c += '</section><p class="muted small">Questions are written by DrugBug from firefighter and hazmat responder job tasks. They are not copied from NFPA standards or textbook publishers, and they are being reviewed with fire science instructors. Spot a problem? <button class="linkbtn" data-report="FireBugs question problem: ">Report it</button></p>';
+    c += '</section><p class="muted small">Questions are written by DrugBug from firefighter and hazmat responder job tasks. They are not copied from NFPA standards or textbook publishers, and they have not been reviewed by a fire service instructor. Spot a problem? <button class="linkbtn" data-report="FireBugs question problem: ">Report it</button></p>';
     return c + '</div>';
   }
   c += '<header class="pagehead"><button class="btn small ghost" data-fire-back="1">← FireBugs</button><h1>' + esc(lv.n) + '</h1><p>' + esc(lv.d) + '</p></header>';
@@ -44220,7 +44226,7 @@ document.addEventListener("keydown", function (e) {
       if (S.view === "level" && isRx(S.level) && S.tab === "hub" && !document.querySelector(".rxsoon")) {
         var band = document.querySelector(".band"); if (band && band.parentNode) {
           var d = document.createElement("div"); d.className = "gradsoon rxsoon";
-          d.innerHTML = '<span class="gsic" aria-hidden="true">🧪</span><div><b>This path is being built</b><span>Pharmacy is new. Questions are being added and reviewed every week, and Bug Rush calls for pharmacy are on the way. Everything here already works, and your progress counts.</span></div>';
+          d.innerHTML = '<span class="gsic" aria-hidden="true">🧪</span><div><b>This path is being built</b><span>Pharmacy is new. Questions are being added and checked against their sources every week, and Bug Rush calls for pharmacy are on the way. Everything here already works, and your progress counts.</span></div>';
           band.parentNode.insertBefore(d, band.nextSibling);
         }
       }
@@ -45200,10 +45206,10 @@ document.addEventListener("click", function (e) {
 var qidlg = document.createElement("div"); qidlg.id = "qidlg"; qidlg.className = "sheet rsheet"; qidlg.hidden = true; document.body.appendChild(qidlg);
 function qInfoBtn() { return '<button type="button" class="qinfo" data-qinfo="1" aria-label="How DrugBug questions are built and checked" aria-haspopup="dialog">?</button>'; }
 var QI_POINTS = [
-  ["Written by clinicians", "Created by a Paramedic, FP-C, with review by medical educators. Many questions are drafted with AI assistance, then checked and reviewed before they go live."],
+  ["Compiled from published references", "Created by a Paramedic, FP-C, from published clinical references (FDA drug labeling on DailyMed, AHA guidelines and national EMS protocols) for educational study only. Many questions are drafted with AI assistance and checked against those sources before they go live. DrugBug has not been reviewed by a medical director."],
   ["Checked against the sources", "Compared with current exam blueprints (NREMT, NCLEX, USMLE, NAPLEX, PTCB), AHA guidelines and FDA prescribing labels."],
   ["Scaled to your license", "Each question stays inside its scope of practice. EMTs never get Paramedic-only 12-lead EKGs, and CNAs and Pharmacy Technicians stay inside their exam scope."],
-  ["Watched by you", "Report any question and it leaves quizzes right away and goes to clinical review before it can come back."]
+  ["Watched by you", "Report any question and it leaves quizzes right away and is checked against its sources before it can come back."]
 ];
 function qInfoOpen() {
   qidlg.innerHTML = '<div class="panel pwpanel qipanel" role="dialog" aria-modal="true" aria-labelledby="qit" tabindex="-1"><button type="button" class="qix" data-qiclose="1" aria-label="Close">&times;</button><h2 id="qit">How DrugBug questions are built</h2>' +
