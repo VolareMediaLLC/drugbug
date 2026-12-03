@@ -2281,7 +2281,10 @@ function nrPoolAll0(filter, noGen) {
   var alliedRole = isA(ck) && !isRx(ck) ? /\b(EMTs?|AEMTs?|paramedics?|medics?|EMS|prehospital|ambulance|crew|on scene|scene|dispatch(?:ed)?|transport(?:ing)?|flight|helicopter|nurses?|RNs?|LVNs?|LPNs?|CNAs?|nursing|charge nurse|medical director|protocol)\b/i : null;
   function ok(q) { return allowed.indexOf(q.lv) >= 0 && starOK(q, ck) && !(q.home && ck !== "gen") && qVisible(q) && (!inScope || (q.d ? inScope[q.d] : !isF(ck))) && (!q.d || !drugLocked(q.d)) && !(alliedRole && q.lv !== ck && q.lv !== "gen" && (!q.d || alliedRole.test(q.q || ""))); }
   if (S.nr && S.nr.kind === "reg" && isA(ck)) return (DB.RQ || []).filter(function (q) { return q.lv === ck && qVisible(q); });
-  if (S.nr && S.nr.kind === "reg") { var rAl = regLevels(ck, allowed); return (DB.RQ || []).filter(function (q) { return rAl.indexOf(q.lv) >= 0 && regStarOK(q, ck) && qVisible(q) && (!isF(ck) || q.fm) && (typeof callScaleOK !== "function" || callScaleOK(q)); }); }
+  if (S.nr && S.nr.kind === "reg") { var rAl = regLevels(ck, allowed);
+    /* the drug-deck question-set filter can name a level with no registry questions (Community Paramedic filters to "cp"); then the Board deck draws from the whole registry bank regCount() counts */
+    if (filter && filter !== "all" && !(DB.RQ || []).some(function (q) { return rAl.indexOf(q.lv) >= 0; })) rAl = regLevels(ck);
+    return (DB.RQ || []).filter(function (q) { return rAl.indexOf(q.lv) >= 0 && regStarOK(q, ck) && qVisible(q) && (!isF(ck) || q.fm) && (typeof callScaleOK !== "function" || callScaleOK(q)); }); }
   return DB.Q.filter(ok).concat((DB.QX || []).filter(ok)).concat(!noGen && typeof qgPoolFor === "function" ? qgPoolFor(ck, ok) : []);
 }
 function nrState() {
