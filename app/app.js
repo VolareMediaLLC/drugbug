@@ -2734,6 +2734,7 @@ function nrQuiz(st) {
   var answered = Object.keys(st.ans).length;
   var c = '<section class="quiz"><div class="qtop"><span class="lbl">Question ' + (st.i + 1) + ' of ' + total + ' ' + starHTML(qStar(q)) + curiousHTML("q") + (nurseCtx() ? ' ' + cjTag(q) : '') + (typeof qInfoBtn === "function" ? qInfoBtn() : "") + '</span><span class="muted small">' + (NRLV[q.lv] || "") + (st.mode === "practice" ? " · Score so far " + nrScore({ qs: st.qs.slice(0, st.i + 1), ans: st.ans }) + "/" + answered : " · " + answered + " answered") + '</span><button class="linkish" data-act="nrquit">Exit</button></div>';
   c += '<div class="prog"><i style="width:' + Math.round(100 * (st.i + (picked != null ? 1 : 0)) / total) + '%"></i></div>';
+  c += founderNoteHTML();
   if (q.cs) c += caseBox(q);
   if (q.pilot && !pilLive(q.id) && typeof isReviewer === "function" && isReviewer()) c += pilBanner(q);
   else if (!q.pilot) { if (reveal) chkSeen(q); c += chkHTML(q); }
@@ -5689,7 +5690,10 @@ function revHTML(q) {
   for (var n = 1; n <= 5; n++) c += '<button type="button" class="qrbtn' + (R.d === n ? ' on' : '') + '" data-qrd="' + n + '" aria-pressed="' + (R.d === n) + '">' + n + '</button>';
   c += '</span></div>';
   c += '<p class="qrevguide">1–2 easy · 2–4 normal · 4–5 hard. A good mix is 2 easy, 6 normal and 2 hard in every 10 questions.</p>';
-  c += '<div class="qrevrow"><span class="qrevl">This question is</span><button type="button" class="qrevv g' + (R.v === "good" ? ' on' : '') + '" data-qrv="good">Good</button><button type="button" class="qrevv b' + (R.v === "bad" ? ' on' : '') + '" data-qrv="bad">Bad</button><button type="button" class="qrevv o' + (R.v === "off" ? ' on' : '') + '" data-qrv="off">Not relevant</button></div>';
+  /* Good / Bad side by side, then Not relevant and Poor decoys as a tidy two-column row (owner, Dec 3 2026) */
+  var imp0 = (q.w && q.w.length ? q.w : (q.t === "multi" && q.opts && q.ok ? q.opts.filter(function (o) { return q.ok.indexOf(o) < 0; }) : [])).filter(Boolean), wk0 = R.weak || [];
+  c += '<div class="qrevrow"><span class="qrevl">This question is</span></div><div class="qrevgrid"><button type="button" class="qrevv g' + (R.v === "good" ? ' on' : '') + '" data-qrv="good">Good</button><button type="button" class="qrevv b' + (R.v === "bad" ? ' on' : '') + '" data-qrv="bad">Bad</button></div>';
+  c += '<div class="qrevgrid"><button type="button" class="qrevv o' + (R.v === "off" ? ' on' : '') + '" data-qrv="off">Not relevant</button>' + (imp0.length ? '<button type="button" class="qrevv w' + (R.wkOpen || wk0.length ? ' on' : '') + '" data-qrwko="1">' + (wk0.length ? 'Poor decoys: ' + wk0.length : 'Poor decoys') + '</button>' : '') + '</div>';
   if (R.v === "off") {
     var areaNm = (function () { try { var L = levelObj(S.level || q.lv); return L ? L.name : "this area"; } catch (e) { return "this area"; } })();
     c += '<div class="qrevrow"><span class="qrevl">How relevant to ' + esc(areaNm) + '?</span><span class="qrb" role="group" aria-label="Relevance from 1 to 5">';
@@ -5704,12 +5708,11 @@ function revHTML(q) {
   var imp = (q.w && q.w.length ? q.w : (q.t === "multi" && q.opts && q.ok ? q.opts.filter(function (o) { return q.ok.indexOf(o) < 0; }) : [])).filter(Boolean);
   if (imp.length) {
     var wk = R.weak || [];
-    c += '<div class="qrevrow"><button type="button" class="qrevv w' + (R.wkOpen || wk.length ? ' on' : '') + '" data-qrwko="1">' + (wk.length ? 'Poor decoys: ' + wk.length : 'Poor decoys') + '</button></div>';
     if (R.wkOpen) c += '<div class="qrevimp"><p class="qrevguide">Tap each decoy (wrong answer) that is too easy to rule out. Better decoys are written and the question comes back for grading.</p>' + imp.map(function (t, i) { var on = wk.indexOf(t) >= 0; return '<button type="button" class="qrimp' + (on ? ' on' : '') + '" data-qrwk="' + i + '" aria-pressed="' + on + '">' + (on ? '\u2713 ' : '') + esc(t) + '</button>'; }).join("") + '<button type="button" class="btn small" data-qrwksend="1">' + (wk.length ? 'Send to fix' : 'Pick at least one') + '</button></div>';
   }
   /* Boost for my class (owner, Nov 13 2026): a school's or department's evaluators make a question come up
      more often for their people */
-  try { var bo = boostTarget(); if (bo) { var on = boostHas(k); c += '<div class="qrevrow"><button type="button" class="qrevv bst' + (on ? ' on' : '') + '" data-qrboost="1">' + (on ? '\u2605 Boosted for ' : 'Boost for ') + esc(bo.name) + '</button>' + boostPick() + '</div>'; } } catch (e) {}
+  try { var bo = boostTarget(); if (bo) { var on = boostHas(k); c += '<div class="qrevrow qrevboost"><button type="button" class="qrevv bst' + (on ? ' on' : '') + '" data-qrboost="1">' + (on ? '\u2605 Boosted for ' : 'Boost for ') + esc(bo.name) + '</button>' + boostPick() + '</div>'; } } catch (e) {}
   try { var fp = evFieldPct(q.lv); if (fp) c += '<p class="qrevguide qrevfp">' + esc(fp.name) + ' questions: <b>' + fp.pct + '% graded</b> · ' + (100 - fp.pct) + '% not graded yet (' + fp.g.toLocaleString() + ' of ' + fp.n.toLocaleString() + ' graded)</p>'; } catch (e) {}
   /* let people know their suggestion went through (owner, Nov 16 2026) */
   var sst = R.sSending ? '<p class="qrsst wait" role="status">Sending your suggestion…</p>' : R.sOk && R.s ? '<p class="qrsst ok" role="status">\u2713 Suggestion sent. The DrugBug team has it. Thank you!' + (R.sOkAt ? ' <span>' + esc(new Date(R.sOkAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + '</span>' : '') + '</p>' : R.sErr ? '<p class="qrsst bad" role="alert">' + esc(R.sErr) + ' Your text is still here, so tap Send to try again.</p>' : '';
@@ -18710,6 +18713,22 @@ function rateMaybe(trigger) {
     }, 1800);
   } catch (e) {}
 }
+/* Founder note above the quiz question (owner, Dec 3 2026): one understated line; tapping it asks for the App Store review
+   (native sheet on iPhone, apple.com on the web) and the x tucks it away for good. */
+function founderNoteHTML() {
+  try { if (store("fnoteOff")) return ""; } catch (e) {}
+  return '<div class="fnote" role="note"><button type="button" class="fnbody" data-fnote="go">A review on the App Store would help a bunch. Thanks for using! — Adam Ficklen, Paramedic, FP-C</button><button type="button" class="fnx" data-fnote="x" aria-label="Dismiss this note">×</button></div>';
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-fnote]"); if (!t) return;
+  var k = t.getAttribute("data-fnote");
+  try { store("fnoteOff", 1); } catch (x) {}
+  var box = t.closest(".fnote"); if (box) box.remove();
+  if (k !== "go") return;
+  try { var r = rvState(); r.last = Date.now(); saveProg(); fnl("rate_prompt_action", { why: "founder_note" }); } catch (x2) {}
+  if (hasReview()) { try { window.webkit.messageHandlers.review.postMessage({}); return; } catch (x3) {} }
+  try { window.open("https://apple.com", "_blank", "noopener"); } catch (x4) {}
+});
 function rvAskOpen() {
   rvdlg.innerHTML = '<div class="panel pwpanel rvask" role="dialog" aria-modal="true" aria-label="Enjoying DrugBug?" tabindex="-1">' +
     '<h2>Enjoying DrugBug?</h2><p>A quick review on the ' + (isAndroid() ? 'Google Play Store' : 'App Store') + ' helps other students and medics find it. It takes about ten seconds.</p>' +

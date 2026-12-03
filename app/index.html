@@ -4599,6 +4599,24 @@ html.hive:root .topbar .brand{font-size:19px}
 .qipanel:focus,.qipanel:focus-visible{outline:none}.qipanel h2{margin:0 36px 12px 0;font:800 19px var(--f-display)}
 .qix{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 22px/1 var(--f-body);cursor:pointer}
 .qilist{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}.qilist li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.qilist b{font:800 14.5px var(--f-body)}.qilist span{font-size:14px;line-height:1.45;color:var(--muted)}
+
+/* Dec 3 2026: quiz buttons and Reviewer panel use crisp 12px rounded boxes like the answer boxes and the 1-5 squares, no capsules */
+html .quiz .actions,html .scen .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+html .quiz .actions .btn,html .scen .actions .btn,html.hive .quiz .actions .btn,html.hive .scen .actions .btn{border-radius:12px;width:100%;min-height:48px;padding:10px 12px;font-size:16px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center}
+html .quiz .actions .btn:only-child,html .scen .actions .btn:only-child,html .quiz .actions .btn[data-act="nrsubmit"],html .scen .actions .btn[data-act="check"],html .quiz .actions .btn[data-act="nrsubmit"]+.btn:last-child,html .quiz .actions .btn[data-ngsubmit]{grid-column:1/-1}
+html .quiz .actions .btn.ghost,html.hive .quiz .actions .btn.ghost{font-size:15px}
+.qrevgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.qrevgrid .qrevv:only-child{grid-column:1/-1}
+.qrev .qrevv,html.hive .qrev .qrevv{border-radius:12px;min-height:42px;padding:8px 10px;font-size:14px;text-align:center;box-shadow:none}
+.qrevrow.qrevboost{display:grid;grid-template-columns:1fr;gap:8px}
+.qrevrow.qrevboost .qrevv{width:100%;white-space:normal}
+.qrevrow.qrevboost select{width:100%;border-radius:12px;min-height:42px}
+.qrevs .btn,html.hive .qrevs .btn{align-self:stretch;width:100%;border-radius:12px;min-height:44px;font-size:15px;box-shadow:none;justify-content:center}
+.admtag{border-radius:8px!important;padding:3px 9px!important}
+.fnote{display:flex;align-items:stretch;margin:0 0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.fnote .fnbody{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--muted);font:500 13px/1.35 var(--f-body);padding:9px 4px 9px 12px;cursor:pointer}
+.fnote .fnx{flex:none;width:40px;background:none;border:0;color:var(--muted);font:400 20px/1 var(--f-body);cursor:pointer}
+.fnote .fnbody:hover,.fnote .fnx:hover{color:var(--ink)}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */
