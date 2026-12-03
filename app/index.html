@@ -4549,6 +4549,15 @@ html.hive:root .topbar .tbpill svg{width:16px;height:16px}
 .qkchev{display:inline-block;transition:transform .15s;font-size:18px;line-height:1}.qkn.open>.qkrow .qkchev{transform:rotate(90deg)}.qkcnt{font:800 13px var(--f-body);opacity:.75}
 .qkexam{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 0 8px;font:600 13px var(--f-body)}.qkexam span{flex:1 1 100%}.qkexam button{height:36px;min-width:52px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 13.5px var(--f-body);cursor:pointer}.qkexam button:disabled{opacity:.4}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Read and Master (Dec 3 2026) */
+#rmdlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;overflow:auto;padding:0}#rmdlg[hidden]{display:none}
+.rmbox{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px 12px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){#rmdlg{align-items:center}.rmbox{border-radius:12px}}
+.rmhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.rmhead h2{margin:2px 0 6px;font:800 21px var(--f-display)}.rmk{font:700 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.rmx{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 22px/1 var(--f-body);cursor:pointer;flex:none}
+.rmsec{margin:10px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}.rmsec h3{margin:0 0 6px;font:800 15.5px var(--f-body)}.rmsec p{margin:0 0 10px;line-height:1.5;font-size:15px}.rmsec.skip{opacity:.65;padding:8px 14px}.rmsec.skip h3{margin:0}
+.rmbtns,.rmfoot{display:flex;gap:8px;flex-wrap:wrap}.rmfoot{margin-top:14px}.rmfoot .btn{flex:1 1 150px}.rmopts{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.rmgo{margin-top:10px;display:block;width:100%;text-align:left;white-space:normal}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */

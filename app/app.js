@@ -2746,7 +2746,7 @@ function nrQuiz(st) {
     c += '<button class="qopt' + cls + '" data-nropt="' + k + '"' + (reveal ? " disabled" : "") + '><span class="letter">' + "ABCD"[k] + '</span><span>' + esc(o) + '</span></button>';
   });
  c += '</div><div class="qreport">' + reportBtn("question", qRef(q), q.d) + '</div>';
-  if (reveal) c += '<div class="explain ' + (nrRight(x, picked) ? "ok" : "bad") + '"><strong>' + (nrRight(x, picked) ? "Correct." + (st.mode === "practice" ? stickNote(true) : '') : (q.t === "order" ? "Not quite. The correct order is shown above." : (q.t === "multi" ? "Not quite. You found " + (picked || []).filter(function (v) { return q.ok.indexOf(v) >= 0; }).length + " of " + q.ok.length + " correct answers" + ((picked || []).some(function (v) { return q.ok.indexOf(v) < 0; }) ? " and picked a wrong one" : "") + ". Correct answers: " : "Not quite. Correct answer: ") + esc(q.a)) + (st.mode === "practice" ? stickNote(false) : '')) + '</strong><p>' + esc(q.x) + qCite(q) + '</p>' + (q.d && DB.drugs[q.d] ? '<button class="linkish" data-drug="' + q.d + '">Review ' + esc(DB.drugs[q.d].name) + '</button>' : '') + '</div>';
+  if (reveal) c += '<div class="explain ' + (nrRight(x, picked) ? "ok" : "bad") + '"><strong>' + (nrRight(x, picked) ? "Correct." + (st.mode === "practice" ? stickNote(true) : '') : (q.t === "order" ? "Not quite. The correct order is shown above." : (q.t === "multi" ? "Not quite. You found " + (picked || []).filter(function (v) { return q.ok.indexOf(v) >= 0; }).length + " of " + q.ok.length + " correct answers" + ((picked || []).some(function (v) { return q.ok.indexOf(v) < 0; }) ? " and picked a wrong one" : "") + ". Correct answers: " : "Not quite. Correct answer: ") + esc(q.a)) + (st.mode === "practice" ? stickNote(false) : '')) + '</strong><p>' + esc(q.x) + qCite(q) + '</p>' + (q.d && DB.drugs[q.d] ? '<button class="linkish" data-drug="' + q.d + '">Review ' + esc(DB.drugs[q.d].name) + '</button>' : '') + (!nrRight(x, picked) && typeof rmBtn === "function" ? rmBtn(q) : '') + '</div>';
   /* students rate every question 1-5, except where the quiz moves on by itself (owner, Nov 20 2026) */
   if (reveal) c += qRateHTML(q, picked != null && st.just === st.i && !(q.t && st.mode === "practice" && !reveal));
   else if (picked != null && typeof isReviewer === "function" && isReviewer()) c += revHTML(q);   /* evaluators grade exam questions too (owner, Nov 13 2026) */
@@ -14624,7 +14624,7 @@ function drawPaywall() {
   var site = CFG.site || "", cur = tier();
   var tab = PRO.tab === "plus" ? "plus" : "pro", sel = PRO.sel === "monthly" ? "monthly" : "annual", keepY = (pwdlg.querySelector(".pwpanel") || {}).scrollTop || 0;
   var c = '<div class="panel pwpanel" role="dialog" aria-modal="true" aria-label="DrugBug plans" tabindex="-1"><div class="pwtop"><h2>Choose your plan</h2><button class="iconbtn" data-pw="close">Close</button></div>';
-  c += '<p class="pwwhy">' + (PRO.lead ? '<strong>' + esc(PRO.lead) + '</strong> ' : PRO.why ? esc(PRO.why) + ' is part of ' + TIER_NAME[PRO.need] + '. ' : '') + 'Your plan: ' + esc(proLabel()) + '</p>';
+  c += '<p class="pwwhy">' + (PRO.lead ? '<strong>' + esc(PRO.lead) + '</strong> ' : PRO.why ? esc(PRO.why) + ' is part of ' + TIER_NAME[PRO.need] + '. ' : '') + 'Your plan: ' + esc(proLabel()) + '</p><p class="muted small pwcount">17,000+ exam-grade questions with the reason behind every answer, across 2,300+ medications.</p>';
   var canBuy = NATIVE && hasStore();
   /* Show the plans and the buttons whenever subscriptions are on for the web, WITHOUT first asking
      whether the backend is reachable. If it is not - Firebase blocked, offline, an ad blocker eating
@@ -36671,7 +36671,7 @@ function agxCollect() {
       (r && r.items || []).forEach(function (it) {
         try { var W0 = store("agxWon") || []; W0.unshift({ wk: R[i].wk, label: it.label || "", kind: it.kind, rar: it.rar || "", sticks: it.sticks || 0, at: Date.now() }); store("agxWon", W0.slice(0, 30)); } catch (x) {}
         if (it.kind === "sticks") { earn(it.sticks || 0, "prize"); sticks += it.sticks || 0; return; }
-        if (it.kind === "items") { var IS = (it.items || []).filter(function (x) { return ITEMS_BY[x]; }); Prog.d.items = (Prog.d.items || []).concat(IS.filter(function (x) { return !ownsItem(x); })); Prog.d.prizeAt = Prog.d.prizeAt || {}; IS.forEach(function (x) { if (!Prog.d.prizeAt[x]) Prog.d.prizeAt[x] = Date.now(); }); got.push("the " + (it.name || "outfit")); return; }
+        if (it.kind === "items") { var IS = (it.items || []).filter(function (x) { return ITEMS_BY[x]; }), fresh0 = {}; IS.forEach(function (x) { if (!ownsItem(x)) fresh0[x] = 1; }); Prog.d.items = (Prog.d.items || []).concat(IS.filter(function (x) { return !ownsItem(x); })); Prog.d.prizeAt = Prog.d.prizeAt || {}; IS.forEach(function (x) { if (!Prog.d.prizeAt[x]) Prog.d.prizeAt[x] = Date.now(); }); got.push("the " + (it.name || "outfit") + (IS.length && IS.every(function (x) { return !fresh0[x]; }) ? " (already in your wardrobe)" : "")); return; }
         if (it.kind === "bugid") { var bb = typeof bugById === "function" ? bugById(it.bug) : null; if (bb && bb.id === it.bug) { if (!owned(bb.id)) Prog.d.owned = (Prog.d.owned || []).concat([bb.id]); Prog.d.prizeAt = Prog.d.prizeAt || {}; if (!Prog.d.prizeAt[bb.id]) Prog.d.prizeAt[bb.id] = Date.now(); got.push("the " + bb.name); } else { earn(1000, "prize"); sticks += 1000; } return; }
         if (it.kind === "badge") { Prog.d.agxBadges = (Prog.d.agxBadges || []).concat([{ b: it.badge, st: it.st || "", place: it.place || 0, wk: it.wk || R[i].wk, label: it.label }]).slice(-60); got.push(it.label); return; }
         var pool = prizePool(it.rar), pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
@@ -36685,8 +36685,12 @@ function agxCollect() {
 }
 /* a quiet check now and then, so the card can say rewards are waiting */
 setTimeout(function () {
-  if (!agxJoined()) return; var last = store("agxRwAt") || 0; if (Date.now() - last < 6 * 3600000) return; store("agxRwAt", Date.now());
-  fnCall("agencyBoard", { feat: 1 }).then(function (r) { var n = r && r.rewards ? r.rewards.length : 0; store("agxRw", n || null); if (n && S.view === "level") render(); }).catch(function () {});
+  /* Top Players winners who are not on a team were never told: this check only ran for team members (Dec 3 2026) */
+  if (!agxJoined() && !store("plNick")) return; var last = store("agxRwAt") || 0; if (Date.now() - last < 6 * 3600000) return; store("agxRwAt", Date.now());
+  fnCall("agencyBoard", { feat: 1 }).then(function (r) {
+    var n = r && r.rewards ? r.rewards.length : 0; store("agxRw", n || null); if (n && S.view === "level") render();
+    if (n && !agxJoined() && store("agxToldWk") !== r.rewards[0].wk) { store("agxToldWk", r.rewards[0].wk); try { var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = "You won a prize last week. Open Ranks to collect it."; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6000); } catch (e) {} }
+  }).catch(function () {});
 }, 12000);
 function agxChBox() {
   var C = AGX.ch; if (!C) return "";
@@ -44814,7 +44818,7 @@ function qkTags() {
 }
 function qkNodeRow(id, depth) {
   var n = QTREE.nodes[id], cnt = qkNodeCounts()[id] || 0, on = qkHas("n", id), kids = n.kids, some = !on && QTREE.descendants(id).some(function (x) { return qkHas("n", x); });
-  if (!cnt && !kids.length) return "";
+  if (!cnt) return "";   /* a topic with nothing at your level is not shown: no dead ends */
   var open = !!QK.open[id], c = '<li class="qkn d' + depth + (open ? ' open' : '') + '"><div class="qkrow"><label class="qkck"><input type="checkbox" data-qknode="' + id + '"' + (on ? " checked" : "") + (some ? ' data-part="1"' : "") + ' aria-label="Select ' + esc(n.name) + '"><span class="qkbox" aria-hidden="true"></span></label>' +
     ('<button type="button" class="qkname" data-qkopen="' + id + '" aria-expanded="' + open + '"><span class="qkchev" aria-hidden="true">&rsaquo;</span>' + esc(n.name) + '</button>') + '<span class="qkcnt">' + cnt.toLocaleString() + '</span></div>';
   if (open) {
@@ -44875,4 +44879,95 @@ document.addEventListener("change", function (e) {
   qkSetNode(t.getAttribute("data-qknode"), !!t.checked); QK.treeOpen = true; qkRepaint();
 });
 document.addEventListener("toggle", function (e) { var t = e.target; if (t && t.classList && t.classList.contains("qktree")) QK.treeOpen = t.open; }, true);
+
+/* ======== Read & Master (Dec 3 2026): after a miss, one tap opens a short, interactive read on exactly what was missed, then back to the same question ========
+   The target is a Disease Lab condition, a medication, or a topic from the tree. Sections can be skipped ("Got it") or opened ("Go deeper"), and a quick check closes the loop. */
+var RM = { open: false, t: null, secs: [], chk: null, chkPick: null, back: null };
+function rmFirst(t) { t = String(t || "").replace(/\s+/g, " ").trim(); var i = t.search(/[.!?](\s|$)/); return i > 20 ? t.slice(0, i + 1) : t.slice(0, 160); }
+function rmTarget(q) {
+  if (!q) return null;
+    if (q.d && DB.drugs[q.d]) return { kind: "drug", id: q.d, name: DB.drugs[q.d].name };   /* a medication question reads about the medication: its answer often names a side effect that only looks like a condition */
+  var hay = qkPlain(String(q.q || "") + " " + String(q.a || "")).toLowerCase(), best = null, bl = 0;
+  try { var D = disAll(); Object.keys(D).forEach(function (k) { var e = D[k], names = [String(e.name || "").replace(/\s*\(.*\)\s*/, "")].concat((e.aka || []).filter(function (x) { return String(x).length >= 6; })); names.forEach(function (nm) { nm = String(nm).toLowerCase(); if (nm.length >= 6 && nm.length > bl && new RegExp("(^|[^a-z])" + qkEsc(nm) + "([^a-z]|$)").test(hay)) { best = { kind: "dis", id: k, name: String(e.name).replace(/\s*\(.*\)\s*/, "") }; bl = nm.length; } }); }); } catch (e) {}
+  if (best) return best;
+  if (q.d && DB.drugs[q.d]) return { kind: "drug", id: q.d, name: DB.drugs[q.d].name };
+  var ids = QTREE.classify(q, qkGroups(q.d)).filter(function (id) { return QTREE.depth(id) > 1; });
+  ids.sort(function (a, b) { return QTREE.depth(b) - QTREE.depth(a); });
+  return ids.length ? { kind: "topic", id: ids[0], name: QTREE.nodes[ids[0]].name } : null;
+}
+function rmBtn(q) {
+  var t = null; try { t = rmTarget(q); } catch (e) {} if (!t) return "";
+  return '<button type="button" class="btn small ghost rmgo" data-readabout="' + esc(qid(q)) + '">Read about ' + esc(t.name) + ' in Learn &rarr;</button>';
+}
+function rmPool(t, skipId) {
+  return qkBase().filter(function (q) {
+    if (q.t || q.cs || !q.a || !Array.isArray(q.w) || q.w.length < 3 || qid(q) === skipId) return false;
+    if (t.kind === "drug") return q.d === t.id;
+    if (t.kind === "dis") { var nm = t.name.toLowerCase(); return qkText(q).indexOf(nm) >= 0 && String(q.q + " " + q.a).toLowerCase().indexOf(nm.split(" ")[0]) >= 0; }
+    return qkNodes(q).indexOf(t.id) >= 0;
+  });
+}
+function rmBuild(t, missed) {
+  var pool = rmPool(t, qid(missed)), secs = [], expl = shuffle(pool.filter(function (q) { return q.x && String(q.x).length > 40; })).slice(0, 8).map(function (q) { return String(q.x); });
+  if (t.kind === "dis") {
+    var e = disAll()[t.id] || {}, mem = (e.mem || []).map(function (m) { return m[0] + ": " + m[1]; });
+    secs.push({ t: "Plain-language overview", sum: rmFirst(e.what), full: [e.what] });
+    secs.push({ t: "Key mechanisms and signs", sum: rmFirst(e.symptoms || e.cell), full: [e.cell, e.symptoms].filter(Boolean), deep: [e.dx && "How it is diagnosed: " + e.dx, e.tx && "How it is treated: " + e.tx].filter(Boolean) });
+    secs.push({ t: "Clinical pearls and pitfalls", sum: mem.length ? rmFirst(mem[0]) : rmFirst(e.red || ""), full: mem.concat(e.red ? ["Emergency signs: " + e.red] : []) });
+  } else {
+    var d = t.kind === "drug" ? DB.drugs[t.id] : null, grp = t.kind === "drug" ? qkGroups(t.id) : "", n = qkNodeCounts()[t.id];
+    secs.push({ t: "Plain-language overview", sum: t.kind === "drug" ? t.name + (grp ? " is in the group: " + grp.split(" | ")[0] + "." : ".") : t.name + ": a short guide built from " + (pool.length + 1) + " practice questions at your level.", full: [t.kind === "drug" ? t.name + (grp ? " belongs to: " + grp.split(" | ").join(", ") + "." : ".") : "This guide pulls the key points from the questions on " + t.name + " at your level."] });
+    secs.push({ t: "Key mechanisms and signs", sum: expl[0] ? rmFirst(expl[0]) : "No more notes at your level yet.", full: expl.slice(0, 3) });
+    secs.push({ t: "Clinical pearls and pitfalls", sum: expl[3] ? rmFirst(expl[3]) : "No more notes at your level yet.", full: expl.slice(3, 6) });
+  }
+  secs.forEach(function (s) { s.st = ""; s.full = (s.full || []).filter(function (x) { return x && String(x).trim(); }); });
+  var cq = shuffle(pool)[0], chk = null;
+  if (cq) { var o = shuffle([cq.a].concat(cq.w.slice(0, 3))); chk = { q: cq.q, opts: o, a: cq.a, x: cq.x || "" }; }
+  return { secs: secs.filter(function (s) { return s.sum || s.full.length; }), chk: chk };
+}
+function rmHTML() {
+  var t = RM.t, done = RM.secs.filter(function (s) { return s.st === "skip"; }).length;
+  var c = '<div class="rmbox" role="dialog" aria-modal="true" aria-label="Read and master ' + esc(t.name) + '"><header class="rmhead"><div><span class="rmk">Read and Master</span><h2>' + esc(t.name) + '</h2></div><button type="button" class="rmx" data-rmclose="1" aria-label="Back to the quiz">&times;</button></header>' +
+    '<p class="muted small">' + done + ' of ' + (RM.secs.length + (RM.chk ? 1 : 0)) + ' steps done. Skip what you know cold, go deeper on what you missed.</p>';
+  RM.secs.forEach(function (s, i) {
+    var open = s.st === "open", skip = s.st === "skip";
+    c += '<section class="rmsec' + (skip ? " skip" : "") + (open ? " open" : "") + '"><h3>' + (skip ? '<span aria-hidden="true">&#10003; </span>' : "") + esc(s.t) + '</h3>';
+    if (!skip) {
+      c += '<p>' + esc(open ? s.full.concat(s.deep || []).join(" ") : s.sum) + '</p>';
+      if (open) c += s.full.concat(s.deep || []).length > 1 ? '' : '';
+      c += '<div class="rmbtns"><button type="button" class="btn small ghost" data-rmskip="' + i + '">Got it, skip</button>' + (open ? '<button type="button" class="btn small ghost" data-rmless="' + i + '">Show less</button>' : '<button type="button" class="btn small" data-rmdeep="' + i + '">Go deeper</button>') + '</div>';
+    }
+    c += '</section>';
+  });
+  if (RM.chk) {
+    var k = RM.chk, picked = RM.chkPick;
+    c += '<section class="rmsec rmchk"><h3>Quick check</h3><p>' + esc(k.q) + '</p><div class="rmopts">' + k.opts.map(function (o, j) { var cls = picked == null ? "" : o === k.a ? " right" : o === picked ? " wrong" : " dim"; return '<button type="button" class="qopt' + cls + '" data-rmopt="' + j + '"' + (picked != null ? " disabled" : "") + '><span class="letter">' + "ABCD"[j] + '</span><span>' + esc(o) + '</span></button>'; }).join("") + '</div>' +
+      (picked != null ? '<div class="explain ' + (picked === k.a ? "ok" : "bad") + '"><strong>' + (picked === k.a ? "Correct." : "Not quite. Correct answer: " + esc(k.a)) + '</strong><p>' + esc(k.x) + '</p></div>' : '') + '</section>';
+  }
+  c += '<div class="rmfoot">' + (RM.t.kind === "drug" ? '<button type="button" class="btn small ghost" data-rmcard="' + esc(RM.t.id) + '">Open the full drug card</button>' : RM.t.kind === "dis" ? '<button type="button" class="btn small ghost" data-rmdis="' + esc(RM.t.id) + '">Open the full condition page</button>' : "") + '<button type="button" class="btn" data-rmclose="1">Back to my quiz</button></div></div>';
+  return c;
+}
+function rmPaint() { var el = document.getElementById("rmdlg"); if (!el) return; el.innerHTML = rmHTML(); }
+function rmOpen(qidv) {
+  var st = S.nr, q = null;
+  if (st && st.qs) st.qs.forEach(function (x) { var y = x.q || x; if (qid(y) === qidv) q = y; });
+  if (!q) return; var t = rmTarget(q); if (!t) return;
+  var B = rmBuild(t, q); RM.t = t; RM.secs = B.secs; RM.chk = B.chk; RM.chkPick = null; RM.open = true; RM.back = document.activeElement;
+  try { autoCancel(); AUTO.stay = "nr-" + (st.start || 0) + "-" + st.i; } catch (e) {}   /* the next-question countdown waits while you read */
+  var el = document.getElementById("rmdlg"); if (!el) { el = document.createElement("div"); el.id = "rmdlg"; document.body.appendChild(el); }
+  el.hidden = false; document.body.style.overflow = "hidden"; rmPaint(); try { el.querySelector(".rmx").focus(); } catch (e) {}
+}
+function rmClose() { var el = document.getElementById("rmdlg"); if (el) { el.hidden = true; el.innerHTML = ""; } RM.open = false; document.body.style.overflow = ""; try { if (RM.back && RM.back.isConnected) RM.back.focus({ preventScroll: true }); } catch (e) {} }
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-readabout],[data-rmclose],[data-rmskip],[data-rmdeep],[data-rmless],[data-rmopt],[data-rmcard],[data-rmdis]"); if (!b) return;
+  if (b.hasAttribute("data-readabout")) { rmOpen(b.getAttribute("data-readabout")); return; }
+  if (b.hasAttribute("data-rmclose")) { rmClose(); return; }
+  if (b.hasAttribute("data-rmskip")) { RM.secs[+b.getAttribute("data-rmskip")].st = "skip"; rmPaint(); return; }
+  if (b.hasAttribute("data-rmdeep")) { RM.secs[+b.getAttribute("data-rmdeep")].st = "open"; rmPaint(); return; }
+  if (b.hasAttribute("data-rmless")) { RM.secs[+b.getAttribute("data-rmless")].st = ""; rmPaint(); return; }
+  if (b.hasAttribute("data-rmopt")) { if (RM.chkPick == null) { RM.chkPick = RM.chk.opts[+b.getAttribute("data-rmopt")]; rmPaint(); } return; }
+  if (b.hasAttribute("data-rmcard")) { var id = b.getAttribute("data-rmcard"); rmClose(); openSheet(id); return; }
+  if (b.hasAttribute("data-rmdis")) { var did = b.getAttribute("data-rmdis"); rmClose(); try { if (S.nr && S.nr.phase === "quiz") nrBank(S.nr, false); } catch (x) {} disOpen(did); return; }
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && RM.open) { e.preventDefault(); rmClose(); } });
 })();
