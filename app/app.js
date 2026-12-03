@@ -2308,9 +2308,27 @@ function nrCompose(pool, n, allowed, adaptive) {
   for (var j = 0; j <= singles.length; j++) { while (b < blocks.length && slots[b] === j) { out = out.concat(blocks[b]); b++; } if (j < singles.length) out.push(singles[j]); }
   return out;
 }
+/* A developing call is one block: its parts stay together and in order, Part 1 then 2 then 3, wherever a list of questions came from (owner, Dec 3 2026).
+   Standalone questions keep their places; every part of a call is gathered where its first part appeared and sorted by part number. */
+function nrKeepCalls(qs) {
+  var parts = {}, order = [], res = [];
+  (qs || []).forEach(function (q) { if (q && q.cs) { if (!parts[q.cs]) { parts[q.cs] = []; order.push({ call: q.cs }); } parts[q.cs].push(q); } else order.push({ q: q }); });
+  order.forEach(function (b) { if (b.call) parts[b.call].sort(function (a, c) { return (a.part || 0) - (c.part || 0); }).forEach(function (q) { res.push(q); }); else res.push(b.q); });
+  return res;
+}
+/* shuffle questions without ever splitting a call: each call is one block, and a call that was missed comes back whole, in order */
+function nrShuffleBlocks(qs) {
+  var seen = {}, blocks = [];
+  (qs || []).forEach(function (q) {
+    if (q && q.cs) { if (seen[q.cs]) return; seen[q.cs] = 1; var cc = (DB.CASES || []).filter(function (c) { return c.id === q.cs; })[0]; blocks.push(cc ? caseItems(cc) : nrKeepCalls(qs.filter(function (m) { return m && m.cs === q.cs; }))); }
+    else blocks.push([q]);
+  });
+  return [].concat.apply([], shuffle(blocks));
+}
 function nrStart(qs) {
   var st = nrState();
   var dupK = {}; qs = qs.filter(function (q) { var k = q && q.q ? qkey(q) : null; if (!k) return true; if (dupK[k]) return false; dupK[k] = 1; return true; });   /* never the same question twice in one quiz */
+  qs = nrKeepCalls(qs);   /* and a call's parts never split apart or out of order */
   st.qs = qs.map(mixItem);
   try { usgX("qz", "s_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {}
   st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
@@ -3392,7 +3410,7 @@ document.addEventListener("click", function (e) {
     case "nrfresh": S.nrFresh = !S.nrFresh; return render();
     case "nrquit": S.nr.phase = "setup"; return render();
     case "nrnew": S.nr.phase = "setup"; return render();
-    case "nrmissed": var st1 = S.nr, miss = st1.qs.filter(function (x, i) { return !nrRight(x, st1.ans[i]); }).map(function (x) { return x.q._orig || x.q; }); st1.mode = "practice"; nrStart(shuffle(miss)); render(); return window.scrollTo(0, 0);
+    case "nrmissed": var st1 = S.nr, miss = st1.qs.filter(function (x, i) { return !nrRight(x, st1.ans[i]); }).map(function (x) { return x.q._orig || x.q; }); st1.mode = "practice"; nrStart(nrShuffleBlocks(miss)); render(); return window.scrollTo(0, 0);
     case "nrclear": S.nrclear = true; refreshScoresUI(); $("#scorearea .histwrap").open = true; return;
     case "nrclearno": S.nrclear = false; refreshScoresUI(); return;
     case "nrclearyes": S.nrclear = false; var rt0 = curRoute(); Scores.items = Scores.items.filter(function (r) { return routeOfScore(r) !== rt0; }); saveLocal(); pushScoresToDb(); refreshScoresUI(); return;
