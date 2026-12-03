@@ -43609,12 +43609,13 @@ function nclexQuotas(m, MX) {
       return rwPrize(G && G["p" + (i + 1)], i) || { rar: x[0], stk: 1, t: num0(K[i]) + " sticks", s: x[1] + " this week" };
     });
   }
+  var ROOKIE_GATE = 100;
   function hnPlayers() {
     hnLoad(false);
     var D = HN.data, left = ""; try { left = hvWeekLeft(); } catch (e) {}
     var c = '<section class="hvnat"><div class="hvshead"><span class="hvseye">Top players · this week</span><span class="hvsend">' + (left ? "Ends in " + esc(left) : "") + '</span></div>';
     if (!D) return c + (HN.err ? '<p class="presult" role="alert">' + esc(HN.err) + '</p><p><button class="btn ghost" data-hnre="1">Try again</button></p>' : '<div class="axrload" role="status"><span class="axspin" aria-hidden="true"></span> Loading Top Players…</div>') + '</section>';
-    var P = (D.players || []).filter(function (r) { return r.rank <= 10; }), Y = D.you, jn = false; try { jn = agxJoined() || !!(Y && Y.aid); } catch (e) {}
+    var P = (D.players || []).filter(function (r) { return r.rank <= 10 && Number(r.pts) > 0; }), Y = D.you, jn = false;   /* only players with points show (owner, Dec 3 2026) */ try { jn = agxJoined() || !!(Y && Y.aid); } catch (e) {}
     if (!P.length) c += '<p class="muted small">Nobody has points yet this week. Answer a few questions and you’re on the board.</p>';
     else c += bigPodium(P, function (r) { return r.nick; }, function (r) { return r.agency || ""; }, function (r) { return r.pts; }, function (r) { return r.me; }, hnPlPrizes(D), "p") +
       '<p class="muted small">' + (rwHasOther("players") ? 'The top 3 players each week win the prizes above, on a team or not. Sticks are cut to the share that matches your percent right that week; bugs and outfits are not.' : 'The top 3 players each week win sticks, on a team or not. You keep the share that matches your percent right that week.') + '</p>';
@@ -43626,7 +43627,7 @@ function nclexQuotas(m, MX) {
     }).join("") + '</ol>';
     /* your own place, only for you, when you're below the top 10 */
     var mine = (D.players || []).filter(function (r) { return r.me; })[0], myRank = mine ? mine.rank : Y && Y.rank;
-    if (myRank && myRank > 10) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + (Y && Y.of ? '<small class="axsub">#' + num0(myRank) + ' of ' + num0(Y.of) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
+    if (myRank && myRank > 10 && Number((mine && mine.pts) != null ? mine.pts : Y && Y.pts) > 0) c += '<ol class="clboard axboard hvnpl hvme" start="' + myRank + '"><li class="me"><span class="clrk">' + myRank + '</span>' + agxAvArt(mine ? mine.av : null, "", true) + '<span class="clal">' + esc((mine && mine.nick) || (Y && Y.nick) || store("plNick") || "You") + ' <em>you</em>' + (mine && mine.agency ? '<small class="axsub">' + esc(mine.agency) + '</small>' : '') + (Y && Y.of ? '<small class="axsub">#' + num0(myRank) + ' of ' + num0(Y.of) + '</small>' : '') + '</span><span class="clsc"><b>' + num0((mine && mine.pts) || (Y && Y.pts) || 0) + '</b><small>only you see this</small></span></li></ol>';
     if (!agxScores() && !jn && !(Y && Y.nick)) c += '<div class="hvsme"><div><b>Get on the board</b><span>Pick a nickname and every right answer counts.</span></div></div><button class="btn hvsjoin" data-plnick="1">Pick a nickname</button>';
     if (!jn) c += '<div class="hvsme"><div><b>Join a team</b><span>Your hospital, EMS agency, fire department or school. Your points count for your team and you can win team prizes.</span></div></div><button class="btn ' + (agxScores() ? '' : 'ghost ') + 'hvsjoin" data-openagency="1">Join a team</button>';
     /* a Top Players-only nickname can be taken off the board (owner, Nov 25 2026: a second account had made a duplicate) */
@@ -43699,9 +43700,17 @@ function nclexQuotas(m, MX) {
        says "Join a team" inside it when you are not on one yet (owner, Nov 28 2026; it used to relabel the tab itself) */
     var tb = function (k, label) { return '<button role="tab" aria-selected="' + (HN.tab === k) + '" class="' + (HN.tab === k ? "on" : "") + '" data-hntab="' + k + '">' + label + '</button>'; };
     var tabs = '<div class="cltabs axtiers hvntabs" role="tablist">' + tb("pl", "Top Players") + tb("nat", "Agencies") + tb("team", "My Team") + (HN.tab !== "team" ? '<button data-hnre="1" aria-label="Refresh">↻</button>' : '') + '</div>';
-    if (HN.tab === "pl") return tabs + hnWon() + hnPlayers() + '<h2 class="hvsth">Your stats</h2>';
+    /* The 100-point gate (owner, Dec 3 2026): until a player has earned 100 points the Top Players and Agencies boards are frosted behind a banner with the way to unlock them.
+       It counts total points (Prog.d.xp), so it opens once and stays open. My Team stays usable: it is where someone joins a team. */
+    var xp = 0; try { xp = Number(Prog.d.xp) || 0; } catch (e) {}
+    var gate = function (inner) {
+      if (xp >= ROOKIE_GATE) return inner;
+      return '<div class="rkgate" role="status"><b>Earn ' + ROOKIE_GATE + ' points to unlock the Weekly Leaderboard (' + num0(xp) + ' / ' + ROOKIE_GATE + ' pts)</b><span class="rkbar" aria-hidden="true"><i style="width:' + Math.min(100, Math.round(100 * xp / ROOKIE_GATE)) + '%"></i></span>' +
+        '<button class="btn" data-sess="daily">Start a quick quiz</button></div><div class="rkfrost" inert aria-hidden="true">' + inner + '</div>';
+    };
+    if (HN.tab === "pl") return tabs + gate(hnWon() + hnPlayers() + '<h2 class="hvsth">Your stats</h2>');
     if (HN.tab === "team") return tabs + hv0();
-    return tabs + hnWon() + hnNational() + '<h2 class="hvsth">Your stats</h2>';
+    return tabs + gate(hnWon() + hnNational() + '<h2 class="hvsth">Your stats</h2>');
   };
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-hntab],[data-hnre],[data-hnag],[data-hnmore]"); if (!t) return;

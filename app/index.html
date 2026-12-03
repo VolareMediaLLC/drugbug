@@ -2906,6 +2906,11 @@ table.cmptbl tr.dif th{border-left:3px solid var(--gold)}
 .tilew{position:relative;display:flex}.tilew>.tile{flex:1;min-width:0;padding-right:48px}
 .favstar{position:absolute;top:6px;right:6px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .favstar.on{color:#F5A524}.favstar:hover,.favstar:focus-visible{background:color-mix(in srgb,#F5A524 18%,transparent);color:#F5A524}
+/* the 100-point leaderboard gate (Dec 3 2026) */
+.rkgate{display:grid;gap:8px;margin:0 0 12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--surface)}
+.rkgate b{font-size:16px;line-height:1.35}.rkgate .btn{justify-self:start}
+.rkbar{display:block;height:8px;border-radius:99px;background:var(--surface-2,var(--line));overflow:hidden}.rkbar i{display:block;height:100%;background:var(--btn);border-radius:99px}
+.rkfrost{filter:blur(7px);opacity:.6;pointer-events:none;user-select:none;-webkit-user-select:none}
 .navrow .favstar{position:static;flex:none;margin-left:6px}
 .evbig{margin:12px 0;padding:20px 18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#0f766e 0%,#15803d 100%);box-shadow:0 10px 26px -14px #0f766e}
 .evbig .eyebrow{color:#d1fae5;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
