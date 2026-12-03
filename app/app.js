@@ -3817,8 +3817,18 @@ function qRuleBad(q) {
   try { q._rb = bad; } catch (e) {}
   return bad;
 }
+/* A question you report leaves your quizzes at once (owner, Dec 3 2026), before the server's hide list reaches this device. The entry clears when the server's list has caught up
+   and the question is not on it any more (it was approved or restored), or after 30 days. */
+var QH = store("qHideMine") || {};
+function qHideAdd(id) { if (!id) return; QH[id] = Date.now(); try { store("qHideMine", QH); } catch (e) {} }
+function qHideSweep(list) {
+  var now = Date.now(), on = {}, ch = false; (list || []).forEach(function (i) { on[i] = 1; });
+  Object.keys(QH).forEach(function (k) { if (now - QH[k] > 30 * 864e5 || (now - QH[k] > 600000 && !on[k])) { delete QH[k]; ch = true; } });
+  if (ch) try { store("qHideMine", QH); } catch (e) {}
+}
 function qVisible(q) {
   if (q.hidden && !Admin.on) return false;
+  if (QH[qid(q)]) return false;
   if (typeof nurseQOut === "function" && nurseQOut(q)) return false;
   if (qRuleBad(q)) return false;
   /* Drills run over the free medications for everyone, and over every medication on Pro
@@ -5964,8 +5974,16 @@ function pilFixApply() {
 function pilApply() {
   try { pilFixApply(); } catch (e) {}
   if (!DB.PILOT) return;
-  var ok = {}; (PIL.ok || []).forEach(function (i) { ok[i] = 1; });
-  DB.PILOT.forEach(function (q) { if (ok[q.id] && !PIL_ADDED[q.id]) { PIL_ADDED[q.id] = 1; DB.Q.push(q); } });
+  /* Every pilot question is live for everyone (owner, Dec 3 2026), without waiting for review votes. The safety net is the report button: a reported question leaves every quiz
+     at once (pilFixApply below, the server's hide list, and the reporter's own device). Still held back: ones the owner rejected, ones an evaluator held, ones a report pulled,
+     and the fixed copies made after a report (those go live when the owner approves them). */
+  var ok = {}, stop = {}; (PIL.ok || []).forEach(function (i) { ok[i] = 1; });
+  ["no", "held"].forEach(function (k) { (PIL[k] || []).forEach(function (i) { stop[i] = 1; }); }); ((PIL.fix && PIL.fix.pulled) || []).forEach(function (i) { stop[i] = 1; });
+  DB.PILOT.forEach(function (q) {
+    if (PIL_ADDED[q.id] || stop[q.id]) return;
+    if (q.rp && !ok[q.id]) return;   /* a fixed copy waits for approval */
+    PIL_ADDED[q.id] = 1; DB.Q.push(q);
+  });
 }
 function pilFetch(force) {
   pilApply();
@@ -12014,10 +12032,19 @@ var RTYPES = ["Wrong or unsafe dose", "Wrong fact or outdated info", "Answer mar
 var rdlg = document.createElement("div"); rdlg.id = "rdlg"; rdlg.className = "sheet rsheet"; rdlg.hidden = true; document.body.appendChild(rdlg);
 function reportBtn(kind, ref, drug) { return '<button class="linkish rptbtn" data-report="' + esc(kind + "|" + ref + "|" + (drug || "")) + '">' + (kind === "question" ? "Report a problem with this question" : "Report an error") + '</button>'; }
 function qRef(q) { return typeof qid === "function" ? qid(q) : String(q.q || "").slice(0, 60); }
+/* the answer the person picked on the question they are reporting, so the reviewer sees what they saw (owner, Dec 3 2026) */
+function rpPicked(ref) {
+  try {
+    var st = S.nr; if (!st || !st.qs) return null;
+    for (var i = 0; i < st.qs.length; i++) { var x = st.qs[i]; if (x && x.q && qRef(x.q) === ref) { if (st.ans[i] == null) return null; return { text: String(nrAnsText(x, st.ans[i]) || "").slice(0, 300), ok: !!nrRight(x, st.ans[i]) }; } }
+  } catch (e) {}
+  return null;
+}
 function openReport(spec) {
   var p = spec.split("|"), kind = p[0], ref = p[1], drug = p[2], q = null;
   if (kind === "question") q = DB.Q.concat(DB.QX || [], DB.RQ || []).filter(function (x) { return qRef(x) === ref; })[0];
   RP.open = { kind: kind, ref: ref, drug: drug || (q && q.d) || "", qtext: q ? q.q : "", type: kind === "question" ? RTYPES[2] : RTYPES[1], text: "", email: "" }; RP.sent = null; RP.err = "";
+  if (kind === "question") { var pk = rpPicked(ref); if (pk) { RP.open.picked = pk.text; RP.open.pickedOk = pk.ok; } }
   drawReport(); rdlg.hidden = false; var f = $("#rptext", rdlg); if (f) f.focus();
 }
 function closeReport() { rdlg.hidden = true; rdlg.innerHTML = ""; RP.open = null; }
@@ -12040,10 +12067,12 @@ function drawReport() {
 function sendReport() {
   var o = RP.open; o.type = $("#rptype", rdlg).value; o.text = $("#rptext", rdlg).value.trim(); o.email = $("#rpemail", rdlg).value.trim();
   if (o.text.length < 5) { RP.err = "Add a few words about what is wrong."; return drawReport(); }
+  if (o.kind === "question") qHideAdd(o.ref);   /* leaves this device's quizzes at once, even if the send below needs the email fallback */
   var db = Prog.db || Dex.db, uid = Prog.uid;
   if (!HASDB) { window.location.href = reportMail(o); RP.sent = "ok"; return drawReport(); }
   if (!db || !uid) { RP.err = "Reports need an internet connection and a signed-in DrugBug account."; return drawReport(); }
   var item = { id: "r" + Date.now().toString(36), ts: Date.now(), kind: o.kind, ref: o.ref, drug: o.drug || "", qtext: (o.qtext || "").slice(0, 400), type: o.type, text: o.text.slice(0, 1500), email: o.email.slice(0, 200), ctx: ctxKey() || "", lang: lang(), status: "open" };
+  if (o.kind === "question") { if (o.picked) { item.picked = o.picked; item.pickedOk = !!o.pickedOk; } qHideAdd(o.ref); }   /* gone from this device's quizzes the moment it is sent */
   RP.busy = true; drawReport();
   var ref = db.doc("reports/" + uid);
   ref.get().then(function (s) { var items = (s.exists && s.data().items) || []; items.push(item); return ref.set({ items: items.slice(-100) }); })
@@ -42258,6 +42287,7 @@ function qeApply(L) {
 function qeFetch() {
   try {
     fnCall("qeLive", { v: QE.v }).then(function (r) {
+      try { qHideSweep(r && !r.same && r.hide ? r.hide : (store("qeLive") || {}).hide); } catch (e) {}
       if (!r || r.same || !(r.v >= 0)) return;
       var L = { v: r.v, edit: r.edit || {}, hide: r.hide || [] };
       try { store("qeLive", L); } catch (e) {}
