@@ -2274,6 +2274,8 @@ function nrPoolAll0(filter, noGen) {
   var inScope = null;
   /* Flight Paramedic: only drugs in flight scope (owner, Nov 10 2026) */
   if (S.view === "level" && (isN(S.level) || isI(S.level) || isF(S.level) || isA(S.level) || S.level === "tccc" || S.level === "flight")) { inScope = {}; scopeFor(S.level === "flightrn" ? "flight" : S.level).ids.forEach(function (id) { inScope[id] = 1; }); }
+  /* EMT / AEMT / Paramedic drug decks: only drugs in the level's scope, unless "Everything" (All levels) was picked (owner, Dec 3 2026) */
+  if (!inScope && scopeLockOn(S.level) && !(S.nr && S.nr.kind === "reg")) { inScope = {}; scopeFor(S.level).ids.forEach(function (id) { inScope[id] = 1; }); }
   var ck = ctxKey();
   /* Allied Health (owner, Nov 15 2026: "why is dental hygiene getting questions about EMT stuff"): the fields have no question
      bank of their own yet, so they borrow drug questions on their own medicines from the other banks, but only ones not
@@ -2288,7 +2290,7 @@ function nrState() {
   if (!S.nr) { var ss0 = SET(); S.nr = { phase: "setup", n: ss0.nrN, mode: ss0.nrMode, filter: "", adaptive: ss0.adaptive }; }
   /* each time you open a test in a role, it starts on that role's own questions; "Everything" only if you pick it */
   var k0 = ctxKey(), lv0 = nrLevelsFor(k0);
-  if (S.nr.lv !== k0 && S.nr.phase === "setup") { S.nr.lv = k0; S.nr.filter = lv0.indexOf(k0) >= 0 && DB.Q.some(function (q) { return q.lv === k0; }) ? k0 : (isA(k0) || isM(k0) || k0 === "cp" || k0 === "tccc") ? "all" : lv0.indexOf(k0) >= 0 ? k0 : lv0[0] || "all"; }
+  if (S.nr.lv !== k0 && S.nr.phase === "setup") { S.nr.lv = k0; S.nr.filter = lv0.indexOf(k0) >= 0 && DB.Q.some(function (q) { return q.lv === k0; }) ? k0 : (isA(k0) || isM(k0) || k0 === "cp" || k0 === "tccc") ? "all" : lv0.indexOf(k0) >= 0 ? k0 : lv0[0] || "all"; if (scopeLockable(k0) && scopeWide(k0)) S.nr.filter = "all"; }
   if (!isPro()) { if (S.nr.n > 10) S.nr.n = 10; if (S.nr.mode === "exam") S.nr.mode = "practice"; }
   return S.nr;
 }
@@ -2364,7 +2366,7 @@ function nrStart(qs) {
   var st = nrState();
   var dupK = {}; qs = qs.filter(function (q) { var k = q && q.q ? qkey(q) : null; if (!k) return true; if (dupK[k]) return false; dupK[k] = 1; return true; });   /* never the same question twice in one quiz */
   qs = nrKeepCalls(qs);   /* and a call's parts never split apart or out of order */
-  st.qs = qs.map(mixItem);
+  st.qs = qs.map(mixItem); sessMark(qs);   /* held back for the rest of this session while other unanswered questions remain */
   try { usgX("qz", "s_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {}
   st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.startDay = today(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
 }
@@ -2573,7 +2575,7 @@ function nrPrep() {
   var pool = nrPool(st.filter);
   var nurse = nurseCtx() && S.level !== "flightrn", exam = nurse ? (S.level === "cna" ? "CNA state exam" : nclexName() ? "NCLEX-RN" : "") : medCtx() ? { ms1: "USMLE Step 1", ms3: "USMLE Step 2 CK", intern: "USMLE Step 3" }[S.level] : imCtx() ? "Imaging exam" : S.level === "flight" || S.level === "flightrn" ? "Flight and critical care certification exam" : isF(S.level) ? "TCCC" : isA(S.level) ? ((levelObj(S.level) || {}).name || "Your field") + " medication" : "NREMT";
   if (isF(ctxKey())) st.kind = "reg";
-  var regN = regCount(), reg = st.kind === "reg", filters = nrLevelsFor(ctxKey()).concat(["all"]), n = Math.min(st.n, pool.length);
+  var regN = regCount(), reg = st.kind === "reg", filters = nrLevelsFor(ctxKey()).concat(["all"]), mpN = missedOnlyOn() ? missedPool(pool).length : 0, n = Math.min(st.n, mpN || deckLeft(pool, nrDeckKey(st)).left);   /* strict queue: only what is still unseen (or missed, in missed-only mode) */
   /* one simple screen: pick a deck, a length and a mode, then go. Everything else sits under More options. */
   var c = freeSample() ? freeNote("questions", (function () { var cap = freeQsCap(); return regN && !isF(ctxKey()) ? Math.min(cap, drugCount()) + Math.min(cap, regN) : Math.min(FREE_QS, pool.length); })(), fullCount(function () { return (regN && !isF(ctxKey()) ? drugCount() + regCount() : nrPool(st.filter).length); })) : '';
   var drugAll = freeSample() ? fullCount(drugCount) : 0, regAll = freeSample() ? fullCount(regCount) : 0;
@@ -2607,7 +2609,7 @@ function nrPrep() {
   if (S.nrMore || S.exEdit) {
     c += '<div class="nrmore">';
     if (!reg) c += qNamesChips();
-if (filters.length > 2 && !reg && !isM(ctxKey())) c += '<div class="lbl">Question set</div><div class="chips">' + filters.map(function (f) { return '<button class="chip" data-nrfilter="' + f + '" aria-pressed="' + (st.filter === f) + '">' + (f === "all" ? "Everything" : NRLV[f]) + ' (' + nrPool(f).length + ')</button>'; }).join("") + '</div>';
+if ((filters.length > 2 || scopeLockable(ctxKey())) && !reg && !isM(ctxKey())) c += '<div class="lbl">Question set</div><div class="chips">' + filters.map(function (f) { return '<button class="chip" data-nrfilter="' + f + '" aria-pressed="' + (st.filter === f) + '">' + (f === "all" ? "Everything" : NRLV[f]) + ' (' + (scopeLockable(ctxKey()) ? nrPoolAs(f, f === "all") : nrPool(f)).length + ')</button>'; }).join("") + '</div>';
     c += '<div class="lbl">Question choice</div><div class="chips"><button class="chip" data-nradapt="1" aria-pressed="' + (st.adaptive !== false) + '">Adaptive: more of what I miss</button><button class="chip" data-nradapt="0" aria-pressed="' + (st.adaptive === false) + '">Random</button></div>';
     c += (lmStudent() ? examCard(pool) : '') + '</div>';
   }
@@ -3416,7 +3418,7 @@ document.addEventListener("click", function (e) {
   if (a.qnames) { setSet("qnames", a.qnames); return render(); }
   if (a.nrkind) { var nk = nrState(); nk.kind = a.nrkind; var pk = nrPool(nk.filter).length; if (nk.n > pk) nk.n = [10, 25, 50, 100].filter(function (v) { return v <= pk; }).pop() || 10; return render(); }
   if (a.cjf != null && S.view === "level") { S.cjF = a.cjf || null; render(); return; }
-  if (a.nrfilter) { var ns = nrState(); ns.filter = a.nrfilter; var pl = nrPool(ns.filter).length; if (ns.n > pl) ns.n = [10, 25, 50, 100].filter(function (v) { return v <= pl; }).pop() || 10; return render(); }
+  if (a.nrfilter) { var ns = nrState(); ns.filter = a.nrfilter; if (scopeLockable(ctxKey())) store("scopeAll:" + ctxKey(), a.nrfilter === "all" ? 1 : 0);   /* "Everything" is the explicit All levels pick: it lifts the scope lock (Dec 3 2026) */ var pl = nrPool(ns.filter).length; if (ns.n > pl) ns.n = [10, 25, 50, 100].filter(function (v) { return v <= pl; }).pop() || 10; return render(); }
   if (a.nrtog != null) { nrToggle(+a.nrtog); return render(); }
   if (a.act === "nrsubmit") { if (S.nr) S.nr.just = S.nr.i; nrSubmit(); return render(); }
   if (a.act === "nrclr") { var sc = S.nr; if (sc && sc.phase === "quiz") { sc.sel[sc.i] = []; if (sc.mode === "exam") delete sc.ans[sc.i]; } return render(); }
@@ -3466,14 +3468,16 @@ document.addEventListener("click", function (e) {
     case "fmsclear": S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "hub": S.unit = null; S.fam = null; S.cn = null; S.tab = "hub"; S.scen = null; S.fc = null; S.mega = null; clearInterval(MC.timer); S.tool = null; S.shopF = null; S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "easy": S.menu = false; if (S.view !== "easy") { S.easyScope = S.view === "level" ? S.level : S.view === "gen" ? "gen" : "all"; S.easyQ = ""; go("easy"); } return;
-    case "weakgo": if (tasteGate()) return; var stw = nrState(); stw.mode = "practice"; nrStart(weakPool().slice(0, 20)); S.nr.kind = "weak"; render(); return window.scrollTo(0, 0);
+    case "weakgo": if (tasteGate()) return; var stw = nrState(); stw.mode = "practice"; var wq = weakDrill(20); if (!wq.length) return render(); nrStart(wq); S.nr.kind = "weak"; render(); return window.scrollTo(0, 0);
     case "exedit": S.exEdit = true; return render();
     case "fmdrill": return typeof fmDrill === "function" && fmDrill();
     case "aclstest": return typeof fmAclsTest === "function" && fmAclsTest();
     case "nrmore": S.nrMore = !(S.nrMore || S.exEdit); S.exEdit = false; return render();
     case "exclear": if (Prog.d.exam) delete Prog.d.exam[examKey()]; S.exEdit = false; saveProg(); return render();
     case "cnoteclose": store("cnote1", 1); return render();
-    case "nrstart": if (tasteGate()) return; var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; deckBegin(nrDeckKey(st0)); deckCheck(pl0); if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : qPick(pl0, st0.n); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), st0.n); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } pk0 = deckFix(pk0, pl0); deckEnd(); nrStart(pk0); render(); return window.scrollTo(0, 0);
+    case "nrstart": if (tasteGate()) return; var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; st0.missed = 0;
+      if (missedOnlyOn()) { var mq0 = missedPool(pl0); if (mq0.length) { nrStart(nrShuffleBlocks(mq0.slice(0, st0.n))); S.nr.missed = 1; render(); return window.scrollTo(0, 0); } nrSay("No missed questions in this deck yet, so this is your regular practice."); }   /* Practice missed questions only (Dec 3 2026) */
+      deckBegin(nrDeckKey(st0)); deckCheck(pl0); var nn0 = Math.min(st0.n, deckLeft(pl0, nrDeckKey(st0)).left);   /* strict: a quiz is never longer than what is still unseen */ if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, nn0, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, nn0, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(nn0, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, nn0) : qPick(pl0, nn0); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), nn0); var dm0 = deptMix(pl0, nn0, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } pk0 = deckFix(pk0, pl0); deckEnd(); nrStart(pk0); render(); return window.scrollTo(0, 0);
     case "autostay": AUTO.stay = AUTO.key; autoCancel(); render(); return;
     case "nrnext": S.nr.i++; render(); return window.scrollTo(0, 0);
     case "nrprev": S.nr.i--; render(); return window.scrollTo(0, 0);
@@ -4393,6 +4397,7 @@ function mergeProg(remote) {
   if (R.miss && typeof R.miss === "object" || R.qx) { var LQ = L.qx || {}, RQ = R.qx || {}, RM = R.miss || {}; L.miss = L.miss || {};
     Object.keys(RQ).concat(Object.keys(RM)).forEach(function (k) { var rt = (RQ[k] || [])[1] || 0, lt = (LQ[k] || [])[1] || 0; if (rt > lt || (!lt && RM[k])) { if (RM[k]) L.miss[k] = RM[k]; else delete L.miss[k]; } }); }
   if (R.qx && typeof R.qx === "object") { L.qx = L.qx || {}; Object.keys(R.qx).forEach(function (k) { var a = L.qx[k], b = R.qx[k]; if (!Array.isArray(b)) return; if (!Array.isArray(a)) { L.qx[k] = b.slice(); return; } L.qx[k] = [Math.max(a[0] || 0, b[0] || 0), Math.max(a[1] || 0, b[1] || 0), (b[1] || 0) > (a[1] || 0) ? b[2] : a[2]]; }); }
+  if (R.rushSeen && typeof R.rushSeen === "object") { L.rushSeen = L.rushSeen || {}; Object.keys(R.rushSeen).forEach(function (k) { L.rushSeen[k] = Math.max(L.rushSeen[k] || 0, R.rushSeen[k] || 0); }); }   /* Bug Rush rounds, both devices */
   if (R.deckReset && typeof R.deckReset === "object") { L.deckReset = L.deckReset || {}; Object.keys(R.deckReset).forEach(function (k) { L.deckReset[k] = Math.max(L.deckReset[k] || 0, R.deckReset[k] || 0); }); }   /* each deck's round: the later start */   /* the overall XP from the other device is already in its own bug */
   Object.keys(R).forEach(function (k) { if (L[k] === undefined) L[k] = R[k]; });
 }
@@ -4437,7 +4442,10 @@ function xpLevel(xp) { var lv = 1, need = xpNeed(1); while (xp >= need) { xp -= 
 /* recording answers */
 /* the first answered question (Dec 2 2026): the notification ask and the account prompt wait for it, so the first minute is spent learning */
 function hadFirstAnswer() { try { return !!store("firstAns") || !!(Prog && Prog.d && (Prog.d.answered || Prog.d.xp)); } catch (e) { return false; } }
-function record(q, ok, kind, pick) { try { if (!store("firstAns")) store("firstAns", Date.now()); } catch (e) {} try { revFloatFor(q); } catch (e) {} try { secAnswer(!!ok); } catch (e) {} try { recordInner(q, ok, kind, pick); } catch (e) { /* never let progress bookkeeping block the quiz from moving on */ try { console.warn("record", e); } catch (x) { } } }
+function record(q, ok, kind, pick) { try { if (!store("firstAns")) store("firstAns", Date.now()); } catch (e) {} try { revFloatFor(q); } catch (e) {} try { secAnswer(!!ok); } catch (e) {} var keep = recordSnap(q); try { recordInner(q, ok, kind, pick); } catch (e) { /* never let progress bookkeeping block the quiz from moving on */ try { console.warn("record", e); } catch (x) { } } recordUnsnap(keep); }
+/* missed mode (Dec 3 2026): put back the seen flag and the answer time/count, so the main queue and its round do not move (miss counts still update) */
+function recordSnap(q) { try { if (!missedMode() || !q || !q.q || !Prog.d) return null; var k = qkey(q), P = Prog.d; return { k: k, sn: (P.seen || {})[k], qx: (P.qx || {})[k] ? P.qx[k].slice() : undefined, seq: P.qseq }; } catch (e) { return null; } }
+function recordUnsnap(b) { if (!b || !Prog.d) return; var P = Prog.d; if (P.seen) { if (b.sn === undefined) delete P.seen[b.k]; else P.seen[b.k] = b.sn; } if (P.qx) { if (b.qx === undefined) delete P.qx[b.k]; else P.qx[b.k] = b.qx; } P.qseq = b.seq; }
 function recordInner(q, ok, kind, pick) {
   try { myStatAdd("q", 1); if (ok) myStatAdd("c", 1); } catch (e) {}
   if (typeof usgOn === "function" && usgOn()) { USG.inc.q++; if (ok) USG.inc.c++; try { var qk = q && typeof qid === "function" ? qid(q) : ""; if (qk && /^q[a-z0-9]{3,20}$/.test(qk) && USG.inc.qa && (USG.inc.qa[qk] || Object.keys(USG.inc.qa).length < 200)) { var uq = USG.inc.qa[qk] || (USG.inc.qa[qk] = [0, 0]); uq[0]++; if (ok) uq[1]++; } } catch (e) {} }
@@ -4498,7 +4506,7 @@ function qkey(q) { return q && q.cs ? "cs:" + q.cs + ":" + (q.part || 0) : qid(q
 function caseQueue(list, pool) {
   var P = Prog.d || {}, SN = P.seen || {}, X = P.qx || {}, rows = (list || []).map(function (c) {
     var seen = 0, ts = 0, i;   /* a call counts as worked through once any of its steps was answered */
-    for (i = 1; i <= c.steps.length; i++) { var k = "cs:" + c.id + ":" + i, x = X[k]; if (SN[k]) { seen = 1; if (x && x[1] > ts) ts = x[1]; } }
+    for (i = 1; i <= c.steps.length; i++) { var k = "cs:" + c.id + ":" + i, x = X[k]; if (QDECK ? seenInRound(k, deckRound(QDECK.key)) : SN[k]) { seen = 1; if (x && x[1] > ts) ts = x[1]; } }
     return { c: c, t: seen, k: seen ? ts + Math.random() : Math.random() };
   });
   rows.sort(function (a, b) { return a.t - b.t || a.k - b.k; });
@@ -4532,10 +4540,60 @@ function deckFix(picks, pool) {
   if (!QDECK || !picks || !picks.length) return picks;
   var r0 = deckRound(QDECK.key), have = {}; picks.forEach(function (q) { if (q && q.q) have[qkey(q)] = 1; });
   var spare = qQueue(pool).filter(function (q) { return q && q.q && !q.cs && !have[qkey(q)] && !seenInRound(qkey(q), r0); });
-  return picks.map(function (q) { if (spare.length && q && q.q && !q.cs && seenInRound(qkey(q), r0)) { var r = spare.shift(); have[qkey(r)] = 1; return r; } return q; });
+  var out = picks.map(function (q) { if (spare.length && q && q.q && !q.cs && seenInRound(qkey(q), r0)) { var r = spare.shift(); have[qkey(r)] = 1; return r; } return q; });
+  /* strict (Dec 3 2026): with no unseen spare left, an answered question is dropped (a shorter quiz) rather than repeated, until the deck is used up */
+  var anyLeft = (pool || []).some(function (q) { return q && q.q && !seenInRound(qkey(q), r0); });
+  return anyLeft ? out.filter(function (q) { return !(q && q.q && !q.cs && seenInRound(qkey(q), r0)); }) : out;
 }
 /* the Practice/Test deck: level + deck type (drug or registry) + question set */
-function nrDeckKey(st) { return (typeof ctxKey === "function" ? ctxKey() : "gen") + ":" + (st && st.kind === "reg" ? "reg" : "drug") + (st && st.filter && st.filter !== "all" ? ":" + st.filter : ""); }
+function nrDeckKey(st) { return (typeof ctxKey === "function" ? ctxKey() : "gen") + ":" + (st && st.kind === "reg" ? "reg" : "drug") + (st && st.filter && st.filter !== "all" ? ":" + st.filter : "") + (st && st.kind !== "reg" ? scopeTag() : ""); }
+/* ---------- Strict no-repeat queues, missed-only mode and the specialty drug lock (owner, Dec 3 2026) ----------
+   1. Inside a deck (QDECK), a question answered this round is never drawn again while any question of the deck is still
+      unanswered this round; only when 100% are answered does deckCheck start a new round (the deck reshuffles). The
+      "seen" set is the existing synced progress: Prog.d.qx answer times against Prog.d.deckReset[deck] (seenQuestionIds).
+      Within one app session a question already put in a quiz is also held back while other unanswered ones remain.
+   2. Missed-only mode (Study setting store("missedOnly")) and Weak spots draw only from missed questions; answering there
+      never touches the main seen/unseen progress (recordKeep restores it).
+   3. EMT / AEMT / Paramedic drug decks are locked to the level's drug scope unless the person picks "Everything"
+      (All levels) under Question set, which is remembered per level and also widens Bug Rush and Today's 5-min. */
+var SESS_SHOWN = {};   /* question keys put in a quiz during this app session (memory only, never saved) */
+function sessMark(qs) { (qs || []).forEach(function (x) { var q = x && x.q && typeof x.q === "object" ? x.q : x; if (q && q.q) SESS_SHOWN[qkey(q)] = 1; }); }
+function missedOnlyOn() { try { return store("missedOnly") == 1; } catch (e) { return false; } }
+/* the missed questions in a pool, most-missed first (a question leaves the pool once its miss count is paid back by right answers) */
+function missedPool(pool) {
+  var M = (Prog.d && Prog.d.miss) || {}, have = {};
+  return (pool || []).filter(function (q) { if (!q || !q.q) return false; var k = qkey(q); if (have[k] || !M[k]) return false; have[k] = 1; return true; })
+    .sort(function (a, b) { return (M[qkey(b)] || 0) - (M[qkey(a)] || 0); });
+}
+/* Weak spots (Dec 3 2026): missed questions only; with none missed yet it falls back to questions on the drugs scored under 70%, and says so */
+function weakDrill(n) {
+  var mp = missedPool(nrPool("all"));
+  if (mp.length) return nrShuffleBlocks(mp.slice(0, n));
+  var wp = weakPool(); nrSay(wp.length ? "No missed questions yet, so this drill uses your weakest drugs." : "No missed questions yet.");
+  return wp.slice(0, n);
+}
+function nrSay(t) { try { var el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = t; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 3600); } catch (e) {} }
+/* a Weak spots or missed-only quiz is running: its answers must not move the main seen/unseen queue */
+function missedMode() { return !!(S.nr && (S.nr.kind === "weak" || S.nr.missed)); }
+var SCOPE_LOCK = { emt: 1, aemt: 1, paramedic: 1 }, SCOPE_WIDE = 0;
+function scopeLockable(k) { return !!SCOPE_LOCK[k]; }
+/* true when the person picked "Everything" (All levels) for this level; SCOPE_WIDE forces it on (1) or off (-1) while counting the Question set chips */
+function scopeWide(k) { if (SCOPE_WIDE) return SCOPE_WIDE > 0; try { return store("scopeAll:" + (k || ctxKey())) == 1; } catch (e) { return false; } }
+function scopeLockOn(k) { k = k || ctxKey(); return S.view === "level" && scopeLockable(k) && !scopeWide(k); }
+function scopeTag() { var k = typeof ctxKey === "function" ? ctxKey() : ""; return scopeLockable(k) && scopeWide(k) ? ":wide" : ""; }
+function nrPoolAs(f, wide) { var o = SCOPE_WIDE; SCOPE_WIDE = wide ? 1 : -1; try { return nrPool(f); } finally { SCOPE_WIDE = o; } }
+/* the deck's seen-this-round set, by question key */
+function seenQuestionIds(key) {
+  var r0 = deckRound(key), P = Prog.d || {}, out = {};
+  Object.keys(P.qx || {}).concat(Object.keys(P.seen || {})).forEach(function (k) { if (!out[k] && seenInRound(k, r0)) out[k] = 1; });
+  return out;
+}
+/* total and still-unseen counts for a deck (what the setup screen and the Start button show) */
+function deckLeft(pool, key) {
+  var r0 = deckRound(key), have = {}, n = 0, left = 0;
+  (pool || []).forEach(function (q) { if (!q || !q.q) return; var k = qkey(q); if (have[k]) return; have[k] = 1; n++; if (!seenInRound(k, r0)) left++; });
+  return { total: n, left: left || n };   /* nothing left means the next quiz starts a fresh round */
+}
 function qQueue(pool, w) {
   var now = Date.now(), P = Prog.d || {}, SN = P.seen || {}, M = P.miss || {}, X = P.qx || {}, seenId = {}, rows = [];
   if (QDECK) {   /* inside a deck: unseen this round first, then the rest oldest first; no 20-minute comeback for missed questions */
@@ -4543,10 +4601,12 @@ function qQueue(pool, w) {
     (pool || []).forEach(function (q) {
       var k = qkey(q); if (seenId[k]) return; seenId[k] = 1;
       var x = X[k], wt = w ? Math.max(w(q), 1e-6) : 1;
-      if (!seenInRound(k, r0)) rows.push({ q: q, t: 0, k: Math.pow(Math.random(), 1 / wt) });
+      if (!seenInRound(k, r0)) rows.push({ q: q, t: SESS_SHOWN[k] ? 0.5 : 0, k: Math.pow(Math.random(), 1 / wt) });   /* 0.5: unanswered, but already put in a quiz this session */
       else rows.push({ q: q, t: 1, k: (x ? x[1] : 0) * 1e6 + (x && x[2] ? x[2] % 1e6 : 0) + Math.random() });
     });
-    rows.sort(function (a, b) { return a.t - b.t || (a.t === 0 ? b.k - a.k : a.k - b.k); });
+    rows.sort(function (a, b) { return a.t - b.t || (a.t < 1 ? b.k - a.k : a.k - b.k); });
+    /* strict (Dec 3 2026): while anything is unanswered this round, answered questions are not in the queue at all */
+    if (rows.some(function (r) { return r.t < 1; })) rows = rows.filter(function (r) { return r.t < 1; });
     return rows.map(function (r) { return r.q; });
   }
   (pool || []).forEach(function (q) {
@@ -4858,7 +4918,7 @@ function startSession(kind, opt) {
   try { usgFeat("quiz_" + kind); } catch (e) {}
   opt = opt || {};
   /* guided sessions keep their own decks too; Missed, Weak and marked-question review show what you have answered on purpose (no deck) */
-  deckEnd(); if (["daily", "class", "nbug", "assign", "unit", "sys", "field", "acls"].indexOf(kind) >= 0) deckBegin((typeof ctxKey === "function" ? ctxKey() : "gen") + ":s:" + kind + (opt.g != null ? ":" + opt.g : "") + (opt.cat ? ":" + opt.cat : "") + (opt.unit != null ? ":" + opt.unit : ""));
+  deckEnd(); if (["daily", "class", "nbug", "assign", "unit", "sys", "field", "acls"].indexOf(kind) >= 0) deckBegin((typeof ctxKey === "function" ? ctxKey() : "gen") + ":s:" + kind + (opt.g != null ? ":" + opt.g : "") + (opt.cat ? ":" + opt.cat : "") + (opt.unit != null ? ":" + opt.unit : "") + scopeTag());
   try { return startSessionInner(kind, opt); } finally { deckEnd(); }
 }
 function startSessionInner(kind, opt) {
@@ -9194,30 +9254,40 @@ function rushPool() {
     var ck = ctxKey(), al = (nrLevelsFor(ck) || []).slice();
     if (isM(ck)) ["ms1", "ms3", "intern"].forEach(function (x) { if (al.indexOf(x) < 0) al.push(x); });   /* med school shares EM, surgery and family medicine calls */
     /* RN: calls from the picked specialties; nursing student (or nothing picked) gets every RN call */
-    var us = ck === "rn" && typeof myUnits === "function" ? myUnits("rn") : [], all = ck !== "rn" || !us.length || nSchoolOn();
+    var us = ck === "rn" && typeof myUnits === "function" ? myUnits("rn") : [], all = ck !== "rn" || !us.length || nSchoolOn(), inSc = null;
+    if (scopeLockOn(ck)) { inSc = {}; scopeFor(ck).ids.forEach(function (id) { inSc[id] = 1; }); }
     (DB.CASES || []).forEach(function (c) {
       if (al.indexOf(c.lv) < 0 || !c.steps.length || !nolac(c) || !caseLive(c)) return;
       if (c.lv === "rn" && !all && us.indexOf(c.unit) < 0) return;
+      if (inSc && c.steps.some(function (s) { return s.d && !inSc[s.d]; })) return;   /* scope lock: no call that hands out a drug outside this level (Dec 3 2026) */
       P.push({ k: "call", id: c.id });
       if (c.lv === "rn" && all && us.indexOf(c.unit) >= 0) P.push({ k: "call", id: c.id });   /* your own departments come up twice as often */
     });
   }
   return freeSample() ? freeCut(P, FREE_RUSH, function (x) { return x.k + ":" + x.id; }) : P;
 }
+/* Bug Rush no-repeat round (Dec 3 2026): a call, scenario or megacode finished this round (Prog.d.rushSeen[key] = time, synced)
+   does not come back until every item in this level's Bug Rush pool is done; then the round restarts (Prog.d.deckReset[deck]).
+   Items started this session but not finished wait behind the ones never shown. */
+function rushDeck() { return ctxKey() + ":rush" + scopeTag(); }
+function rushSeen() { var P = Prog.d || {}; return P.rushSeen || (P.rushSeen = {}); }
+function rushDone(k) { return (rushSeen()[k] || 0) >= Math.max(1, deckRound(rushDeck())); }
+function rushMark(cur) { if (!cur || !Prog.d) return; rushSeen()[cur.k + ":" + cur.id] = Date.now(); try { saveProg(); } catch (e) {} }
 function rushPick() {
   var P = rushPool(); if (!P.length) return null;
-  var recent = store("rushRecent") || [], fresh = P.filter(function (x) { return recent.indexOf(x.k + ":" + x.id) < 0; });
-  if (!fresh.length) fresh = P;
+  if (P.every(function (x) { return rushDone(x.k + ":" + x.id); }) && Prog.d) { Prog.d.deckReset = Prog.d.deckReset || {}; Prog.d.deckReset[rushDeck()] = Date.now() + 1; }   /* 100% done: a new round */
+  var shown = SESS_SHOWN, left = P.filter(function (x) { return !rushDone(x.k + ":" + x.id); }), fresh = left.filter(function (x) { return !shown["rush:" + x.k + ":" + x.id]; });
+  if (!fresh.length) fresh = left.length ? left : P;
   var kinds = Object.keys(RUSH_W).filter(function (k) { return fresh.some(function (x) { return x.k === k; }); });
   var tot = kinds.reduce(function (s, k) { return s + rushW(k); }, 0), r = Math.random() * tot, kind = kinds[0];
   for (var i = 0; i < kinds.length; i++) { r -= rushW(kinds[i]); if (r < 0) { kind = kinds[i]; break; } }
   var L = fresh.filter(function (x) { return x.k === kind; }), pick = L[Math.floor(Math.random() * L.length)];
-  recent.push(pick.k + ":" + pick.id); store("rushRecent", recent.slice(-Math.min(12, Math.max(1, P.length - 1))));
+  SESS_SHOWN["rush:" + pick.k + ":" + pick.id] = 1;
   return pick;
 }
 function rushScore(save, ok, n) {
   var R = S.rush; if (!R || !R.cur || R.cur.scored) return;
-  R.cur.scored = true; R.ok += ok; R.tot += n;
+  R.cur.scored = true; R.ok += ok; R.tot += n; rushMark(R.cur);
   if (save > 0) R.saved++; else if (save < 0) R.lost++;
 }
 function rushStart(R) {
