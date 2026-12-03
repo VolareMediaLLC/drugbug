@@ -830,6 +830,7 @@ function go(view, opts) {
   if (view === "level" && opts && opts.level && isF(opts.level) && opts.level !== "cpp") opts = Object.assign({}, opts, { level: "cpp" });
   if (UTIL_VIEWS[view] && !UTIL_VIEWS[S.view] && S.view !== view && S.view !== "terrarium") S.utilBack = { view: S.view, level: S.level, tab: S.tab };
   try { var hp0 = document.querySelector(".hickpop"); if (hp0) hp0.remove(); } catch (e) {}   /* Hickory's speech bubble does not follow you to the next screen (Nov 20 2026) */
+  if (view === "home" && S.sheet && typeof closeSheet === "function") { try { closeSheet(); } catch (e) {} }   /* an open drug card does not sit on top of the Main Menu */
   clearTimeout(S.qT); S.view = view; S.hvPage = false; Object.assign(S, { bgRun: null, cmpOn: 0, cmpB: null, cmpQ: "", pointGo: null, showFilt: false, onlyMarks: false, tool: null, shopF: null, tab: "hub", q: "", tags: {}, group: "all", scen: null, fc: null, nr: null, sess: null, prepNr: null, unit: null, fam: null, famq: "", cn: null, menu: false, mupop: false, fmq: "", trId: null, blT: "", disId: null }, opts || {});
   if ((S.view === "flevels" || S.view === "field" || (S.view === "level" && isF(S.level))) && typeof fmUnlocked === "function" && !fmUnlocked()) { S.view = "home"; view = "home"; } /* Field Medic is hidden until a code is redeemed */
   fixTab();
@@ -44566,6 +44567,7 @@ function db5Lv() { return store("lastLevel") || (Prog.d && Prog.d.startLevel) ||
 document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("[data-db5go]"); if (!t) return;
   var k = t.getAttribute("data-db5go");
+  if (k === "home") { go("home"); return; }   /* Home is always the full Main Menu: search, your track, BugDex, daily quiz and every card (owner, Dec 3 2026) */
   if (k === "terr") { go("terrarium"); return; }
   if (k === "ranks") { go("stats"); return; }
   if (S.view !== "level") go("level", { level: db5Lv() });
@@ -44650,6 +44652,7 @@ var DB5_IC = {
 function db5Cur() {
   if (S.view === "terrarium") return "terr";
   if (S.view === "stats") return "ranks";
+  if (S.view === "home") return "home";
   if (S.view !== "level") return "";
   if (S.tab && S.tab !== "hub") return DB5_PRACTICE.indexOf(S.tab) >= 0 || S.tab === "prep" ? "practice" : "learn";
   if (S.hvPage) return "home";
