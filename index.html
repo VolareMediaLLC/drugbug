@@ -103,6 +103,17 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
 .hacc h3{font-size:18px;margin:0 0 8px}.hacc p{margin:6px 0;color:var(--soft);font-size:15px}.hacc ol,.hacc ul{margin:6px 0 0;padding-left:22px;color:var(--soft);font-size:15px;display:grid;gap:6px}
 .hacc kbd{font:700 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:1px 7px;color:var(--ink);white-space:nowrap}
 .hacc.wide{grid-column:1/-1}.hacc .tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.hacq{margin:8px 0 12px;color:var(--soft);font-size:15.5px}
+.hacpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hacpick button{font:inherit;text-align:left;cursor:pointer;background:var(--card2);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:72px;display:flex;flex-direction:column;gap:3px}
+.hacpick button b{font-size:16.5px}.hacpick button span{font-size:13.5px;color:var(--muted)}
+.hacpick button:hover{border-color:var(--gold)}.hacpick button[aria-selected="true"]{border-color:var(--btn);background:color-mix(in srgb,var(--btn) 14%,var(--card2))}
+.hacpick button:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.hacpanel{margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.hacpanel h3{font-size:19px;margin:0 0 8px}.hacpanel p{margin:8px 0;color:var(--soft);font-size:15.5px}.hacpanel ol,.hacpanel ul{margin:6px 0;padding-left:22px;color:var(--soft);font-size:15.5px;display:grid;gap:6px}
+.hacpanel kbd{font:700 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:1px 7px;color:var(--ink);white-space:nowrap}
+.hactrouble{margin-top:14px}.hactrouble summary{cursor:pointer;font-weight:800;color:var(--soft)}.hactrouble ul{margin:8px 0 0;padding-left:22px;color:var(--soft);font-size:15px;display:grid;gap:8px}
+@media(max-width:780px){.hacpick{grid-template-columns:1fr 1fr}.hacpick button{padding:12px;min-height:64px}}
 .hacgo{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:780px){.hacgrid{grid-template-columns:1fr}.hacchev{display:none}#have-a-code>summary{padding:16px}.hacbody{padding:4px 14px 18px}.hacc{padding:16px}}
 .forprog{margin:14px 0 0;font-weight:700}.forprog a{color:var(--gold);display:inline-block;padding:10px 0}
@@ -166,34 +177,48 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
     <span class="hacst"><b>Have a code?</b><span>Gift, school, agency and evaluator codes, class keys, and link codes for your iPhone. Here is where each one goes.</span></span>
     <span class="hacchev" aria-hidden="true"><span class="o">Show me how</span><span class="c">Hide</span></span></summary>
   <div class="hacbody">
-    <div class="hacgrid">
-      <div class="hacc"><span class="tag">Step by step</span><h3>Use a code on the website</h3>
-        <ol><li>Open the <a href="app/">DrugBug web app</a> on a computer or your phone's browser.</li>
-          <li>Make a free account or sign in. A code sticks to your account, so it follows you to every device.</li>
-          <li>Tap <b>Have a code or class key?</b> on Home, or tap the <b>Settings</b> gear at the top.</li>
-          <li>Type your full name and the code, then tap <b>Redeem</b>. Evaluator codes also ask for your role and where you work.</li></ol>
-        <p>What it unlocks shows up right away.</p></div>
-      <div class="hacc"><span class="tag">iPhone app</span><h3>Have the iPhone app?</h3>
-        <p>The iPhone app takes <b>App Store offer codes</b> and <b>class keys</b> directly. For any other code:</p>
-        <ol><li>Sign in on your iPhone (Settings › Account).</li>
-          <li>Put the website on the same account with a link code (next box).</li>
-          <li>Redeem the code on the website.</li>
-          <li>Open the iPhone app again. It shows up within a minute.</li></ol></div>
-      <div class="hacc"><span class="tag">Sync</span><h3>Link your iPhone and the website</h3>
-        <p>A link code puts both on the same account, with no password to type.</p>
-        <ol><li>On the device you're already signed in on, go to <b>Settings › Account</b> and tap <b>Show my link code</b>. You get a short code like <kbd>K7Q-4MX</kbd>.</li>
-          <li>On the other device, go to <b>Settings › Account</b>, tap <b>I have a link code</b>, and type it.</li></ol>
-        <p>Each link code works once, for 10 minutes. Your progress, bugs, sticks, Pro and codes all come along.</p></div>
-      <div class="hacc"><span class="tag">From your instructor</span><h3>Class keys</h3>
-        <p>A class key looks like <kbd>DB-SCHOOL-4X9-B7K</kbd>. Enter it on the iPhone or the website:</p>
-        <ul><li><b>Settings › Join a class</b>, or</li><li>your level's <b>Dashboard › In a class?</b></li></ul>
-        <p>It doesn't ask for your name, and your seat lasts as long as the class runs.</p></div>
-      <div class="hacc wide"><span class="tag">If it doesn't work</span><h3>Common problems</h3>
-        <ul><li><b>"Already used" or "already linked":</b> the code is on a different account. That's often an account you deleted, or a different sign-in (Apple, Google or email). Sign in the way you did the first time. If that account is gone, <a href="contact.html">contact us</a> and we'll move the code to your new account.</li>
+    <p class="hacq" id="hacq">What is your code for? Pick one and you will see only the steps for it.</p>
+    <div class="hacpick" role="tablist" aria-labelledby="hacq">
+      <button type="button" role="tab" id="hact-gift" aria-controls="hacp-gift" aria-selected="false" data-hacsel="gift"><b>Gift or promo code</b><span>A code someone gave you, or a discount</span></button>
+      <button type="button" role="tab" id="hact-class" aria-controls="hacp-class" aria-selected="false" data-hacsel="class"><b>Class key</b><span>From your instructor</span></button>
+      <button type="button" role="tab" id="hact-agency" aria-controls="hacp-agency" aria-selected="false" data-hacsel="agency"><b>Agency or evaluator code</b><span>Your agency, school or reviewer role</span></button>
+      <button type="button" role="tab" id="hact-link" aria-controls="hacp-link" aria-selected="false" data-hacsel="link"><b>Link iPhone and website</b><span>Put both on one account</span></button>
+    </div>
+    <div class="hacpanel" role="tabpanel" id="hacp-gift" aria-labelledby="hact-gift" hidden>
+      <h3>Use a gift or promo code</h3>
+      <ol><li>Open the <a href="app/">DrugBug web app</a> on a computer or your phone's browser.</li>
+        <li>Make a free account or sign in. A code sticks to your account, so it follows you to every device.</li>
+        <li>Tap <b>Have a code or class key?</b> on Home, or tap the <b>Settings</b> gear at the top.</li>
+        <li>Type your full name and the code, then tap <b>Redeem</b>. What it unlocks shows up right away.</li></ol>
+      <p><b>On the iPhone app:</b> it takes <b>App Store offer codes</b> directly. For any other code, redeem it on the website with the same account, then open the iPhone app again. It shows up within a minute. After you redeem, DrugBug shows your link code so you can sign in on your phone.</p>
+    </div>
+    <div class="hacpanel" role="tabpanel" id="hacp-class" aria-labelledby="hact-class" hidden>
+      <h3>Join with a class key</h3>
+      <p>A class key looks like <kbd>DB-SCHOOL-4X9-B7K</kbd>. Enter it on the iPhone or the website:</p>
+      <ul><li><b>Settings › Join a class</b>, or</li><li>your level's <b>Dashboard › In a class?</b></li></ul>
+      <p>It doesn't ask for your name, and your seat lasts as long as the class runs.</p>
+    </div>
+    <div class="hacpanel" role="tabpanel" id="hacp-agency" aria-labelledby="hact-agency" hidden>
+      <h3>Use an agency or evaluator code</h3>
+      <ol><li>Open the <a href="app/">DrugBug web app</a> in a browser. Agency codes are entered on the website, not in the iPhone app.</li>
+        <li>Make a free account or sign in.</li>
+        <li>Tap <b>Have a code or class key?</b> on Home, or the <b>Settings</b> gear at the top.</li>
+        <li>Type your full name and the code, then tap <b>Redeem</b>. Evaluator codes also ask for your role and where you work.</li>
+        <li>Want it on your iPhone too? Use the <b>Link iPhone and website</b> steps and open the app again.</li></ol>
+    </div>
+    <div class="hacpanel" role="tabpanel" id="hacp-link" aria-labelledby="hact-link" hidden>
+      <h3>Link your iPhone and the website</h3>
+      <p>A link code puts both on the same account, with no password to type.</p>
+      <ol><li>On the device you're already signed in on, go to <b>Settings › Account</b> and tap <b>Show my link code</b>. You get a short code like <kbd>K7Q-4MX</kbd>.</li>
+        <li>On the other device, go to <b>Settings › Account</b>, tap <b>I have a link code</b>, and type it.</li></ol>
+      <p>Each link code works once, for 10 minutes. Your progress, bugs, sticks, Pro and codes all come along.</p>
+    </div>
+    <details class="hactrouble"><summary>It didn't work?</summary>
+      <ul><li><b>"Already used" or "already linked":</b> the code is on a different account. That's often an account you deleted, or a different sign-in (Apple, Google or email). Sign in the way you did the first time. If that account is gone, <a href="contact.html">contact us</a> and we'll move the code to your new account.</li>
           <li><b>"Did not match anything":</b> check for look-alike characters (O and 0, I and 1) and include the dashes. Still stuck? <a href="contact.html">Send us the code</a> and we'll look it up.</li>
           <li><b>Deleted your account and made a new one?</b> Your codes and Pro stayed with the old account. <a href="contact.html">Contact us</a> with the email you use now and we'll set it back up.</li>
-          <li><b>Can't find Settings?</b> In the web app it's the gear button at the top of every screen.</li></ul></div>
-    </div>
+          <li><b>Can't find Settings?</b> In the web app it's the gear button at the top of every screen.</li></ul>
+    </details>
     <div class="hacgo"><a class="btn pri" href="app/#codes">Open the code box in the web app</a><a class="btn ghost" href="contact.html">Contact support</a></div>
   </div>
 </details>
@@ -236,7 +261,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
   <div class="head"><span class="eyebrow">Transparent plans</span><h2>Free, Plus and Pro</h2><p>Nothing in DrugBug is locked away from you. Every test, game, scenario and study tool works on every plan. A plan buys more medicine to point them at.</p></div>
   <div class="price">
     <div class="pc"><h3>Free</h3><div class="p">$0 <small>forever</small></div><p class="y">No card, no trial clock.</p><ul><li>Every tool in the app</li><li>About 40 core medications</li><li>The daily 5-minute DrugBug</li><li>The Terrarium: grow your bug</li></ul><a class="btn ghost" href="app/" data-plan="free">Start free</a></div>
-    <div class="pc"><h3>DrugBug Plus</h3><div class="p">$4.99 <small>/ month</small></div><p class="y">or $39.99 / year</p><ul><li>All 2,100+ medications to read and search</li><li>BugDex, Prehospital, Nursing, Medical School</li><li>The Wormhole on every drug</li><li>Disease Lab on 285 conditions</li><li>My List and rare seasonal bugs</li></ul><a class="btn pri" href="app/" data-plan="plus">Get Plus</a></div>
+    <div class="pc"><h3>DrugBug Plus</h3><div class="p">$4.99 <small>/ month</small></div><p class="y">or $39.99 / year</p><ul><li>All 2,100+ medications to read and search</li><li>BugDex, Prehospital, Nursing, Medical School</li><li>The Wormhole on every drug</li><li>Disease Lab on 285 conditions</li><li>Favorites and rare seasonal bugs</li></ul><a class="btn pri" href="app/" data-plan="plus">Get Plus</a></div>
     <div class="pc best"><h3>DrugBug Pro</h3><div class="p">$9.99 <small>/ month</small></div><p class="y">or $79.99 / year</p><ul><li>Everything in Plus</li><li>Exam prep across all 2,100+ drugs</li><li>Megacode, Brain Games and scenarios on any drug</li><li>Questions at your level, with tracking</li><li>Epic and Legendary bugs</li></ul><a class="btn gold" href="app/" data-plan="pro">Go Pro</a></div>
   </div>
   <p class="fine">Plus and Pro can be bought on the website or in the iPhone app. Cancel any time; your plan runs to the end of the period you paid for. Schools and agencies: <a href="instructor/">see class packages</a> or <a href="protocols.html">protocols &amp; packages</a>.</p>
@@ -297,5 +322,8 @@ footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--muted);f
   }catch(e){}
 })();
 </script>
+<script>(function(){var tabs=[].slice.call(document.querySelectorAll("[data-hacsel]"));function pick(k,focus){tabs.forEach(function(b){var on=b.getAttribute("data-hacsel")===k;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on||(!k&&b===tabs[0])?0:-1;var p=document.getElementById(b.getAttribute("aria-controls"));if(p)p.hidden=!on;if(on&&focus)b.focus();});}
+tabs.forEach(function(b,i){b.addEventListener("click",function(){pick(b.getAttribute("data-hacsel"));});b.addEventListener("keydown",function(e){var n=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;if(!n)return;e.preventDefault();var t=tabs[(i+n+tabs.length)%tabs.length];pick(t.getAttribute("data-hacsel"),true);});});
+var h=(location.hash||"").replace("#","");if(h==="have-a-code-gift"||h==="have-a-code-class"||h==="have-a-code-agency"||h==="have-a-code-link"){var d=document.getElementById("have-a-code");if(d)d.open=true;pick(h.replace("have-a-code-",""));}else pick("");})();</script>
 </body>
 </html>
