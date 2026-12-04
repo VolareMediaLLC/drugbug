@@ -4617,6 +4617,231 @@ html .quiz .actions .btn.ghost,html.hive .quiz .actions .btn.ghost{font-size:15p
 .fnote .fnbody{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--muted);font:500 13px/1.35 var(--f-body);padding:9px 4px 9px 12px;cursor:pointer}
 .fnote .fnx{flex:none;width:40px;background:none;border:0;color:var(--muted);font:400 20px/1 var(--f-body);cursor:pointer}
 .fnote .fnbody:hover,.fnote .fnx:hover{color:var(--ink)}
+
+/* claude/ui-header (Dec 3 2026): the header never clips on a phone. Items shrink, icons are 34-36px, the points and streak badges are compact 10px boxes with tabular numbers */
+html .topbar,html.hive.db5ui .topbar{box-sizing:border-box!important;width:100%!important;max-width:100vw!important;min-width:0!important;gap:8px!important}
+html.hive.db5ui .topbar .brand{font-size:19px!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap}
+html.hive.db5ui .topbar .tbacts{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;gap:6px!important;margin-left:auto!important}
+html.hive.db5ui .topbar .tbacts>*{flex:0 1 auto;min-width:0}
+html.hive.db5ui .topbar .tbacts .tbgear,html.hive.db5ui .topbar .tbacts .tbav{width:35px!important;height:35px!important;min-width:35px;flex:none!important}
+html.hive.db5ui .topbar .tbacts .tbgear svg{width:18px!important;height:18px!important}
+html.hive.db5ui .topbar .tbacts .tbsticks,html.hive.db5ui .topbar .tbacts .tbpill{border-radius:10px!important;padding:6px 8px!important;height:34px!important;gap:4px!important;font-variant-numeric:tabular-nums;font-size:14px!important;white-space:nowrap;flex:0 0 auto}
+html.hive.db5ui .topbar .tbacts .db5streak{border-radius:10px!important;padding:0 8px!important;height:34px!important;gap:4px!important;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+html.hive.db5ui .topbar .tbacts .tbsticks svg,html.hive.db5ui .topbar .tbacts .tbpill svg{width:18px!important;height:18px!important}
+@media (max-width:400px){
+  html .topbar,html.hive.db5ui .topbar{gap:6px!important}
+  html.hive.db5ui .topbar .brand{font-size:18px!important}
+  html.hive.db5ui .topbar .tbacts{gap:4px!important}
+  html.hive.db5ui .topbar .tbacts .tbgear,html.hive.db5ui .topbar .tbacts .tbav{width:34px!important;height:34px!important;min-width:34px}
+  html.hive.db5ui .topbar .tbacts .tbsticks,html.hive.db5ui .topbar .tbacts .tbpill,html.hive.db5ui .topbar .tbacts .db5streak{padding-inline:6px!important;font-size:13px!important}
+  html.hive.db5ui .topbar .spacer{display:none!important}
+}
+@media (max-width:375px){
+  html.hive.db5ui .topbar{gap:4px!important}
+  html.hive.db5ui .topbar .brand{font-size:17px!important}
+  html.hive.db5ui .topbar .tbacts{gap:3px!important}
+  html.hive.db5ui .topbar .tbacts .tbgear,html.hive.db5ui .topbar .tbacts .tbav{width:32px!important;height:32px!important;min-width:32px}
+  html.hive.db5ui .topbar .tbacts .tbsticks,html.hive.db5ui .topbar .tbacts .tbpill,html.hive.db5ui .topbar .tbacts .db5streak{padding-inline:5px!important;font-size:12.5px!important;gap:3px!important}
+  html.hive.db5ui .topbar .tbacts .tbsticks svg,html.hive.db5ui .topbar .tbacts .tbpill svg{width:16px!important;height:16px!important}
+}
+/* claude/ui-home: no capsules. Buttons, tabs, search boxes and badges are 10-12px rounded rectangles; tiny inline tags are 8px.
+   Kept round on purpose: icon buttons (.tbgear/.tbav/.tbplus), avatars, switches (.muswitch), numbered/step dots, progress bars and meters, the floating bug (.bbtn), coin/stick icons.
+   !important because several of these rules are injected later by app.js <style> tags and html.hive:root rules. */
+#hsq{-webkit-appearance:none;appearance:none;border-radius:12px!important}
+#hsq::-webkit-search-decoration{-webkit-appearance:none}
+/* buttons */
+.btn,html.hive .btn,html.hive:root .btn,.lgcard .btn,html.hive:root .hv2go,.backbtn,.theme-btn,.stickplus,.hpgbtn,.promore,.bgrgo,
+#lookbtn,.sbmute,.bm3dsr button,.sbparts button,.sbrt button,#vabar button,.obpick,.obrec,.gmdiff,.fgtoc a,.dischips button{border-radius:12px!important}
+/* tabs and segmented controls: 12px track, 10px tab inside */
+.tab,.subtab,.sbtab,.dtabs button,.evtabs button,.cltabs button,.settabs button,.seg3 button,.nrseg button,html.hive:root .hvntabs button,
+.specpill .sp,.vapills .vap,.ispchips button,.modetog{border-radius:10px!important}
+.seg3,.nrseg,.settabs,html.hive:root .hvntabs,.vapills,.specpill,#vabar,.dailymini,.holban,html.hive .hvcap,.mctimer{border-radius:12px!important}
+/* chips, pills and badges (points badge and streak included) */
+html.hive:root .tbpill,.topbar .tbsticks.hasplus,.db5streak,html.hive:root .topbar .db5streak,.chip,.badge,.pill,.expill,.apill,.ngpill,.lockpill,.route.mylist .lockpill,.route.mlsmall .lockpill,
+.akbadge,.rsbadge,.annbadge,.axbadge,.stbadge,.mchip,.icchip,.fbchip,.balchip,.stickchip,.tierchip,.obchip,html.hive:root .obchip,.przchip,.stchip,
+.earned,.myunit,.unitcard .myunit,html.hive .hvcol,.fbug,.fmm1,.rccls,.pvcls,.bgstreak,.qchk,.qrevv,.stepper li,.route.pointed .pointer,
+#stkToast,.otatoast,.sbtoast,.sbgot,.gfxbest,.bm3dpop{border-radius:10px!important}
+.mini span,.tagboard span,.przlab,.evwchip .tc-role,.axunv,.axnew,.clal em,html.hive:root .clboard .clal em,.agdped,.agdlv,.bugcard .rar,.acutag,.fmtier,
+.holdtl span,.famrow .fk,.pathtog span,.cmptag,.cmpbedn,.cmptox,.cmpseen,.lorepill,.pickbug em,.bubble em,.fmdtag,.blfacts span,.bm3dname span,.rdnow,
+.vlcard .vltag,.sbhead .vltag,.cjtag,.trtag b,html.hive .hvi em,html.hive:root .route.rmini .rchips span,.c3tag,.b3rar,.b3tag,.wrord,.pname em,.hcn em,.cltl em,.bpname em,.mbtr span{border-radius:8px!important}
+html.hive:root .clboard .clrk,html.hive:root .clboard .rk,html.hive:root .hvseye{border-radius:8px!important}
+.bubble em{border-radius:5px!important}
+/* claude/ui-settings: Settings tab bar (full labels, scrolls), 10px option grids, 12px cards, 10px buttons, no capsules */
+html:root .settings .settabs.settop,html.hive:root .settings .settabs.settop{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:5px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.settings .settabs.settop::-webkit-scrollbar{display:none}
+html:root .settings .settabs.settop button,html.hive:root .settings .settabs.settop button{flex:0 0 auto;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:10px;background:none;color:var(--muted,var(--ink));font:700 14px var(--f-body,inherit);white-space:nowrap;overflow:visible;text-overflow:clip;box-shadow:none;cursor:pointer}
+html:root .settings .settabs.settop button[aria-selected="true"]{background:var(--c,#8b7bff);color:#fff}
+html.hive:root .settings .settabs.settop button[aria-selected="true"]{background:var(--hv-hn,var(--accent,#4f8cff));color:#3D2700}
+html:root .settings .settabs.settop button:focus-visible{outline:2px solid var(--link,var(--c));outline-offset:-2px}
+html:root .settings .setcard,html.hive:root .settings .setcard{border-radius:12px;border:1px solid var(--line);padding:4px 16px 8px;margin:12px 0}
+html:root .settings .setcard h2{font-size:18px;margin:12px 0 2px}
+html:root .settings .setdanger{border-color:color-mix(in srgb,var(--bad,#dc2626) 45%,var(--line))}
+html:root .settings .setdanger h2{color:var(--bad,#dc2626)}
+.settings .setrow .sl{min-width:0}
+.settings .setrow .sc:has(> .segg){flex:1 1 100%;min-width:0}
+html:root .settings .segs.segg{display:grid;gap:8px;width:100%;max-width:560px;border:0;border-radius:0;overflow:visible;background:none;padding:0;flex-wrap:nowrap}
+.settings .segs.segg-row{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.settings .segs.segg-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings .segs.segg-one{grid-template-columns:minmax(0,1fr)}
+html:root .settings .segg .seg,html:root .settings .segg .seg+.seg{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;margin:0;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2,var(--surface));color:var(--ink);font:600 14px/1.2 var(--f-body,inherit);text-align:center;white-space:nowrap;box-shadow:none;cursor:pointer}
+.settings .segg .seg span{overflow:hidden;text-overflow:ellipsis}
+html:root .settings .segg-one .seg,html:root .settings .segg-one .seg+.seg,html:root .settings .segg-two .seg,html:root .settings .segg-two .seg+.seg{justify-content:space-between;text-align:left;padding:10px 14px;font-size:15px}
+.settings .segg-one .seg::after,.settings .segg-two .seg::after{content:"";flex:none;width:18px;height:18px;box-sizing:border-box;border:2px solid var(--line);border-radius:50%}
+html:root .settings .segg .seg[aria-checked="true"],html:root .settings .segg .seg+.seg[aria-checked="true"]{background:var(--btn,var(--c,#2563EB));border-color:var(--btn,var(--c,#2563EB));color:#fff;font-weight:800}
+.settings .segg-one .seg[aria-checked="true"]::after,.settings .segg-two .seg[aria-checked="true"]::after{content:"\2713";border:0;background:#fff;color:var(--btn,#2563EB);font:900 12px/18px var(--f-body,inherit);text-align:center}
+html:root .settings .segg .seg:focus-visible{outline:3px solid var(--gold,#f5b301);outline-offset:2px}
+html:root .settings .btn,html.hive:root .settings .btn,html.hive:root .settings .btn.ghost{border-radius:10px;box-shadow:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;font-size:15px;line-height:1.2;text-align:center}
+html.hive:root .settings .btn.ghost{border-width:1.5px}
+html:root .settings .btn:active{transform:none}
+html:root .settings .setquick{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+html:root .settings .setquick .btn{flex:none;width:100%;border-radius:12px}
+html:root .settings .pill,html:root .settings .chip,html:root .settings .tag,html:root .settings .badge{border-radius:10px}
+html:root .settings .procard{border-radius:12px}
+html:root body:has(.settings) .backbtn,html.hive:root body:has(.settings) .backbtn{border-radius:10px;min-height:40px}
+.settings .setutil{flex-direction:column;align-items:stretch;gap:8px}
+.settings .setutilbtns{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+html:root .settings .setutilbtns .btn,html.hive:root .settings .setutilbtns .btn.ghost{width:100%;min-width:0;padding:8px 6px;font-size:14px;white-space:nowrap}
+html:root .settings .setutilbtns .btn[disabled]{opacity:.5;cursor:default}
+.settings details.sethow{border:1px solid var(--line);border-radius:10px;margin:8px 0 12px;padding:0 14px;background:var(--surface-2,transparent)}
+.settings details.sethow>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:700;cursor:pointer;list-style:none}
+.settings details.sethow>summary::-webkit-details-marker{display:none}
+.settings details.sethow>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 12px;transition:transform .15s}
+.settings details.sethow[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.settings details.sethow[open]{padding-bottom:10px}
+html:root .settings .segs.segg-row .seg,html:root .settings .segs.segg-row .seg+.seg{padding:8px 6px}
+@media (max-width:380px){html:root .settings .setcard,html.hive:root .settings .setcard{padding:4px 12px 8px}html:root .settings .setutilbtns .btn,html.hive:root .settings .setutilbtns .btn.ghost{font-size:13.5px;padding:8px 4px}}
+/* claude/ui-practice: Practice tab: decks on top, one slim progress strip, search with a collapsible filter row, one Quiz setup card, Start on screen at 390x844 */
+html .nrsetup.nrfun{gap:8px;padding:10px 14px 14px}
+html .nrsetup .nrtop{gap:8px}html .nrsetup .nrtop svg{width:30px;height:30px}html .nrsetup .nrtag{font-size:13.5px;line-height:1.3}
+html .nrsetup .nrdecks{grid-template-columns:1fr 1fr;gap:8px}
+html .nrsetup .nrdeck,html.hive .nrsetup .nrdeck{border-radius:12px;padding:8px 10px 8px 12px;gap:1px;min-height:44px;box-shadow:none}
+html .nrsetup .nrdeck strong{font-size:14.5px;line-height:1.2}
+html .nrsetup .nrdeck{display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:6px}
+html .nrsetup .nrdeck>*{grid-column:1/-1}
+html .nrsetup .nrdk-ic{grid-column:1;grid-row:1;margin:0;display:flex;align-items:center}html .nrsetup .nrdk-ic svg{width:20px;height:20px}
+html .nrsetup .nrdk-n{grid-column:2;grid-row:1;font-size:20px}
+html .nrsetup .nrdk-sub{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html .nrsetup .nrdeck[aria-pressed="true"]::after{top:8px;right:8px;width:20px;height:20px;font-size:12px}
+.nrsum{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.nrsum>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:9px 12px 7px;min-height:44px;box-sizing:border-box;justify-content:center}
+.nrsum>summary::-webkit-details-marker{display:none}
+.nrsum-top{display:flex;align-items:center;gap:8px;font-size:13.5px}.nrsum-top strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nrsum-lvl{flex:none}
+.nrsum-new{font:700 11.5px var(--f-body);padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}
+.nrsum-chev{font-size:18px;line-height:1;color:var(--muted);transition:transform .15s}.nrsum[open] .nrsum-chev{transform:rotate(90deg)}
+.nrsum .nrsum-meter{position:absolute;left:0;right:0;top:0;height:3px;margin:0;border-radius:0;background:color-mix(in srgb,var(--line) 70%,transparent)}.nrsum .nrsum-meter i{border-radius:0 3px 3px 0}
+.nrsum-diff{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12px;color:var(--muted);line-height:1.3}.nrsum-diff b{color:var(--ink);font-weight:700}.nrsum-diff .qstars span{font-size:11px}.nrsum-diff .sep,.nrsum-sep{opacity:.7}
+.nrsum-body{padding:0 12px 10px;display:flex;flex-direction:column;gap:8px}
+.nrsum-body .seenbar,.nrsum-body .starbar{margin:0;background:none;border:0;padding:0}
+.nrsum-body .adpnote{margin:0}
+html .nrsetup .qkpanel{margin:0;padding:0;border:0;background:none}
+.qkpanel .qktags:has(>.muted:only-child){display:none}
+.qkfilt{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.qkfilt>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;min-height:44px;padding:5px 12px;box-sizing:border-box}
+.qkfilt>summary::-webkit-details-marker{display:none}
+.qkfilt-t{font:700 14px/1.25 var(--f-body);grid-column:1}.qkfilt-v{grid-column:1;grid-row:2;min-width:0;font-size:12px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qkfilt-chev{grid-column:2;grid-row:1/span 2}
+.qkfilt-chev{font-size:18px;line-height:1;color:var(--muted);transition:transform .15s}.qkfilt[open]>summary .qkfilt-chev{transform:rotate(90deg)}
+.qkfilt>.qklv{margin:0 12px}.qkfilt>.qktree{margin:10px 12px 0;padding-bottom:10px}
+.nrcard{display:flex;flex-direction:column;gap:6px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+html .nrcard .nrrow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}html .nrcard .nrlbl{font-size:14px;font-weight:700;line-height:1.15;width:44px}
+html .nrcard .nrseg,html.hive .nrcard .nrseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:none;border:0;padding:0;min-width:0;border-radius:0}
+html .nrcard .nrseg button,html.hive .nrcard .nrseg button{height:44px;padding:0;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);box-shadow:none}
+html .nrcard .nrseg button[aria-pressed="true"]{border-color:var(--c);background:var(--c);color:var(--bg)}
+html .nrcard .nrmodes{grid-template-columns:1fr 1fr;gap:8px}
+html .nrcard .nrmode,html.hive .nrcard .nrmode{border-radius:12px;padding:6px 10px;border-width:1.5px;background:var(--surface);box-shadow:none;min-height:44px}
+html .nrcard .nrmode strong{font-size:14.5px}html .nrcard .nrmode span{font-size:12px;line-height:1.3}
+html .nrcard .nrmode[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface))}
+html .nrcard .nrgo,html.hive .nrcard .nrgo{border-radius:12px;width:100%;min-height:48px;padding:11px 12px;font-size:17px;margin:2px 0 0}
+html .nrsetup .nrweak,html.hive .nrsetup .nrweak{border-radius:12px;padding:8px 12px;min-height:48px}
+html .nrsetup .qkstart,html.hive .nrsetup .qkstart{border-radius:12px}
+html .nrsetup .nrmorebtn{margin:-2px 0}
+html .nrsetup .cnote{margin:0}
+html .nrsetup .nrfine{margin:0;font-size:11.5px;line-height:1.35;opacity:.85}html .nrsetup .nrfine .nonaff{margin-top:2px}
+@media (max-width:380px){html .nrsetup .nrdecks,html .nrcard .nrmodes{grid-template-columns:1fr 1fr}html .nrsetup.nrfun{padding:10px 12px 12px}.nrsum-lvl .qstars,.nrsum-lvl .sep{display:none}}
+/* claude/ui-practice polish: tighter Practice stack so Start sits above the bottom bar for Pro and Free, 10px Pro badges, compact Free bar and Department row, the floating bug parks on the hero */
+html .tabhero.t-prep,html.hive .tabhero.t-prep{padding:8px 14px;margin-bottom:10px;gap:12px}
+html .tabhero.t-prep .thic{width:40px;height:40px;border-radius:12px}html.hive .tabhero.t-prep .thic{width:36px;height:40px}html .tabhero.t-prep .thic svg{width:22px;height:22px}
+html .tabhero.t-prep h2{font-size:24px}
+html .lvl-medic .sechead.slim:has(+.tabhero.t-prep),html .sechead.slim:has(+.tabhero.t-prep){margin-bottom:6px}
+html #tabbody>.freesamp.nrfree,html.hive #tabbody>.freesamp.nrfree{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0 0 8px;padding:5px 6px 5px 12px;min-height:44px;box-sizing:border-box;border-radius:12px}
+.nrfree .nrfree-t{flex:1;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}.nrfree .nrfree-t strong{color:var(--ink);font-size:13.5px}.nrfree .nrfree-pro{font-weight:800;color:var(--ink)}
+@media (max-width:380px){.nrfree .nrfree-q{display:none}}
+html .nrfree .btn,html.hive .nrfree .btn{flex:none;border-radius:10px;min-height:34px;padding:6px 12px;font-size:13.5px;margin:0}
+html .nrsetup.nrfun,html.hive .nrsetup.nrfun{gap:6px;padding:8px 12px 12px}
+html .nrsetup .nrtop{gap:6px}html .nrsetup .nrtop svg{width:28px;height:28px}html .nrsetup .nrtag{font-size:13px;line-height:1.25;margin:0}
+html .nrsetup .nrdecks{gap:6px}
+html .nrsetup .nrdeck,html.hive .nrsetup .nrdeck{padding:7px 9px 7px 10px}
+html .nrsetup .nrdk-n{font-size:19px;line-height:1.15}html .nrsetup .nrdeck strong{font-size:14px;line-height:1.2}
+html .nrsetup .nrdk-sub{font-size:11.5px;line-height:1.3}
+html .nrsetup .nrdeck .promore,html.hive .nrsetup .nrdeck .promore{border-radius:10px;margin:3px 0 1px;padding:2px 8px;font-size:11.5px;line-height:1.35}
+html .nrsum .seenpro .promore{border-radius:10px}
+.nrsum>summary{padding:7px 12px 6px;min-height:44px}
+html .nrsetup .qkbar input,html.hive .nrsetup .qkbar input,html .nrsetup .qkin,html.hive .nrsetup .qkin{min-height:44px;height:44px;box-sizing:border-box}
+.qkfilt{margin-top:6px}.qkfilt>summary{padding:4px 12px}
+html .nrcard{gap:6px;padding:8px}
+html .nrcard .nrmode,html.hive .nrcard .nrmode{padding:5px 9px;gap:0}html .nrcard .nrmode strong{font-size:14px;line-height:1.2}html .nrcard .nrmode span{font-size:11.5px;line-height:1.25}
+html .nrcard .nrgo,html.hive .nrcard .nrgo{min-height:46px;padding:10px 12px;margin:0}
+html .nrsetup .rndchip{margin:0;padding:5px 12px;min-height:40px;box-sizing:border-box;gap:8px;border-radius:12px;flex-wrap:nowrap}
+html .nrsetup .rndchip span{font-size:11px;letter-spacing:.06em}html .nrsetup .rndchip strong{font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html .nrsetup .nfocus{margin:0}
+body:has(.nrsetup) #buddy:not(.min){position:absolute;left:auto;right:max(28px,calc((100vw - 1120px) / 2 + 4px));top:var(--uip-bud-top,132px);bottom:auto}
+body:has(.nrsetup) #buddy:not(.min) .bubble{display:none}
+body:has(.nrsetup) #buddy:not(.min) .bbtn{width:52px;height:52px;padding:2px;border-width:1.5px}body:has(.nrsetup) #buddy:not(.min) .bug.buddyart{width:46px;height:46px}
+body:has(.nrsetup) #buddy:not(.min) .bmin{left:-12px;top:-6px;width:24px;height:24px}
+/* claude/ui-practice polish, second pass: room for Free nursing (Department row + Pro badges) */
+html .tabhero.t-prep,html.hive .tabhero.t-prep{padding:6px 76px 6px 12px;margin-bottom:8px;min-height:52px;box-sizing:border-box}
+html .tabhero.t-prep h2{font-size:clamp(20px,6vw,24px)}
+html .sechead.slim:has(+.tabhero.t-prep){margin-bottom:4px}
+html #tabbody>.freesamp.nrfree,html.hive #tabbody>.freesamp.nrfree{margin-bottom:6px}
+.nrfree .nrfree-q{font:inherit;color:inherit}
+html .nrsetup.nrfun,html.hive .nrsetup.nrfun{padding-top:6px}
+@media (max-width:480px){html .nrsetup .nrtag .muted{display:none}}
+html .nrsetup .nrdeck .promore,html.hive .nrsetup .nrdeck .promore{margin:2px 0 1px;padding:1px 7px;font-size:11px}
+.nrsum>summary,.qkfilt>summary{min-height:42px}
+html .nrsetup .qkbar input,html.hive .nrsetup .qkbar input,html .nrsetup .qkin,html.hive .nrsetup .qkin{min-height:44px;height:44px}
+html .nrsetup .rndchip{min-height:34px;padding:3px 12px}
+html .nrcard{gap:5px;padding:7px 10px}
+html .nrsetup .ngprep{margin:0}
+html .tabhero.t-prep,html.hive .tabhero.t-prep{min-height:48px;padding-top:4px;padding-bottom:4px}html .tabhero.t-prep .thic,html.hive .tabhero.t-prep .thic{width:36px;height:38px}
+html .nrsetup.nrfun,html.hive .nrsetup.nrfun{gap:5px}html .nrsetup .nrdecks{gap:5px}
+html .nrcard .nrseg button,html.hive .nrcard .nrseg button{height:40px}
+html .nrcard .nrmode,html.hive .nrcard .nrmode{padding:4px 9px;min-height:44px}
+html .nrcard .nrgo,html.hive .nrcard .nrgo{min-height:44px;padding:9px 12px}
+html .tabhero.t-prep,html.hive .tabhero.t-prep{padding-right:12px}
+body:has(.nrsetup) #buddy:not(.min){top:var(--uip-bud-top,79px)}
+body:has(.nrsetup) #buddy:not(.min) .bbtn{width:44px;height:44px;padding:1px}body:has(.nrsetup) #buddy:not(.min) .bug.buddyart{width:40px;height:40px}
+body:has(.nrsetup) #buddy:not(.min) .bmin{left:-30px;top:10px}
+html .nrsetup .specpill,html.hive .nrsetup .specpill{margin:0;padding:2px;border-radius:12px;align-self:flex-start}html .nrsetup .specpill .sp,html.hive .nrsetup .specpill .sp{border-radius:10px;min-height:36px;padding:8px 14px;font-size:13.5px}
+html .nrsetup .nfocus{gap:5px}html .nrsetup .nfocus .chip,html.hive .nrsetup .nfocus .chip{border-radius:10px;padding:4px 10px;min-height:32px;font-size:12.5px}
+html .nrsetup .nrdept{margin:0}
+html .nrsetup .nfocus{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}html .nrsetup .nfocus .chip{flex:none}html .nrsetup .nfocus::-webkit-scrollbar{display:none}
+html .nrsetup .specpill .sp,html.hive .nrsetup .specpill .sp{min-height:34px;padding:7px 14px}
+@media (min-width:1500px){body:has(.nrsetup) #buddy:not(.min){right:calc((100vw - 1360px) / 2 + 4px)}}@media (min-width:1900px){body:has(.nrsetup) #buddy:not(.min){right:calc((100vw - 1580px) / 2 + 4px)}}
+/* claude/sources-and-copy: Sources block on every card, founder note expands to a short flagging instruction */
+.srcblock{margin:14px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:400 12px/1.45 var(--f-body);max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.srcblock .srcb-h{margin:0 0 2px;font:800 12px/1.3 var(--f-body);letter-spacing:.02em;color:var(--ink)}
+.srcblock .srcb-note{margin:0 0 6px;font-size:11px;line-height:1.4;color:var(--muted)}
+.srcblock .srcb-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:12px}
+.srcblock .srcb-list li{padding:0;border:0;background:none}
+.fnote{flex-direction:column}
+.fnote .fnrow{display:flex;align-items:stretch}
+.fnote .fnbody{font-size:12px;line-height:1.35}
+.fnote .fnbody::after{content:" \25BE";color:var(--muted);font-size:11px}
+.fnote .fnbody[aria-expanded="true"]::after{content:" \25B4"}
+.fnote .fnmore{padding:0 12px 9px;font:400 11.5px/1.45 var(--f-body);color:var(--muted)}
+.fnote .fnmore p{margin:0 0 6px}
+.fnote .fnacts{display:flex;flex-wrap:wrap;gap:4px 16px}
+.fnote .fnacts .linkish,html.hive .fnote .fnacts .linkish{margin:0;padding:6px 0;min-height:32px;font-size:12px;border-radius:0;background:none;box-shadow:none;color:var(--c)}
+/* claude/deck-keywords: per-deck keyword counts, the "This deck only / Both decks" toggle and the match count on the deck cards (10px boxes, no capsules) */
+.qks.qks2{flex-wrap:wrap;row-gap:2px}
+.qks .qksd{flex:1 0 100%;font:600 12px/1.3 var(--f-body);color:var(--muted);white-space:normal}
+.qkscope{display:inline-flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);flex:none}
+.qkscope button,html.hive .qkscope button{border:0;border-radius:0;background:none;color:var(--ink);font:700 12.5px/1.2 var(--f-body);padding:0 10px;min-height:36px;cursor:pointer;white-space:nowrap}
+.qkscope button+button{border-left:1.5px solid var(--line)}
+.qkscope button[aria-pressed="true"],html.hive .qkscope button[aria-pressed="true"]{background:var(--c,var(--hv-br,#4f8cff));color:var(--bg)}
+.qkscope button:focus-visible{outline:2px solid var(--hv-br,var(--accent,#4f8cff));outline-offset:-2px}
+html .nrsetup .nrdeck .nrdk-kw{font:700 12px/1.3 var(--f-body);color:var(--ink);border-radius:10px;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .nrsetup .nrdeck:has(.nrdk-kw) .nrdk-sub{display:none}
+@media (max-width:374px){.qkscope button,html.hive .qkscope button{padding:0 8px;font-size:12px}}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */
@@ -4632,7 +4857,7 @@ if(!window.DRUGBUG_NATIVE){(function(){var s=document.createElement("script");s.
 <script defer src="data6.js" onload="__bl(0.3)" onerror="window.__blErr=1"></script>
 <script defer src="data7.js" onload="__bl(0.3)" onerror="window.__blErr=1"></script>
 <script defer src="pilot.js" onload="__bl(0.4)" onerror="window.__blErr=1"></script><script defer src="qnew.js"></script><script defer src="guides.js" onload="__bl(0.05)" onerror="window.__blErr=1"></script>
-<script defer src="data9.js"></script><script defer src="data10.js"></script><script defer src="calls_bls.js"></script><script defer src="qboard.js"></script><script defer src="qpin_temp.js"></script><script defer src="scope.js"></script><script defer src="qtree.js"></script><script defer src="app.js" onload="__bl(1.4)" onerror="window.__blErr=1"></script>
+<script defer src="data9.js"></script><script defer src="data10.js"></script><script defer src="antidotes.js"></script><script defer src="calls_bls.js"></script><script defer src="qboard.js"></script><script defer src="deckmap.js"></script><script defer src="qpin_temp.js"></script><script defer src="outpatient_extra.js"></script><script defer src="scope.js"></script><script defer src="qtree.js"></script><script defer src="sources.js"></script><script defer src="app.js" onload="__bl(1.4)" onerror="window.__blErr=1"></script>
 
 </body>
 </html>

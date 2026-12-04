@@ -1398,7 +1398,7 @@ function homeContinue() {
 function viewLevels() {
   if (routeCtx() === "fm") { S.view = "level"; S.level = "cpp"; S.tab = "hub"; return viewLevel(); }
   var rt = routeCtx(), nurse = rt === "rn", med = rt === "md", img = rt === "im", ally = rt === "ah", rxp = rt === "rx", fm = rt === "fm", L = rxp ? DB.RXLEVELS : nurse ? DB.NLEVELS : med ? DB.MLEVELS : img ? DB.ILEVELS : ally ? DB.ALEVELS : fm ? DB.FLEVELS : DB.LEVELS;
-  var c = topbar() + '<header class="pagehead lvhero ' + (nurse ? "rn" : med ? "md" : img ? "im" : ally ? "ah" : fm ? "fm" : "ph") + '"><h1>' + (rxp ? 'Pharmacy: choose your role <span class="pill proto">Being built</span>' : fm ? 'Field Medic: choose your tier <span class="pill proto">In development</span>' : nurse ? "Nursing: choose your license" : med ? "Medical school: choose your year" : img ? "Imaging: choose your modality" : ally ? "Allied Health: choose your field" : "Choose your level") + '</h1><p>' + (rxp ? "This path is new and actively being built. Questions are being added and reviewed every week, so expect more medicines, more questions and Bug Rush calls soon. Everything here already works." : fm ? "Tactical Combat Casualty Care in four tiers, from every service member to the combat paramedic with prolonged casualty care. Each tier includes every skill and medication from the tiers before it." : img ? "Each modality covers the reaction cart and sedation drugs every tech needs, plus the contrast agents and radiopharmaceuticals for that modality." : ally ? "Each field has its own medicines and its own questions: mental health, nutrition, or airway and breathing." : med ? "Every year studies the full drug library; the exam prep, scenarios and focus change as you advance. Your bug evolves with you." : "Each level includes every drug from the levels before it. Your bug evolves as you level up.") + '</p></header><section class="levels' + (fm ? " flv" : (L.length === 3 || L.length === 5 ? " three" : "")) + '">';
+  var c = topbar() + '<header class="pagehead lvhero ' + (nurse ? "rn" : med ? "md" : img ? "im" : ally ? "ah" : fm ? "fm" : "ph") + '"><h1>' + (rxp ? 'Pharmacy: choose your role <span class="pill proto">Being built</span>' : fm ? 'Field Medic: choose your tier <span class="pill proto">In development</span>' : nurse ? "Nursing: choose your license" : med ? "Medical school: choose your year" : img ? "Imaging: choose your modality" : ally ? "Allied Health: choose your field" : "Choose your level") + '</h1><p>' + (rxp ? "This path is new and actively being built. Questions are being added and checked against their sources every week, so expect more medicines, more questions and Bug Rush calls soon. Everything here already works." : fm ? "Tactical Combat Casualty Care in four tiers, from every service member to the combat paramedic with prolonged casualty care. Each tier includes every skill and medication from the tiers before it." : img ? "Each modality covers the reaction cart and sedation drugs every tech needs, plus the contrast agents and radiopharmaceuticals for that modality." : ally ? "Each field has its own medicines and its own questions: mental health, nutrition, or airway and breathing." : med ? "Every year studies the full drug library; the exam prep, scenarios and focus change as you advance. Your bug evolves with you." : "Each level includes every drug from the levels before it. Your bug evolves as you level up.") + '</p></header><section class="levels' + (fm ? " flv" : (L.length === 3 || L.length === 5 ? " three" : "")) + '">';
   /* Combat Paramedic & Prolonged Care sits in Prehospital, just before Flight Paramedic, once Field Medic is unlocked (owner, Oct 29 2026) */
   if (!nurse && !med && !img && !ally && !rxp && !fm && typeof fmUnlocked === "function" && fmUnlocked()) {   /* Prehospital only, never Allied Health (owner, Nov 5 2026) */
     var cp = DB.FLEVELS.filter(function (x) { return x.key === "cpp"; })[0], fi = L.map(function (x) { return x.key; }).indexOf("flight");
@@ -2274,6 +2274,9 @@ function nrPoolAll0(filter, noGen) {
   var inScope = null;
   /* Flight Paramedic: only drugs in flight scope (owner, Nov 10 2026) */
   if (S.view === "level" && (isN(S.level) || isI(S.level) || isF(S.level) || isA(S.level) || S.level === "tccc" || S.level === "flight")) { inScope = {}; scopeFor(S.level === "flightrn" ? "flight" : S.level).ids.forEach(function (id) { inScope[id] = 1; }); }
+  /* EMT / AEMT / Paramedic drug decks: only drugs in the level's scope, unless "Everything" (All levels) was picked (owner, Dec 3 2026) */
+  /* claude/deck-keywords: the lock is worked out for the Board deck too; it only applies there to drug-bank questions moved to Board (DB.DECKMAP) */
+  if (!inScope && scopeLockOn(S.level)) { inScope = {}; scopeFor(S.level).ids.forEach(function (id) { inScope[id] = 1; }); }
   var ck = ctxKey();
   /* Allied Health (owner, Nov 15 2026: "why is dental hygiene getting questions about EMT stuff"): the fields have no question
      bank of their own yet, so they borrow drug questions on their own medicines from the other banks, but only ones not
@@ -2281,14 +2284,38 @@ function nrPoolAll0(filter, noGen) {
   var alliedRole = isA(ck) && !isRx(ck) ? /\b(EMTs?|AEMTs?|paramedics?|medics?|EMS|prehospital|ambulance|crew|on scene|scene|dispatch(?:ed)?|transport(?:ing)?|flight|helicopter|nurses?|RNs?|LVNs?|LPNs?|CNAs?|nursing|charge nurse|medical director|protocol)\b/i : null;
   function ok(q) { return allowed.indexOf(q.lv) >= 0 && starOK(q, ck) && !(q.home && ck !== "gen") && qVisible(q) && (!inScope || (q.d ? inScope[q.d] : !isF(ck))) && (!q.d || !drugLocked(q.d)) && !(alliedRole && q.lv !== ck && q.lv !== "gen" && (!q.d || alliedRole.test(q.q || ""))); }
   if (S.nr && S.nr.kind === "reg" && isA(ck)) return (DB.RQ || []).filter(function (q) { return q.lv === ck && qVisible(q); });
-  if (S.nr && S.nr.kind === "reg") { var rAl = regLevels(ck, allowed); return (DB.RQ || []).filter(function (q) { return rAl.indexOf(q.lv) >= 0 && regStarOK(q, ck) && qVisible(q) && (!isF(ck) || q.fm) && (typeof callScaleOK !== "function" || callScaleOK(q)); }); }
-  return DB.Q.filter(ok).concat((DB.QX || []).filter(ok)).concat(!noGen && typeof qgPoolFor === "function" ? qgPoolFor(ck, ok) : []);
+  var rAl = regLevels(ck, allowed), split = deckSplit(ck);
+  function regOk(q) { return rAl.indexOf(q.lv) >= 0 && regStarOK(q, ck) && qVisible(q) && (!isF(ck) || q.fm) && (typeof callScaleOK !== "function" || callScaleOK(q)); }
+  /* claude/deck-keywords (Dec 3 2026): strict decks. On a level with both decks, a drug-bank question that DB.DECKMAP marks "board" goes to the Board deck
+     (still only if this level could be given it as a drug question, scope lock included), and a registry question marked "drug" goes to the Drug deck. */
+  if (noGen === "movedBoard") return split ? deckMoved("board").filter(ok) : [];
+  if (S.nr && S.nr.kind === "reg") return (DB.RQ || []).filter(function (q) { return regOk(q) && !(split && deckOver(q) === "drug"); }).concat(split ? deckMoved("board").filter(ok) : []);
+  var dr = DB.Q.filter(ok).concat((DB.QX || []).filter(ok));
+  if (split) dr = dr.filter(function (q) { return deckOver(q) !== "board"; }).concat(deckMoved("drug").filter(function (q) { return regOk(q) && (!inScope || !q.d || inScope[q.d]); }));
+  return dr.concat(!noGen && typeof qgPoolFor === "function" ? qgPoolFor(ck, ok) : []);
 }
+/* ---------- Strict decks (claude/deck-keywords, Dec 3 2026) ----------
+   DB.DECKMAP (deckmap.js): question id -> "drug" | "board", only for questions whose bank puts them in the wrong deck (drug banks DB.Q / DB.QX
+   are the Drug deck, the registry bank DB.RQ is Board). The rules that built it are in scripts/deck-classify.js. Ids and text never change.
+   The override applies only on levels that show both deck cards (not the Field Medic tiers, Allied Health or levels without a Board bank). */
+var DECK_SPLIT = {}, DECK_MV = null;
+function deckSplit(k) {
+  k = k || ctxKey(); if (DECK_SPLIT[k] != null) return DECK_SPLIT[k];
+  var al = regLevels(k); return (DECK_SPLIT[k] = !isF(k) && !isA(k) && (DB.RQ || []).some(function (q) { return al.indexOf(q.lv) >= 0; }));
+}
+function deckOver(q) { var M = DB.DECKMAP; return M && q ? M[qid(q)] || "" : ""; }
+function deckMoved(to) {
+  var key = (DB.Q || []).length + "|" + (DB.QX || []).length + "|" + (DB.RQ || []).length;
+  if (!DECK_MV || DECK_MV.key !== key) { var M = DB.DECKMAP || {}, b = [], d = []; (DB.Q || []).concat(DB.QX || []).forEach(function (q) { if (q && q.q && M[qid(q)] === "board") b.push(q); }); (DB.RQ || []).forEach(function (q) { if (q && q.q && M[qid(q)] === "drug") d.push(q); }); DECK_MV = { key: key, board: b, drug: d }; }
+  return DECK_MV[to] || [];
+}
+/* which deck a question is in on this level: "drug" or "board" */
+function deckOfQ(q) { var o = deckSplit() ? deckOver(q) : ""; if (o) return o; deckMoved("drug"); if (!DECK_MV.rq) { DECK_MV.rq = {}; (DB.RQ || []).forEach(function (x) { if (x && x.q) DECK_MV.rq[qid(x)] = 1; }); } return DECK_MV.rq[qid(q)] ? "board" : "drug"; }
 function nrState() {
   if (!S.nr) { var ss0 = SET(); S.nr = { phase: "setup", n: ss0.nrN, mode: ss0.nrMode, filter: "", adaptive: ss0.adaptive }; }
   /* each time you open a test in a role, it starts on that role's own questions; "Everything" only if you pick it */
   var k0 = ctxKey(), lv0 = nrLevelsFor(k0);
-  if (S.nr.lv !== k0 && S.nr.phase === "setup") { S.nr.lv = k0; S.nr.filter = lv0.indexOf(k0) >= 0 && DB.Q.some(function (q) { return q.lv === k0; }) ? k0 : (isA(k0) || isM(k0) || k0 === "cp" || k0 === "tccc") ? "all" : lv0.indexOf(k0) >= 0 ? k0 : lv0[0] || "all"; }
+  if (S.nr.lv !== k0 && S.nr.phase === "setup") { S.nr.lv = k0; S.nr.filter = lv0.indexOf(k0) >= 0 && DB.Q.some(function (q) { return q.lv === k0; }) ? k0 : (isA(k0) || isM(k0) || k0 === "cp" || k0 === "tccc") ? "all" : lv0.indexOf(k0) >= 0 ? k0 : lv0[0] || "all"; if (scopeLockable(k0) && scopeWide(k0)) S.nr.filter = "all"; }
   if (!isPro()) { if (S.nr.n > 10) S.nr.n = 10; if (S.nr.mode === "exam") S.nr.mode = "practice"; }
   return S.nr;
 }
@@ -2364,7 +2391,7 @@ function nrStart(qs) {
   var st = nrState();
   var dupK = {}; qs = qs.filter(function (q) { var k = q && q.q ? qkey(q) : null; if (!k) return true; if (dupK[k]) return false; dupK[k] = 1; return true; });   /* never the same question twice in one quiz */
   qs = nrKeepCalls(qs);   /* and a call's parts never split apart or out of order */
-  st.qs = qs.map(mixItem);
+  st.qs = qs.map(mixItem); sessMark(qs);   /* held back for the rest of this session while other unanswered questions remain */
   try { usgX("qz", "s_" + (st.mode === "exam" ? "exam" : "practice")); } catch (e0) {}
   st.i = 0; st.ans = {}; st.sel = {}; st.rec = {}; st.end = 0; st.phase = "quiz"; st.start = Date.now(); st.startDay = today(); st.saved = false; /* rec must reset, or answers at indices used by an earlier test earned no sticks */
 }
@@ -2553,6 +2580,11 @@ function regCompose(pool, n, adaptive) {
 /* A note from the creator (owner, Nov 14 2026). Shows on the Questions screen until closed (store "cnote1").
    The website invites people to become evaluators and use DrugBug free. The iPhone app leaves out "free" and opens an email
    instead of a web page, because App Store rules (3.1.1) don't allow pointing people to other ways to unlock the app. */
+/* claude/ui-practice (Dec 3 2026): on the Practice tab the Free sample note is one compact line, "100 free questions  +1,139 with Pro  [See Pro]", so Start stays on screen */
+function nrFreeBar(n, all) {
+  if (all > n) return '<div class="freesamp prosee nrfree"><span class="nrfree-t"><strong>' + n.toLocaleString() + ' free<span class="nrfree-q"> questions</span></strong> <span class="nrfree-pro">+' + (all - n).toLocaleString() + ' with Pro</span></span><button type="button" class="btn small" data-freepro="questions">See Pro</button></div>';
+  return freeNote("questions", n, all);
+}
 function creatorNote() {
   if (store("cnote1")) return "";
   return '<aside class="cnote" role="note"><button class="cnx" type="button" data-act="cnoteclose" aria-label="Close the note">&times;</button>' +
@@ -2565,7 +2597,7 @@ function creatorNote() {
    include the paramedic and RN banks under their own (owner, Nov 18 2026: the flight deck had only 5) */
 function regLevels(k, al) { al = (al || nrLevelsFor(k)).slice(); if (k === "flight" && al.indexOf("paramedic") < 0) al.push("paramedic"); if (k === "flightrn" && al.indexOf("paramedic") < 0) al.push("paramedic"); return al; }
 function regStarOK(q, k) { return starOK(q, k) || (k === "flight" && q.lv === "paramedic") || (k === "flightrn" && q.lv === "paramedic"); }
-function regCount() { if (freeSample()) return Math.min(FREE_QS, fullCount(regCount)); var k = ctxKey(), al = isA(k) ? [k] : regLevels(k), f = isF(k); return (DB.RQ || []).filter(function (q) { return al.indexOf(q.lv) >= 0 && regStarOK(q, k) && qVisible(q) && (!f || q.fm); }).length; }
+function regCount() { if (freeSample()) return Math.min(FREE_QS, fullCount(regCount)); var k = ctxKey(), al = isA(k) ? [k] : regLevels(k), f = isF(k), sp = deckSplit(k); return (DB.RQ || []).filter(function (q) { return al.indexOf(q.lv) >= 0 && regStarOK(q, k) && qVisible(q) && (!f || q.fm) && !(sp && deckOver(q) === "drug"); }).length + (sp ? nrPoolAll0("all", "movedBoard").length : 0); }   /* claude/deck-keywords: less the registry questions moved to Drug, plus the drug-bank questions moved to Board */
 function nrPrep() {
   var st = nrState();
   if (st.phase === "quiz") return nrQuiz(st);
@@ -2573,33 +2605,40 @@ function nrPrep() {
   var pool = nrPool(st.filter);
   var nurse = nurseCtx() && S.level !== "flightrn", exam = nurse ? (S.level === "cna" ? "CNA state exam" : nclexName() ? "NCLEX-RN" : "") : medCtx() ? { ms1: "USMLE Step 1", ms3: "USMLE Step 2 CK", intern: "USMLE Step 3" }[S.level] : imCtx() ? "Imaging exam" : S.level === "flight" || S.level === "flightrn" ? "Flight and critical care certification exam" : isF(S.level) ? "TCCC" : isA(S.level) ? ((levelObj(S.level) || {}).name || "Your field") + " medication" : "NREMT";
   if (isF(ctxKey())) st.kind = "reg";
-  var regN = regCount(), reg = st.kind === "reg", filters = nrLevelsFor(ctxKey()).concat(["all"]), n = Math.min(st.n, pool.length);
+  var regN = regCount(), reg = st.kind === "reg", filters = nrLevelsFor(ctxKey()).concat(["all"]), mpN = missedOnlyOn() ? missedPool(pool).length : 0, n = Math.min(st.n, mpN || deckLeft(pool, nrDeckKey(st)).left);   /* strict queue: only what is still unseen (or missed, in missed-only mode) */
   /* one simple screen: pick a deck, a length and a mode, then go. Everything else sits under More options. */
-  var c = freeSample() ? freeNote("questions", (function () { var cap = freeQsCap(); return regN && !isF(ctxKey()) ? Math.min(cap, drugCount()) + Math.min(cap, regN) : Math.min(FREE_QS, pool.length); })(), fullCount(function () { return (regN && !isF(ctxKey()) ? drugCount() + regCount() : nrPool(st.filter).length); })) : '';
-  var drugAll = freeSample() ? fullCount(drugCount) : 0, regAll = freeSample() ? fullCount(regCount) : 0;
-  c += '<section class="nrsetup nrfun"><div class="nrtop">' + myBugArt("nrbug", null, null, myStage()) + '<p class="nrtag"><strong>' + (exam && lmStudent() ? esc(exam) + '-style practice.' : lmStudent() ? 'Adaptive practice.' : 'Practice for the job.') + '</strong> <span class="muted">' + (isF(ctxKey()) ? 'Pick a length, go.' : 'Pick a deck, pick a length, go.') + '</span></p></div>' + examPill(pool) + creatorNote();
-  c += (typeof qkPanel === "function" && !isF(ctxKey()) ? qkPanel() : "");   /* keyword search and topic tree (Dec 3 2026) */
-  c += adpNote();
-  if (typeof ngnPrepNote === "function" && reg) c += ngnPrepNote();
+  var c = freeSample() ? nrFreeBar((function () { var cap = freeQsCap(); return regN && !isF(ctxKey()) ? Math.min(cap, drugCount()) + Math.min(cap, regN) : Math.min(FREE_QS, pool.length); })(), fullCount(function () { return (regN && !isF(ctxKey()) ? drugCount() + regCount() : nrPool(st.filter).length); })) : '';
+  var drugAll = freeSample() ? fullCount(drugCount) : 0, regAll = freeSample() ? fullCount(regCount) : 0, nrDeptP = "";   /* claude/ui-practice: the department weighting note is shown under Start */
+  c += '<section class="nrsetup nrfun"><div class="nrtop">' + myBugArt("nrbug", null, null, myStage()) + '<p class="nrtag"><strong>' + (exam && lmStudent() ? esc(exam) + '-style practice.' : lmStudent() ? 'Adaptive practice.' : 'Practice for the job.') + '</strong> <span class="muted">' + (isF(ctxKey()) ? 'Pick a length, go.' : 'Pick a deck, pick a length, go.') + '</span></p></div>' + examPill(pool);   /* claude/ui-practice: the creator note now sits below Weak spots so Start stays on screen */
   if (regN && isF(ctxKey())) c += '<p class="muted small">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + ' questions on medications, blood, trauma, prolonged care, ventilators, labs, CBRN, K9, dive and evacuation.</p>';
   else if (regN) c += '<div class="nrdecks" role="group" aria-label="Question type">' +
-    '<button class="nrdeck" data-nrkind="drug" aria-pressed="' + !reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("pillq") + '</span><strong>Drug questions</strong><span class="nrdk-n">' + drugCount() + '</span>' + proMore(drugCount(), drugAll, "questions") + '<span class="nrdk-sub">' + (nurse ? "Medicines: what to check, report and teach on your unit" : "Doses, actions, uses and side effects") + '</span></button>' +
-    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, communication and your role" : nclexName() ? "Priority, delegation, safety, care and the whole test plan" : "Priority, delegation, safety and whole-patient care") : "Airway, cardiology, trauma, medical and operations") + '</span></button></div>' +
-    (function () { if (!nurse || (S.level !== "rn" && S.level !== "lvn") || typeof myUnit !== "function") return ""; var us0 = myUnits(S.level), u0 = us0[0], uo0 = u0 && typeof unitObj === "function" ? unitObj(u0) : null; return (S.level === "rn" ? nFocusRow(false) : "") + (uo0 && !reg ? '<p class="muted small nrdept">About 3 of every 4 drug questions come from ' + (us0.length > 1 ? 'your departments' : 'your department') + ': <strong>' + esc(us0.map(function (x) { var o = unitObj(x); return o ? o.name : x; }).join(", ")) + '</strong>, weighted to its most-used medicines and most common cases' + (deptTopCases(u0).length ? ' (' + esc(deptTopCases(u0).join(', ')) + ')' : '') + '. The rest cover other medicines.</p>' : ""); })();
+    '<button class="nrdeck" data-nrkind="drug" aria-pressed="' + !reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("pillq") + '</span><strong>Drug questions</strong><span class="nrdk-n">' + drugCount() + '</span>' + proMore(drugCount(), drugAll, "questions") + '<span class="nrdk-sub">' + (nurse ? "What to check, report and teach" : "Doses, actions, uses and side effects") + '</span>' + (typeof qkCardKw === "function" ? qkCardKw("drug") : "") + '</button>' +
+    '<button class="nrdeck" data-nrkind="reg" aria-pressed="' + reg + '"><span class="nrdk-ic" aria-hidden="true">' + icon("ecg") + '</span><strong>' + lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions")) + '</strong><span class="nrdk-n">' + (freeSample() ? Math.min(regN, freeQsCap()) : regN) + '</span>' + proMore(freeSample() ? Math.min(regN, freeQsCap()) : regN, regAll, "questions") + '<span class="nrdk-sub">' + (nurse ? (S.level === "cna" ? "Care, safety, your role, communication" : nclexName() ? "Priority, delegation, the test plan" : "Priority, delegation, whole-patient care") : "Airway, cardiology, trauma, medical, ops") + '</span>' + (typeof qkCardKw === "function" ? qkCardKw("board") : "") + '</button></div>' +
+    (function () { if (!nurse || (S.level !== "rn" && S.level !== "lvn") || typeof myUnit !== "function") return ""; var us0 = myUnits(S.level), u0 = us0[0], uo0 = u0 && typeof unitObj === "function" ? unitObj(u0) : null; nrDeptP = (uo0 && !reg ? '<p class="muted small nrdept">About 3 of every 4 drug questions come from ' + (us0.length > 1 ? 'your departments' : 'your department') + ': <strong>' + esc(us0.map(function (x) { var o = unitObj(x); return o ? o.name : x; }).join(", ")) + '</strong>, weighted to its most-used medicines and most common cases' + (deptTopCases(u0).length ? ' (' + esc(deptTopCases(u0).join(', ')) + ')' : '') + '. The rest cover other medicines.</p>' : ""); return (S.level === "rn" ? nFocusRow(false) : ""); })();
+  /* claude/ui-practice (Dec 3 2026): progress and difficulty in ONE slim strip right under the deck cards; tapping it opens the full numbers, the unseen-only chip and the difficulty note */
   (function () {
-    var st2 = seenStats();
+    var st2 = seenStats(), ks = starsFor(ctxKey()), r = adpRate(), pct = st2.total ? Math.round(st2.done / st2.total * 100) : 0;
+    var lvl = ks.map(function (n) { return starHTML(n, "nrsum-st") + '<b>' + starLabel(n) + '</b>'; }).join('<span class="sep">and</span>');
+    var diff = r == null ? "" : '<span>' + Math.round(r * 100) + '% right lately</span><span class="nrsum-sep" aria-hidden="true">&middot;</span><span class="nrsum-lv">Question level ' + adpCenter().toFixed(1) + ' of 5</span>';
+    c += '<details class="nrsum"' + (S.nrSumOpen ? " open" : "") + '><summary aria-label="Progress and difficulty"><span class="nrsum-top">' + (st2.total ? '<strong>' + st2.done.toLocaleString() + ' of ' + st2.total.toLocaleString() + ' answered</strong>' : '<strong>Progress</strong>') + (S.nrFresh ? '<span class="nrsum-new">New only</span>' : '') + '<span class="nrsum-diff nrsum-lvl">' + lvl + '</span><span class="nrsum-chev" aria-hidden="true">&rsaquo;</span></span>' +
+      (st2.total ? '<span class="seenmeter nrsum-meter"><i style="width:' + pct + '%"></i></span>' : '') +
+      (diff ? '<span class="nrsum-diff">' + diff + '</span>' : '') + '</summary><div class="nrsum-body">';
     if (st2.total) {
-      var pct = Math.round(st2.done / st2.total * 100);
-      c += '<div class="seenbar"><div class="seenhead"><strong>' + st2.done.toLocaleString() + ' of ' + st2.total.toLocaleString() + ' answered</strong><span class="muted small">' + st2.left.toLocaleString() + ' you have not seen yet</span></div>' + (function () { if (!freeSample()) return ""; var all = fullCount(function () { return seenStats().total; }); return all > st2.total ? '<p class="seenpro">Pro adds <b>' + (all - st2.total).toLocaleString() + '</b> more questions here. <span class="promore" role="button" tabindex="0" data-freepro="questions">See Pro</span></p>' : ""; })() +
-        '<div class="seenmeter"><i style="width:' + pct + '%"></i></div>' + deckLine() +
+      c += '<div class="seenbar"><div class="seenhead"><span class="muted small">' + st2.left.toLocaleString() + ' you have not seen yet</span></div>' + (function () { if (!freeSample()) return ""; var all = fullCount(function () { return seenStats().total; }); return all > st2.total ? '<p class="seenpro">Pro adds <b>' + (all - st2.total).toLocaleString() + '</b> more questions here. <span class="promore" role="button" tabindex="0" data-freepro="questions">See Pro</span></p>' : ""; })() +
+        deckLine() +
         (st2.left ? '<button class="chip" data-act="nrfresh" aria-pressed="' + !!S.nrFresh + '">Only questions I have not seen</button>' : '<p class="muted small">You have been through every question at this level. Starting over will repeat them.</p>') +
         '</div>';
     }
+    c += '<div class="starbar">' + ks.map(function (n) { return starHTML(n) + '<b>' + starLabel(n) + '</b>'; }).join('<span class="sep">and</span>') + '<p class="muted small">Questions here are written at ' + (ks.length > 1 ? 'these difficulty levels' : 'this difficulty level') + '. Each role studies its own.</p></div>';
+    c += adpNote() + '</div></details>';
   })();
-  (function () { var ks = starsFor(ctxKey()); c += '<div class="starbar">' + ks.map(function (n) { return starHTML(n) + '<b>' + starLabel(n) + '</b>'; }).join('<span class="sep">and</span>') + '<p class="muted small">Questions here are written at ' + (ks.length > 1 ? 'these difficulty levels' : 'this difficulty level') + '. Each role studies its own.</p></div>'; })();
+  c += (typeof qkPanel === "function" && !isF(ctxKey()) ? qkPanel() : "");   /* keyword search and topic tree (Dec 3 2026) */
+  c += '<div class="nrcard" role="group" aria-label="Quiz setup">';
   c += '<div class="nrrow"><span class="nrlbl">How many?</span><div class="nrseg" role="group" aria-label="Number of questions">' + [10, 25, 50, 100].map(function (k) { return '<button data-nrlen="' + k + '" aria-pressed="' + (st.n === k) + '"' + (k > pool.length ? " disabled" : "") + '>' + k + (k > 10 && !isPro() ? '<i class="nrlock" aria-label="Pro">&#9733;</i>' : '') + '</button>'; }).join("") + '</div></div>';
   c += '<div class="nrmodes" role="group" aria-label="Mode"><button class="nrmode" data-nrmode="practice" aria-pressed="' + (st.mode === "practice") + '"><strong>Practice</strong><span>See each answer as you go</span></button><button class="nrmode" data-nrmode="exam" aria-pressed="' + (st.mode === "exam") + '"><strong>' + (lmStudent() ? 'Exam' : 'Timed check') + (!isPro() ? ' ' + proBadge() : '') + '</strong><span>' + (lmStudent() ? 'Answers at the end, like test day' : 'Answers at the end, then review') + '</span></button></div>';
-  c += '<button class="btn nrgo" data-act="nrstart"' + (pool.length ? "" : " disabled") + '>Start ' + n + ' question' + (n === 1 ? '' : 's') + ' <span aria-hidden="true">&rarr;</span></button>';
+  c += '<button class="btn nrgo" data-act="nrstart"' + (pool.length ? "" : " disabled") + '>Start ' + n + ' question' + (n === 1 ? '' : 's') + ' <span aria-hidden="true">&rarr;</span></button></div>';
+  c += nrDeptP;
+  if (typeof ngnPrepNote === "function" && reg) c += ngnPrepNote();   /* claude/ui-practice: the NGN note now sits under Start so Start stays on screen */
   var wn = weakPool().length;
   if (wn) c += '<button class="nrweak" data-act="weakgo"><span class="nrweak-n">' + wn + '</span><span><strong>Weak spots</strong><span class="muted small">Questions you missed and drugs under 70%. Drill ' + Math.min(wn, 20) + ' now.</span></span><span aria-hidden="true">&rsaquo;</span></button>';
   if (nurseCtx()) c += '<div class="lbl">Clinical judgment step' + (nclexName() ? ' (NCLEX)' : '') + '</div><div class="chips cjchips"><button class="chip" data-cjf="" aria-pressed="' + !S.cjF + '">All six</button>' + CJ_STEPS.map(function (s, i) { return '<button class="chip cj-' + s[0] + '" data-cjf="' + s[0] + '" aria-pressed="' + (S.cjF === s[0]) + '">' + (i + 1) + '. ' + esc(s[1]) + '</button>'; }).join("") + '</div>';
@@ -2607,10 +2646,11 @@ function nrPrep() {
   if (S.nrMore || S.exEdit) {
     c += '<div class="nrmore">';
     if (!reg) c += qNamesChips();
-if (filters.length > 2 && !reg && !isM(ctxKey())) c += '<div class="lbl">Question set</div><div class="chips">' + filters.map(function (f) { return '<button class="chip" data-nrfilter="' + f + '" aria-pressed="' + (st.filter === f) + '">' + (f === "all" ? "Everything" : NRLV[f]) + ' (' + nrPool(f).length + ')</button>'; }).join("") + '</div>';
+if ((filters.length > 2 || scopeLockable(ctxKey())) && !reg && !isM(ctxKey())) c += '<div class="lbl">Question set</div><div class="chips">' + filters.map(function (f) { return '<button class="chip" data-nrfilter="' + f + '" aria-pressed="' + (st.filter === f) + '">' + (f === "all" ? "Everything" : NRLV[f]) + ' (' + (scopeLockable(ctxKey()) ? nrPoolAs(f, f === "all") : nrPool(f)).length + ')</button>'; }).join("") + '</div>';
     c += '<div class="lbl">Question choice</div><div class="chips"><button class="chip" data-nradapt="1" aria-pressed="' + (st.adaptive !== false) + '">Adaptive: more of what I miss</button><button class="chip" data-nradapt="0" aria-pressed="' + (st.adaptive === false) + '">Random</button></div>';
     c += (lmStudent() ? examCard(pool) : '') + '</div>';
   }
+  c += creatorNote();
   c += '<p class="muted small nrfine">Original practice questions' + (exam && lmStudent() ? ', not official ' + esc(exam) + ' items' : '') + '. Your protocols and medical direction come first. ' + (S.level === "flight" && S.view === "level" ? 'Not affiliated with IBSC or BCEN. ' : '') + '<span class="nonaff">' + NONAFF + '</span></p></section>';
   return c + scoreArea();
 }
@@ -2734,7 +2774,7 @@ function nrQuiz(st) {
   var answered = Object.keys(st.ans).length;
   var c = '<section class="quiz"><div class="qtop"><span class="lbl">Question ' + (st.i + 1) + ' of ' + total + ' ' + starHTML(qStar(q)) + curiousHTML("q") + (nurseCtx() ? ' ' + cjTag(q) : '') + (typeof qInfoBtn === "function" ? qInfoBtn() : "") + '</span><span class="muted small">' + (NRLV[q.lv] || "") + (st.mode === "practice" ? " · Score so far " + nrScore({ qs: st.qs.slice(0, st.i + 1), ans: st.ans }) + "/" + answered : " · " + answered + " answered") + '</span><button class="linkish" data-act="nrquit">Exit</button></div>';
   c += '<div class="prog"><i style="width:' + Math.round(100 * (st.i + (picked != null ? 1 : 0)) / total) + '%"></i></div>';
-  c += founderNoteHTML();
+  c += founderNoteHTML(q);
   if (q.cs) c += caseBox(q);
   if (q.pilot && !pilLive(q.id) && typeof isReviewer === "function" && isReviewer()) c += pilBanner(q);
   else if (!q.pilot) { if (reveal) chkSeen(q); c += chkHTML(q); }
@@ -3216,7 +3256,7 @@ function drawSheet() {
   else c += (dexCtx() ? dexBox(d) : tierBox(d, tier)) + (typeof probioSection === "function" ? probioSection(id) : "") + lensCard(d) + (lang() === "es" && DB.ES[id] ? esView(id) : simpleView(d, tier)) + '<button class="toggle-full" data-act="full">' + (dexCtx() ? "Show the full DrugDex record" : "Show everything (full monograph)") + '</button>';
   /* FDA recalls folded into a dropdown near the bottom (owner, Nov 19 2026) */
   if (typeof recallBox === "function") { var rcb = recallBox(id); if (rcb) { var rcn = RC.data && RC.data.drugs[id] && RC.data.drugs[id].items ? RC.data.drugs[id].items.length : 0; c += '<details class="sec rcdrop"><summary>FDA recalls' + (rcn ? ' (' + rcn + ')' : '') + '</summary>' + rcb.replace(/<h3 class="eh small">FDA recalls<\/h3>/, "") + '</details>'; } }
-  c += sourcesPanel(d) + '<div class="sheetfoot">' + reportBtn("drug", id, id) + '</div>';
+  c += (typeof srcBlockHTML === "function" && typeof srcFor === "function" ? srcBlockHTML(srcFor(id)) : "") + sourcesPanel(d) + '<div class="sheetfoot">' + reportBtn("drug", id, id) + '</div>';   /* Sources on every card (sources.js, Dec 3 2026) */
   if (!phCtx() && routeCtx()) c = c.replace(/Common EMS Name/g, "Common Name").replace(/EMS \/ Clinical Pearls/g, "Clinical Pearls").replace(/What EMS Should Know/g, "What to Know").replace(/What Should EMS Ask About\?/g, "What to Ask About");   /* EMS wording stays on the prehospital path (owner, Nov 24 2026) */
   sheet.innerHTML = c + '</div>'; translateDom(sheet);
   try { agxLearn(id, S.dtab === "deep" || S.dtab === "chem" ? S.dtab : "main"); } catch (e) {}
@@ -3416,7 +3456,7 @@ document.addEventListener("click", function (e) {
   if (a.qnames) { setSet("qnames", a.qnames); return render(); }
   if (a.nrkind) { var nk = nrState(); nk.kind = a.nrkind; var pk = nrPool(nk.filter).length; if (nk.n > pk) nk.n = [10, 25, 50, 100].filter(function (v) { return v <= pk; }).pop() || 10; return render(); }
   if (a.cjf != null && S.view === "level") { S.cjF = a.cjf || null; render(); return; }
-  if (a.nrfilter) { var ns = nrState(); ns.filter = a.nrfilter; var pl = nrPool(ns.filter).length; if (ns.n > pl) ns.n = [10, 25, 50, 100].filter(function (v) { return v <= pl; }).pop() || 10; return render(); }
+  if (a.nrfilter) { var ns = nrState(); ns.filter = a.nrfilter; if (scopeLockable(ctxKey())) store("scopeAll:" + ctxKey(), a.nrfilter === "all" ? 1 : 0);   /* "Everything" is the explicit All levels pick: it lifts the scope lock (Dec 3 2026) */ var pl = nrPool(ns.filter).length; if (ns.n > pl) ns.n = [10, 25, 50, 100].filter(function (v) { return v <= pl; }).pop() || 10; return render(); }
   if (a.nrtog != null) { nrToggle(+a.nrtog); return render(); }
   if (a.act === "nrsubmit") { if (S.nr) S.nr.just = S.nr.i; nrSubmit(); return render(); }
   if (a.act === "nrclr") { var sc = S.nr; if (sc && sc.phase === "quiz") { sc.sel[sc.i] = []; if (sc.mode === "exam") delete sc.ans[sc.i]; } return render(); }
@@ -3466,14 +3506,16 @@ document.addEventListener("click", function (e) {
     case "fmsclear": S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "hub": S.unit = null; S.fam = null; S.cn = null; S.tab = "hub"; S.scen = null; S.fc = null; S.mega = null; clearInterval(MC.timer); S.tool = null; S.shopF = null; S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "easy": S.menu = false; if (S.view !== "easy") { S.easyScope = S.view === "level" ? S.level : S.view === "gen" ? "gen" : "all"; S.easyQ = ""; go("easy"); } return;
-    case "weakgo": if (tasteGate()) return; var stw = nrState(); stw.mode = "practice"; nrStart(weakPool().slice(0, 20)); S.nr.kind = "weak"; render(); return window.scrollTo(0, 0);
+    case "weakgo": if (tasteGate()) return; var stw = nrState(); stw.mode = "practice"; var wq = weakDrill(20); if (!wq.length) return render(); nrStart(wq); S.nr.kind = "weak"; render(); return window.scrollTo(0, 0);
     case "exedit": S.exEdit = true; return render();
     case "fmdrill": return typeof fmDrill === "function" && fmDrill();
     case "aclstest": return typeof fmAclsTest === "function" && fmAclsTest();
     case "nrmore": S.nrMore = !(S.nrMore || S.exEdit); S.exEdit = false; return render();
     case "exclear": if (Prog.d.exam) delete Prog.d.exam[examKey()]; S.exEdit = false; saveProg(); return render();
     case "cnoteclose": store("cnote1", 1); return render();
-    case "nrstart": if (tasteGate()) return; var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; deckBegin(nrDeckKey(st0)); deckCheck(pl0); if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, st0.n, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, st0.n, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(st0.n, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, st0.n) : qPick(pl0, st0.n); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), st0.n); var dm0 = deptMix(pl0, st0.n, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } pk0 = deckFix(pk0, pl0); deckEnd(); nrStart(pk0); render(); return window.scrollTo(0, 0);
+    case "nrstart": if (tasteGate()) return; var st0 = nrState(), pl0 = nrPool(st0.filter), pk0; st0.missed = 0;
+      if (missedOnlyOn()) { var mq0 = missedPool(pl0); if (mq0.length) { nrStart(nrShuffleBlocks(mq0.slice(0, st0.n))); S.nr.missed = 1; render(); return window.scrollTo(0, 0); } nrSay("No missed questions in this deck yet, so this is your regular practice."); }   /* Practice missed questions only (Dec 3 2026) */
+      deckBegin(nrDeckKey(st0)); deckCheck(pl0); var nn0 = Math.min(st0.n, deckLeft(pl0, nrDeckKey(st0)).left);   /* strict: a quiz is never longer than what is still unseen */ if (S.nrFresh) { var fr0 = freshPool(pl0); if (fr0.length >= Math.min(5, st0.n)) pl0 = fr0; } pk0 = st0.kind === "reg" ? (nurseCtx() && ctxKey() !== "flightrn" ? nrWithCases(regCompose(pl0, nn0, st0.adaptive !== false), nrLevelsFor(ctxKey())) : regCompose(pl0, nn0, st0.adaptive !== false)) : isEMSLv(ctxKey()) || ctxKey() === "flightrn" ? nrCompose(pl0, Math.min(nn0, pl0.length), st0.filter && st0.filter !== "all" ? [st0.filter] : nrLevelsFor(ctxKey()), st0.adaptive !== false) : st0.adaptive !== false ? adaptivePick(pl0, nn0) : qPick(pl0, nn0); if (st0.kind !== "reg") { pk0 = qBalance(pk0, qQueue(pl0), nn0); var dm0 = deptMix(pl0, nn0, st0.adaptive !== false ? adaptivePick : function (L, k) { return qPick(L, k); }); if (dm0 && dm0.length) pk0 = dm0; var pf0 = st0.filter && st0.filter !== "all" ? st0.filter : null; var ck0 = ctxKey(), pc0 = pilFor(function (q) { return !pf0 || q.lv === pf0; }); pc0 = pc0.filter(function (q) { return q.lv === ck0; }).concat(pc0.filter(function (q) { return q.lv !== ck0; })); pk0 = pilMix(pk0, pc0.slice(0, 3)); } pk0 = deckFix(pk0, pl0); deckEnd(); nrStart(pk0); render(); return window.scrollTo(0, 0);
     case "autostay": AUTO.stay = AUTO.key; autoCancel(); render(); return;
     case "nrnext": S.nr.i++; render(); return window.scrollTo(0, 0);
     case "nrprev": S.nr.i--; render(); return window.scrollTo(0, 0);
@@ -3990,7 +4032,7 @@ var DX_MERGE = { "Mechanism of action": ["Receptors / targets"], "Toxicity / ove
 var DW = { id: null };
 function labelSrc(id) {
   var L = (DB.LABEL || {})[id];
-  if (!L || L.nl || !(L.s || L.u)) return null;  /* L.u: FDA package insert URL for products not on DailyMed (e.g. some cell therapies) */
+  if (!L || L.nl || !(L.s || L.u || L.sq || L.eua || L.sup)) return null;  /* L.u: FDA package insert URL for products not on DailyMed (e.g. some cell therapies). L.sq / L.eua / L.sup (Dec 3 2026): no set id on file yet: link a DailyMed search, the FDA EUA page, or the NIH dietary supplement fact sheets instead of saying there is no label */
   return L;
 }
 function doseWarn(id, compact) {
@@ -3999,7 +4041,7 @@ function doseWarn(id, compact) {
   var head = es ? "Solo para estudio." : "For study only.";
   var body = es ? "No use DrugBug para la atención de pacientes ni para decisiones clínicas. Los resúmenes pueden citar etiquetas de la FDA y otras fuentes educativas, y pueden contener errores o estar desactualizados." :
     "Do not use DrugBug for patient care or clinical decisions. Study summaries may cite FDA labeling and other educational sources, and they can contain errors or fall behind current references.";
-  var src = L ? (es ? "Fuente: Información de prescripción de la FDA" + (L.s ? " (DailyMed)" : "") : "Reference cited: FDA Prescribing Information" + (L.s ? " (DailyMed)" : "")) + ' — ' + esc([L.b, L.m].filter(Boolean).join(", ")) + (L.d ? (es ? ", etiqueta del " : ", label dated ") + esc(L.d) : "") + '. <a href="' + (L.s ? 'https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=' + encodeURIComponent(L.s) : esc(L.u)) + '" target="_blank" rel="noopener">' + (es ? "Ver la etiqueta" : "View the label") + '</a>. ' + (es ? "Las dosis marcadas “fuera de etiqueta” provienen de la guía indicada." : "Doses marked “Off-label” come from the guideline named with them.")
+  var src = L && !L.s && !L.u ? (L.sq ? 'Reference cited: FDA Prescribing Information (DailyMed). <a href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&amp;query=' + encodeURIComponent(L.sq) + '" target="_blank" rel="noopener">Find the current label on DailyMed</a> (search: ' + esc(L.sq) + '). ' : L.eua ? 'Reference cited: FDA Emergency Use Authorization fact sheet. Not FDA-approved. <a href="https://www.fda.gov/emergency-preparedness-and-response/mcm-legal-regulatory-and-policy-framework/emergency-use-authorization" target="_blank" rel="noopener">FDA EUA information</a>. ' : 'Reference cited: NIH Office of Dietary Supplements. Dietary supplement, not FDA-approved as a drug. <a href="https://ods.od.nih.gov/factsheets/list-all/" target="_blank" rel="noopener">NIH fact sheets</a>. ') : L ? (es ? "Fuente: Información de prescripción de la FDA" + (L.s ? " (DailyMed)" : "") : "Reference cited: FDA Prescribing Information" + (L.s ? " (DailyMed)" : "")) + ' — ' + esc([L.b, L.m].filter(Boolean).join(", ")) + (L.d ? (es ? ", etiqueta del " : ", label dated ") + esc(L.d) : "") + '. <a href="' + (L.s ? 'https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=' + encodeURIComponent(L.s) : esc(L.u)) + '" target="_blank" rel="noopener">' + (es ? "Ver la etiqueta" : "View the label") + '</a>. ' + (es ? "Las dosis marcadas “fuera de etiqueta” provienen de la guía indicada." : "Doses marked “Off-label” come from the guideline named with them.")
     : (es ? "Fuente: no hay una etiqueta actual de la FDA en EE. UU.; las dosis provienen de la guía o referencia indicada en el texto." : "Reference cited: no current US FDA label; the study text names the guideline or reference it draws on.");
   if (compact) return '<p class="dsrc dsrcline">' + src + '</p>';   /* the one "For adult study only" box sits above; this is just the source line (owner, Dec 3 2026) */
   var q = L && L.q && L.q.length && !es ? '<details class="dlabel"><summary>FDA label wording</summary>' + L.q.map(function (x) { return '<p><b>' + esc(x[0]) + ':</b> “' + esc(x[1]) + '”</p>'; }).join("") + '</details>' : '';
@@ -4223,7 +4265,7 @@ function sourcesBlock(d) {
 function sourcesPanel(d) {
   return '<details class="sec srcpanel" id="srcpanel"><summary>Sources &amp; Content Review</summary><div class="fields">' + reviewBlock(d) +
     '<h4 class="eh small">Where this information comes from</h4>' + sourcesBlock(d) +
-    '<p class="muted small">How DrugBug content is made: each entry is written against the FDA-approved label and the standard references and guidelines above, then queued for review by a licensed clinician. Reviewed entries show the reviewer and date. Always follow your local protocols and current prescribing information.</p></div></details>';
+    '<p class="muted small">How DrugBug content is made: DrugBug is compiled from published clinical references (FDA drug labeling on DailyMed, AHA guidelines and national EMS protocols) for educational study only. It has not been reviewed by a medical director. Always follow your local protocols and current prescribing information.</p></div></details>';
 }
 
 /* ---------- learning engine: per-drug progress, mastery, adaptive review, XP, streaks ---------- */
@@ -4393,6 +4435,7 @@ function mergeProg(remote) {
   if (R.miss && typeof R.miss === "object" || R.qx) { var LQ = L.qx || {}, RQ = R.qx || {}, RM = R.miss || {}; L.miss = L.miss || {};
     Object.keys(RQ).concat(Object.keys(RM)).forEach(function (k) { var rt = (RQ[k] || [])[1] || 0, lt = (LQ[k] || [])[1] || 0; if (rt > lt || (!lt && RM[k])) { if (RM[k]) L.miss[k] = RM[k]; else delete L.miss[k]; } }); }
   if (R.qx && typeof R.qx === "object") { L.qx = L.qx || {}; Object.keys(R.qx).forEach(function (k) { var a = L.qx[k], b = R.qx[k]; if (!Array.isArray(b)) return; if (!Array.isArray(a)) { L.qx[k] = b.slice(); return; } L.qx[k] = [Math.max(a[0] || 0, b[0] || 0), Math.max(a[1] || 0, b[1] || 0), (b[1] || 0) > (a[1] || 0) ? b[2] : a[2]]; }); }
+  if (R.rushSeen && typeof R.rushSeen === "object") { L.rushSeen = L.rushSeen || {}; Object.keys(R.rushSeen).forEach(function (k) { L.rushSeen[k] = Math.max(L.rushSeen[k] || 0, R.rushSeen[k] || 0); }); }   /* Bug Rush rounds, both devices */
   if (R.deckReset && typeof R.deckReset === "object") { L.deckReset = L.deckReset || {}; Object.keys(R.deckReset).forEach(function (k) { L.deckReset[k] = Math.max(L.deckReset[k] || 0, R.deckReset[k] || 0); }); }   /* each deck's round: the later start */   /* the overall XP from the other device is already in its own bug */
   Object.keys(R).forEach(function (k) { if (L[k] === undefined) L[k] = R[k]; });
 }
@@ -4437,7 +4480,10 @@ function xpLevel(xp) { var lv = 1, need = xpNeed(1); while (xp >= need) { xp -= 
 /* recording answers */
 /* the first answered question (Dec 2 2026): the notification ask and the account prompt wait for it, so the first minute is spent learning */
 function hadFirstAnswer() { try { return !!store("firstAns") || !!(Prog && Prog.d && (Prog.d.answered || Prog.d.xp)); } catch (e) { return false; } }
-function record(q, ok, kind, pick) { try { if (!store("firstAns")) store("firstAns", Date.now()); } catch (e) {} try { revFloatFor(q); } catch (e) {} try { secAnswer(!!ok); } catch (e) {} try { recordInner(q, ok, kind, pick); } catch (e) { /* never let progress bookkeeping block the quiz from moving on */ try { console.warn("record", e); } catch (x) { } } }
+function record(q, ok, kind, pick) { try { if (!store("firstAns")) store("firstAns", Date.now()); } catch (e) {} try { revFloatFor(q); } catch (e) {} try { secAnswer(!!ok); } catch (e) {} var keep = recordSnap(q); try { recordInner(q, ok, kind, pick); } catch (e) { /* never let progress bookkeeping block the quiz from moving on */ try { console.warn("record", e); } catch (x) { } } recordUnsnap(keep); }
+/* missed mode (Dec 3 2026): put back the seen flag and the answer time/count, so the main queue and its round do not move (miss counts still update) */
+function recordSnap(q) { try { if (!missedMode() || !q || !q.q || !Prog.d) return null; var k = qkey(q), P = Prog.d; return { k: k, sn: (P.seen || {})[k], qx: (P.qx || {})[k] ? P.qx[k].slice() : undefined, seq: P.qseq }; } catch (e) { return null; } }
+function recordUnsnap(b) { if (!b || !Prog.d) return; var P = Prog.d; if (P.seen) { if (b.sn === undefined) delete P.seen[b.k]; else P.seen[b.k] = b.sn; } if (P.qx) { if (b.qx === undefined) delete P.qx[b.k]; else P.qx[b.k] = b.qx; } P.qseq = b.seq; }
 function recordInner(q, ok, kind, pick) {
   try { myStatAdd("q", 1); if (ok) myStatAdd("c", 1); } catch (e) {}
   if (typeof usgOn === "function" && usgOn()) { USG.inc.q++; if (ok) USG.inc.c++; try { var qk = q && typeof qid === "function" ? qid(q) : ""; if (qk && /^q[a-z0-9]{3,20}$/.test(qk) && USG.inc.qa && (USG.inc.qa[qk] || Object.keys(USG.inc.qa).length < 200)) { var uq = USG.inc.qa[qk] || (USG.inc.qa[qk] = [0, 0]); uq[0]++; if (ok) uq[1]++; } } catch (e) {} }
@@ -4498,7 +4544,7 @@ function qkey(q) { return q && q.cs ? "cs:" + q.cs + ":" + (q.part || 0) : qid(q
 function caseQueue(list, pool) {
   var P = Prog.d || {}, SN = P.seen || {}, X = P.qx || {}, rows = (list || []).map(function (c) {
     var seen = 0, ts = 0, i;   /* a call counts as worked through once any of its steps was answered */
-    for (i = 1; i <= c.steps.length; i++) { var k = "cs:" + c.id + ":" + i, x = X[k]; if (SN[k]) { seen = 1; if (x && x[1] > ts) ts = x[1]; } }
+    for (i = 1; i <= c.steps.length; i++) { var k = "cs:" + c.id + ":" + i, x = X[k]; if (QDECK ? seenInRound(k, deckRound(QDECK.key)) : SN[k]) { seen = 1; if (x && x[1] > ts) ts = x[1]; } }
     return { c: c, t: seen, k: seen ? ts + Math.random() : Math.random() };
   });
   rows.sort(function (a, b) { return a.t - b.t || a.k - b.k; });
@@ -4532,10 +4578,60 @@ function deckFix(picks, pool) {
   if (!QDECK || !picks || !picks.length) return picks;
   var r0 = deckRound(QDECK.key), have = {}; picks.forEach(function (q) { if (q && q.q) have[qkey(q)] = 1; });
   var spare = qQueue(pool).filter(function (q) { return q && q.q && !q.cs && !have[qkey(q)] && !seenInRound(qkey(q), r0); });
-  return picks.map(function (q) { if (spare.length && q && q.q && !q.cs && seenInRound(qkey(q), r0)) { var r = spare.shift(); have[qkey(r)] = 1; return r; } return q; });
+  var out = picks.map(function (q) { if (spare.length && q && q.q && !q.cs && seenInRound(qkey(q), r0)) { var r = spare.shift(); have[qkey(r)] = 1; return r; } return q; });
+  /* strict (Dec 3 2026): with no unseen spare left, an answered question is dropped (a shorter quiz) rather than repeated, until the deck is used up */
+  var anyLeft = (pool || []).some(function (q) { return q && q.q && !seenInRound(qkey(q), r0); });
+  return anyLeft ? out.filter(function (q) { return !(q && q.q && !q.cs && seenInRound(qkey(q), r0)); }) : out;
 }
 /* the Practice/Test deck: level + deck type (drug or registry) + question set */
-function nrDeckKey(st) { return (typeof ctxKey === "function" ? ctxKey() : "gen") + ":" + (st && st.kind === "reg" ? "reg" : "drug") + (st && st.filter && st.filter !== "all" ? ":" + st.filter : ""); }
+function nrDeckKey(st) { return (typeof ctxKey === "function" ? ctxKey() : "gen") + ":" + (st && st.kind === "reg" ? "reg" : "drug") + (st && st.filter && st.filter !== "all" ? ":" + st.filter : "") + (st && st.kind !== "reg" ? scopeTag() : ""); }
+/* ---------- Strict no-repeat queues, missed-only mode and the specialty drug lock (owner, Dec 3 2026) ----------
+   1. Inside a deck (QDECK), a question answered this round is never drawn again while any question of the deck is still
+      unanswered this round; only when 100% are answered does deckCheck start a new round (the deck reshuffles). The
+      "seen" set is the existing synced progress: Prog.d.qx answer times against Prog.d.deckReset[deck] (seenQuestionIds).
+      Within one app session a question already put in a quiz is also held back while other unanswered ones remain.
+   2. Missed-only mode (Study setting store("missedOnly")) and Weak spots draw only from missed questions; answering there
+      never touches the main seen/unseen progress (recordKeep restores it).
+   3. EMT / AEMT / Paramedic drug decks are locked to the level's drug scope unless the person picks "Everything"
+      (All levels) under Question set, which is remembered per level and also widens Bug Rush and Today's 5-min. */
+var SESS_SHOWN = {};   /* question keys put in a quiz during this app session (memory only, never saved) */
+function sessMark(qs) { (qs || []).forEach(function (x) { var q = x && x.q && typeof x.q === "object" ? x.q : x; if (q && q.q) SESS_SHOWN[qkey(q)] = 1; }); }
+function missedOnlyOn() { try { return store("missedOnly") == 1; } catch (e) { return false; } }
+/* the missed questions in a pool, most-missed first (a question leaves the pool once its miss count is paid back by right answers) */
+function missedPool(pool) {
+  var M = (Prog.d && Prog.d.miss) || {}, have = {};
+  return (pool || []).filter(function (q) { if (!q || !q.q) return false; var k = qkey(q); if (have[k] || !M[k]) return false; have[k] = 1; return true; })
+    .sort(function (a, b) { return (M[qkey(b)] || 0) - (M[qkey(a)] || 0); });
+}
+/* Weak spots (Dec 3 2026): missed questions only; with none missed yet it falls back to questions on the drugs scored under 70%, and says so */
+function weakDrill(n) {
+  var mp = missedPool(nrPool("all"));
+  if (mp.length) return nrShuffleBlocks(mp.slice(0, n));
+  var wp = weakPool(); nrSay(wp.length ? "No missed questions yet, so this drill uses your weakest drugs." : "No missed questions yet.");
+  return wp.slice(0, n);
+}
+function nrSay(t) { try { var el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = t; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 3600); } catch (e) {} }
+/* a Weak spots or missed-only quiz is running: its answers must not move the main seen/unseen queue */
+function missedMode() { return !!(S.nr && (S.nr.kind === "weak" || S.nr.missed)); }
+var SCOPE_LOCK = { emt: 1, aemt: 1, paramedic: 1 }, SCOPE_WIDE = 0;
+function scopeLockable(k) { return !!SCOPE_LOCK[k]; }
+/* true when the person picked "Everything" (All levels) for this level; SCOPE_WIDE forces it on (1) or off (-1) while counting the Question set chips */
+function scopeWide(k) { if (SCOPE_WIDE) return SCOPE_WIDE > 0; try { return store("scopeAll:" + (k || ctxKey())) == 1; } catch (e) { return false; } }
+function scopeLockOn(k) { k = k || ctxKey(); return S.view === "level" && scopeLockable(k) && !scopeWide(k); }
+function scopeTag() { var k = typeof ctxKey === "function" ? ctxKey() : ""; return scopeLockable(k) && scopeWide(k) ? ":wide" : ""; }
+function nrPoolAs(f, wide) { var o = SCOPE_WIDE; SCOPE_WIDE = wide ? 1 : -1; try { return nrPool(f); } finally { SCOPE_WIDE = o; } }
+/* the deck's seen-this-round set, by question key */
+function seenQuestionIds(key) {
+  var r0 = deckRound(key), P = Prog.d || {}, out = {};
+  Object.keys(P.qx || {}).concat(Object.keys(P.seen || {})).forEach(function (k) { if (!out[k] && seenInRound(k, r0)) out[k] = 1; });
+  return out;
+}
+/* total and still-unseen counts for a deck (what the setup screen and the Start button show) */
+function deckLeft(pool, key) {
+  var r0 = deckRound(key), have = {}, n = 0, left = 0;
+  (pool || []).forEach(function (q) { if (!q || !q.q) return; var k = qkey(q); if (have[k]) return; have[k] = 1; n++; if (!seenInRound(k, r0)) left++; });
+  return { total: n, left: left || n };   /* nothing left means the next quiz starts a fresh round */
+}
 function qQueue(pool, w) {
   var now = Date.now(), P = Prog.d || {}, SN = P.seen || {}, M = P.miss || {}, X = P.qx || {}, seenId = {}, rows = [];
   if (QDECK) {   /* inside a deck: unseen this round first, then the rest oldest first; no 20-minute comeback for missed questions */
@@ -4543,10 +4639,12 @@ function qQueue(pool, w) {
     (pool || []).forEach(function (q) {
       var k = qkey(q); if (seenId[k]) return; seenId[k] = 1;
       var x = X[k], wt = w ? Math.max(w(q), 1e-6) : 1;
-      if (!seenInRound(k, r0)) rows.push({ q: q, t: 0, k: Math.pow(Math.random(), 1 / wt) });
+      if (!seenInRound(k, r0)) rows.push({ q: q, t: SESS_SHOWN[k] ? 0.5 : 0, k: Math.pow(Math.random(), 1 / wt) });   /* 0.5: unanswered, but already put in a quiz this session */
       else rows.push({ q: q, t: 1, k: (x ? x[1] : 0) * 1e6 + (x && x[2] ? x[2] % 1e6 : 0) + Math.random() });
     });
-    rows.sort(function (a, b) { return a.t - b.t || (a.t === 0 ? b.k - a.k : a.k - b.k); });
+    rows.sort(function (a, b) { return a.t - b.t || (a.t < 1 ? b.k - a.k : a.k - b.k); });
+    /* strict (Dec 3 2026): while anything is unanswered this round, answered questions are not in the queue at all */
+    if (rows.some(function (r) { return r.t < 1; })) rows = rows.filter(function (r) { return r.t < 1; });
     return rows.map(function (r) { return r.q; });
   }
   (pool || []).forEach(function (q) {
@@ -4858,7 +4956,7 @@ function startSession(kind, opt) {
   try { usgFeat("quiz_" + kind); } catch (e) {}
   opt = opt || {};
   /* guided sessions keep their own decks too; Missed, Weak and marked-question review show what you have answered on purpose (no deck) */
-  deckEnd(); if (["daily", "class", "nbug", "assign", "unit", "sys", "field", "acls"].indexOf(kind) >= 0) deckBegin((typeof ctxKey === "function" ? ctxKey() : "gen") + ":s:" + kind + (opt.g != null ? ":" + opt.g : "") + (opt.cat ? ":" + opt.cat : "") + (opt.unit != null ? ":" + opt.unit : ""));
+  deckEnd(); if (["daily", "class", "nbug", "assign", "unit", "sys", "field", "acls"].indexOf(kind) >= 0) deckBegin((typeof ctxKey === "function" ? ctxKey() : "gen") + ":s:" + kind + (opt.g != null ? ":" + opt.g : "") + (opt.cat ? ":" + opt.cat : "") + (opt.unit != null ? ":" + opt.unit : "") + scopeTag());
   try { return startSessionInner(kind, opt); } finally { deckEnd(); }
 }
 function startSessionInner(kind, opt) {
@@ -9194,30 +9292,40 @@ function rushPool() {
     var ck = ctxKey(), al = (nrLevelsFor(ck) || []).slice();
     if (isM(ck)) ["ms1", "ms3", "intern"].forEach(function (x) { if (al.indexOf(x) < 0) al.push(x); });   /* med school shares EM, surgery and family medicine calls */
     /* RN: calls from the picked specialties; nursing student (or nothing picked) gets every RN call */
-    var us = ck === "rn" && typeof myUnits === "function" ? myUnits("rn") : [], all = ck !== "rn" || !us.length || nSchoolOn();
+    var us = ck === "rn" && typeof myUnits === "function" ? myUnits("rn") : [], all = ck !== "rn" || !us.length || nSchoolOn(), inSc = null;
+    if (scopeLockOn(ck)) { inSc = {}; scopeFor(ck).ids.forEach(function (id) { inSc[id] = 1; }); }
     (DB.CASES || []).forEach(function (c) {
       if (al.indexOf(c.lv) < 0 || !c.steps.length || !nolac(c) || !caseLive(c)) return;
       if (c.lv === "rn" && !all && us.indexOf(c.unit) < 0) return;
+      if (inSc && c.steps.some(function (s) { return s.d && !inSc[s.d]; })) return;   /* scope lock: no call that hands out a drug outside this level (Dec 3 2026) */
       P.push({ k: "call", id: c.id });
       if (c.lv === "rn" && all && us.indexOf(c.unit) >= 0) P.push({ k: "call", id: c.id });   /* your own departments come up twice as often */
     });
   }
   return freeSample() ? freeCut(P, FREE_RUSH, function (x) { return x.k + ":" + x.id; }) : P;
 }
+/* Bug Rush no-repeat round (Dec 3 2026): a call, scenario or megacode finished this round (Prog.d.rushSeen[key] = time, synced)
+   does not come back until every item in this level's Bug Rush pool is done; then the round restarts (Prog.d.deckReset[deck]).
+   Items started this session but not finished wait behind the ones never shown. */
+function rushDeck() { return ctxKey() + ":rush" + scopeTag(); }
+function rushSeen() { var P = Prog.d || {}; return P.rushSeen || (P.rushSeen = {}); }
+function rushDone(k) { return (rushSeen()[k] || 0) >= Math.max(1, deckRound(rushDeck())); }
+function rushMark(cur) { if (!cur || !Prog.d) return; rushSeen()[cur.k + ":" + cur.id] = Date.now(); try { saveProg(); } catch (e) {} }
 function rushPick() {
   var P = rushPool(); if (!P.length) return null;
-  var recent = store("rushRecent") || [], fresh = P.filter(function (x) { return recent.indexOf(x.k + ":" + x.id) < 0; });
-  if (!fresh.length) fresh = P;
+  if (P.every(function (x) { return rushDone(x.k + ":" + x.id); }) && Prog.d) { Prog.d.deckReset = Prog.d.deckReset || {}; Prog.d.deckReset[rushDeck()] = Date.now() + 1; }   /* 100% done: a new round */
+  var shown = SESS_SHOWN, left = P.filter(function (x) { return !rushDone(x.k + ":" + x.id); }), fresh = left.filter(function (x) { return !shown["rush:" + x.k + ":" + x.id]; });
+  if (!fresh.length) fresh = left.length ? left : P;
   var kinds = Object.keys(RUSH_W).filter(function (k) { return fresh.some(function (x) { return x.k === k; }); });
   var tot = kinds.reduce(function (s, k) { return s + rushW(k); }, 0), r = Math.random() * tot, kind = kinds[0];
   for (var i = 0; i < kinds.length; i++) { r -= rushW(kinds[i]); if (r < 0) { kind = kinds[i]; break; } }
   var L = fresh.filter(function (x) { return x.k === kind; }), pick = L[Math.floor(Math.random() * L.length)];
-  recent.push(pick.k + ":" + pick.id); store("rushRecent", recent.slice(-Math.min(12, Math.max(1, P.length - 1))));
+  SESS_SHOWN["rush:" + pick.k + ":" + pick.id] = 1;
   return pick;
 }
 function rushScore(save, ok, n) {
   var R = S.rush; if (!R || !R.cur || R.cur.scored) return;
-  R.cur.scored = true; R.ok += ok; R.tot += n;
+  R.cur.scored = true; R.ok += ok; R.tot += n; rushMark(R.cur);
   if (save > 0) R.saved++; else if (save < 0) R.lost++;
 }
 function rushStart(R) {
@@ -11721,7 +11829,7 @@ var ES_UI = {
 "Send report": "Enviar reporte",
 "Cancel": "Cancelar",
 "Done": "Listo",
-"Thanks. Your report was sent to the DrugBug team for clinical review.": "Gracias. Su reporte se envió al equipo de DrugBug para revisión clínica.",
+"Thanks. Your report was sent to the DrugBug team to check against the sources.": "Gracias. Su reporte se envió al equipo de DrugBug para revisarlo con las fuentes.",
 "Wrong or unsafe dose": "Dosis incorrecta o insegura",
 "Wrong fact or outdated info": "Dato incorrecto o desactualizado",
 "Answer marked wrong is actually right": "La respuesta marcada como incorrecta es correcta",
@@ -12101,7 +12209,7 @@ function drawReport() {
   var o = RP.open; if (!o) return;
   var c = '<div class="panel" role="dialog" aria-modal="true" aria-label="Report an error" tabindex="-1"><div class="navrow"><h2 class="dname">Report an error</h2><span class="spacer"></span><button class="iconbtn" data-ract="close">Close</button></div>';
   c += '<p class="muted">' + (o.kind === "app" ? 'About: <strong>the DrugBug app</strong>' : o.kind === "question" ? 'Question: <em>' + esc(o.qtext.slice(0, 220)) + '</em>' : 'Drug: <strong>' + esc(nameOf(o.drug)) + '</strong>') + '</p>';
-  if (RP.sent === "ok") return rdlg.innerHTML = c + '<div class="presult good" role="status">' + (!HASDB ? 'Your email app opened with the report filled in. Tap Send there to reach the DrugBug team.' : 'Thanks. Your report was sent to the DrugBug team for clinical review.') + '</div><div class="actions"><button class="btn" data-ract="close">Done</button></div></div>';
+  if (RP.sent === "ok") return rdlg.innerHTML = c + '<div class="presult good" role="status">' + (!HASDB ? 'Your email app opened with the report filled in. Tap Send there to reach the DrugBug team.' : 'Thanks. Your report was sent to the DrugBug team to check against the sources.') + '</div><div class="actions"><button class="btn" data-ract="close">Done</button></div></div>';
   c += '<div class="pform"><label>What is wrong?<select class="pinput" id="rptype">' + RTYPES.map(function (t) { return '<option' + (o.type === t ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") + '</select></label>';
   c += phiWarn() + '<label>Details (what it says, what it should say, and your source if you have one)<textarea class="pinput" id="rptext" rows="5" maxlength="1500">' + esc(o.text) + '</textarea></label>';
   c += '<label>Your email (optional, only if you want a reply)<input class="pinput" id="rpemail" type="email" maxlength="200" value="' + esc(o.email) + '"></label>' + phiWarn();
@@ -12930,7 +13038,13 @@ function sfx(ok) {
 function gearBtn() { return '<button class="theme-btn gear" data-go="settings" aria-label="Settings"' + (S.view === "settings" ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Settings</span></button>'; }
 
 /* view */
-function setOpts(name, cur, list) { return '<div class="segs" role="radiogroup" aria-label="' + esc(name) + '">' + list.map(function (o) { return '<button class="seg" role="radio" data-set="' + esc(name) + '" data-val="' + esc(String(o[0])) + '" aria-checked="' + (String(cur) === String(o[0])) + '">' + esc(o[1]) + '</button>'; }).join("") + '</div>'; }
+function setOpts(name, cur, list) { return segGrid(name, list.map(function (o) { return ['data-set="' + esc(name) + '" data-val="' + esc(String(o[0])) + '"', o[1], String(cur) === String(o[0])]; })); }
+/* option grid (Dec 3 2026): one even row for a few short options, 2 or 1 columns of 10px cards when labels are long. items: [attrs, label, on] */
+function segGrid(aria, items) {
+  var n = items.length, mx = Math.max.apply(null, items.map(function (o) { return String(o[1]).length; }));
+  var lay = n <= 4 && mx <= (n <= 2 ? 16 : n === 3 ? 11 : 6) ? "row" : n % 2 === 0 && mx <= 14 ? "two" : "one";
+  return '<div class="segs segg segg-' + lay + '" role="radiogroup" aria-label="' + esc(aria) + '" style="--n:' + n + '">' + items.map(function (o) { return '<button class="seg" role="radio" ' + o[0] + ' aria-checked="' + !!o[2] + '"><span>' + esc(o[1]) + '</span></button>'; }).join("") + '</div>';
+}
 function setTog(name, on, label) { return '<label class="tog"><input type="checkbox" data-settog="' + esc(name) + '"' + (on ? " checked" : "") + '><span class="tgl" aria-hidden="true"></span><span>' + esc(label) + '</span></label>'; }
 /* Ad measurement opt-out (Nov 14 2026). iPhone only: the switch tells the app shell to stop the Meta SDK's automatic
    app events (install, app open, App Store purchases) and remembers the choice for every later launch. On by default. */
@@ -13005,101 +13119,116 @@ function myAnalyticsView() {
   c += xAnalyticsView();
   return c;
 }
+/* Settings: one scrollable bar of full-label tabs; each tab is a few short cards. The plan, code and sync
+   buttons live only on Account and the Stats dashboard button only on Stats (claude/ui-settings, Dec 3 2026) */
+function setSec(id, title, body, cls) { return '<section class="setcard' + (cls ? ' ' + cls : '') + '" id="set-' + id + '"><h2>' + esc(title) + '</h2>' + body + '</section>'; }
+function setTabScroll() {   /* keep the active tab in view in the scrolling bar, without moving the page */
+  var nav = document.querySelector(".settings .settabs.settop"), b = nav && nav.querySelector('[aria-selected="true"]'); if (!b) return;
+  var l = b.offsetLeft - nav.clientLeft, r = l + b.offsetWidth;
+  if (l < nav.scrollLeft + 8) nav.scrollLeft = Math.max(0, l - 24); else if (r > nav.scrollLeft + nav.clientWidth - 8) nav.scrollLeft = r - nav.clientWidth + 24;
+}
 function settingsView() {
-  var s = SET(), P = Prog.d, ag = agreeRec(), c = topbar() + '<div class="settings lvl-gen"><header class="pagehead"><h1>Settings</h1><p>' + (!HASDB ? 'Saved on this device.' : 'Saved on this device. Your progress, bugs and scores also sync to your account.') + '</p></header>' + '<!--SETTABS-->' + proCard();
-  if (S.setMsg) { c += '<div class="presult good" role="status">' + esc(S.setMsg) + '</div>'; S.setMsg = ""; }
-  { var acctOn = typeof acctUI === "function" && acctUI() && HASDB;   /* the code button always shows at the top of Settings (owner, Nov 29 2026) */
-    c += '<div class="setquick"><button class="btn" data-act="codesgo">Have a code or class key?</button>' + (acctOn ? '<button class="btn ghost" data-act="linkgo">' + (NATIVE ? 'Sync with drugbugapp.com' : 'Sync with my iPhone') + '</button>' + (typeof stxAny === "function" && stxAny() ? '<button class="btn ghost" data-go="stats">Stats dashboard</button>' : '') : '') + '</div>'; }
-  /* most used first (owner, Nov 24 2026: "make account the first and put the Study second things like printing can go last") */
-  var tabs = [["privacy", "Account"], ["study", "Study"], ["display", "Display"], ["sound", "Sound"], ["protocols", "Protocols"], ["feedback", "Feedback"], ["analytics", "Analytics"], ["about", "About"]].concat(!canPrint() ? [] : [["print", "Printing"]]);
+  var s = SET(), P = Prog.d, ag = agreeRec(), c = topbar() + '<div class="settings lvl-gen"><header class="pagehead"><h1>Settings</h1><p>' + (!HASDB ? 'Saved on this device.' : 'Saved on this device. Your progress, bugs and scores also sync to your account.') + '</p></header>';
+  /* most used first (owner, Nov 24 2026); full labels in one scrolling bar (Dec 3 2026) */
+  var tabs = [["privacy", "Account"], ["study", "Study"], ["display", "Display"], ["sound", "Audio"], ["protocols", "Protocols"]].concat(!canPrint() ? [] : [["print", "Printing"]], [["analytics", "Stats"], ["feedback", "Feedback"], ["about", "About"]]);
   if (!tabs.some(function (x) { return x[0] === S.setTab; })) S.setTab = "privacy";
-  /* the section slider sits at the top, above the plan card, so Account is one tap away (owner, Nov 18 2026) */
-  c = c.replace('<!--SETTABS-->', '<nav class="settabs settop" role="tablist" aria-label="Settings sections">' + tabs.map(function (x) { return '<button role="tab" data-settab="' + x[0] + '" aria-selected="' + (S.setTab === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</nav>');
-  // display
-  c += setCard("display", "Display",
+  var T = S.setTab;
+  c += '<nav class="settabs settop" role="tablist" aria-label="Settings sections">' + tabs.map(function (x) { return '<button role="tab" data-settab="' + x[0] + '" aria-selected="' + (T === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</nav>';
+  try { Promise.resolve().then(setTabScroll); } catch (e) {}
+  if (S.setMsg) { c += '<div class="presult good" role="status">' + esc(S.setMsg) + '</div>'; S.setMsg = ""; }
+  if (T === "display") c += setSec("display", "Display",
     setRow("Theme", "", setOpts("theme", themePref(), [["dark", "Night Shift Gold"], ["light", "Daylight Clinical"], ["system", "Match my device"]])) +
-    setRow("Look", "The Hive is the new design. Classic is the one from before.", '<div class="segs" role="radiogroup" aria-label="Look"><button class="seg" role="radio" data-hvlook="hive" aria-checked="' + hvOn() + '">The Hive</button><button class="seg" role="radio" data-hvlook="classic" aria-checked="' + !hvOn() + '">Classic</button></div>') +
+    setRow("Look", "The Hive is the new design. Classic is the one from before.", segGrid("Look", [['data-hvlook="hive"', "The Hive", hvOn()], ['data-hvlook="classic"', "Classic", !hvOn()]])) +
     setRow("Text size", "", setOpts("text", s.text, [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]])) +
     setRow("High contrast", "Darker text and borders.", setTog("contrast", s.contrast, "High contrast")) +
-        setRow("Reduce motion", "Turns off card flips, animations and the flashing in level transitions.", setTog("motion", s.motion, "Reduce motion")));
-  // study
-  var lvls = DB.LEVELS.concat(DB.NLEVELS, DB.MLEVELS);
-  c += setCard("study", "Study preferences",
-    /* first thing in Study: go back and pick your specialty and level again (owner, Nov 5 2026) */
-    setRow("Your specialty", obIntLine() + (store("lastLevel") && levelObj(store("lastLevel")) ? " \u00b7 level: " + levelObj(store("lastLevel")).name : "") + ". Go back to the start and choose a different specialty or level. Your progress, bugs and sticks stay.", '<button class="btn small" data-obagain="1">Choose my specialty</button>') +
-    (lmChoice() ? setRow("I am a", "Students see board exam prep next to drug questions. Professionals see clinical practice, field scenarios and drug mastery instead. Switch any time.", '<div class="segs" role="radiogroup" aria-label="Learner mode"><button class="seg" role="radio" aria-checked="' + lmStudent() + '" data-lmset="student">Student</button><button class="seg" role="radio" aria-checked="' + !lmStudent() + '" data-lmset="pro">Working professional</button></div>') : "") +
-    (!FOCUSED_READY ? "" : setRow("Focused or Enhanced", "Focused is for studying: just the medicine, the questions and your progress, with no bugs, music, sound or animations. Enhanced is the full DrugBug: your bug and the Terrarium, Hickory, music, sounds and the level animations. The medicine and the questions are the same in both.", '<span class="seg2">' + ['focused', 'enhanced'].map(function (m) { var on = (m === 'enhanced') === funOn(); return '<button class="chip" data-obmodeset="' + m + '" aria-pressed="' + on + '">' + (m === 'focused' ? 'Focused' : 'Enhanced') + '</button>'; }).join('') + '</span>')) +
-    setRow("Open DrugBug to", "Where the app starts each time you open it.", '<select class="pinput" data-setsel="homeLevel"><option value="">The main menu (default)</option><option value="path"' + (s.homeLevel === "path" ? " selected" : "") + '>My path</option><option value="gen"' + (s.homeLevel === "gen" ? " selected" : "") + '>BugDex</option>' + lvls.map(function (l) { return '<option value="' + l.key + '"' + (s.homeLevel === l.key ? " selected" : "") + '>' + esc(l.name) + '</option>'; }).join("") + '</select>') +
-    setRow("Daily goal", "Questions in the Daily DrugBug.", setOpts("dailyGoal", s.dailyGoal, [[5, "5"], [10, "10"], [20, "20"]])) +
-    setRow(lmStudent() ? "Exam prep length" : "Quiz length", "Default number of questions.", setOpts("nrN", s.nrN, [[10, "10"], [25, "25"], [50, "50"], [100, "100"]])) +
-    setRow("Exam prep mode", "", setOpts("nrMode", s.nrMode, [["practice", "Practice"], ["exam", "Exam"]])) +
-    setRow("Medication names in questions", "Generic names by default. Pick Brand names to be asked by brand, or mix both.", setOpts("qnames", s.qnames || "generic", [["generic", "Generic names (default)"], ["brand", "Brand names"], ["all", "Generic and brand mixed"]])) +
-    setRow("Question choice", "", setOpts("adaptive", s.adaptive ? "1" : "0", [["1", "Adaptive"], ["0", "Random"]])) +
-    setRow("Code timer", "Relaxed doubles the time. Off removes the clock.", setOpts("megaTimer", s.megaTimer, [["on", "On"], ["relaxed", "Relaxed"], ["off", "Off"]])) +
-    setRow("Drug pages open in", "", setOpts("fullDefault", s.fullDefault ? "1" : "0", [["0", "Simple view"], ["1", "Full record"]])) +
-    (NATIVE ? setRow("Daily reminder", "A notification once a day to come learn and collect your daily sticks.", setTog("remind", s.remind !== false, "Daily reminder") + (s.remind ? ' <input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time">' : '')) : "") +
-    (!NATIVE ? setRow("Daily reminder", "Add a daily reminder to your phone's calendar to come learn and collect your sticks. Pick a time, then open the file it saves.", '<input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time"> <button class="btn small ghost" data-act="remindcal">Add to my calendar</button>') : "") +
-    setRow("Weird Drug Wednesday", (NATIVE ? "A strange-but-true drug fact every Wednesday as a notification. " : "A strange-but-true drug fact every Wednesday. ") + "Education only.", setTog("weird", s.weird !== false, "On") + (NATIVE && s.weird !== false ? ' <input class="pinput" type="time" data-setsel="weirdAt" value="' + esc(s.weirdAt || "12:00") + '" aria-label="Weird Drug Wednesday time">' : '') + ' <button class="btn small ghost" data-wdw="show">See this week\'s fact</button>') +
-    setRow("What\u2019s New", "See what changed in this version.", '<button class="btn small ghost" data-wn="open">Read it</button>') +
-    setRow("App tour", "See the quick welcome tour again.", '<button class="btn small ghost" data-tour="again">Show the tour</button>') +
-    setRow("Drug updates", OTA.data && OTA.data.news && OTA.data.news.length ? "Updated from FDA labeling " + otaDay(OTA.data.ts) + ". DrugBug checks for new drug data each time you open it." : "DrugBug checks for new drug data each time you open it.", OTA.data && OTA.data.news && OTA.data.news.length ? '<button class="btn small ghost" data-ota-news="1">See what\'s new</button>' : '') +
-    setRow("Other study paths", homeAll() ? "Every path is listed on the main menu." : "The main menu lists only the paths you picked.",
-      '<button class="btn small ghost" data-act="allpaths">' + (homeAll() ? "Show only mine" : "Show every path") + '</button>'));
-  // sound
-  c += setCard("sound", "Sound & pronunciation",
+    setRow("Reduce motion", "Turns off card flips, animations and the flashing in level transitions.", setTog("motion", s.motion, "Reduce motion")));
+  if (T === "study") {
+    var lvls = DB.LEVELS.concat(DB.NLEVELS, DB.MLEVELS), news = !!(OTA.data && OTA.data.news && OTA.data.news.length);
+    c += setSec("study", "Role & Specialty",
+      /* first thing in Study: go back and pick your specialty and level again (owner, Nov 5 2026) */
+      setRow("Your specialty", obIntLine() + (store("lastLevel") && levelObj(store("lastLevel")) ? " · level: " + levelObj(store("lastLevel")).name : "") + ". Go back to the start and choose a different specialty or level. Your progress, bugs and sticks stay.", '<button class="btn small" data-obagain="1">Choose my specialty</button>') +
+      (lmChoice() ? setRow("I am a", "Students see board exam prep next to drug questions. Professionals see clinical practice, field scenarios and drug mastery instead. Switch any time.", segGrid("Learner mode", [['data-lmset="student"', "Student", lmStudent()], ['data-lmset="pro"', "Working professional", !lmStudent()]])) : "") +
+      (!FOCUSED_READY ? "" : setRow("Focused or Enhanced", "Focused is for studying: just the medicine, the questions and your progress, with no bugs, music, sound or animations. Enhanced is the full DrugBug: your bug and the Terrarium, Hickory, music, sounds and the level animations. The medicine and the questions are the same in both.", '<span class="seg2">' + ['focused', 'enhanced'].map(function (m) { var on = (m === 'enhanced') === funOn(); return '<button class="chip" data-obmodeset="' + m + '" aria-pressed="' + on + '">' + (m === 'focused' ? 'Focused' : 'Enhanced') + '</button>'; }).join('') + '</span>')) +
+      setRow("Other study paths", homeAll() ? "Every path is listed on the main menu." : "The main menu lists only the paths you picked.", '<button class="btn small ghost" data-act="allpaths">' + (homeAll() ? "Show only mine" : "Show every path") + '</button>') +
+      setRow("Open DrugBug to", "Where the app starts each time you open it.", '<select class="pinput" data-setsel="homeLevel"><option value="">The main menu (default)</option><option value="path"' + (s.homeLevel === "path" ? " selected" : "") + '>My path</option><option value="gen"' + (s.homeLevel === "gen" ? " selected" : "") + '>BugDex</option>' + lvls.map(function (l) { return '<option value="' + l.key + '"' + (s.homeLevel === l.key ? " selected" : "") + '>' + esc(l.name) + '</option>'; }).join("") + '</select>'));
+    c += setSec("quiz", "Quiz & Question Behavior",
+      setRow("Daily goal", "Questions in the Daily DrugBug.", setOpts("dailyGoal", s.dailyGoal, [[5, "5"], [10, "10"], [20, "20"]])) +
+      setRow(lmStudent() ? "Exam prep length" : "Quiz length", "Default number of questions.", setOpts("nrN", s.nrN, [[10, "10"], [25, "25"], [50, "50"], [100, "100"]])) +
+      setRow("Exam prep mode", "", setOpts("nrMode", s.nrMode, [["practice", "Practice"], ["exam", "Exam"]])) +
+      setRow("Medication names in questions", "Generic names by default. Pick Brand names to be asked by brand, or mix both.", setOpts("qnames", s.qnames || "generic", [["generic", "Generic names (default)"], ["brand", "Brand names"], ["all", "Generic and brand mixed"]])) +
+      setRow("Question choice", "", setOpts("adaptive", s.adaptive ? "1" : "0", [["1", "Adaptive"], ["0", "Random"]])) +
+      setRow("Code timer", "Relaxed doubles the time. Off removes the clock.", setOpts("megaTimer", s.megaTimer, [["on", "On"], ["relaxed", "Relaxed"], ["off", "Off"]])) +
+      setRow("Drug pages open in", "", setOpts("fullDefault", s.fullDefault ? "1" : "0", [["0", "Simple view"], ["1", "Full record"]])));
+    c += setSec("adv", "Advanced & Notifications",
+      /* shared contract: store("missedOnly", 1|0); the question engine reads it */
+      setRow("Practice missed questions only", "Drill only the questions you missed. Your unseen-question progress is not affected.", setTog("missedOnly", store("missedOnly") === 1, "Practice missed questions only")) +
+      (NATIVE ? setRow("Daily reminder", "A notification once a day to come learn and collect your daily sticks.", setTog("remind", s.remind !== false, "Daily reminder") + (s.remind ? ' <input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time">' : '')) : "") +
+      (!NATIVE ? setRow("Daily reminder", "Add a daily reminder to your phone's calendar to come learn and collect your sticks. Pick a time, then open the file it saves.", '<input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time"> <button class="btn small ghost" data-act="remindcal">Add to my calendar</button>') : "") +
+      setRow("Weird Drug Wednesday", (NATIVE ? "A strange-but-true drug fact every Wednesday as a notification. " : "A strange-but-true drug fact every Wednesday. ") + "Education only.", setTog("weird", s.weird !== false, "On") + (NATIVE && s.weird !== false ? ' <input class="pinput" type="time" data-setsel="weirdAt" value="' + esc(s.weirdAt || "12:00") + '" aria-label="Weird Drug Wednesday time">' : '') + ' <button class="btn small ghost" data-wdw="show">See this week\'s fact</button>') +
+      '<div class="setrow setutil"><div class="setutilbtns"><button class="btn small ghost" data-wn="open">What’s New</button><button class="btn small ghost" data-tour="again">App tour</button><button class="btn small ghost" data-ota-news="1"' + (news ? '' : ' disabled') + '>Drug updates</button></div>' +
+      '<span class="muted small">' + esc(news ? "Drug data updated from FDA labeling " + otaDay(OTA.data.ts) + ". DrugBug checks for new drug data each time you open it." : "DrugBug checks for new drug data each time you open it.") + '</span></div>');
+  }
+  if (T === "sound") c += setSec("sound", "Sound & pronunciation",
     setRow("Written pronunciation", "Shows a guide like ep-ih-NEF-rin.", setTog("showPhon", s.showPhon, "Show pronunciation")) +
     setRow("Bug buddy", "Your bug on the side of the screen, reacting to your answers.", setTog("buddy", s.buddy, "Show my bug buddy")) +
     setRow("Background music", "Jazz, house, bugstep, rock, banjo or pop while you study. You can also tap the music note at the top of any page.", setTog("music", s.music !== false, "Background music") + '<label class="muvol"><span>Volume</span><input type="range" min="0" max="100" step="5" id="muvolset" value="' + muLevel() + '" aria-label="Music volume"><output id="muvolsetv">' + muLevel() + '%</output></label>') +
     setRow("Sound effects", "Answer tones, the game sounds and the level transitions.", setTog("sfx", s.sfx, "Sound effects") + ' <button class="btn small ghost" data-act="sfxtest">Test</button>'));   /* the "Is sound working?" check is gone (owner, Nov 5 2026) */
-  // protocols
-  var ap = activeProtocol(), sets = PS.sets.filter(function (p) { return p.status !== "unpublished"; });
-  c += setCard("protocols", "Protocols",
-    setRow("My state", "Used to filter protocol sets.", '<select class="pinput" data-setsel="state"><option value="">Not set</option>' + DB.STATES.map(function (x) { return '<option value="' + x[0] + '"' + (s.state === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select>') +
-    setRow("Protocols in use", ap ? "Used with permission of " + (ap.permBy || ap.agency || ap.name) + "." : "National scope of practice and national dosing.", '<select class="pinput" data-setsel="protocol"><option value="">National defaults</option>' + sets.filter(function (p) { return !s.state || p.state === s.state || (ap && ap.id === p.id); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (ap && ap.id === p.id ? " selected" : "") + '>' + esc((p.agency || p.name) + " (" + stateName(p.state) + ")") + '</option>'; }).join("") + '</select>') +
-    '<p class="muted small">Don\'t see yours? Open Protocols in your EMT, AEMT, Paramedic or Flight menu to request it.</p>');
-  // printing
-  if (canPrint()) c += setCard("print", "Printing",
+  if (T === "protocols") {
+    var ap = activeProtocol(), sets = PS.sets.filter(function (p) { return p.status !== "unpublished"; });
+    c += setSec("protocols", "Protocols",
+      setRow("My state", "Used to filter protocol sets.", '<select class="pinput" data-setsel="state"><option value="">Not set</option>' + DB.STATES.map(function (x) { return '<option value="' + x[0] + '"' + (s.state === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select>') +
+      setRow("Protocols in use", ap ? "Used with permission of " + (ap.permBy || ap.agency || ap.name) + "." : "National scope of practice and national dosing.", '<select class="pinput" data-setsel="protocol"><option value="">National defaults</option>' + sets.filter(function (p) { return !s.state || p.state === s.state || (ap && ap.id === p.id); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (ap && ap.id === p.id ? " selected" : "") + '>' + esc((p.agency || p.name) + " (" + stateName(p.state) + ")") + '</option>'; }).join("") + '</select>') +
+      '<p class="muted small">Don\'t see yours? Open Protocols in your EMT, AEMT, Paramedic or Flight menu to request it.</p>');
+  }
+  if (T === "print") c += setSec("print", "Printing",
     setRow("Default layout", "Used by \"Print study card\" on a drug page.", setOpts("printMode", s.printMode, [["cards", "Study cards"], ["sheet", "Cheat sheet"]])) +
     setRow("Card size", "", setOpts("printDense", s.printDense ? "1" : "0", [["0", "Regular (2 across)"], ["1", "Compact (3 across)"]])));
-  // privacy & account
-  var R = CL.roster, cls = (R && R.classIds) || [];
-  var pv = !SOCIAL ? "" : setRow("Leaderboard", isMinor() ? "The public leaderboard is for users 18 and older." : P.lbName ? "Showing as " + P.lbName + "." : "You are not on the leaderboard.", isMinor() ? '' : '<form class="inl" data-setlb="1"><input class="pinput" id="setlbname" maxlength="40" placeholder="Display name" value="' + esc(P.lbName || "") + '"><button class="btn small" type="submit">' + (P.lbName ? "Change" : "Join") + '</button>' + (P.lbName ? '<button class="btn small ghost" type="button" data-act="lbleave">Leave</button>' : '') + '</form>');
-  pv += !SOCIAL ? "" : setRow("Classes", R ? (cls.length ? "In " + cls.length + " class" + (cls.length > 1 ? "es" : "") + ". Instructors see this name." : "Not in any classes.") : "Open Classes to load your memberships.", (R && cls.length ? '<form class="inl" data-setcl="1"><input class="pinput" id="setclname" maxlength="60" value="' + esc(R.name || "") + '"><button class="btn small" type="submit">Change name</button></form>' : '') + '<button class="btn small ghost" data-go="classes">Manage classes</button>');
-  pv += setRow("Age group", ag ? "18 or older" + (ag.ts && !isNaN(new Date(ag.ts)) ? " · agreed " + fmtDate(ag.ts) : "") : "", '<button class="linkish" data-legal="terms">Terms of Use</button> <button class="linkish" data-legal="privacy">Privacy Policy</button>');
-  if (NATIVE && HASDB) pv += setRow("Account ID", "Give this to DrugBug support, or add it to ownerUids to unlock the Control Center.", '<code class="small">' + esc(Prog.uid || (window.__fbDiag && /timeout|failed|error|missing/.test(window.__fbDiag.stage) ? "not connected (" + window.__fbDiag.stage + (window.__fbDiag.err ? ": " + window.__fbDiag.err : "") + ")" : "connecting…")) + '</code>');
-  if (typeof evPausedFor === "function" && evPausedFor()) pv += setRow("Evaluator", EV_PAUSE_MSG, "");
-  else if (typeof isReviewer === "function" && isReviewer()) pv += setRow("Evaluator", "You are a DrugBug question evaluator. After each answer, a reviewer panel lets you grade the question. DrugBug Pro is included while you are an evaluator.", '<span class="pill">Evaluator</span>');   /* (owner, Nov 13 2026) */
-  /* sent here from the Agency Challenge with statistics off: the row flashes, and once it's on there's a way back (owner, Nov 16 2026) */
-  var fst = S.flashStats && Date.now() - S.flashStats < 600000;
-  /* the statistics on/off switch was removed: basic study statistics are part of the Terms (owner, Nov 17 2026) */
-  pv += setRow("Agency Challenge", "Study for your fire department, EMS agency, hospital or school and compete with agencies across the country for weekly rewards. Only your nickname shows.", '<button class="btn small ghost" data-openagency="1">' + (agxJoined() ? "Open" : "Join") + '</button>');
-  /* the age range is no longer collected (owner, Nov 17 2026) */
-  pv += setRow("Study statistics", "Basic study statistics: time in the app, questions answered and how many were right, your path, level and plan. Never the medicines you study. Turn off to stop sending them and delete this device's record. The Agency Challenge needs them on.", setTog("statsOpt", statsOn(), statsOn() ? "On" : "Off"));
-  if (NATIVE) pv += setRow("Ad measurement", "Lets Meta count whether our Facebook and Instagram ads led to installs and app use. Turn off to stop sending these app events to Meta. No name, email, progress or scores are sent.", setTog("adMeas", adMeasOn(), adMeasOn() ? "On" : "Off"));
-  pv += setRow("Download my data", "A file with your progress, scores, saved list and settings.", '<button class="btn small ghost" data-act="exportdata">Download</button>');
-  pv += setRow("Reset my progress", "Clears mastery, XP, streaks, achievements and scores. Keeps your bugs, sticks, saved list and settings.", S.resetAsk ? '<span class="confirm">Reset everything? <button class="btn small again" data-act="resetyes">Reset</button><button class="btn small ghost" data-act="resetno">Cancel</button></span>' : '<button class="btn small ghost" data-act="resetask">Reset progress</button>');
-  pv += setRow("Delete all my data", "Removes everything DrugBug stores about you, here and online. Cannot be undone.", '<button class="btn small again" data-legal="data">Delete…</button>');
-  c += setCard("analytics", "Your analytics", myAnalyticsView());
-  /* join a class right from Settings, on the phone too (owner, Nov 19 2026) */
-  /* in the iPhone app class keys stay on the website (App Store 3.1.1); phone browsers get the box */
-  var joinRow = (typeof seatActive === "function" && seatActive()) ? setRow("Your class", (typeof SEAT !== "undefined" && SEAT.orgName) || "You are in a class.", '<span class="muted small">Joined</span>') : '<div class="setrow" id="setjoin"><div class="sl"><strong>Join a class</strong><p class="muted small">Type the class key your instructor gave you (it starts with DB-).' + (NATIVE ? ' In this app it connects you to your class results and scoreboard.' : '') + '</p>' + clJoinForm("set") + '</div></div>';
-  c += setCard("privacy", "Account & privacy", joinRow + fmCodeRow() + (typeof accCard === "function" ? accCard() : "")
-    + (NATIVE ? '<div class="setrow codesteps"><div class="sl"><strong>Have a code?</strong>' + codeSteps() + '</div></div>' + setRow("App Store offer code", "Redeem an App Store offer code on Apple's own screen.", '<button class="btn small ghost" data-pw="redeem">Redeem offer code</button>') : typeof giftBox === "function" ? setRow("Redeem a code", "Every code goes here: gift codes, access codes, school or agency codes, and your agency's protocol code." + (NATIVE ? " App Store offer codes open Apple's own screen." : ""), NATIVE ? '<button class="btn small ghost" data-pw="redeem">App Store offer code</button>' : "") + giftBox() : "")
-    + pv);
-  // feedback
-  c += setCard("feedback", "Feedback",
+  if (T === "analytics") {
+    if (typeof stxAny === "function" && stxAny() && typeof acctUI === "function" && acctUI() && HASDB) c += '<div class="setquick"><button class="btn" data-go="stats">Stats dashboard</button></div>';
+    c += setSec("analytics", "Your analytics", myAnalyticsView());
+  }
+  if (T === "privacy") {
+    var acctOn = typeof acctUI === "function" && acctUI() && HASDB;
+    /* 1. Plan & Sync: the plan, the code button (always here, owner Nov 29 2026), sync, sign-in and codes */
+    var plan = proCard() + '<div class="setquick"><button class="btn" data-act="codesgo">Have a code or class key?</button>' + (acctOn ? '<button class="btn ghost" data-act="linkgo">' + (NATIVE ? 'Sync with drugbugapp.com' : 'Sync with my iPhone') + '</button>' : '') + '</div>' +
+      fmCodeRow() + (typeof accCard === "function" ? accCard(true) : "") +
+      (NATIVE ? setRow("App Store offer code", "Redeem an App Store offer code on Apple's own screen.", '<button class="btn small ghost" data-pw="redeem">Redeem offer code</button>') + '<details class="sethow codesteps"><summary>How to redeem a code</summary>' + codeSteps() + '</details>'
+        : typeof giftBox === "function" ? setRow("Redeem a code", "Every code goes here: gift codes, access codes, school or agency codes, and your agency's protocol code.", "") + giftBox() : "");
+    c += setSec("privacy", "Plan & Sync", plan, "setplan");
+    /* 2. Class & Agency */
+    var R = CL.roster, cls = (R && R.classIds) || [];
+    /* join a class right from Settings, on the phone too (owner, Nov 19 2026) */
+    var cl = (typeof seatActive === "function" && seatActive()) ? setRow("Your class", (typeof SEAT !== "undefined" && SEAT.orgName) || "You are in a class.", '<span class="muted small">Joined</span>') : '<div class="setrow" id="setjoin"><div class="sl"><strong>Join a class</strong><p class="muted small">Type the class key your instructor gave you (it starts with DB-).' + (NATIVE ? ' In this app it connects you to your class results and scoreboard.' : '') + '</p>' + clJoinForm("set") + '</div></div>';
+    cl += !SOCIAL ? "" : setRow("Classes", R ? (cls.length ? "In " + cls.length + " class" + (cls.length > 1 ? "es" : "") + ". Instructors see this name." : "Not in any classes.") : "Open Classes to load your memberships.", (R && cls.length ? '<form class="inl" data-setcl="1"><input class="pinput" id="setclname" maxlength="60" value="' + esc(R.name || "") + '"><button class="btn small" type="submit">Change name</button></form>' : '') + '<button class="btn small ghost" data-go="classes">Manage classes</button>');
+    cl += setRow("Agency Challenge", "Study for your fire department, EMS agency, hospital or school and compete with agencies across the country for weekly rewards. Only your nickname shows.", '<button class="btn small ghost" data-openagency="1">' + (agxJoined() ? "Open" : "Join") + '</button>');
+    cl += !SOCIAL ? "" : setRow("Leaderboard", isMinor() ? "The public leaderboard is for users 18 and older." : P.lbName ? "Showing as " + P.lbName + "." : "You are not on the leaderboard.", isMinor() ? '' : '<form class="inl" data-setlb="1"><input class="pinput" id="setlbname" maxlength="40" placeholder="Display name" value="' + esc(P.lbName || "") + '"><button class="btn small" type="submit">' + (P.lbName ? "Change" : "Join") + '</button>' + (P.lbName ? '<button class="btn small ghost" type="button" data-act="lbleave">Leave</button>' : '') + '</form>');
+    if (typeof evPausedFor === "function" && evPausedFor()) cl += setRow("Evaluator", EV_PAUSE_MSG, "");
+    else if (typeof isReviewer === "function" && isReviewer()) cl += setRow("Evaluator", "You are a DrugBug question evaluator. After each answer, a reviewer panel lets you grade the question. DrugBug Pro is included while you are an evaluator.", '<span class="pill">Evaluator</span>');   /* (owner, Nov 13 2026) */
+    c += setSec("class", "Class & Agency", cl);
+    /* 3. Privacy & Data. The statistics switch is where the Agency Challenge sends people (agxNeedStats: #statsRow) */
+    var pv = setRow("Study statistics", "Basic study statistics: time in the app, questions answered and how many were right, your path, level and plan. Never the medicines you study. Turn off to stop sending them and delete this device's record. The Agency Challenge needs them on.", setTog("statsOpt", statsOn(), statsOn() ? "On" : "Off")).replace('<div class="setrow">', '<div class="setrow" id="statsRow">');
+    if (NATIVE) pv += setRow("Ad measurement", "Lets Meta count whether our Facebook and Instagram ads led to installs and app use. Turn off to stop sending these app events to Meta. No name, email, progress or scores are sent.", setTog("adMeas", adMeasOn(), adMeasOn() ? "On" : "Off"));
+    pv += setRow("Download my data", "A file with your progress, scores, saved list and settings.", '<button class="btn small ghost" data-act="exportdata">Download</button>');
+    pv += setRow("Age group", ag ? "18 or older" + (ag.ts && !isNaN(new Date(ag.ts)) ? " · agreed " + fmtDate(ag.ts) : "") : "", '<button class="linkish" data-legal="terms">Terms of Use</button> <button class="linkish" data-legal="privacy">Privacy Policy</button>');
+    if (NATIVE && HASDB) pv += setRow("Account ID", "Give this to DrugBug support, or add it to ownerUids to unlock the Control Center.", '<code class="small">' + esc(Prog.uid || (window.__fbDiag && /timeout|failed|error|missing/.test(window.__fbDiag.stage) ? "not connected (" + window.__fbDiag.stage + (window.__fbDiag.err ? ": " + window.__fbDiag.err : "") + ")" : "connecting…")) + '</code>');
+    c += setSec("data", "Privacy & Data", pv);
+    /* 4. Danger Zone, last */
+    var dz = setRow("Reset my progress", "Clears mastery, XP, streaks, achievements and scores. Keeps your bugs, sticks, saved list and settings.", S.resetAsk ? '<span class="confirm">Reset everything? <button class="btn small again" data-act="resetyes">Reset</button><button class="btn small ghost" data-act="resetno">Cancel</button></span>' : '<button class="btn small ghost" data-act="resetask">Reset progress</button>');
+    dz += typeof accDelRow === "function" ? accDelRow() : "";
+    dz += setRow("Delete all my data", "Removes everything DrugBug stores about you, here and online. Cannot be undone.", '<button class="btn small again" data-legal="data">Delete…</button>');
+    c += setSec("danger", "Danger Zone", dz, "setdanger");
+  }
+  if (T === "feedback") c += setSec("feedback", "Feedback",
     setRow("Send feedback", "Bugs, content corrections, ideas or anything else. It opens your email app.", '<button class="btn small" data-idea="1">Write feedback</button>') +
     setRow("Report a problem on a page", "Every drug page also has a Report button at the bottom.", '<button class="btn small ghost" data-report="app||">Report a problem</button>') +
     fbLimitsHTML(false));
-  // about
-  var all = Object.keys(DB.drugs), rv = reviewedCount(all);
-  c += setCard("about", "About",
+  if (T === "about") c += setSec("about", "About",
     setRow("Version", "", '<span>DrugBug ' + APP_VERSION + ' · content updated ' + esc(latestUpdate()) + '</span>') +
     ideasRow() +
     setRow("Something wrong?", "", '<button class="btn small ghost" data-report="app||">Report a problem</button>') +
     setRow("Contact", "", '<a href="mailto:' + CONTACT + '">' + CONTACT + '</a>') +
     setRow("Legal", "", '<button class="linkish" data-legal="disclaimers">Disclaimers &amp; Attributions</button>') +
-    '<p class="muted small">' + esc(NONAFF) + ' Educational use only.</p>');
+    '<p class="muted small">DrugBug is compiled from published clinical references (FDA drug labeling on DailyMed, AHA guidelines and national EMS protocols) for educational study only. It has not been reviewed by a medical director.</p><p class="muted small">' + esc(NONAFF) + ' Educational use only.</p>');
   return c + '</div>';
 }
 function latestUpdate() {
@@ -13135,7 +13264,7 @@ function settingsClick(t, a) {
     if (k === "nrN" || k === "nrMode" || k === "adaptive") S.nr = null;
     render(); var f = $('[data-set="' + k + '"][data-val="' + v + '"]'); if (f) f.focus(); return true;
   }
-  if (a.settab) { S.setTab = a.settab; render(); var tb = $('[data-settab="' + a.settab + '"]'); if (tb) tb.focus(); return true; }
+  if (a.settab) { S.setTab = a.settab; render(); setTabScroll(); var tb = $('[data-settab="' + a.settab + '"]'); if (tb) try { tb.focus({ preventScroll: true }); } catch (e) { tb.focus(); } return true; }
   if (a.setjump) { var el = document.getElementById("set-" + a.setjump); if (el) el.scrollIntoView({ behavior: SET().motion ? "auto" : "smooth", block: "start" }); return true; }
   switch (a.act) {
     case "music": MU.armed = true; S.mupop = !S.mupop;
@@ -13165,6 +13294,7 @@ document.addEventListener("change", function (e) {
   var t = e.target; if (!t.getAttribute) return;
   var k = t.getAttribute("data-settog");
   if (k === "adMeas") { store("adMeasOff", !t.checked); adMeasSync(); render(); var f1 = $('[data-settog="adMeas"]'); if (f1) f1.focus(); return; }
+  if (k === "missedOnly") { store("missedOnly", t.checked ? 1 : 0); render(); var fm = $('[data-settog="missedOnly"]'); if (fm) fm.focus(); return; }   /* shared contract: the question engine reads store("missedOnly") */
   if (k === "statsOpt") { statsSet(t.checked, "settings"); render(); var f0 = $('[data-settog="statsOpt"]'); if (f0) f0.focus(); return; }
   if (k) { setSet(k, t.checked); render(); var f = $('[data-settog="' + k + '"]'); if (f) f.focus(); return; }
   k = t.getAttribute("data-setsel");
@@ -17052,7 +17182,7 @@ function accAppleMark() { return '<svg class="accmark" viewBox="0 0 24 24" width
 function accGoogleMark() { return '<svg class="accmark" viewBox="0 0 48 48" width="15" height="15" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12.1c-.2 1.8-1.6 4.6-4.5 6.5l-.1.3 6.5 5 .5.1c4.1-3.8 6.6-9.5 6.6-15.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.8 1.3-4.3 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-.3028.1L4 33.7l-.1.2C7.5 41.1 15.1 46 24 46z"/><path fill="#FBBC05" d="M11.5 28.4c-.5-1.4-.7-2.9-.7-4.4s.3-3 .7-4.4v-.3L4.6 14l-.2.1C2.9 17 2 20.4 2 24s.9 7 2.4 9.9l7.1-5.5z"/><path fill="#EB4335" d="M24 10.5c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.4 29.9 2 24 2 15.1 2 7.5 6.9 4.4 14.1l7.1 5.5C13.3 14.3 18.2 10.5 24 10.5z"/></svg> '; }
 /* the iPhone app can run Firebase only for class keys, with no sign-in screens (accountsUI: false) */
 function acctUI() { return !(NATIVE && (window.DRUGBUG_CONFIG || {}).accountsUI === false); }
-function accCard() {
+function accCard(noDel) {   /* noDel: Settings shows Delete account in its Danger Zone card instead (Dec 3 2026) */
   if (!ACCT.api || !acctUI()) return "";
   var s = ACCT.api.state() || {}, c = "", m = ACCT.mode;
   var flash = ""; try { flash = sessionStorage.getItem("drugbug:accmsg") || ""; sessionStorage.removeItem("drugbug:accmsg"); } catch (e) {}
@@ -17070,13 +17200,22 @@ function accCard() {
       if (ACCT.mode === "addpw") c += '<form class="pform" data-accform="1"><p class="small">Then sign in on ' + (NATIVE ? 'drugbugapp.com' : 'the iPhone app') + ' with <strong>' + esc(s.email || "your email") + '</strong> and this password.</p><label>New password (8+ characters)<input class="pinput" id="accnewpw" type="password" autocomplete="new-password" minlength="8" required></label><div class="actions"><button class="btn small" type="submit" data-accgo="addpw">Save password</button><button class="linkish" type="button" data-acc="mode" data-m="">Cancel</button></div></form>';
       else c += setRow("Use it on " + (NATIVE ? "the website" : "your iPhone"), (NATIVE ? "The website signs in with Google or email, not Apple." : "The iPhone app signs in with Apple or email, not Google.") + " Add a password and sign in there with your email.", '<button class="btn small ghost" data-acc="mode" data-m="addpw">Add a password</button>');
     }
+    if (!noDel) c += accDelHTML(s);
+    return c;
+  }
+  return accCardOut(c, m);
+}
+function accDelRow() { if (!ACCT.api || !acctUI()) return ""; var s = ACCT.api.state() || {}; return s.signedIn ? accDelHTML(s) : ""; }
+function accDelHTML(s) {
+  var c = "";
     if (ACCT.del) {
       c += '<div class="presult"><strong>Delete your DrugBug account?</strong> This permanently deletes your account and everything stored with it: progress, scores, saved list, Terrarium, error reports and protocol requests. It cannot be undone. Deleting your account does not cancel a subscription: cancel an App Store subscription in iPhone Settings → your name → Subscriptions' + (NATIVE ? '' : ', or a website subscription from Manage subscription') + ' before deleting to avoid further charges. Paid access and purchased Sticks stored with the account may no longer be available.' + (NATIVE && typeof PRO !== "undefined" && PRO.store ? ' <button class="linkish" data-pw="manage">Manage subscriptions</button>' : '') +
         (s.provider === "email" ? '<label class="small">Confirm your password<input class="pinput" id="accdelpw" type="password" autocomplete="current-password"></label>' : '<p class="small">You will be asked to confirm with Apple.</p>') +
         '<div class="actions"><button class="btn small" data-acc="delyes"' + (ACCT.busy ? " disabled" : "") + '>Delete my account</button><button class="btn small ghost" data-acc="delno">Keep my account</button></div></div>';
     } else c += setRow("Delete account", "Permanently delete your account and its data.", '<button class="btn small ghost" data-acc="delask">Delete account</button>');
     return c;
-  }
+}
+function accCardOut(c, m) {
   c += linkBox(false);
   c += setRow("Account (optional)", "DrugBug works without an account. Create one to back up your progress and sync it across devices" + (NATIVE ? ", including drugbugapp.com" : "") + (Prog.d.acctBonus || NATIVE ? "" : ". Eligible new accounts receive seven days of Pro access once, with no payment method and no charge") + ". We never show your email or account to other users.", "");
   /* Sign in with Apple needs the native AuthenticationServices bridge, so it only appears in the
@@ -18715,13 +18854,19 @@ function rateMaybe(trigger) {
 }
 /* Founder note above the quiz question (owner, Dec 3 2026): one understated line; tapping it asks for the App Store review
    (native sheet on iPhone, apple.com on the web) and the x tucks it away for good. */
-function founderNoteHTML() {
+/* Dec 3 2026: tapping the line now opens one short instruction on what to flag and how, with the review link inside it. */
+function founderNoteHTML(q) {
   try { if (store("fnoteOff")) return ""; } catch (e) {}
-  return '<div class="fnote" role="note"><button type="button" class="fnbody" data-fnote="go">A review on the App Store would help a bunch. Thanks for using! — Adam Ficklen, Paramedic, FP-C</button><button type="button" class="fnx" data-fnote="x" aria-label="Dismiss this note">×</button></div>';
+  var rv = typeof isReviewer === "function" && isReviewer();
+  return '<div class="fnote" role="note"><div class="fnrow"><button type="button" class="fnbody" data-fnote="more" aria-expanded="false" aria-controls="fnmore">A review on the App Store would help a bunch. Thanks for using! — Adam Ficklen, Paramedic, FP-C</button><button type="button" class="fnx" data-fnote="x" aria-label="Dismiss this note">×</button></div>' +
+    '<div class="fnmore" id="fnmore" hidden><p>Users and evaluators: flag unclear question stems, weak distractors, doses that do not match the cited source and outdated guidelines with Report a problem' + (rv ? ', or grade them in the reviewer panel after you answer' : ' under the question') + '.</p>' +
+    '<div class="fnacts">' + (q && typeof reportBtn === "function" && typeof qRef === "function" ? reportBtn("question", qRef(q), q.d).replace("Report a problem with this question", "Report a problem") : '<button type="button" class="linkish" data-report="app||">Report a problem</button>') +
+    '<button type="button" class="linkish" data-fnote="go">Leave a review</button></div></div></div>';
 }
 document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("[data-fnote]"); if (!t) return;
   var k = t.getAttribute("data-fnote");
+  if (k === "more") { var nb = t.closest(".fnote"), mo = nb && nb.querySelector(".fnmore"); if (mo) { mo.hidden = !mo.hidden; t.setAttribute("aria-expanded", String(!mo.hidden)); } return; }
   try { store("fnoteOff", 1); } catch (x) {}
   var box = t.closest(".fnote"); if (box) box.remove();
   if (k !== "go") return;
@@ -38303,7 +38448,7 @@ function fireView() {
       var n = fireQs(l.k).length, b = P.lv[l.k] && P.lv[l.k].best;
       c += '<button class="firecard" data-fire-lv="' + l.k + '"><span class="fcn">' + esc(l.n) + (fireLocked(l.k) ? ' <span class="lockpill">Pro</span>' : fireFree(l.k) ? ' <span class="pill">Free</span>' : '') + '</span><span class="fcd">' + esc(l.d) + '</span><span class="fcm">' + n + ' questions' + (b != null ? ' · best ' + b + '%' : '') + '</span></button>';
     });
-    c += '</section><p class="muted small">Questions are written by DrugBug from firefighter and hazmat responder job tasks. They are not copied from NFPA standards or textbook publishers, and they are being reviewed with fire science instructors. Spot a problem? <button class="linkbtn" data-report="FireBugs question problem: ">Report it</button></p>';
+    c += '</section><p class="muted small">Questions are written by DrugBug from firefighter and hazmat responder job tasks. They are not copied from NFPA standards or textbook publishers, and they have not been reviewed by a fire service instructor. Spot a problem? <button class="linkbtn" data-report="FireBugs question problem: ">Report it</button></p>';
     return c + '</div>';
   }
   c += '<header class="pagehead"><button class="btn small ghost" data-fire-back="1">← FireBugs</button><h1>' + esc(lv.n) + '</h1><p>' + esc(lv.d) + '</p></header>';
@@ -44106,7 +44251,7 @@ document.addEventListener("keydown", function (e) {
       if (S.view === "level" && isRx(S.level) && S.tab === "hub" && !document.querySelector(".rxsoon")) {
         var band = document.querySelector(".band"); if (band && band.parentNode) {
           var d = document.createElement("div"); d.className = "gradsoon rxsoon";
-          d.innerHTML = '<span class="gsic" aria-hidden="true">🧪</span><div><b>This path is being built</b><span>Pharmacy is new. Questions are being added and reviewed every week, and Bug Rush calls for pharmacy are on the way. Everything here already works, and your progress counts.</span></div>';
+          d.innerHTML = '<span class="gsic" aria-hidden="true">🧪</span><div><b>This path is being built</b><span>Pharmacy is new. Questions are being added and checked against their sources every week, and Bug Rush calls for pharmacy are on the way. Everything here already works, and your progress counts.</span></div>';
           band.parentNode.insertBefore(d, band.nextSibling);
         }
       }
@@ -44795,19 +44940,21 @@ function qkText(q) {
 }
 /* every visible question this person could be given: their role's deck (drug + exam-style) or, with All levels, everything */
 function qkBase() {
-  var key = [ctxKey(), QK.all ? 1 : 0, (DB.Q || []).length, (DB.RQ || []).length, hasTier("plus") ? 1 : 0].join("|");
+  var key = [ctxKey(), QK.all ? 1 : 0, (DB.Q || []).length, (DB.RQ || []).length, hasTier("plus") ? 1 : 0, typeof scopeTag === "function" ? scopeTag() : ""].join("|");
   if (QK.base && QK.baseKey === key) return QK.base;
-  var out;
+  var out, dk = {};   /* claude/deck-keywords: which deck each question is in (qid -> "drug" | "board") */
   if (QK.all) {
     var seen = {};
     out = (DB.Q || []).concat(DB.QX || [], DB.RQ || []).filter(function (q) { if (!q || !q.q || TAC_LV[q.lv] || q.cs) return false; var k = qid(q); if (seen[k]) return false; seen[k] = 1; return qVisible(q) && (!q.d || !drugLocked(q.d)); });
+    out.forEach(function (q) { dk[qid(q)] = deckOfQ(q); });
   } else {
     var st = nrState(), k0 = st.kind, a, b;
     st.kind = "drug"; try { a = nrPoolAll0("all", true); } catch (e) { a = []; }
     st.kind = "reg"; try { b = nrPoolAll0("all", true); } catch (e) { b = []; }
     st.kind = k0; var seen2 = {}; out = a.concat(b).filter(function (q) { var k = qid(q); if (seen2[k]) return false; seen2[k] = 1; return true; });
+    var inA = {}; a.forEach(function (q) { inA[qid(q)] = 1; }); out.forEach(function (q) { dk[qid(q)] = inA[qid(q)] ? "drug" : "board"; });
   }
-  QK.base = out; QK.baseKey = key; QK.nodeN = null; QK.cnt = {};
+  QK.base = out; QK.baseKey = key; QK.nodeN = null; QK.cnt = {}; QK.cntD = {}; QK.dk = dk; QK.pool = null;
   return out;
 }
 function qkNodeCounts() {
@@ -44838,20 +44985,78 @@ function qkPred(it) {
   else if (it.k === "a") { var re = qkRe(it.re); f = function (q) { return re.test(qkText(q)); }; }
   else if (it.k === "g") { var ids = {}; (DB.GROUPS || []).forEach(function (g) { if (g.name === it.id) (g.ids || []).forEach(function (i) { ids[i] = 1; }); }); f = function (q) { return !!(q.d && ids[q.d]); }; }
   else if (it.k === "d") f = function (q) { return q.d === it.id; };
+  else if (it.k === "c") { var cids = {}; (qkCardClasses().map[it.id] || []).forEach(function (i) { cids[i] = 1; }); var reC = it.re ? qkRe(it.re) : null; f = function (q) { return !!(q.d && cids[q.d]) || !!(reC && reC.test(qkText(q))); }; }
   else { var re2 = qkRe("(^|[^a-z])" + qkEsc(it.re || it.id)); f = function (q) { return re2.test(qkText(q)); }; }
   return (it.fn = f);
 }
+/* ---------- claude/deck-keywords (Dec 3 2026): keywords inside the two decks ----------
+   Every question keeps its keyword bindings (qkBase holds both decks). A picked keyword filters WITHIN the active deck card (Drug questions or
+   the Board / exam-style deck) unless "Both decks" is on (QK.both). Counts per deck show in the suggestions and on the deck cards. */
+function qkSplit() { try { return S.view === "level" && !isF(ctxKey()) && deckSplit(ctxKey()); } catch (e) { return false; } }
+function qkDeck() { return S.nr && S.nr.kind === "reg" ? "board" : "drug"; }
+function qkDeckOf(q) { qkBase(); return (QK.dk && QK.dk[qid(q)]) || "drug"; }
+/* the pool a keyword quiz is drawn from: the active deck, or both decks */
+function qkPool() {
+  var base = qkBase(); if (!qkSplit() || QK.both) return base;
+  var k = QK.baseKey + "|" + qkDeck(); if (QK.pool && QK.pool.k === k) return QK.pool.list;
+  var d = qkDeck(), list = base.filter(function (q) { return QK.dk[qid(q)] === d; }); QK.pool = { k: k, list: list }; return list;
+}
+function qkModeKey() { return !qkSplit() || QK.both ? "all" : qkDeck(); }
+/* matches in the quiz pool (the active deck unless "Both decks") */
 function qkCountOf(it) {
-  var key = qkItemKey(it);
-  if (it.k === "n") { var nc = qkNodeCounts(); return nc[it.id] || 0; }
+  var key = qkItemKey(it) + "@" + qkModeKey(); qkBase();
+  if (it.k === "n" && qkModeKey() === "all") { var nc = qkNodeCounts(); return nc[it.id] || 0; }
   QK.cnt = QK.cnt || {}; if (QK.cnt[key] != null) return QK.cnt[key];
-  var f = qkPred(it), n = 0; qkBase().forEach(function (q) { if (f(q)) n++; }); return (QK.cnt[key] = n);
+  var f = qkPred(it), n = 0; qkPool().forEach(function (q) { if (f(q)) n++; }); return (QK.cnt[key] = n);
 }
-function qkMatching() {
-  var base = qkBase(); if (!QK.sel.length) return [];
+/* matches per deck: { drug, board, all } over both decks */
+function qkDeckCounts(it) {
+  qkBase(); var key = qkItemKey(it); QK.cntD = QK.cntD || {}; if (QK.cntD[key]) return QK.cntD[key];
+  var f = qkPred(it), o = { drug: 0, board: 0, all: 0 }; qkBase().forEach(function (q) { if (f(q)) { o.all++; o[QK.dk[qid(q)] === "board" ? "board" : "drug"]++; } });
+  return (QK.cntD[key] = o);
+}
+function qkMatchIn(list) {
+  if (!QK.sel.length) return [];
   var fs = QK.sel.map(qkPred);
-  return base.filter(function (q) { for (var i = 0; i < fs.length; i++) if (fs[i](q)) return true; return false; });
+  return list.filter(function (q) { for (var i = 0; i < fs.length; i++) if (fs[i](q)) return true; return false; });
 }
+function qkMatching() { qkBase(); return qkMatchIn(qkPool()); }
+/* the picked keywords' matches in each deck (for the deck cards and the toggle) */
+function qkMatchDecks() { var all = qkMatchIn(qkBase()), o = { drug: 0, board: 0 }; all.forEach(function (q) { o[QK.dk[qid(q)] === "board" ? "board" : "drug"]++; }); return o; }
+/* the two deck names as the cards show them */
+function qkDeckNames() {
+  var nurse = nurseCtx() && S.level !== "flightrn", reg = lmDeckTitle(nurse ? (S.level === "cna" ? "CNA exam-style questions" : nclexName() ? "NCLEX-style questions" : "Adaptive questions") : (isEMSLv(S.level) || S.level === "cp" || S.level === "flightrn" ? "Registry-style questions" : "Exam-style questions"));
+  return { drug: "Drug questions", board: /^Board exam prep/.test(reg) ? "Board exam prep" : reg };
+}
+function qkDeckLine(o) { var nm = qkDeckNames(); return esc(nm.drug) + ': ' + o.drug.toLocaleString() + ' \u00b7 ' + esc(nm.board) + ': ' + o.board.toLocaleString(); }
+/* drug-card classes (the "Drug class" and "Pharmacologic class" lines on every drug card), for type-ahead: "sglt2" finds "SGLT2 inhibitor" */
+function qkNorm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+function qkCardClasses() {
+  if (QK.cc) return QK.cc;
+  var map = {}, lab = {};
+  Object.keys(DB.drugs || {}).forEach(function (id) {
+    var s0 = ((DB.drugs[id] || {}).s || [])[0] || [];
+    [s0[3], s0[4]].forEach(function (v) { String(v || "").split(/;/).forEach(function (c) { c = c.replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+/g, " ").trim(); if (c.length < 3 || c.length > 48 || /^(none|not applicable|other|n\/a)$/i.test(c)) return; var k = qkNorm(c); if (!k) return; if (!map[k]) { map[k] = []; lab[k] = c; } if (map[k].indexOf(id) < 0) map[k].push(id); }); });
+  });
+  return (QK.cc = { map: map, lab: lab, keys: Object.keys(map) });
+}
+/* typed words with digits ("sglt2", "covid19", "b12", "type 2"): [label, words in the questions, what people type] */
+var QK_DIGIT = [
+  ["SGLT2 inhibitors", "sglt-?2|gliflozin", ["sglt2", "sglt 2", "sglt-2", "sglt", "gliflozin", "gliflozins"]],
+  ["GLP-1 agonists", "glp-?1|glutide|tirzepatide", ["glp1", "glp-1", "glp 1", "glp", "semaglutide", "ozempic"]],
+  ["DPP-4 inhibitors", "dpp-?4|gliptin", ["dpp4", "dpp-4", "dpp 4", "gliptin"]],
+  ["COVID-19", "covid|sars-cov-2|coronavirus|nirmatrelvir|paxlovid|remdesivir", ["covid19", "covid-19", "covid 19", "covid", "sarscov2", "coronavirus"]],
+  ["Vitamin B12", "\\bb12\\b|vitamin b-?12|cobalamin|pernicious anemia", ["b12", "b 12", "vitamin b12", "vitamin b 12", "cobalamin", "cyanocobalamin"]],
+  ["Type 2 diabetes", "type 2 diabetes|type ii diabetes|\\bt2dm\\b|type 2 dm", ["type 2", "type 2 diabetes", "type ii", "t2dm", "type2"]],
+  ["Type 1 diabetes", "type 1 diabetes|type i diabetes|\\bt1dm\\b", ["type 1", "type 1 diabetes", "t1dm", "type1"]],
+  ["P2Y12 inhibitors", "p2y12|clopidogrel|ticagrelor|prasugrel", ["p2y12", "p2y 12"]],
+  ["5-HT3 antiemetics", "5-?ht3|ondansetron|granisetron|palonosetron", ["5ht3", "5-ht3", "5 ht3"]],
+  ["H2 blockers", "\\bh2 (blocker|receptor|antagonist)|famotidine|cimetidine", ["h2", "h2 blocker", "h2 blockers"]],
+  ["12-lead EKG", "12[- ]lead", ["12 lead", "12-lead", "12lead"]],
+  ["SpO2 & pulse oximetry", "spo2|pulse ox", ["spo2", "sp02", "pulse ox"]],
+  ["EtCO2 & capnography", "etco2|end-tidal|capnograph", ["etco2", "etc02", "co2", "capnography"]],
+  ["Vitamin D", "vitamin d\\b|cholecalciferol|ergocalciferol|calcitriol", ["vitamin d", "vit d", "d3", "vitamin d3"]]
+];
 function qkHas(k, id) { return QK.sel.some(function (x) { return x.k === k && x.id === id; }); }
 function qkAdd(it) { if (!qkHas(it.k, it.id)) QK.sel.push(it); }
 function qkDrop(k, id) { QK.sel = QK.sel.filter(function (x) { return !(x.k === k && x.id === id); }); }
@@ -44865,17 +45070,20 @@ function qkSetNode(id, on) {
 function qkSuggest(t) {
   t = qkPlain(t).toLowerCase().replace(/\s+/g, " ").trim(); if (t.length < 2) return [];
   var out = [], seen = {};
-  var lab = {}; function push(it) { var k = qkItemKey(it), ll = it.label.toLowerCase().replace(/ \(.*\)$/, ""); if (seen[k] || qkHas(it.k, it.id) || lab[ll]) return; seen[k] = 1; lab[ll] = 1; it.n = qkCountOf(it); out.push(it); }
+  var lab = {}; function push(it) { var k = qkItemKey(it), ll = it.label.toLowerCase().replace(/ \(.*\)$/, "").replace(/s$/, ""); if (seen[k] || qkHas(it.k, it.id) || lab[ll]) return; seen[k] = 1; lab[ll] = 1; var dc = qkDeckCounts(it); it.n = dc.all; it.dc = dc; out.push(it); }   /* n: matches in both decks at your level; dc: per deck */
+  var tn = qkNorm(t), tl = t.replace(/[^a-z' -]+/g, " ").replace(/\s+/g, " ").trim();   /* claude/deck-keywords: digits typed in a query still match */
+  QK_DIGIT.forEach(function (a) { if (qkNorm(a[0]).indexOf(tn) === 0 || a[2].some(function (x) { var xn = qkNorm(x); return xn.indexOf(tn) === 0 || (tn.length > 3 && xn.indexOf(tn) >= 0); })) push({ k: "a", id: a[0], label: a[0], re: a[1], kind: "Topic" }); });
   QTREE.alias.forEach(function (a) { if (a[0].toLowerCase().indexOf(t) >= 0 || a[2].some(function (x) { return x.indexOf(t) === 0 || (t.length > 3 && x.indexOf(t) >= 0) || (x.length > 3 && t.indexOf(x) >= 0); })) push({ k: "a", id: a[0], label: a[0], re: a[1], kind: "Topic" }); });
   QTREE.order.forEach(function (id) { var n = QTREE.nodes[id]; if (n.name.toLowerCase().indexOf(t) >= 0 && QTREE.depth(id) > 1 || (QTREE.depth(id) === 1 && n.name.toLowerCase().indexOf(t) >= 0 && n.kids.length)) push({ k: "n", id: id, label: n.name, kind: ["Region", "System", "Area", "Condition"][QTREE.depth(id) - 1] }); });
   QTREE.kw.forEach(function (x) { if (x[0].toLowerCase().indexOf(t) === 0) { if (x[1]) push({ k: "n", id: x[1], label: x[0], kind: "Keyword" }); else push({ k: "a", id: x[0], label: x[0], re: x[2], kind: "Keyword" }); } });
   (DB.GROUPS || []).forEach(function (g) { if (g.name.toLowerCase().indexOf(t) >= 0) push({ k: "g", id: g.name, label: g.name, kind: "Drug class" }); });
+  if (tn.length >= 3) { var CC = qkCardClasses(), cc = CC.keys.filter(function (k) { return k.indexOf(tn) === 0 || (tn.length >= 4 && k.indexOf(tn) > 0); }).sort(function (a, b) { return CC.map[b].length - CC.map[a].length; }).slice(0, 3); cc.forEach(function (k) { push({ k: "c", id: k, label: CC.lab[k], kind: "Drug class" }); }); }   /* drug-card class lines */
   var dn = 0; (DB.ALLIDS || Object.keys(DB.drugs || {})).some(function (id) { if (dn >= 4) return true; var nm = ""; try { nm = drugNames(id)[0] || ""; } catch (e) {} if (nm && nm.toLowerCase().indexOf(t) === 0) { dn++; push({ k: "d", id: id, label: nm, kind: "Medication" }); } return false; });
   var dis = DB.DIS && !Array.isArray(DB.DIS) ? Object.keys(DB.DIS).map(function (k) { return DB.DIS[k]; }) : (DB.DIS || []), dc = 0;
   dis.some(function (d) { if (dc >= 3) return true; var nm = d && (d.name || d.n || ""); if (nm && nm.toLowerCase().indexOf(t) === 0) { dc++; push({ k: "w", id: "dis:" + nm, label: nm, re: nm.toLowerCase().split(/[ ,(]/)[0], kind: "Condition" }); } return false; });
-  var V = qkVocab(), lo = 0, hi = V.words.length, m;
-  while (lo < hi) { m = (lo + hi) >> 1; if (V.words[m] < t) lo = m + 1; else hi = m; }
-  var ws = []; for (var i = lo; i < V.words.length && V.words[i].indexOf(t) === 0 && ws.length < 60; i++) ws.push(V.words[i]);
+  var V = qkVocab(), lo = 0, hi = V.words.length, m, tv = /[0-9]/.test(t) && tl.length >= 4 ? tl : t;   /* the word list keeps letters only: "sglt2" looks up "sglt" */
+  while (lo < hi) { m = (lo + hi) >> 1; if (V.words[m] < tv) lo = m + 1; else hi = m; }
+  var ws = []; for (var i = lo; i < V.words.length && V.words[i].indexOf(tv) === 0 && ws.length < 60; i++) ws.push(V.words[i]);
   ws.sort(function (a, b) { return V.df[b] - V.df[a]; }).slice(0, 6).forEach(function (w) { push({ k: "w", id: w, label: w, re: w, kind: "Word" }); });
   out = out.filter(function (x) { return x.n > 0; });
   out.sort(function (a, b) { var r = { Topic: 0, Keyword: 1, Condition: 2, Area: 2, System: 2, Region: 2, "Drug class": 3, Medication: 3, Word: 4 }; return (r[a.kind] - r[b.kind]) || b.n - a.n; });
@@ -44901,26 +45109,35 @@ function qkInner() {
   var tags = qkTags(), list = qkMatching(), total = list.length, cap = freeSample() ? Math.min(total, freeQsCap()) : total;
   var c = '<div class="qkbar"><label class="sr-only" for="qkq">Search keywords</label><input id="qkq" class="qkin" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search keywords like stroke, sepsis, EKG, beta blocker..." value="' + esc(QK.q) + '"></div>' +
     '<div class="qksug" id="qksug" role="listbox" aria-label="Matching keywords"></div>' +
-    '<div class="qktags" id="qktags">' + (tags.length ? tags.map(function (x) { return '<span class="qktag">' + esc(x.label) + '<button type="button" data-qkrm="' + esc(x.k + ":" + x.id) + '" aria-label="Remove ' + esc(x.label) + '">&times;</button></span>'; }).join("") + '<button type="button" class="qkclear" data-qkclear="1">Clear all</button>' : '<span class="muted small">Pick one or more keywords, or tick topics below.</span>') + '</div>' +
-    '<div class="qklv" role="group" aria-label="Which levels"><button type="button" data-qkall="0" aria-pressed="' + !QK.all + '">My level only</button><button type="button" data-qkall="1" aria-pressed="' + QK.all + '">All levels</button></div>' +
-    '<div class="qkgo"><strong class="qktot">' + (QK.sel.length ? total.toLocaleString() + ' matching question' + (total === 1 ? '' : 's') : 'No keywords picked yet') + '</strong>' + (QK.sel.length && freeSample() && total > cap ? '<span class="muted small">Free sample: ' + cap + ' of them</span>' : '') +
-    '<div class="nrseg qkn-seg" role="group" aria-label="How many questions">' + [10, 25, 50, 0].map(function (k) { var lock = k !== 10 && !isPro(); return '<button type="button" data-qklen="' + k + '" aria-pressed="' + (QK.n === k) + '"' + (QK.sel.length && k && k > cap ? " disabled" : "") + '>' + (k || "Max") + (lock ? ' <i class="lockpill">Pro</i>' : '') + '</button>'; }).join("") + '</div>' +
-    '<button type="button" class="btn nrgo qkstart" data-qkstart="1"' + (cap ? "" : " disabled") + '>Start quiz' + (cap ? ' (' + Math.min(QK.n || 200, cap) + ')' : '') + ' <span aria-hidden="true">&rarr;</span></button></div>';
-  c += '<details class="qktree"' + (QK.treeOpen ? " open" : "") + '><summary>Browse topics <span class="muted small">body regions, systems, areas and conditions</span></summary><ul class="qkl root">' + QTREE.roots.map(function (r) { return qkNodeRow(r, 1); }).join("") + '</ul></details>';
+    '<div class="qktags" id="qktags">' + (tags.length ? tags.map(function (x) { return '<span class="qktag">' + esc(x.label) + '<button type="button" data-qkrm="' + esc(x.k + ":" + x.id) + '" aria-label="Remove ' + esc(x.label) + '">&times;</button></span>'; }).join("") + qkScopeChip() + '<button type="button" class="qkclear" data-qkclear="1">Clear all</button>' : '<span class="muted small">Pick one or more keywords, or tick topics below.</span>') + '</div>' +
+    (QK.sel.length ? '<div class="qkgo"><strong class="qktot">' + (QK.sel.length ? total.toLocaleString() + ' matching question' + (total === 1 ? '' : 's') : 'No keywords picked yet') + '</strong>' + (QK.sel.length && freeSample() && total > cap ? '<span class="muted small">Free sample: ' + cap + ' of them</span>' : '') +
+    '<div class="nrseg qkn-seg" role="group" aria-label="How many questions">' + [10, 25, 50, 0].map(function (k) { var lock = k !== 10 && !isPro(); return '<button type="button" data-qklen="' + k + '" aria-pressed="' + (QK.n === k) + '"' + (QK.sel.length && k && k > cap && !lock ? " disabled" : "") + '>' + (k || "Max") + (lock ? ' <i class="lockpill">Pro</i>' : '') + '</button>'; }).join("") + '</div>' +
+    '<button type="button" class="btn nrgo qkstart" data-qkstart="1"' + (cap ? "" : " disabled") + '>Start quiz' + (cap ? ' (' + Math.min(QK.n || 200, cap) + ')' : '') + ' <span aria-hidden="true">&rarr;</span></button></div>' : '') +
+    '<details class="qkfilt"' + (QK.filtOpen === true || (QK.filtOpen == null && QK.treeOpen) ? " open" : "") + '><summary><span class="qkfilt-t">Topics &amp; Specialty Filter</span><span class="qkfilt-v">' + esc(qkFiltLabel()) + '</span><span class="qkfilt-chev" aria-hidden="true">&rsaquo;</span></summary>' +
+    '<div class="qklv" role="group" aria-label="Which levels"><button type="button" data-qkall="0" aria-pressed="' + !QK.all + '">My level only</button><button type="button" data-qkall="1" aria-pressed="' + QK.all + '">All levels</button></div>';
+  c += '<details class="qktree"' + (QK.treeOpen ? " open" : "") + '><summary>Browse topics <span class="muted small">body regions, systems, areas and conditions</span></summary><ul class="qkl root">' + QTREE.roots.map(function (r) { return qkNodeRow(r, 1); }).join("") + '</ul></details></details>';
   return c;
+}
+/* claude/ui-practice: what the collapsed filter row says, e.g. "My level only · Prehospital · Paramedic · 2 topics" */
+function qkFiltLabel() {
+  var bits = [QK.all ? "All levels" : "My level only"];
+  try { var r = typeof HV_ROUTE_NAME === "object" ? HV_ROUTE_NAME[routeOfLevel(S.level)] : "", lo = levelObj(S.level); if (r) bits.push(r); if (lo && lo.name) bits.push(lo.name); } catch (e) {}
+  var nt = qkTags().filter(function (x) { return x.k === "n"; }).length; if (nt) bits.push(nt + (nt === 1 ? " topic" : " topics"));
+  return bits.join(" \u00b7 ");
 }
 function qkPanel() { return '<section class="qkpanel" id="qk" aria-label="Quiz on keywords and topics">' + qkInner() + '</section>'; }
 function qkRepaint(keepFocus) {
   var el = document.getElementById("qk"); if (!el) return;
   var inp = document.getElementById("qkq"), pos = inp ? inp.selectionStart : 0, had = keepFocus && document.activeElement === inp;
-  var sc = window.pageYOffset; el.innerHTML = qkInner(); qkSugPaint(); window.scrollTo(0, sc);
+  var sc = window.pageYOffset; el.innerHTML = qkInner(); qkSugPaint(); qkCardsPaint(); window.scrollTo(0, sc);
   if (had) { inp = document.getElementById("qkq"); if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} } }
   Array.prototype.forEach.call(el.querySelectorAll("input[data-part]"), function (i) { i.indeterminate = true; });
 }
 function qkSugPaint() {
   var el = document.getElementById("qksug"); if (!el) return;
   QK.sug = qkSuggest(QK.q);
-  el.innerHTML = QK.sug.map(function (x, i) { return '<button type="button" class="qks" role="option" data-qksug="' + i + '"><span class="qksl">' + esc(x.label) + '</span><span class="qksk">' + esc(x.kind) + '</span><span class="qksn">' + x.n.toLocaleString() + '</span></button>'; }).join("") + (QK.q.trim().length >= 2 && !QK.sug.length ? '<p class="muted small qkno">No questions match "' + esc(QK.q.trim()) + '" at ' + (QK.all ? "any level" : "your level") + '.</p>' : "");
+  var spl = qkSplit();
+  el.innerHTML = QK.sug.map(function (x, i) { return '<button type="button" class="qks' + (spl ? ' qks2' : '') + '" role="option" data-qksug="' + i + '"><span class="qksl">' + esc(x.label) + '</span><span class="qksk">' + esc(x.kind) + '</span><span class="qksn">' + x.n.toLocaleString() + '</span>' + (spl && x.dc ? '<span class="qksd">' + qkDeckLine(x.dc) + '</span>' : '') + '</button>'; }).join("") + (QK.q.trim().length >= 2 && !QK.sug.length ? '<p class="muted small qkno">No questions match "' + esc(QK.q.trim()) + '" at ' + (QK.all ? "any level" : "your level") + '.</p>' : "");
 }
 function qkStart(list, n) {
   if (!list.length) return;
@@ -44928,17 +45145,45 @@ function qkStart(list, n) {
   if (n && n > 10 && !isPro()) { openPaywall("Longer practice quizzes", "pro"); return; }
   if (!n && !isPro()) { openPaywall("Longer practice quizzes", "pro"); return; }
   if (tasteGate()) return;
-  var pick = shuffle(list).slice(0, n || 200), st = nrState(); st.kind = "drug"; st.mode = "practice";
+  var st = nrState(), pick = qkFresh(list).slice(0, n || 200); if (!st.kind) st.kind = "drug"; st.mode = "practice";   /* claude/deck-keywords: the deck card stays as it was */
   nrStart(pick); render(); window.scrollTo(0, 0);
+}
+/* claude/deck-keywords: a keyword quiz never repeats a question answered this round of its own deck (the engine's seen set, Prog.d.qx against
+   Prog.d.deckReset[deck]) while any match is still unanswered; questions already put in a quiz this session come after the others. When
+   every match has been answered, all matches are fair game again (the deck's own round is not reset by a keyword quiz). */
+function qkSeenKeys() { var st = nrState(), f = st.filter; return { drug: nrDeckKey({ kind: "drug", filter: f }), board: nrDeckKey({ kind: "reg", filter: f }) }; }
+function qkFresh(list) {
+  var K = qkSeenKeys(), r = { drug: deckRound(K.drug), board: deckRound(K.board) };
+  var un = shuffle(list.filter(function (q) { return !seenInRound(qkey(q), r[qkDeckOf(q)]); }));
+  if (!un.length) return shuffle(list.slice());
+  return un.filter(function (q) { return !SESS_SHOWN[qkey(q)]; }).concat(un.filter(function (q) { return SESS_SHOWN[qkey(q)]; }));
+}
+/* "This deck only" / "Both decks", next to the keyword tags (only on levels that have both deck cards) */
+function qkScopeChip() {
+  if (!qkSplit()) return "";
+  var o = qkMatchDecks(), nm = qkDeckNames(), cur = qkDeck() === "board" ? nm.board : nm.drug;
+  return '<span class="qkscope" role="group" aria-label="Which deck the keyword quiz uses"><button type="button" data-qkboth="0" aria-pressed="' + !QK.both + '" title="Only ' + esc(cur) + '">This deck only</button><button type="button" data-qkboth="1" aria-pressed="' + !!QK.both + '">Both decks</button></span>';
+}
+/* the keyword match count on each deck card while a keyword is picked */
+function qkCardKw(deck) {
+  if (!QK.sel.length || !qkSplit()) return "";
+  var o = qkMatchDecks(); return '<span class="nrdk-kw" data-kwdeck="' + deck + '">' + o[deck].toLocaleString() + ' match' + (o[deck] === 1 ? '' : 'es') + '</span>';
+}
+function qkCardsPaint() {
+  Array.prototype.forEach.call(document.querySelectorAll(".nrdecks .nrdeck[data-nrkind]"), function (b) {
+    var deck = b.getAttribute("data-nrkind") === "reg" ? "board" : "drug", old = b.querySelector(".nrdk-kw"), h = qkCardKw(deck);
+    if (old) old.remove(); if (h) b.insertAdjacentHTML("beforeend", h); b.classList.toggle("kwon", !!h);
+  });
 }
 document.addEventListener("input", function (e) { var t = e.target; if (!t || t.id !== "qkq") return; QK.q = t.value; qkSugPaint(); });
 document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("#qk"); if (!t) return;
-  var b = e.target.closest("[data-qksug],[data-qkrm],[data-qkclear],[data-qkall],[data-qklen],[data-qkstart],[data-qkopen],[data-qkexam]"); if (!b) return;
+  var b = e.target.closest("[data-qksug],[data-qkrm],[data-qkclear],[data-qkall],[data-qklen],[data-qkstart],[data-qkopen],[data-qkexam],[data-qkboth]"); if (!b) return;
+  if (b.hasAttribute("data-qkboth")) { QK.both = b.getAttribute("data-qkboth") === "1"; qkRepaint(); return; }
   if (b.hasAttribute("data-qksug")) { var it = QK.sug[+b.getAttribute("data-qksug")]; if (it) { if (it.k === "n") qkSetNode(it.id, true); else qkAdd({ k: it.k, id: it.id, label: it.label, re: it.re }); QK.q = ""; QK.treeOpen = QK.treeOpen; qkRepaint(true); } return; }
   if (b.hasAttribute("data-qkrm")) { var p = b.getAttribute("data-qkrm").split(":"), k = p.shift(), id = p.join(":"); if (k === "n") qkSetNode(id, false); else qkDrop(k, id); qkRepaint(); return; }
   if (b.hasAttribute("data-qkclear")) { QK.sel = []; qkRepaint(); return; }
-  if (b.hasAttribute("data-qkall")) { QK.all = b.getAttribute("data-qkall") === "1"; QK.base = null; QK.cnt = {}; QK.sel.forEach(function (x) { delete x.fn; }); qkRepaint(); return; }
+  if (b.hasAttribute("data-qkall")) { QK.all = b.getAttribute("data-qkall") === "1"; QK.base = null; QK.cnt = {}; QK.cntD = {}; QK.pool = null; QK.sel.forEach(function (x) { delete x.fn; }); qkRepaint(); return; }
   if (b.hasAttribute("data-qklen")) { QK.n = +b.getAttribute("data-qklen"); if (QK.n !== 10 && !isPro()) { QK.n = 10; openPaywall("Longer practice quizzes", "pro"); } qkRepaint(); return; }
   if (b.hasAttribute("data-qkopen")) { var oid = b.getAttribute("data-qkopen"); QK.open[oid] = !QK.open[oid]; QK.treeOpen = true; qkRepaint(); return; }
   if (b.hasAttribute("data-qkexam")) { var ex = b.getAttribute("data-qkexam").split("|"); QK.sel = []; qkSetNode(ex[0], true); var n2 = +ex[1]; if (n2 > 10 && !isPro()) { qkRepaint(); openPaywall("Longer practice quizzes", "pro"); return; } qkStart(qkMatching(), n2); return; }
@@ -44948,7 +45193,7 @@ document.addEventListener("change", function (e) {
   var t = e.target; if (!t || !t.getAttribute || !t.hasAttribute("data-qknode")) return;
   qkSetNode(t.getAttribute("data-qknode"), !!t.checked); QK.treeOpen = true; qkRepaint();
 });
-document.addEventListener("toggle", function (e) { var t = e.target; if (t && t.classList && t.classList.contains("qktree")) QK.treeOpen = t.open; }, true);
+document.addEventListener("toggle", function (e) { var t = e.target; if (t && t.classList && t.classList.contains("qktree")) QK.treeOpen = t.open; if (t && t.classList && t.classList.contains("qkfilt")) QK.filtOpen = t.open; if (t && t.classList && t.classList.contains("nrsum")) S.nrSumOpen = t.open; }, true);
 
 /* ======== Read & Master (Dec 3 2026): after a miss, one tap opens a short, interactive read on exactly what was missed, then back to the same question ========
    The target is a Disease Lab condition, a medication, or a topic from the tree. Sections can be skipped ("Got it") or opened ("Go deeper"), and a quick check closes the loop. */
@@ -45078,10 +45323,10 @@ document.addEventListener("click", function (e) {
 var qidlg = document.createElement("div"); qidlg.id = "qidlg"; qidlg.className = "sheet rsheet"; qidlg.hidden = true; document.body.appendChild(qidlg);
 function qInfoBtn() { return '<button type="button" class="qinfo" data-qinfo="1" aria-label="How DrugBug questions are built and checked" aria-haspopup="dialog">?</button>'; }
 var QI_POINTS = [
-  ["Written by clinicians", "Created by a Paramedic, FP-C, with review by medical educators. Many questions are drafted with AI assistance, then checked and reviewed before they go live."],
+  ["Compiled from published references", "Created by a Paramedic, FP-C, from published clinical references (FDA drug labeling on DailyMed, AHA guidelines and national EMS protocols) for educational study only. Many questions are drafted with AI assistance and checked against those sources before they go live. DrugBug has not been reviewed by a medical director."],
   ["Checked against the sources", "Compared with current exam blueprints (NREMT, NCLEX, USMLE, NAPLEX, PTCB), AHA guidelines and FDA prescribing labels."],
   ["Scaled to your license", "Each question stays inside its scope of practice. EMTs never get Paramedic-only 12-lead EKGs, and CNAs and Pharmacy Technicians stay inside their exam scope."],
-  ["Watched by you", "Report any question and it leaves quizzes right away and goes to clinical review before it can come back."]
+  ["Watched by you", "Report any question and it leaves quizzes right away and is checked against its sources before it can come back."]
 ];
 function qInfoOpen() {
   qidlg.innerHTML = '<div class="panel pwpanel qipanel" role="dialog" aria-modal="true" aria-labelledby="qit" tabindex="-1"><button type="button" class="qix" data-qiclose="1" aria-label="Close">&times;</button><h2 id="qit">How DrugBug questions are built</h2>' +
