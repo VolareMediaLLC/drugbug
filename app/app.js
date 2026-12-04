@@ -39225,7 +39225,7 @@ function gtSteps() {
   function H(h, p) { return fun ? h : p; }
   var L = [];
   L.push({ t: H("Well, howdy there", "Welcome to DrugBug"), x: H("Name's Hickory. Let me walk ya around the place. Tap the spot that's glowin' and we'll go to the next one. If ya get bored, hit Skip. I won't take it personal. Much.", "A quick walk around the app. Tap the highlighted spot to move on, or skip at any time."), btn: H("Let's go", "Start") });
-  L.push({ pre: function () { if (S.view !== "home") go("home"); }, sel: beg ? ".route.rmini.bg" : ".route.rmini." + role + ", [data-go='" + pv + "'].route", t: H("Your patch", "Your path"), x: beg ? H("This here's Beginner to Medicine. A whole course, startin' from scratch. Tap it.", "This is Beginner to Medicine, a full course from zero. Tap it.") : H("This here's your path. Every level's got its own drugs and questions. Tap it.", "This is your path. Each level has its own drugs and questions. Tap it."), act: function () { go(pv); } });
+  L.push({ pre: function () { if (S.view !== "home") go("home"); }, sel: beg ? ".route.rmini.bg" : (role ? ".route.rmini." + role + ", " : "") + "[data-go='" + pv + "'].route", t: H("Your patch", "Your path"), x: beg ? H("This here's Beginner to Medicine. A whole course, startin' from scratch. Tap it.", "This is Beginner to Medicine, a full course from zero. Tap it.") : H("This here's your path. Every level's got its own drugs and questions. Tap it.", "This is your path. Each level has its own drugs and questions. Tap it."), act: function () { go(pv); } });
   if (beg) {
     L.push({ sel: ".bgcont", t: H("Your lessons", "Your lessons"), x: H("Lessons start right here. Little bits at a time, with a checkpoint at the end of each unit. Your Eager Bug grows up as ya go. Tap it.", "Lessons start here, a few ideas at a time, with a checkpoint at the end of each unit. Your bug grows as you learn. Tap it."), act: function () {} });
   } else {
@@ -39257,7 +39257,7 @@ function gtShow() {
   try { if (st.pre) st.pre(); } catch (e) {}
   var tries = 0;
   (function find() {
-    var el = st.sel ? document.querySelector(st.sel) : null;
+    var el = null; try { el = st.sel ? document.querySelector(st.sel) : null; } catch (e) {}   /* a bad selector skips the step instead of stopping the tour */
     if (st.sel && !el) { if (++tries < 20) return setTimeout(find, 150); GT.i++; return gtShow(); }   /* not on this screen: skip it */
     GT.el = el;
     if (el) { try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); } }
