@@ -7,7 +7,7 @@
   function paint() {
     var s = saved();
     [].forEach.call(document.querySelectorAll("[data-theme-set]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-set") === (s || "auto"))); });
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", effective() === "dark" ? "#0f1216" : "#ffffff");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", effective() === "dark" ? "#13111c" : "#f6f4fc");
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-theme-set]");

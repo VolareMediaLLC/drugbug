@@ -12,12 +12,14 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="DrugBug: medication study by scope of practice"><meta name="twitter:description" content="2,348 medication entries in plain language and 11,682 practice questions, filtered to your scope of practice. iPhone and web."><meta name="twitter:image" content="https://drugbugapp.com/og.png">
 <script>/* paid-ad visitors keep the focused one-screen download page */
 (function(){try{if(/utm_medium=paid|fbclid=|utm_source=(instagram|facebook)|[?&]ad=1/i.test(location.search))location.replace("classic.html"+location.search+location.hash);}catch(e){}})();</script>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f6f4fc">
 <script>(function(){try{var t=localStorage.getItem("dbsite:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="site.css">
 <style>
 /* home page */
-.hero{padding:56px 0 60px}
+.hero{padding:56px 0 60px;background:var(--hero)}
+.hero .mascot{width:112px;height:112px;margin:0 0 10px -6px}
+@media (max-width:900px){.hero .mascot{width:88px;height:88px}}
 .hero .split{grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:56px;align-items:center}
 .hero h1{margin-bottom:18px;max-width:13em}
 .hero .lead{margin-bottom:26px}
@@ -29,49 +31,50 @@
 @media (max-width:480px){.hero .row .btn{flex:1 1 100%}}
 
 /* sample monograph */
-.mono{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
-.mono .mh{padding:16px 18px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.mono .mh h3{font-size:20px}
-.mono .mh p{margin:2px 0 0;color:var(--muted);font-size:14px}
-.mono .rx{flex:none;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line2);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.mono{margin:0;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden}
+.mono .mh{padding:16px 18px 14px;background:var(--band);color:var(--band-ink);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mono .mh h3{font-size:20px;color:var(--band-ink)}
+.mono .mh p{margin:2px 0 0;color:var(--band-soft);font-size:14px}
+.mono .rx{flex:none;font-size:12px;font-weight:600;color:var(--band-ink);border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:2px 7px;white-space:nowrap}
 .mono dl{margin:0;display:grid;grid-template-columns:118px minmax(0,1fr)}
 .mono dt,.mono dd{padding:10px 18px;border-bottom:1px solid var(--line);font-size:14.5px}
-.mono dt{color:var(--muted);font-weight:600;padding-right:0}
+.mono dt{color:var(--accent);font-weight:600;padding-right:0}
 .mono dd{margin:0;color:var(--ink)}
 .mono .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .mono .pk div{padding:10px 18px;font-size:14px}
 .mono .pk div+div{border-left:1px solid var(--line)}
-.mono .pk b{display:block;font-size:12px;font-weight:600;color:var(--muted)}
-.mono .pearl{padding:12px 18px;font-size:14.5px;background:var(--accent-soft);color:var(--ink)}
+.mono .pk b{display:block;font-size:12px;font-weight:600;color:var(--teal)}
+.mono .pearl{padding:12px 18px;font-size:14.5px;background:var(--teal-soft);color:var(--ink);border-left:4px solid var(--teal)}
 .mono .pearl b{font-weight:650}
 .mono figcaption,.qcard .cap{padding:10px 18px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:var(--surface2)}
 @media (max-width:480px){.mono dl{grid-template-columns:minmax(0,1fr)}.mono dt{border-bottom:0;padding-bottom:0}.mono dd{padding-top:2px}.mono .pk div{padding:10px 12px}}
 
 /* numbers */
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.facts div{padding:20px 20px 18px 0}
-.facts div+div{padding-left:20px;border-left:1px solid var(--line)}
-.facts b{display:block;font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
-.facts span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
-@media (max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){padding-left:0;border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.facts div{padding:26px 20px 24px 0}
+.facts div+div{padding-left:20px;border-left:1px solid rgba(255,255,255,.22)}
+.facts b{display:block;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--band-ink)}
+.facts span{display:block;color:var(--band-soft);font-size:14.5px;margin-top:4px}
+@media (max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){padding-left:0;border-left:0}.facts div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.22)}}
 
 /* scope */
 .scope h3{margin:0 0 10px}
 .scope .tbl td:first-child,.scope .tbl th:first-child{width:112px}
 .scope .tblwrap+h3{margin-top:28px}
 .scope p.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.scope .tbl td:last-child:not(:nth-child(2)){color:var(--teal);font-weight:600}
 .levels{font-size:15px;color:var(--soft)}
 .levels b{color:var(--ink);font-weight:600}
 @media (max-width:560px){.scope .tbl{font-size:14px}.scope .tbl th,.scope .tbl td{padding:10px}.scope .tbl td:first-child,.scope .tbl th:first-child{width:auto}}
 
 /* sample question */
 .qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
-.qcard .qh{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.qcard .qh{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;background:var(--teal-soft);border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--teal)}
 .qcard .stem{padding:16px 18px 6px;margin:0;font-size:16px}
 .qcard ol{list-style:none;margin:0;padding:8px 18px 16px;display:grid;gap:8px}
 .qcard button{width:100%;font:inherit;font-size:15px;text-align:left;display:grid;grid-template-columns:26px 1fr;gap:8px;padding:10px 12px;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg);color:var(--ink);cursor:pointer}
 .qcard button:hover{border-color:var(--accent)}
-.qcard button span{font-weight:650;color:var(--muted)}
+.qcard button span{font-weight:700;color:var(--accent)}
 .qcard button.ok{border-color:var(--ok);background:var(--ok-soft)}
 .qcard button.no{border-color:var(--bad);background:var(--bad-soft)}
 .qcard button:disabled{cursor:default}
@@ -81,28 +84,29 @@
 /* features list */
 .feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px}
 .feat .rule:nth-child(2){border-top:1px solid var(--line)}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--band);padding:20px;border-radius:var(--r2)}
 .shots figure{margin:0}
-.shots img{border-radius:var(--r2);border:1px solid var(--line);background:var(--surface)}
-.shots figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.shots img{border-radius:var(--r2);border:1px solid rgba(255,255,255,.25);background:#090f1d}
+.shots figcaption{font-size:13.5px;font-weight:600;color:var(--band-soft);margin-top:8px}
+@media (max-width:420px){.shots{padding:12px;gap:12px}}
 @media (max-width:900px){.feat{grid-template-columns:minmax(0,1fr)}.feat .rule:nth-child(2){border-top:0}}
 
 /* programs */
-.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);overflow:hidden}
-.prog a{display:block;padding:20px 22px;text-decoration:none;color:var(--ink)}
-.prog a+a{border-left:1px solid var(--line)}
-.prog a:hover{background:var(--surface2)}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid rgba(255,255,255,.22);border-radius:var(--r2);background:rgba(255,255,255,.04);overflow:hidden}
+.prog a{display:block;padding:20px 22px;text-decoration:none;color:var(--deep-ink)}
+.prog a+a{border-left:1px solid rgba(255,255,255,.22)}
+.prog a:hover{background:rgba(255,255,255,.08)}
 .prog b{display:block;font-size:17px;margin-bottom:4px}
-.prog span{display:block;color:var(--soft);font-size:15px}
-.prog em{display:block;font-style:normal;color:var(--accent);font-weight:600;margin-top:10px;font-size:15px}
-@media (max-width:700px){.prog{grid-template-columns:minmax(0,1fr)}.prog a+a{border-left:0;border-top:1px solid var(--line)}}
+.prog span{display:block;color:var(--deep-soft);font-size:15px}
+.prog em{display:block;font-style:normal;color:var(--deep-link);font-weight:600;margin-top:10px;font-size:15px}
+@media (max-width:700px){.prog{grid-template-columns:minmax(0,1fr)}.prog a+a{border-left:0;border-top:1px solid rgba(255,255,255,.22)}}
 
 /* have a code */
-#have-a-code{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);scroll-margin-top:76px}
+#have-a-code{background:var(--surface);border:1px solid var(--line2);border-left:5px solid var(--accent);border-radius:var(--r2);scroll-margin-top:76px}
 #have-a-code>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:var(--r2)}
 #have-a-code>summary::-webkit-details-marker{display:none}
-.hacst{flex:1;min-width:0}.hacst b{display:block;font-size:18px}.hacst span{display:block;color:var(--muted);font-size:15px}
-.hacchev{flex:none;font-weight:600;color:var(--ink);font-size:14px;border:1px solid var(--line2);border-radius:var(--r);padding:8px 12px}
+.hacst{flex:1;min-width:0}.hacst b{display:block;font-size:18px;color:var(--head)}.hacst span{display:block;color:var(--muted);font-size:15px}
+.hacchev{flex:none;font-weight:600;color:var(--accent);font-size:14px;border:1px solid var(--line2);border-radius:var(--r);padding:8px 12px}
 #have-a-code[open] .hacchev .o{display:none}#have-a-code:not([open]) .hacchev .c{display:none}
 #have-a-code[open]>summary{border-bottom:1px solid var(--line);border-radius:var(--r2) var(--r2) 0 0}
 .hacbody{padding:16px 20px 22px}
@@ -121,21 +125,22 @@
 
 /* pricing */
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);overflow:hidden}
-.plan{padding:22px;display:flex;flex-direction:column}
+.plan{padding:22px;display:flex;flex-direction:column;border-top:5px solid var(--teal)}
+.plan.pp{border-top-color:var(--blue)}.plan.pr{border-top-color:var(--accent)}
 .plan+.plan{border-left:1px solid var(--line)}
 .plan h3{font-size:17px}
-.plan .p{font-size:30px;font-weight:650;letter-spacing:-.02em;margin:8px 0 0}
+.plan .p{color:var(--head);font-size:30px;font-weight:700;letter-spacing:-.02em;margin:8px 0 0}
 .plan .p small{font-size:14px;font-weight:500;color:var(--muted)}
 .plan .y{color:var(--muted);font-size:14px;margin:0 0 14px}
 .plan ul{margin:0 0 20px;padding-left:18px;color:var(--soft);font-size:15px;display:grid;gap:6px}
 .plan .btn{margin-top:auto}
 .fine{color:var(--muted);font-size:14px;margin:16px 0 0}
-@media (max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}.plan+.plan{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}.plan+.plan{border-left:0}}
 
 /* founder */
 .founder{display:grid;grid-template-columns:140px minmax(0,1fr);gap:28px;align-items:center}
 .founder img{width:140px;height:175px;object-fit:cover;object-position:50% 20%;border-radius:var(--r2);border:1px solid var(--line)}
-.founder blockquote{margin:0 0 8px;font-size:clamp(19px,2.2vw,23px);line-height:1.4;letter-spacing:-.01em;color:var(--ink);max-width:32em}
+.founder blockquote{margin:0 0 8px;border-left:4px solid var(--accent);padding-left:18px;font-size:clamp(19px,2.2vw,23px);line-height:1.4;letter-spacing:-.01em;color:var(--ink);max-width:32em}
 .founder cite{font-style:normal;color:var(--muted);font-size:15px}
 .founder .row{margin-top:22px}
 @media (max-width:560px){.founder{grid-template-columns:minmax(0,1fr)}.founder img{width:110px;height:138px}}
@@ -154,6 +159,7 @@
 <main id="main">
 <section class="hero"><div class="w"><div class="split">
   <div>
+    <img class="mascot" src="sage.png" alt="" width="112" height="112">
     <h1>Study the drugs your license actually covers.</h1>
     <p class="lead">Plain-language drug cards and board-style questions, filtered to your scope of practice.</p>
     <div class="row" id="heroctas">
@@ -178,7 +184,7 @@
   </figure>
 </div></div></section>
 
-<section class="sec" style="padding:0;border-top:0"><div class="w">
+<section class="band" aria-label="DrugBug in numbers"><div class="w">
   <div class="facts">
     <div><b>2,348</b><span>medication entries</span></div>
     <div><b>11,682</b><span>practice questions</span></div>
@@ -244,11 +250,11 @@
 <section class="sec" id="features"><div class="w">
   <div class="sec-h"><h2>Also in the app</h2></div>
   <div class="feat">
-    <ul class="rule">
-      <li><h3>Works without signal on iPhone</h3><p>Drug data ships inside the app.</p></li>
-      <li><h3>Class keys</h3><p>No names or emails. Instructors see &ldquo;Student 07&rdquo;.</p></li>
-      <li><h3>Sync code</h3><p>One account on iPhone and web, no password to type.</p></li>
-      <li><h3>A bug that grows as you study</h3><p>Optional. Focused mode turns it off.</p></li>
+    <ul class="rule ic">
+      <li><span class="tile t-amber"><img src="landing/bug-glow-firefly.png" alt="" width="44" height="44" loading="lazy"></span><h3>Works without signal on iPhone</h3><p>Drug data ships inside the app.</p></li>
+      <li><span class="tile t-teal"><img src="landing/bug-free-mantis.png" alt="" width="44" height="44" loading="lazy"></span><h3>Class keys</h3><p>No names or emails. Instructors see &ldquo;Student 07&rdquo;.</p></li>
+      <li><span class="tile t-blue"><img src="landing/bug-emperor-dragonfly.png" alt="" width="44" height="44" loading="lazy"></span><h3>Sync code</h3><p>One account on iPhone and web, no password to type.</p></li>
+      <li><span class="tile"><img src="landing/bug-golden-return-stag.png" alt="" width="44" height="44" loading="lazy"></span><h3>A bug that grows as you study</h3><p>Optional. Focused mode turns it off.</p></li>
     </ul>
     <div class="shots">
       <figure><img src="landing/app-learn.jpg" alt="DrugBug Learn tab listing medications" width="390" height="844" loading="lazy"><figcaption>Learn tab</figcaption></figure>
@@ -257,7 +263,7 @@
   </div>
 </div></section>
 
-<section class="sec tint" id="programs"><div class="w">
+<section class="sec deep" id="programs"><div class="w">
   <div class="sec-h"><h2>For schools and agencies</h2><p>See which drugs and questions a cohort misses. Demos use sample data.</p></div>
   <div class="prog">
     <a href="instructor/?demo=nursing"><b>Nursing programs</b><span>Results by medication, drug class, body system and question style.</span><em>Open the nursing demo</em></a>
@@ -320,9 +326,9 @@
 <section class="sec tint" id="pricing"><div class="w">
   <div class="sec-h"><h2>Free, Plus and Pro</h2><p>Every tool works on every plan.</p></div>
   <div class="plans">
-    <div class="plan"><h3>Free</h3><div class="p">$0</div><p class="y">No card needed.</p><ul><li>42 common medications</li><li>The daily 5-minute DrugBug</li></ul><a class="btn sec" href="app/" data-plan="free">Start free</a></div>
-    <div class="plan"><h3>Plus</h3><div class="p">$4.99 <small>/ month</small></div><p class="y">or $39.99 / year</p><ul><li>All 2,348 entries to read and search</li><li>Clinical detail (The Wormhole) on every drug</li><li>Disease Lab</li></ul><a class="btn sec" href="app/" data-plan="plus">Get Plus</a></div>
-    <div class="plan"><h3>Pro</h3><div class="p">$9.99 <small>/ month</small></div><p class="y">or $79.99 / year</p><ul><li>Everything in Plus</li><li>Exam prep and drills on every drug</li><li>Progress tracking</li></ul><a class="btn pri" href="app/" data-plan="pro">Go Pro</a></div>
+    <div class="plan pf"><h3>Free</h3><div class="p">$0</div><p class="y">No card needed.</p><ul><li>42 common medications</li><li>The daily 5-minute DrugBug</li></ul><a class="btn sec" href="app/" data-plan="free">Start free</a></div>
+    <div class="plan pp"><h3>Plus</h3><div class="p">$4.99 <small>/ month</small></div><p class="y">or $39.99 / year</p><ul><li>All 2,348 entries to read and search</li><li>Clinical detail (The Wormhole) on every drug</li><li>Disease Lab</li></ul><a class="btn sec" href="app/" data-plan="plus">Get Plus</a></div>
+    <div class="plan pr"><h3>Pro</h3><div class="p">$9.99 <small>/ month</small></div><p class="y">or $79.99 / year</p><ul><li>Everything in Plus</li><li>Exam prep and drills on every drug</li><li>Progress tracking</li></ul><a class="btn pri" href="app/" data-plan="pro">Go Pro</a></div>
   </div>
   <p class="fine">Buy on the website or in the iPhone app. Cancel any time; the plan runs to the end of the paid period.</p>
 </div></section>
