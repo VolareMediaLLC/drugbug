@@ -15,5 +15,11 @@
   "drugs": 502
  },
  "minIos": "2.0.1",
- "updateMsg": "DrugBug 2.0.1 is out on the App Store. Update to keep studying."
+ "updateMsg": "DrugBug 2.0.1 is out on the App Store. Update to keep studying.",
+ "agproto": {
+  "v": 1,
+  "file": "agproto-1.json",
+  "sha256": "64bfe28cbf7c4df5278783ced01b8755e70d10899053e6e37fc998dfd3a37971",
+  "bytes": 769256
+ }
 }

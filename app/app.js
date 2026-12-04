@@ -19065,6 +19065,8 @@ function agpRoleChips() { var r = agpRole(); return '<div class="chips agroles" 
 function agpBlocks(it) { var r = agpRole(); return (it.mgmt || []).filter(function (m) { return r === "para" || (m.lv || "para") === "emt"; }); }
 function agpPermLine(d) {
   var p = d.perm || {};
+  /* In the phone apps a set only shows once the owner has cleared its outer draft flag (agpSets); if the permission details inside are still not recorded, say that plainly instead of "drafts do not show in the phone apps" (owner, Dec 4 2026) */
+  if ((d.draft || !p.written) && typeof NATIVE !== "undefined" && NATIVE) return '<div class="agdraft"><strong>Permission details not recorded yet.</strong> DrugBug has not recorded the written permission and medical director sign-off for ' + esc(d.org) + ' in this set. If you are unsure, ask your agency.</div>';
   if (d.draft || !p.written) return '<div class="agdraft"><strong>Draft.</strong> Waiting for written permission from ' + esc(d.org) + ' and medical director sign-off. Drafts show only in the DrugBug preview, not in the phone apps.</div>';
   return '<p class="muted small">Shared with written permission from ' + esc(p.by || d.org) + (p.date ? ' (' + esc(p.date) + ')' : '') + '. Medical director: ' + esc(p.md || "on file") + '.</p>';
 }
