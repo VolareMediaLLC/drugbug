@@ -4620,14 +4620,17 @@ html .quiz .actions .btn.ghost,html.hive .quiz .actions .btn.ghost{font-size:15p
 
 /* claude/ui-header (Dec 3 2026): the header never clips on a phone. Items shrink, icons are 34-36px, the points and streak badges are compact 10px boxes with tabular numbers */
 html .topbar,html.hive.db5ui .topbar{box-sizing:border-box!important;width:100%!important;max-width:100vw!important;min-width:0!important;gap:8px!important}
-html.hive.db5ui .topbar .brand{font-size:19px!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap}
 html.hive.db5ui .topbar .tbacts{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;gap:6px!important;margin-left:auto!important}
-html.hive.db5ui .topbar .tbacts>*{flex:0 1 auto;min-width:0}
-html.hive.db5ui .topbar .tbacts .tbgear,html.hive.db5ui .topbar .tbacts .tbav{width:35px!important;height:35px!important;min-width:35px;flex:none!important}
-html.hive.db5ui .topbar .tbacts .tbgear svg{width:18px!important;height:18px!important}
 html.hive.db5ui .topbar .tbacts .tbsticks,html.hive.db5ui .topbar .tbacts .tbpill{border-radius:10px!important;padding:6px 8px!important;height:34px!important;gap:4px!important;font-variant-numeric:tabular-nums;font-size:14px!important;white-space:nowrap;flex:0 0 auto}
 html.hive.db5ui .topbar .tbacts .db5streak{border-radius:10px!important;padding:0 8px!important;height:34px!important;gap:4px!important;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
 html.hive.db5ui .topbar .tbacts .tbsticks svg,html.hive.db5ui .topbar .tbacts .tbpill svg{width:18px!important;height:18px!important}
+/* header sizes for phones only (Dec 4 2026): on desktop and tablet the Settings button keeps its label and the 44px round buttons, as before */
+@media (max-width:640px){
+  html.hive.db5ui .topbar .brand{font-size:19px!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap}
+  html.hive.db5ui .topbar .tbacts>*{flex:0 1 auto;min-width:0}
+  html.hive.db5ui .topbar .tbacts .tbgear,html.hive.db5ui .topbar .tbacts .tbav{width:35px!important;height:35px!important;min-width:35px;flex:none!important}
+  html.hive.db5ui .topbar .tbacts .tbgear svg{width:18px!important;height:18px!important}
+}
 @media (max-width:400px){
   html .topbar,html.hive.db5ui .topbar{gap:6px!important}
   html.hive.db5ui .topbar .brand{font-size:18px!important}
