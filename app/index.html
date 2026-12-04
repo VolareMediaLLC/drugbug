@@ -4845,6 +4845,29 @@ html .nrsetup .specpill .sp,html.hive .nrsetup .specpill .sp{min-height:34px;pad
 html .nrsetup .nrdeck .nrdk-kw{font:700 12px/1.3 var(--f-body);color:var(--ink);border-radius:10px;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 html .nrsetup .nrdeck:has(.nrdk-kw) .nrdk-sub{display:none}
 @media (max-width:374px){.qkscope button,html.hive .qkscope button{padding:0 8px;font-size:12px}}
+/* claude/winners-display: bigger podium bugs and Top 10 bugs, Trophy Case prizes (owner, Dec 4 2026) */
+html .bpod .bpc .bpbug .axav.big{width:min(92px,24vw);height:min(92px,24vw)}
+html .bpod .bpc.p1 .bpbug .axav.big{width:min(112px,28.5vw);height:min(112px,28.5vw)}
+html .bpod{margin-top:64px}
+@media (max-width:374px){html .bpod .bpc .bpbug .axav.big{width:82px;height:82px}html .bpod .bpc.p1 .bpbug .axav.big{width:100px;height:100px}}
+html .clboard.axboard.hvnpl li,html.hive:root .clboard.hvnpl li{grid-template-columns:32px 58px 1fr auto;padding-top:8px;padding-bottom:8px}
+html .clboard.hvnpl li>.axav{width:58px;height:58px}
+html .clboard.axboard.hvnpl li.axclick,html.hive:root .clboard.hvnpl li.axclick{grid-template-columns:32px 58px 1fr auto 14px}
+html .clboard.hvnpl li>.axav.glow{box-shadow:0 0 0 2px #F5A524,0 0 16px 3px rgba(245,165,36,.55)}
+.profpz{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.profpz li{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.profpz .pzic{width:40px;height:40px;display:grid;place-items:center;font-size:22px;line-height:1;border-radius:10px;background:var(--surface-2);overflow:hidden}
+.profpz .pzic svg{width:100%;height:100%;display:block}.profpz .pzic svg.stick{width:24px;height:24px}
+.profpz .pzt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.profpz .pzt b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.profpz .pzt small{font-size:12px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.profpz li.pz-items{grid-template-columns:52px 1fr;align-items:start;border-color:color-mix(in srgb,#F5A524 55%,var(--line))}
+.profpz li.pz-items .pzic{width:52px;height:52px}
+.profpz .pzpcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.profpz .pzpc{width:38px;height:38px;padding:3px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);display:grid;place-items:center}
+.profpz .pzpc svg{width:100%;height:100%;display:block;overflow:visible}
+.profpz .pzpc *,.profpz .pzic *{animation:none!important}
+.profpz .pzsil{background:color-mix(in srgb,#3b82f6 30%,var(--surface-2))}.profpz .pzsil.r-epic{background:color-mix(in srgb,#a855f7 32%,var(--surface-2))}.profpz .pzsil.r-legendary{background:color-mix(in srgb,#F5A524 40%,var(--surface-2))}.profpz .pzsil.r-common{background:var(--surface-2)}
+.profpz .pzic svg[viewBox="0 0 24 24"]{width:26px;height:26px}
 </style>
 <script src="app-config.js"></script>
 <script>/* Endorsely affiliate tracking, website only (owner, Nov 13 2026) */

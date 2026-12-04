@@ -43947,9 +43947,56 @@ function drawProf() {
   if (PROFS.err) c += '<p class="muted">' + esc(PROFS.err) + '</p>';
   else if (T == null) c += '<p class="muted" role="status">Loading…</p>';
   else if (!T.length) c += '<p class="muted">No trophies yet. A podium finish on Top Players adds one here.</p>';
-  else c += '<ul class="proftr">' + T.map(function (t) { return '<li><b>' + esc(t.title) + '</b><span class="muted small">Week of ' + esc(trophyDate(t.wk)) + (t.pts ? ' · ' + Number(t.pts).toLocaleString() + ' points' : '') + '</span></li>'; }).join("") + '</ul>';
+  else c += '<ul class="proftr">' + T.map(function (t) { return '<li><b>' + esc(t.title) + '</b><span class="muted small">Week of ' + esc(trophyDate(t.wk)) + (t.pts ? ' · ' + Number(t.pts).toLocaleString() + ' points' : '') + '</span>' + profPrizes(t.prizes) + '</li>'; }).join("") + '</ul>';
   c += '<div class="otabtns">' + '<button class="btn ghost" data-prof="close">Close</button></div></div>';
   profdlg.innerHTML = c;
+  profCrop();
+}
+/* What each trophy won (owner, Dec 4 2026: "the trophy case needs to display what they won. Like Ashton's needs to display his items").
+   The server sends prizes per trophy (sticks, outfit pieces, bugs, badges), already cleaned; an older server sends none and nothing
+   extra shows. Outfits and bugs come first, then badges, then sticks. */
+/* no emoji in the app (owner, Nov 16 2026), so the badge is a small drawn medal */
+var PZ_MEDAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2 6H9z" fill="#3B6FF5"/><path d="M13 2h4l-2 6h-4z" fill="#E5484D"/><circle cx="12" cy="15" r="6.5" fill="#F5A524" stroke="#B45309" stroke-width="1.2"/><path d="M12 11.6l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#FFF7D6"/></svg>';
+var PZ_ORD = { items: 0, bugid: 1, bug: 2, badge: 3, sticks: 4 }, PZ_BADGE = { mvp: "Top Contributor", state: "State", national: "National" };
+function profPrizes(L) {
+  if (!Array.isArray(L) || !L.length) return "";
+  var rows = L.filter(function (x) { return x && typeof x === "object" && PZ_ORD[x.kind] != null; }).map(function (x, i) { return [x, i]; })
+    .sort(function (a, b) { return PZ_ORD[a[0].kind] - PZ_ORD[b[0].kind] || a[1] - b[1]; }).map(function (a) { return profPrize(a[0]); }).filter(Boolean);
+  return rows.length ? '<ul class="profpz" aria-label="Prizes won">' + rows.join("") + '</ul>' : "";
+}
+function profPrize(x) {
+  var ic = "", t = "", sub = "", pcs = "", lab = String(x.label || "").slice(0, 80);
+  try {
+    if (x.kind === "sticks") {
+      if (!(+x.sticks > 0)) return "";
+      t = num0(x.sticks) + " sticks" + (+x.full > 0 && x.acc != null && x.acc !== "" ? " (" + Math.round(+x.acc) + "% of " + num0(x.full) + ")" : "");
+      ic = stickIcon(22); sub = lab;
+    } else if (x.kind === "items") {
+      var P = (x.items || []).filter(function (id) { return ITEMS_BY[id]; }).slice(0, 8);
+      t = x.name || lab || "Outfit"; sub = P.length + (P.length === 1 ? " piece" : " pieces");
+      var pw = {}; P.forEach(function (id) { pw[ITEMS_BY[id].slot] = id; });
+      ic = '<span class="pzic pzfit" aria-hidden="true">' + (P.length ? bugArt(bugById("starter"), "", { stage: MAX_STAGE, mood: "happy", wear: pw }) : PZ_MEDAL) + '</span>';
+      pcs = P.length ? '<span class="pzpcs">' + P.map(function (id) { var it = ITEMS_BY[id]; return '<span class="pzpc" title="' + esc(it.name) + '" role="img" aria-label="' + esc(it.name) + '"><svg viewBox="0 0 200 200" data-pzcrop="1" aria-hidden="true">' + itemSVG(it, 74) + '</svg></span>'; }).join("") + '</span>' : "";
+    } else if (x.kind === "bugid") {
+      var b = bugById(x.bug); if (!b || b.id !== x.bug) { t = lab || "A bug"; ic = clSilhouette("rare"); }
+      else { t = b.name; sub = rwCap(b.rar || "") + (b.rar ? " bug" : ""); ic = '<span class="pzic pzbug" aria-hidden="true">' + bugArt(b, "", { stage: MAX_STAGE, mood: "happy" }) + '</span>'; }
+    } else if (x.kind === "bug") {
+      t = rwSay({ kind: "bug", rar: x.rar || "rare" }); ic = '<span class="pzic pzsil r-' + esc(x.rar || "rare") + '" aria-hidden="true">' + clSilhouette(x.rar || "rare") + '</span>';
+    } else if (x.kind === "badge") {
+      t = (PZ_BADGE[x.badge] || rwCap(x.badge || "")) + " badge"; sub = lab; ic = PZ_MEDAL;
+    }
+  } catch (e) { return ""; }
+  if (!t) return "";
+  return '<li class="pz-' + esc(x.kind) + '">' + (ic.indexOf('class="pzic') >= 0 ? ic : '<span class="pzic" aria-hidden="true">' + ic + '</span>') + '<span class="pzt"><b>' + esc(t) + '</b>' + (sub && sub !== t ? '<small>' + esc(sub) + '</small>' : '') + pcs + '</span></li>';
+}
+/* outfit pieces are drawn where they sit on a bug, so trim each thumbnail to the piece itself */
+function profCrop() {
+  try {
+    profdlg.querySelectorAll("svg[data-pzcrop]").forEach(function (s) {
+      try { var bb = s.getBBox(); if (!bb || !(bb.width > 0) || !(bb.height > 0)) return; var m = Math.max(bb.width, bb.height) * 1.12, cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+        s.setAttribute("viewBox", [cx - m / 2, cy - m / 2, m, m].map(function (v) { return Math.round(v * 10) / 10; }).join(" ")); s.removeAttribute("data-pzcrop"); } catch (e) {}
+    });
+  } catch (e) {}
 }
 function profClose() { profdlg.hidden = true; profdlg.innerHTML = ""; PROFS = { mid: "", trophies: null, err: "" }; }
 profdlg.addEventListener("click", function (e) {
