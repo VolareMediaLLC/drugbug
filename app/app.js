@@ -19078,7 +19078,7 @@ function agpCard() {
     if (!agpPro()) return c + '<button class="btn" data-agp="pro">See DrugBug Pro</button></section>';
     if (!NATIVE) c += '<p><button class="btn" data-act="codesgo">Enter my agency code in Settings</button></p>'; if (NATIVE) c += '<p class="muted small">Agency codes are entered on drugbugapp.com, not in the app. Sign in there with the same account you use here, enter the code in Settings, and your protocols show up here.</p>'; if (false) c += '<form class="inl" data-agpform="1"><input class="pinput" id="agpcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="10-digit agency code" inputmode="numeric" aria-label="Agency code"><button class="btn" type="submit"' + (AGP.busy ? " disabled" : "") + '>' + (AGP.busy ? "Checking…" : "Unlock") + '</button></form>';
     if (AGP.err) c += '<p class="presult" role="alert">' + esc(AGP.err) + '</p>';
-    return c + '</section>';
+    return c + agrBox() + '</section>';
   }
   var d = AGP.data;
   c += '<p><strong>' + esc(d.org) + '</strong>' + (d.state ? ' <span class="muted small">' + esc(stateName(d.state)) + '</span>' : '') + '</p>' + agpRoleChips();
@@ -19108,6 +19108,83 @@ document.addEventListener("submit", function (e) {
   var f = e.target.closest && e.target.closest("[data-agpform]"); if (!f) return;
   e.preventDefault(); var i = document.getElementById("agpcode"); agpUnlock(i ? i.value : "", f);
 });
+
+/* ---------- Request protocols (Dec 4 2026) ----------
+   Anyone signed in can look up an agency and ask the owner for access. Nothing is granted until the owner approves it in the admin dashboard.
+   Approval is only a go-ahead: it never reveals a code. The agency code stays the only key (agpTry), so "Approved" here just tells you to enter your code. */
+var AGR = { f: {}, st: "", q: "", list: null, searching: false, pick: null, mine: null, mineAt: 0, loading: false, busy: false, msg: "", err: "", open: false };
+var AGR_ROLES = [["emt", "EMT"], ["aemt", "AEMT"], ["para", "Paramedic"], ["rn", "Nurse"], ["edu", "Educator or training officer"], ["other", "Other"]];
+var AGR_STATUS = { pending: "Pending: the owner has not decided yet.", approved: "Approved: enter your agency code.", denied: "Denied.", needsinfo: "More info needed." };
+function agrBox() { return '<div class="agrbox" data-agrbox="1">' + agrInner() + '</div>'; }
+function agrDraw() { var bx = document.querySelectorAll("[data-agrbox]"); for (var i = 0; i < bx.length; i++) bx[i].innerHTML = agrInner(); }
+function agrMine(force) {
+  if (!codeAcctOk() || typeof fnCall !== "function" || AGR.loading) return;
+  if (!force && AGR.mine && Date.now() - AGR.mineAt < 30000) return;
+  AGR.loading = true;
+  fnCall("agencyAccessStatus", {}).then(function (r) { AGR.loading = false; AGR.mine = (r && r.list) || []; AGR.mineAt = Date.now(); agrDraw(); }, function () { AGR.loading = false; AGR.mine = AGR.mine || []; AGR.mineAt = Date.now(); agrDraw(); });
+}
+function agrStatusHtml() {
+  var L = AGR.mine || []; if (!L.length) return "";
+  return '<ul class="agrst">' + L.map(function (r) {
+    var k = AGR_STATUS[r.status] ? r.status : "pending";
+    return '<li class="agrs agrs-' + k + '"><b>' + esc(r.agencyName || "Agency") + '</b><span>' + esc(AGR_STATUS[k]) + '</span>' + (r.note && (k === "needsinfo" || k === "denied" || k === "approved") ? '<span class="agrnote">Note from the owner: ' + esc(r.note) + '</span>' : '') + '</li>';
+  }).join("") + '</ul>';
+}
+function agrResHtml() {
+  if (!AGR.list) return AGR.searching ? '<p class="agrsm">Looking…</p>' : '';
+  if (!AGR.list.length) return '<p class="agrsm">No matches. You can still type the agency name in the form below.</p>';
+  return '<ul class="axlist">' + AGR.list.slice(0, 6).map(function (a, i) { return '<li><button type="button" data-agr="pick" data-agrn="' + i + '"><b>' + esc(a.name) + '</b><span>' + esc((typeof AGX_TYPES !== "undefined" && AGX_TYPES[a.type]) || "") + (a.city ? " · " + esc(a.city) : "") + (a.state ? ", " + esc(a.state) : "") + '</span></button></li>'; }).join("") + '</ul>';
+}
+function agrInner() {
+  if (!codeAcctOk()) return '<h4 class="agrh">Request protocols</h4><p class="agrsm">' + esc(CODE_NEEDS_ACCT.replace("then enter your code", "then ask for your agency's protocols")) + '</p><button class="btn small" data-acc="nudgego">Make an account or sign in</button>';
+  agrMine(false);
+  var c = '<h4 class="agrh">Do not have a code? Request protocols</h4><p class="agrsm">Look up your agency and ask for access. The owner checks every request. Nothing opens until it is approved, and you still enter your agency code to see the protocols.</p>' + agrStatusHtml();
+  if (!AGR.open) return c + '<button class="btn small ghost" data-agr="open">Find my agency</button>';
+  if (!AGR.st) AGR.st = (typeof AGX !== "undefined" && AGX.st) || "";
+  c += '<div class="agrfind"><label class="agrl">State' + (typeof agxStateSel === "function" ? agxStateSel("agrst", AGR.st) : '<input class="pinput" id="agrst" maxlength="2" value="' + esc(AGR.st) + '">') + '</label><label class="agrl">Agency name or city<input class="pinput" id="agrq" value="' + esc(AGR.q) + '" autocomplete="off" placeholder="Start typing"></label></div><div id="agrres">' + agrResHtml() + '</div>';
+  var pk = AGR.pick;
+  c += '<form class="agrform" data-agrform="1"><label class="agrl">Your name<input class="pinput" id="agrn" maxlength="80" required autocomplete="name" value="' + esc(AGR.f.n || "") + '"></label>' +
+    '<label class="agrl">Your email<input class="pinput" id="agre" type="email" maxlength="120" required autocomplete="email" value="' + esc(AGR.f.e != null ? AGR.f.e : ((ACCT.api.state() || {}).email) || "") + '"></label>' +
+    '<label class="agrl">Your role<select class="pinput" id="agrr">' + AGR_ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (AGR.f.r === r[0] ? " selected" : "") + '>' + r[1] + '</option>'; }).join("") + '</select></label>' +
+    '<label class="agrl">Agency' + (pk ? ' <button type="button" class="linkish agrsm" data-agr="unpick">change</button>' : '') + '<input class="pinput" id="agra" maxlength="120" required value="' + esc(pk ? pk.name : AGR.f.a || "") + '"' + (pk ? ' readonly' : '') + '></label>' +
+    '<label class="agrl">Medical director<input class="pinput" id="agrm" maxlength="100" value="' + esc(AGR.f.m || "") + '" placeholder="Name of your agency medical director"></label>' +
+    '<label class="agrchk"><input type="checkbox" id="agrp"' + (AGR.f.p ? " checked" : "") + '> <span>I have my medical director\'s written permission.</span></label>' +
+    (AGR.err ? '<p class="presult" role="alert">' + esc(AGR.err) + '</p>' : '') + (AGR.msg ? '<p class="agrok" role="status">' + esc(AGR.msg) + '</p>' : '') +
+    '<button class="btn" type="submit"' + (AGR.busy ? " disabled" : "") + '>' + (AGR.busy ? "Sending…" : "Request protocols") + '</button></form>';
+  return c;
+}
+var AGR_T = null, AGR_N = 0;
+function agrLive() {
+  AGR.st = ($("#agrst") || {}).value || AGR.st; AGR.q = ($("#agrq") || {}).value || "";
+  clearTimeout(AGR_T); var my = ++AGR_N;
+  AGR_T = setTimeout(function () {
+    if (!AGR.st && AGR.q.trim().length < 3) return; AGR.searching = true;
+    fnCall("agencySearch", { state: AGR.st, q: AGR.q }).then(function (r) { if (my !== AGR_N) return; AGR.searching = false; AGR.list = (r && r.list) || []; var b = $("#agrres"); if (b) b.innerHTML = agrResHtml(); }, function () { AGR.searching = false; });
+  }, 220);
+}
+function agrSend(f) {
+  var v = function (id) { var e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; }, pk = AGR.pick;
+  AGR.err = ""; AGR.msg = ""; var pc = document.getElementById("agrp"); AGR.f = { n: v("agrn"), e: v("agre"), r: v("agrr"), a: v("agra"), m: v("agrm"), p: !!(pc && pc.checked) };   /* kept so an error redraw does not wipe the form */
+  if (!codeAcctOk()) { AGR.err = CODE_NEEDS_ACCT; return agrDraw(); }
+  if (!v("agrn") || !/^\S+@\S+\.\S+$/.test(v("agre")) || !v("agra")) { AGR.err = "Add your name, a valid email and your agency."; return agrDraw(); }
+  var chk = document.getElementById("agrp"); if (!chk || !chk.checked) { AGR.err = "Check the box to confirm you have your medical director's written permission."; return agrDraw(); }
+  var body = { agencyId: pk && pk.id ? pk.id : null, agencyName: v("agra"), state: (pk && pk.state) || AGR.st || "", city: (pk && pk.city) || "", name: v("agrn"), email: v("agre"), role: v("agrr"), md: v("agrm"), permission: true };
+  AGR.busy = true; agrDraw();
+  fnCall("requestAgencyAccess", body).then(function (r) {
+    AGR.busy = false; AGR.f = {}; AGR.msg = "Sent. The owner will review it. Check back here for the answer."; AGR.pick = null; AGR.open = false; agrMine(true); agrDraw();
+  }, function (e) { AGR.busy = false; AGR.err = (e && e.message === "offline") ? "Requests need an internet connection." : ((e && e.message) || "Could not send the request. Try again in a moment."); agrDraw(); });
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-agr]"); if (!t) return;
+  var a = t.getAttribute("data-agr");
+  if (a === "open") { AGR.open = true; AGR.msg = ""; }
+  if (a === "pick") { var x = (AGR.list || [])[+t.getAttribute("data-agrn")]; if (x) { AGR.pick = { id: x.id || null, name: x.name, city: x.city || "", state: x.state || AGR.st || "" }; AGR.list = null; } }
+  if (a === "unpick") AGR.pick = null;
+  agrDraw();
+});
+document.addEventListener("input", function (e) { if (e.target && (e.target.id === "agrq")) agrLive(); });
+document.addEventListener("change", function (e) { if (e.target && e.target.id === "agrst") agrLive(); });
+document.addEventListener("submit", function (e) { var f = e.target.closest && e.target.closest("[data-agrform]"); if (!f) return; e.preventDefault(); agrSend(f); });
 
 /* ---------- Drug pages: "Your agency protocol" box with that agency's doses and indications for this drug ---------- */
 function agpDrugUses(id) {
