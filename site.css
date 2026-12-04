@@ -1,19 +1,29 @@
-/* DrugBug public site: shared styles for the marketing, support and legal pages (Dec 3 2026).
-   Grounded surfaces, 1px structural borders, 10-12px radius, no gradients, glows or blur.
+/* DrugBug public site: shared styles for the marketing, support and legal pages (Dec 3 2026; color back Dec 4 2026).
+   Palette: the original DrugBug violet and teal (Oct 2026 site), used as solid fields only.
+   1px structural borders, 10-12px radius, no gradients, glows or blur.
    Theme: follows the system setting; a saved choice (localStorage "dbsite:theme") sets html[data-theme]. */
 :root{color-scheme:light;
-  --bg:#ffffff;--bg2:#f4f6f8;--surface:#ffffff;--surface2:#f6f8fa;--line:#dce1e7;--line2:#c3cad3;
-  --ink:#111820;--soft:#36414e;--muted:#5b6673;--accent:#1d5ca8;--accent-ink:#ffffff;--accent-soft:#e9f0f9;
+  --bg:#f6f4fc;--bg2:#ece7f8;--surface:#ffffff;--surface2:#f4f1fb;--line:#e2dcef;--line2:#cbc2e0;
+  --ink:#1c1730;--soft:#3d3654;--muted:#5f5878;--head:#2e1065;
+  --accent:#6d28d9;--accent-ink:#ffffff;--accent-soft:#efe8fd;
+  --teal:#0f766e;--teal-soft:#e0f2ef;--amber:#92400e;--amber-soft:#fcefd9;--blue:#1d4ed8;--blue-soft:#e4ecfc;
+  --hero:#ebe4fb;--band:#4c1d95;--band-ink:#ffffff;--band-soft:#ddd6fe;--deep:#1e1b4b;--deep-ink:#ffffff;--deep-soft:#cdc6ef;--deep-link:#5eead4;
   --ok:#17704e;--ok-soft:#e6f3ed;--bad:#a8303a;--bad-soft:#f8e9ea;--mark:#8a5a00;
   --r:10px;--r2:12px;--w:1120px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --bg:#0f1216;--bg2:#13171c;--surface:#161b21;--surface2:#1b2128;--line:#29313b;--line2:#3a444f;
-  --ink:#e8ecf0;--soft:#c3cad2;--muted:#929ca8;--accent:#72a9ea;--accent-ink:#0c1520;--accent-soft:#18263a;
-  --ok:#52c093;--ok-soft:#14271f;--bad:#ee7a82;--bad-soft:#2c1719;--mark:#e3b45c}}
+  --bg:#13111c;--bg2:#191626;--surface:#1d1a2a;--surface2:#24203a;--line:#322c47;--line2:#463e63;
+  --ink:#f2effb;--soft:#cfc8e6;--muted:#aaa3c4;--head:#e4dcff;
+  --accent:#a78bfa;--accent-ink:#13111c;--accent-soft:#2a2246;
+  --teal:#2dd4bf;--teal-soft:#132c2c;--amber:#fbbf24;--amber-soft:#2e2412;--blue:#93b4fb;--blue-soft:#18213f;
+  --hero:#1b1730;--band:#3b2a78;--band-ink:#ffffff;--band-soft:#ddd6fe;--deep:#1e1b4b;--deep-ink:#ffffff;--deep-soft:#cdc6ef;--deep-link:#5eead4;
+  --ok:#52c093;--ok-soft:#14271f;--bad:#ee7a82;--bad-soft:#2c1719;--mark:#e3b45c;}}
 :root[data-theme="dark"]{color-scheme:dark;
-  --bg:#0f1216;--bg2:#13171c;--surface:#161b21;--surface2:#1b2128;--line:#29313b;--line2:#3a444f;
-  --ink:#e8ecf0;--soft:#c3cad2;--muted:#929ca8;--accent:#72a9ea;--accent-ink:#0c1520;--accent-soft:#18263a;
-  --ok:#52c093;--ok-soft:#14271f;--bad:#ee7a82;--bad-soft:#2c1719;--mark:#e3b45c}
+  --bg:#13111c;--bg2:#191626;--surface:#1d1a2a;--surface2:#24203a;--line:#322c47;--line2:#463e63;
+  --ink:#f2effb;--soft:#cfc8e6;--muted:#aaa3c4;--head:#e4dcff;
+  --accent:#a78bfa;--accent-ink:#13111c;--accent-soft:#2a2246;
+  --teal:#2dd4bf;--teal-soft:#132c2c;--amber:#fbbf24;--amber-soft:#2e2412;--blue:#93b4fb;--blue-soft:#18213f;
+  --hero:#1b1730;--band:#3b2a78;--band-ink:#ffffff;--band-soft:#ddd6fe;--deep:#1e1b4b;--deep-ink:#ffffff;--deep-soft:#cdc6ef;--deep-link:#5eead4;
+  --ok:#52c093;--ok-soft:#14271f;--bad:#ee7a82;--bad-soft:#2c1719;--mark:#e3b45c;}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -150,3 +160,47 @@ details.qa>p,details.qa>div{margin:0 0 16px;color:var(--soft)}
 @media (max-width:720px){.sf .cols{grid-template-columns:1fr 1fr}}
 
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* ---- brand color (Dec 4 2026): the original violet + teal as solid fields, bands and accents ---- */
+h1,h2{color:var(--head)}
+.sh{background:var(--surface)}
+.sh nav.links a[aria-current]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);border-radius:8px 8px 0 0}
+.brand{color:var(--head)}
+.btn.sec:hover{border-color:var(--accent);color:var(--accent)}
+.lead b,.levels b{color:var(--head)}
+/* colored fields */
+section.tint{background:var(--bg2)}
+.band{background:var(--band);color:var(--band-ink)}
+.deep{background:var(--deep);color:var(--deep-ink)}
+section.deep{border-top:0}
+.deep h2,.deep h3,.deep b{color:var(--deep-ink)}
+.deep .sec-h p,.deep p{color:var(--deep-soft)}
+.deep a{color:var(--deep-link)}
+/* inner page heads: a flat lavender field */
+.ph{background:var(--hero);border-bottom:1px solid var(--line);padding:48px 0 36px;margin-bottom:0}
+.ph+section.sec{border-top:0}
+/* feature list with bug tiles from the real app art */
+.rule.ic>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 16px;align-items:start}
+.rule.ic>li>.tile{grid-row:span 2}
+.tile{width:52px;height:52px;border-radius:var(--r2);display:grid;place-items:center;background:var(--accent-soft);border:1px solid var(--line)}
+.tile img{width:44px;height:44px;object-fit:contain}
+.tile.t-teal{background:var(--teal-soft)}.tile.t-amber{background:var(--amber-soft)}.tile.t-blue{background:var(--blue-soft)}
+/* tables pick up the brand */
+.tbl thead th{color:var(--head);background:var(--accent-soft)}
+.tbl tbody th{color:var(--accent)}
+/* FAQ */
+details.qa summary:after{color:var(--accent)}
+details.qa summary:hover{color:var(--accent)}
+/* legal */
+.legal h1,.legal h2{color:var(--head)}
+/* footer: the deep indigo field from the original site's top bar */
+.sf{background:var(--deep);color:var(--deep-soft);border-top:0}
+.sf h4{color:var(--deep-ink)}
+.sf li a,.sf .legalnote a{color:#e6e1fb}
+.sf li a:hover{color:#ffffff}
+.sf .legalnote{border-top-color:rgba(255,255,255,.18)}
+.sf .theme{border-color:rgba(255,255,255,.35)}
+.sf .theme button{background:transparent;color:#e6e1fb}
+.sf .theme button+button{border-left-color:rgba(255,255,255,.35)}
+.sf .theme button[aria-pressed="true"]{background:#ffffff;color:#1e1b4b}
+.sf a:focus-visible,.sf button:focus-visible,.deep a:focus-visible{outline-color:#ffffff}
