@@ -20,4 +20,10 @@ AGENCY_CODE=...  node scripts/agproto-publish.js --id chi-sjh-ems --by "..." --d
 
 This sets `draft: false` and `perm: {written: true, by, date, md}` inside the set and re-encrypts it with a fresh nonce, in the same format the app reads (`agpKey` / `agpDecrypt` in `app/app.js`). It also removes the outer `draft` flag that keeps the set out of the phone app (`agpSets()` hides `draft` sets when `NATIVE`).
 
-After that: rebuild the iPhone web files, bump the app, and ship per the usual release steps.
+Over the air (no App Store build, once the 2.0.2 app that can download sets is out): add `--ota N` (N higher than the last one, start at 1) with `--write`. It writes `app/content/agproto-N.json` and points `app/content/manifest.json` at it. Merge those two files to `main` and GitHub Pages serves them; phones pick them up the next time they open. The file is still encrypted and the code is never written.
+
+```
+AGENCY_CODE=...  node scripts/agproto-publish.js --id chi-sjh-ems --by "..." --date YYYY-MM-DD --md "..." --ota 1 --write
+```
+
+Phones on 2.0.1 or older cannot download sets. They still show only what was built into their copy (the draft, hidden in the app). Only the 2.0.2 build (APP_VERSION 2.0.2, new WEB_SHA) adds the downloader.
