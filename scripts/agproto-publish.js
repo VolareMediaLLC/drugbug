@@ -5,6 +5,8 @@
 
    usage:
      AGENCY_CODE=... node scripts/agproto-publish.js --id chi-sjh-ems --by "Name, Title" --date 2026-12-01 --md "Dr. Name" [--file app/data4.js] [--write]
+   Over the air (no App Store build): add  --ota N  to write app/content/agproto-N.json (the whole DB.AGPROTO object) and point
+   app/content/manifest.json "agproto" at it (v, file, sha256, bytes). N must be higher than the last one. The file is still encrypted.
    Without --write it only checks that the code opens the set and shows what would change. With --write it replaces the set in the file.
    Then rebuild/commit data4.js as usual. Do not run this against the real set until the owner has supplied the real values (docs/ST_JOSEPH_TODO.md). */
 "use strict";
@@ -41,5 +43,14 @@ if (require.main === module) {
   const src = fs.readFileSync(file, "utf8"), m = src.match(/^DB\.AGPROTO = (\{.*\});$/m); if (!m) { console.error("DB.AGPROTO line not found in " + file); process.exit(2); }
   const A = JSON.parse(m[1]); let r; try { r = publish(A, id, code, { by, date, md }); } catch (e) { console.error(e.message); process.exit(1); }
   console.log("Opened set " + id + " (" + r.org + ", " + r.sections + " sections). Would set draft=false, perm.by/date/md as given.");
+  if (arg("ota") && process.argv.includes("--write")) {
+    const n = Math.floor(Number(arg("ota"))); if (!(n > 0)) { console.error("--ota needs a whole number above 0"); process.exit(2); }
+    const dir = require("path").join(require("path").dirname(file), "content"), mf = require("path").join(dir, "manifest.json"), M = JSON.parse(fs.readFileSync(mf, "utf8"));
+    if (M.agproto && n <= M.agproto.v) { console.error("--ota " + n + " is not higher than the published version " + M.agproto.v); process.exit(2); }
+    A.sets[r.index] = r.entry; const name = "agproto-" + n + ".json", body = JSON.stringify(A);
+    fs.writeFileSync(require("path").join(dir, name), body);
+    M.agproto = { v: n, file: name, sha256: crypto.createHash("sha256").update(body).digest("hex"), bytes: Buffer.byteLength(body) };
+    fs.writeFileSync(mf, JSON.stringify(M, null, 1) + "\n"); console.log("Wrote content/" + name + " and pointed manifest.json at it. The code was never written."); process.exit(0);
+  }
   if (process.argv.includes("--write")) { A.sets[r.index] = r.entry; fs.writeFileSync(file, src.replace(m[0], () => "DB.AGPROTO = " + JSON.stringify(A) + ";")); console.log("Wrote " + file + " with a fresh nonce."); } else console.log("Dry run: nothing written. Add --write to save.");
 }

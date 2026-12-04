@@ -6239,6 +6239,35 @@ function qbCheck(m) {
     });
   }).catch(function () { return false; });
 }
+/* ---------- Agency protocol sets over the air (owner, Dec 4 2026: "I thought we could implant the protocols without having to open the app") ----------
+   The sets are ENCRYPTED (the agency code is the key), so the file is the same kind of data as the question bank: nothing readable without the
+   code. The website hosts app/content/agproto-N.json (the whole DB.AGPROTO object: salt, n, sets) and names it in manifest.json as
+   "agproto": {v, file, sha256}. Publishing or un-drafting a set, or adding an agency, is then a website change with no App Store build.
+   The set built into the app stays as the offline / first-launch fallback; a newer file replaces it as a whole. agpSets() still hides a draft
+   set in the iPhone app, so the draft flag inside the file decides what the phone shows. */
+var AGO = { v: 0 };
+function agoOk(p) { return !!(p && typeof p === "object" && typeof p.salt === "string" && p.salt && p.n > 0 && Array.isArray(p.sets) && p.sets.every(function (e) { return e && typeof e.id === "string" && e.ct && e.nonce && e.tag; })); }
+function agoApply(p, v) {
+  if (!agoOk(p) || !(v > AGO.v)) return false;
+  DB.AGPROTO = p; AGO.v = v;
+  try { if (typeof AGP !== "undefined") { AGP.tried = false; if (!AGP.data) AGP.err = ""; } } catch (e) {}
+  return true;
+}
+function agoCheck(m) {
+  var b = m && m.agproto;
+  if (!b || !(b.v > AGO.v) || !/^agproto-[0-9]+\.json$/.test(b.file || "")) return Promise.resolve(false);
+  return otaFetch(OTA_BASE + b.file, 30000).then(function (body) {
+    return otaSha(body).then(function (h) {
+      if (h && b.sha256 && h !== b.sha256) throw new Error("checksum");
+      var p = JSON.parse(body);
+      if (!agoApply(p, b.v)) throw new Error("schema");
+      try { store("agprotoOta", { v: b.v, p: p }); } catch (e) {}
+      try { if (typeof agpAuto === "function") agpAuto(); } catch (e) {}
+      if (typeof render === "function") render();
+      return true;
+    });
+  }).catch(function () { return false; });
+}
 function otaToast(text, ms) {
   var el = document.getElementById("otatoast");
   if (!text) { if (el) el.remove(); return; }
@@ -6289,6 +6318,7 @@ function otaCheck(quiet) {
   otaFetch(OTA_BASE + "manifest.json?t=" + Date.now(), 6000).then(function (txt) {
     var m = JSON.parse(txt);
     try { qbCheck(m); } catch (e) {}   /* the question bank has its own version, separate from drug data */
+    try { agoCheck(m); } catch (e) {}   /* agency protocol sets have their own version too */
     try { forceUpdCheck(m); } catch (e) {}
     if (!m || m.schema !== 1 || !(m.v > Math.max(OTA.v, OTA_BAKED)) || !/^updates-[0-9]+\.json$/.test(m.file || "")) { OTA.busy = false; return; }
     if (!quiet) otaToast("Updating drug data…");
@@ -6355,6 +6385,7 @@ function otaNews(force) {
 function otaInit() {
   try { var p = store("otaPatch"); if (p) otaApply(p); } catch (e) {}
   try { var qb = store("qbank"); if (qb) qbApply(qb); } catch (e) {}
+  try { var ag = store("agprotoOta"); if (ag && ag.p) agoApply(ag.p, ag.v); } catch (e) {}
   setTimeout(function () { otaCheck(); }, 1500);
   setTimeout(function () { otaNews(); }, 2500);
   try { document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - OTA.at > 6 * 3600000) otaCheck(); }); } catch (e) {}
