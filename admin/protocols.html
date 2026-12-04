@@ -37,14 +37,65 @@ button.ghost:hover{border-color:var(--accent)}
 .q .quote{font-size:12.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;margin:6px 0}
 .q .bad{color:var(--bad);font-size:13px;font-weight:650}
 .sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 0 6px}
+
+#reqpanel{margin:14px 0}.rq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;line-height:1.45}
+.rq h2{font-size:12px;margin:0 0 4px}.rq .rqn{font-weight:800}.rq .muted{font-size:11px}
+.rq .rqi{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--surface2)}
+.rq .rqi.pending{border-color:var(--warn)}.rq .rqi.approved{border-color:var(--good)}.rq .rqi.denied{border-color:var(--bad)}
+.rq .rqt{font-size:12px;font-weight:700}.rq textarea{min-height:44px;font-size:12px;margin:6px 0;border-radius:12px}
+.rq .rqb{display:flex;gap:6px;flex-wrap:wrap}.rq button{font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.rq button.go{background:var(--good);border-color:var(--good);color:#fff}.rq button.no{border-color:var(--bad);color:var(--bad)}.rq button:disabled{opacity:.5}
+.rq .rqs{font-size:11px;font-weight:700;color:var(--muted)}
+.rq .tabs{display:flex;gap:6px;margin:6px 0}.rq .tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
+<div class="wrap"><div id="reqpanel"></div></div>
 <div class="wrap" id="root"><p class="muted">Loading…</p></div>
 <script src="../app/vendor/firebase-app-compat.js"></script>
 <script src="../app/vendor/firebase-auth-compat.js"></script>
 <script src="../app/vendor/firebase-firestore-compat.js"></script>
 <script src="adm-common.js"></script>
+<script>
+/* Protocol requests: people ask for an agency's protocols in the app; nothing is granted until you tap Approve here.
+   Approve never creates or sends a code. The agency code is still the only key. */
+(function () {
+  var A = window.ADM, esc = A.esc, box = document.getElementById("reqpanel");
+  var R = { list: null, counts: {}, f: "pending", err: "", msg: "", busy: "", notes: {} };
+  var LAB = { pending: "Pending", approved: "Approved", denied: "Denied", needsinfo: "More info needed" };
+  function when(t) { if (!t) return ""; var ms = typeof t === "number" ? t : t._seconds ? t._seconds * 1000 : Date.parse(t); return isNaN(ms) ? "" : new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+  function load() {
+    return A.call("listAgencyRequests", R.f === "all" ? {} : { status: R.f }).then(function (r) { R.list = (r && r.list) || []; R.counts = (r && r.counts) || {}; R.err = ""; }, function (e) { R.err = A.errTxt(e); R.list = R.list || []; }).then(draw);
+  }
+  function draw() {
+    var h = '<div class="rq"><h2>Protocol requests <span class="rqs" id="rqCount">' + (R.counts.pending || 0) + ' pending</span></h2><div class="muted">Approve tells the person to enter their agency code. It never sends or shows a code.</div>';
+    h += '<div class="tabs">' + ["pending", "needsinfo", "approved", "denied", "all"].map(function (k) { return '<button data-f="' + k + '" aria-pressed="' + (R.f === k) + '">' + (LAB[k] || "All") + (k !== "all" && R.counts[k] ? " (" + R.counts[k] + ")" : "") + "</button>"; }).join("") + "</div>";
+    if (R.err) h += '<div class="msg bad" role="alert" style="font-size:12px">' + esc(R.err) + "</div>";
+    if (R.msg) h += '<div class="msg good" role="status" style="font-size:12px">' + esc(R.msg) + "</div>";
+    if (R.list === null) h += '<div class="muted">Loading…</div>';
+    else if (!R.list.length) h += '<div class="muted">No requests here.</div>';
+    else h += R.list.map(function (q) {
+      var open = q.status === "pending" || q.status === "needsinfo";
+      return '<div class="rqi ' + esc(q.status) + '" data-id="' + esc(q.id) + '"><div class="rqt">' + esc(q.agencyName) + (q.city || q.state ? ' <span class="muted">' + esc([q.city, q.state].filter(Boolean).join(", ")) + "</span>" : "") + ' <span class="rqs">' + esc(LAB[q.status] || q.status) + "</span></div>" +
+        '<div>' + esc(q.name) + " · " + esc(q.role) + " · " + esc(q.email) + '</div><div class="muted">Medical director: ' + esc(q.md || "not given") + " · permission box checked: " + (q.permissionConfirmed ? "yes" : "no") + " · sent " + esc(when(q.createdAt)) + (q.decidedAt ? " · decided " + esc(when(q.decidedAt)) : "") + "</div>" +
+        (q.note ? '<div class="muted">Note: ' + esc(q.note) + "</div>" : "") +
+        (open ? '<textarea data-note="' + esc(q.id) + '" rows="2" maxlength="500" placeholder="Note to the requester (optional for Approve, use it for Deny or Ask for info)" aria-label="Note">' + esc(R.notes[q.id] || "") + '</textarea><div class="rqb"><button class="go" data-d="approve"' + (R.busy ? " disabled" : "") + '>Approve</button><button class="no" data-d="deny"' + (R.busy ? " disabled" : "") + '>Deny</button><button data-d="info"' + (R.busy ? " disabled" : "") + ">Ask for info</button></div>" : "") + "</div>";
+    }).join("");
+    box.innerHTML = h + "</div>";
+  }
+  box.addEventListener("input", function (e) { var id = e.target.getAttribute && e.target.getAttribute("data-note"); if (id) R.notes[id] = e.target.value; });
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.f) { R.f = b.dataset.f; R.msg = ""; R.list = null; draw(); return void load(); }
+    var d = b.dataset.d, it = b.closest(".rqi"); if (!d || !it) return;
+    var id = it.getAttribute("data-id"), note = (R.notes[id] || "").trim();
+    if ((d === "deny" || d === "info") && !note && d === "info") { R.err = "Write what you need to know in the note, then tap Ask for info."; return draw(); }
+    R.busy = id; R.err = ""; draw();
+    A.call("decideAgencyRequest", { id: id, decision: d, note: note }).then(function () { R.msg = d === "approve" ? "Approved. They can now enter their agency code." : d === "deny" ? "Denied." : "Asked for more info."; delete R.notes[id]; }, function (x) { R.err = A.errTxt(x); }).then(function () { R.busy = ""; return load(); });
+  });
+  A.ready.then(function (u) { if (!u) { box.innerHTML = ""; return; } draw(); load(); });
+})();
+</script>
 <script>
 (function () {
   var A = window.ADM, esc = A.esc, root = document.getElementById("root");
