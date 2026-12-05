@@ -824,6 +824,7 @@ function fixTab() {
   if (S.tab === "ixn" || S.tab === "medlist") S.tab = "hub";
 }
 function go(view, opts) {
+  if (view === "learn" || view === "practice" || view === "study") { view = "level"; opts = Object.assign({ level: hvLevelKey() }, opts || {}); }   /* Learn and Practice are one tab, Study (owner, Dec 5 2026); old links land on it */
   if (opts && opts.level && lvAlias(opts.level) !== opts.level) opts = Object.assign({}, opts, { level: lvAlias(opts.level) });   /* a saved link to AEMT or MS1-MS4 */
   /* Oct 28 2026 (owner): Field Medic is Tier 4 only, medications only. The tier chooser and lower tiers send to Tier 4; back from Tier 4 goes home. */
   if (view === "flevels" || view === "field") { if (S.view === "level" && isF(S.level)) view = "home"; else { view = "level"; opts = Object.assign({}, opts || {}, { level: "cpp" }); } }
@@ -856,7 +857,7 @@ function topbar() {
   if (S.view === "stats") c += '<span>/</span><span>Stats</span>';
   if (S.view === "terrarium") c += '<span>/</span><span>Terrarium</span>';
   if (S.view === "beginner") c += '<span>/</span><span>' + bgTrackName() + '</span>';
-  if (S.view === "everyday") c += '<span>/</span>' + (S.evTab ? '<button data-evtab="">Everyday Health</button>' : '<span>Everyday Health</span>');
+  if (S.view === "everyday") c += '<span>/</span><button data-go="gen">BugDex</button>';
   var extra = (!SOCIAL ? '' : '<button class="theme-btn" data-go="classes"' + (S.view === "classes" ? ' aria-current="page"' : '') + '>Classes</button>') + (Admin.can ? '<button class="theme-btn admin-btn" data-go="admin"' + (S.view === "admin" ? ' aria-current="page"' : '') + '><span class="lg">Control Center</span><span class="sm">Control Center</span></button>' : '');
   if (hvOn()) {
     /* Hive look: wordmark, stick balance and your bug. Search, music, settings, your plan and the rest are in the menu behind your bug. */
@@ -939,12 +940,6 @@ function homeToday2() {
 /* Everyday Health, big and plain on Home (owner, Dec 3 2026): made for people who are not studying medicine, so it says so and shows what is inside it */
 /* the BugDex's one line, said in one place */
 function bugdexLine(n) { return "Source of all knowledge. All " + Number(n).toLocaleString() + " medications, supplements and entries in one place."; }
-function homeEveryday() {
-  return '<section class="hv2today evbig" aria-label="Everyday Health"><div class="hv2tx"><strong>Everyday Health</strong>' +
-    '<span class="muted small">Vitamins, supplements, over-the-counter and everyday medicines, explained in plain language.</span>' +
-    '<span class="muted small">Medicine Cabinet · Small Sickness Guide · Normal Vitals &amp; Labs · search</span></div>' +
-    '<button class="btn" data-go="everyday">Open</button></section>';
-}
 /* ---------- Learn and Practice ---------- */
 var HV_PRACTICE = ["qs", "rush", "games", "cards", "vlab", "scene", "nbug", "progress"];
 function hvTools(lv) {
@@ -1064,8 +1059,8 @@ function srBuild() {
   function safe(f) { try { f(); } catch (e) {} }
   safe(function () { allLevels().concat(ALLIED_OFF ? [] : (DB.ALEVELS || [])).forEach(function (l) { add(l.name, "Path", function () { srGo("level", { level: l.key }); }, l.sub || l.tag || "", routeOfLevel(l.key) === "rn" ? "Nursing" : routeOfLevel(l.key) === "md" ? "Medical school" : routeOfLevel(l.key) === "im" ? "Imaging" : routeOfLevel(l.key) === "ah" ? "Allied health" : "Prehospital"); }); });
   add("BugDex", "Section", function () { srGo("gen"); }, "every medication all drugs a to z", "Every medication");
-  add("Everyday Health", "Section", function () { srGo("everyday"); }, "home health plain language", "For everyone");
-  safe(function () { EVTABS.forEach(function (t) { if (t[0] === "all") return; add(t[1], "Everyday Health", function () { srGo("everyday", { evTab: t[0] }); }, t[2]); }); });
+  add("Everyday Health", "BugDex", function () { srGo("gen"); }, "home health plain language everyday person", "Medicines, vitamins and your body");
+  safe(function () { EVTABS.forEach(function (t) { if (t[0] === "all") return; add(t[1], "BugDex", function () { srGo("everyday", { evTab: t[0] }); }, t[2] + (t[0] === "gym" ? " gym beetle" : "")); }); });
   safe(function () { (DB.DIS ? Object.keys(DB.DIS) : []).forEach(function (k) { var d = DB.DIS[k]; add(d.name, "Disease Lab", function () { srGo("gen", { tab: "diseases", disId: k }); }, (d.aka || []).join(" "), d.sys); }); });
   safe(function () { CONDS.forEach(function (g) { g[1].forEach(function (x) { add(x[1], "Condition & medicine cautions", function () { srGo("gen", { tab: "conds", cond: x[0] }); }, "", g[0]); }); }); });
   safe(function () { famList().forEach(function (f) { add(f.name, "Drug Family", function () { srGo("gen", { tab: "families", fam: f.id }); }, f.clue + " " + f.members.map(function (m) { return nameOf(m.id); }).join(" "), f.grp); }); });
@@ -1088,7 +1083,7 @@ function srBuild() {
     });
   });
   safe(function () { Object.keys(DB.FGUIDE || {}).forEach(function (k) { var G = DB.FGUIDE[k], L = levelObj(k); if (G && L) add(G.tab, "Study guide", function () { srGo("level", { level: k, tab: "guide" }); }, G.sub, L.name); }); });
-  safe(function () { (DB.SICK || []).forEach(function (x) { add(x.name, "Small Sickness Guide", function () { srGo("everyday", { evTab: "sick", sick: x.id }); }, "", "Everyday Health"); }); });
+  safe(function () { (DB.SICK || []).forEach(function (x) { add(x.name, "Small Sickness Guide", function () { srGo("everyday", { evTab: "sick", sick: x.id }); }, "", "BugDex · Everyday Health"); }); });
   [["Questions", "prep", "practice test exam questions quiz nclex registry board"], ["Flashcards", "cards", "cards flip study"], ["Brain Games", "games", "games crossword word scramble memory match"]].forEach(function (t) {
     add(t[0], "Study", function () { if (t[1] === "prep") srLevelGo("qs", {}); else srGo("gen", { tab: t[1] }); }, t[2], "Study");
   });
@@ -1248,18 +1243,25 @@ function viewHome() {
     var pick = [Prog.d.startLevel, store("lastLevel")].filter(function (k) { return k && typeof levelObj === "function" && levelObj(k) && routeOfLevel(k) === cls; })[0];
     return pick || ROUTE_BUG[cls];
   }
+  /* tapping your specialty opens its Study page at the level you are on; a specialty with no level yet opens the level picker (owner, Dec 5 2026) */
+  function miniAt(cls, go) {
+    if (S.pointGo === go) return 'data-startlearn="' + go + '"';
+    if (go.indexOf("level:") === 0) return 'data-level="' + go.slice(6) + '"';
+    var pk = [Prog.d.startLevel, store("lastLevel")].filter(function (k) { return k && levelObj(k) && routeOfLevel(k) === cls; })[0];
+    return pk && !isF(pk) ? 'data-level="' + pk + '"' : 'data-go="' + go + '"';
+  }
   function mini(cls, go, title, line, bug) {
     if (!fun) {   /* Focused: a clean row, no bug, no chips (owner, Nov 5 2026) */
-      var at = S.pointGo === go ? 'data-startlearn="' + go + '"' : go.indexOf("level:") === 0 ? 'data-level="' + go.slice(6) + '"' : 'data-go="' + go + '"';
+      var at = miniAt(cls, go);
       return '<button class="route rmini fpath ' + cls + '" ' + at + '><span class="fpic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (FPATH_ICO[cls] || "") + '</svg></span>' +
         '<span class="mtx"><h2>' + title + '</h2><p>' + line + '</p>' + (ROUTE_MORE[cls] ? '<span class="fpmore">' + ROUTE_MORE[cls].map(function (x) { return '<span>' + esc(x) + '</span>'; }).join("") + '</span>' : '') + '</span>' +
         '<span class="fpgo" aria-hidden="true">&rsaquo;</span></button>';
     }
     var lk = pathBug(cls);
-    var art = cls === "gr" ? gymBeetleSVG() : lk && typeof levelBug === "function" ? levelBug(lk)
+    var art = lk && typeof levelBug === "function" ? levelBug(lk)
       : bugArt(typeof bug === "string" ? bugById(bug) : bug, "", { mood: "happy" });
     var hit = S.pointGo === go;
-    return '<button class="route rmini ' + cls + pt(go) + '" ' + (hit ? 'data-startlearn="' + go + '"' : go.indexOf("level:") === 0 ? 'data-level="' + go.slice(6) + '"' : 'data-go="' + go + '"') + '>' + (hit ? PT : '') + '<span class="mtx"><h2>' + title + '</h2><p>' + line + '</p>' + (ROUTE_MORE[cls] ? '<ul class="rmore">' + ROUTE_MORE[cls].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') + '</span><span class="mbug">' + art + '</span></button>';
+    return '<button class="route rmini ' + cls + pt(go) + '" ' + miniAt(cls, go) + '>' + (hit ? PT : '') + '<span class="mtx"><h2>' + title + '</h2><p>' + line + '</p>' + (ROUTE_MORE[cls] ? '<ul class="rmore">' + ROUTE_MORE[cls].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') + '</span><span class="mbug">' + art + '</span></button>';
   }
   /* BugDex is back up under today's quiz, where it started (owner, Dec 3 2026); Favorites stays below with the lookups */
   var bugdex = '<section class="routes bugdexrow"><div class="minis one">' +
@@ -1270,8 +1272,11 @@ function viewHome() {
   var lookup = '<section class="routes"><div class="minis one">' + myListRoute() + '</div></section>';
   if (hvOn()) {
     /* the new Home (owner, Nov 28 2026): Continue card, three numbers, today's 5-min DrugBug, then what was here before */
-    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + homeHero2(HOL) + homeStats2() + homeToday2() + bugdex + homeTracks(mini) + homeCodeCard() + loginCard() + xAskCard() + homeTip() +
-      (typeof homeClassCard === "function" ? homeClassCard() : '') + (typeof trialBanner === "function" ? trialBanner() : '') + lookup + homeRoutes(mini) +
+    /* Home, top to bottom (owner, Dec 5 2026): search, the daily sticks, the BugDex (everyone has it), a thin Favorites, a thin line, then the specialties you chose
+       with their level card, then today's 5-minute DrugBug, your numbers, codes and the rest. */
+    var hv2gym = !homeTabsOn() ? homeRoutes(mini) : homeTracks(mini);
+    return topbar() + '<div class="homewrap hv2h' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + loginCard() + bugdex + lookup + '<hr class="hdiv" role="separator">' + hv2gym + homeHero2(HOL) +
+      homeToday2() + homeStats2() + (typeof homeClassCard === "function" ? homeClassCard() : '') + homeCodeCard() + xAskCard() + homeTip() + (typeof trialBanner === "function" ? trialBanner() : '') +
       (typeof fireHomeCard === "function" ? fireHomeCard() : '') + (typeof harvestStrip === "function" ? harvestStrip() : '') + '</div>';
   }
   return topbar() + '<div class="homewrap' + hcls + '" data-hol="' + (HOL ? esc(holKey(HOL)) : '') + '">' + homeSearch() + (typeof homeClassCard === "function" ? homeClassCard() : '') + xAskCard() + homeTip() +
@@ -1293,11 +1298,8 @@ var HOME_ROUTES = [
 ];
 if (!(DB.Q || []).some(function (q) { return isRx(q.lv); })) HOME_ROUTES = HOME_ROUTES.filter(function (r) { return r[0] !== "rx"; });   /* Pharmacy appears once its questions (data9.js) are loaded */
 HOME_ROUTES = HOME_ROUTES.filter(function (r) { return r[0] === "ph" || r[0] === "rn" || r[0] === "md" || r[0] === "rx"; });   /* four tracks (Nov 28 2026) */
-HOME_ROUTES.push(["ep", "everyday", "Everyday Person", "Everyday medicines, over-the-counter products, vitamins and general health, explained in plain language.", "grub-eager"], ["gr", "evgym", "Gym Beetle", "Supplements, performance and recovery, electrolytes and fitness compounds. Education only.", "grub-eager"]);
 HOME_ROUTES.forEach(function (r) { if (r[0] === "ph") r[3] = "EMT, Paramedic, Flight and Community Paramedic. Every level has its own drugs, protocols and question bank, written for the calls you actually run."; if (r[0] === "md") r[3] = "One track for Step 1, Step 2 CK and Step 3: mechanisms and drug classes first, then how it all plays out on the wards."; });
 var FPATH_ICO = {
-  ep: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
-  gr: '<path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/>',
   gen: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7M9 11.5h5"/>',
   ev: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
   bg: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
@@ -1316,8 +1318,6 @@ var ROUTE_MORE = {
   im: ["Contrast agents and radiopharmaceuticals", "Reactions, premedication, eGFR and screening", "Exam-style questions"],
   ah: ["Respiratory therapy: oxygen devices, vent modes, ABGs, aerosols and weaning", "Dietitian / nutritionist: assessment, tube feeding, TPN and refeeding, deficiencies", "Phlebotomy: order of draw, specimen handling, drug-level timing, with questions for each field"],
   bg: ["47 units in 5 stages, from drug types and how they work up to master level", "Five short cards and four quick questions per lesson", "Your title grows with you: Beginner, Apprentice, Intermediate, Advanced, Master of Medicine"],
-  ep: ["Medicine Cabinet and Small Sickness Guide", "Normal vitals and labs, in plain words", "Search any vitamin, supplement or over-the-counter medicine"],
-  gr: ["Supplements, pre-workout ingredients and electrolytes", "Performance, recovery and what the evidence says", "Education only: not advice for your body"],
   ev: ["General study of OTC medicines, vitamins and probiotics", "Introductory vital-sign and lab concepts", "Ask a licensed clinician or pharmacist about your own medicines"]
 };
 /* Allied Health removed (owner, Nov 15 2026), then brought back as Hospital Allied Health with only Respiratory
@@ -1328,8 +1328,7 @@ function homeAll() { return !!store("allPaths"); }
 function homeMine() {
   var picked = Prog.d.interests || [], r = Prog.d.role;
   var m = picked.length ? HOME_ROUTES.filter(function (x) { return picked.indexOf(x[0]) >= 0; }) : HOME_ROUTES.filter(function (x) { return x[0] === r; });
-  /* Everyday Person and Gym Beetle sit next to the specialties on everyone's menu, in the same boxes (owner, Dec 3 2026) */
-  HOME_ROUTES.forEach(function (x) { if ((x[0] === "ep" || x[0] === "gr") && m.indexOf(x) < 0) m.push(x); });
+  /* Everyday Health and Gym Beetle are not tracks any more: their content lives in the BugDex, which everyone has (owner, Dec 5 2026) */
   return m;
 }
 /* Each track the person picked is its own tab on the main menu (owner, Dec 3 2026): Nursing and Gym Beetle both show, and one tap moves between them. Nothing is merged into a single feed.
@@ -1340,20 +1339,21 @@ function homeTracks(mini) {
   if (!homeTabsOn()) return "";
   var m = homeMine(), cur = homeTrack();
   return '<section class="htracks" aria-label="Your tracks"><div class="cltabs axtiers hvntabs htabs" role="tablist" aria-label="Your tracks">' +
-    m.map(function (x) { return '<button role="tab" aria-selected="' + (x === cur) + '" class="' + (x === cur ? "on" : "") + '" data-htrack="' + x[0] + '">' + (x[0] === "gr" ? '<span class="htic" aria-hidden="true">' + gymBeetleSVG() + '</span>' : '') + esc(x[2]) + '</button>'; }).join("") +
+    m.map(function (x) { return '<button role="tab" aria-selected="' + (x === cur) + '" class="' + (x === cur ? "on" : "") + '" data-htrack="' + x[0] + '">' + esc(x[2]) + '</button>'; }).join("") +
     '<button class="linkish htchange" data-obagain="1">Change</button></div><section class="routes"><div class="minis one">' + mini(cur[0], cur[1], cur[2], cur[3], cur[4]) + '</div></section></section>';
 }
 document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-htrack]"); if (!t) return; e.preventDefault(); store("homeTrack", t.getAttribute("data-htrack")); render(); });
 function homeRoutes(mini) {
   if (homeTabsOn()) return "";   /* the tabs above the Today card show them instead */
-  var all = homeAll(), mine = homeMine(), list = all || !mine.length ? HOME_ROUTES : mine;
+  var all = homeAll(), mine = homeMine(), list = all ? HOME_ROUTES : mine;
+  if (!list.length) return '<section class="hv2today hnospec"><div class="hv2tx"><strong>Add a specialty</strong><span class="muted small">You have the BugDex. Pick Prehospital, Nursing, Medical School or Pharmacy to get levels, questions and games.</span></div><button class="btn" data-obagain="1">Choose</button></section>';
   var picked = Prog.d.interests || [];
   var showBg = false;   /* Beginner to Medicine and Everyday Health left the main menu (Nov 28 2026) */
   /* Beginner to Medicine takes the old Everyday Health spot; Everyday Health is on everyone's menu (owner, Nov 18 2026) */
   var cards = (showBg ? mini("bg", "beginner", bgTrackName(), BG_LINE, "grub-eager") : "") +
     list.map(function (x) { return mini(x[0], x[1], x[2], x[3], x[4]); }).join("");
   var n = list.length + (showBg ? 1 : 0);
-  var head = (all || !mine.length ? "Study by role" : (n === 1 ? "Your path" : "Your paths")) + ' <button class="linkish" data-obagain="1">Change</button>';
+  var head = (all ? "Study by role" : (n === 1 ? "Your path" : "Your paths")) + ' <button class="linkish" data-obagain="1">Change</button>';
   /* the other paths live in Settings now, not on the menu (owner, Nov 4 2026) */
   return '<h3 class="homegh">' + head + '</h3><section class="routes"><div class="minis' + (n === 1 ? ' one' : '') + '">' + cards + '</div></section>';
 }
@@ -2956,7 +2956,7 @@ function simpleView(d, tier) {
     c += S2(genish ? "What it is used for" : "When to give it", "go", true, F(genish ? "Used For" : "EMS Use", 3, genish ? 0 : 2));
     c += S2(S.view === "everyday" ? "Who should not use it" : "Contraindications", "stop", true, F("Not for people with or taking", 4, 0));
   }
-  /* Professor Sage's pages are for people who are not clinicians, so they do not carry doses.
+  /* The plain-language pages are for people who are not clinicians, so they do not carry doses.
      Saying how much of a medicine to give is the one thing this app must never do, and "how it
      is taken" answers the honest question without naming an amount. (owner, Nov 4 2026) */
   if (genish) c += S2("How it is taken", "dose", true, (note ? field("Your Scope", note) : "") + F("Routes", 7, 0));
@@ -3506,6 +3506,7 @@ document.addEventListener("click", function (e) {
     case "fmsclear": S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "hub": S.unit = null; S.fam = null; S.cn = null; S.tab = "hub"; S.scen = null; S.fc = null; S.mega = null; clearInterval(MC.timer); S.tool = null; S.shopF = null; S.fmQ = ""; render(); return window.scrollTo(0, 0);
     case "easy": S.menu = false; if (S.view !== "easy") { S.easyScope = S.view === "level" ? S.level : S.view === "gen" ? "gen" : "all"; S.easyQ = ""; go("easy"); } return;
+    case "tipsreset": tipsReset(); S.setMsg = "Hickory will explain each place again the next time you open it."; return render();
     case "weakgo": if (tasteGate()) return; var stw = nrState(); stw.mode = "practice"; var wq = weakDrill(20); if (!wq.length) return render(); nrStart(wq); S.nr.kind = "weak"; render(); return window.scrollTo(0, 0);
     case "exedit": S.exEdit = true; return render();
     case "fmdrill": return typeof fmDrill === "function" && fmDrill();
@@ -3752,7 +3753,7 @@ function popTaken(kind) { return !!POP.shown && POP.shown !== kind; }
 /* ----- What's New in DrugBug: one plain-language card per release, and a copy in Settings ----- */
 var WN_VER = "2026-11-29";
 var WN_ITEMS = [
-  ["Specialty focus", "Pick Oncology, ICU, ED or another specialty and Learn and Practice stick to its medicines. One tap on the pill switches back to All Drugs."],
+  ["Specialty focus", "Pick Oncology, ICU, ED or another specialty and Study sticks to its medicines. One tap on the pill switches back to All Drugs."],
   ["Easier quizzes", "After you answer, the explanation scrolls into view and the next-question timer waits until you can read it. The header is shorter so the question starts higher."],
   ["Fairer Bug Rush", "The clock starts when the answer choices are on screen, and nothing covers option A."],
   ["Search that forgives typos", "“metoprlol” finds metoprolol, and “beta blocker” lists the beta blockers."],
@@ -3816,7 +3817,7 @@ function appBack() {
     var bk = document.querySelectorAll('#app .subback, #app .backbtn, #app [data-act$="back"]');
     for (var b = 0; b < bk.length; b++) if (bk[b].offsetParent !== null && !bk[b].disabled) { bk[b].click(); return true; }
     if (S.view === "level" && S.tab && S.tab !== "hub") { S.tab = "hub"; S.scen = null; S.fc = null; render(); window.scrollTo(0, 0); return true; }
-    if (S.view === "everyday" && S.evTab) { S.evTab = null; render(); window.scrollTo(0, 0); return true; }
+    if (S.view === "everyday") { if (S.evTab === "gym" && S.gymCat) { S.gymCat = null; render(); window.scrollTo(0, 0); return true; } go("gen"); return true; }
     if (S.view === "field" && S.fmTab) { S.fmTab = null; render(); window.scrollTo(0, 0); return true; }
     if (S.view !== "home") { go("home"); return true; }
   } catch (x) {}
@@ -4069,7 +4070,7 @@ function dexBox(d) {
 /* route lens: what this route's learners need first */
 var LENS = {
   /* no "tell the patient" row: the app does not script what anyone says to a patient (owner, Nov 4 2026) */
-  gen: ["Professor Sage's notes", [["What it treats", "ind.primaryIndications"], ["If your patient takes it, it suggests", "home.whatDiseaseDoesThisSuggest"], ["Ask about", "home.whatShouldEMSAskAbout"], ["If they stop it suddenly", "home.whatHappensIfTheySuddenlyStopTakingIt"]]],
+  gen: ["In plain words", [["What it treats", "ind.primaryIndications"], ["If your patient takes it, it suggests", "home.whatDiseaseDoesThisSuggest"], ["Ask about", "home.whatShouldEMSAskAbout"], ["If they stop it suddenly", "home.whatHappensIfTheySuddenlyStopTakingIt"]]],
   rn: ["Nursing focus", [["Assess before giving", "pearl.whatToCheckBeforeGiving"], ["Nursing considerations", "@nurse"], ["Labs to check", "mon.labs"], ["Monitor after giving", "pearl.whatToMonitorAfterGiving"]]],
   md: ["Board focus", [["Mechanism", "moa.mechanismOfAction"], ["Target", "moa.receptorTarget"], ["Physiologic effects", "moa.physiologicEffects"], ["Most-tested fact", "mem.mostTestedFact"], ["Key interactions", "di.majorDrugInteractions"], ["Toxicity and antidote", "@tox"], ["Commonly confused with", "mem.commonlyConfusedWith"]]],
   im: ["Imaging focus", [["Why imaging uses it", "@rwi.use"], ["Screen before giving", "@rwi.check"], ["Watch during and after", "@rwi.watch"], ["If something goes wrong", "@rwi.act"]]],
@@ -4145,7 +4146,7 @@ function lensCard(d) {
   if (cl) L = ["Field focus", [["On a call", "@call"], ["What EMS should know", "pearl.whatEMSShouldKnow"], ["What to check", "pearl.whatToCheckBeforeGiving"], ["What to monitor", "pearl.whatToMonitorAfterGiving"]]];
   var rows = L[1].map(function (x) { var v = x[1] === "@call" ? cl : lensVal(d, x[1]); if (typeof okv === "function") v = okv(v); var w = v && (x[1] === "pearl.whatToMonitorAfterGiving" || x[1] === "mon.labs") ? monWhy(d, v) : null; return v && !/^not given by ems\.?$/i.test(v.trim()) ? '<div class="lrow2"><div class="k">' + esc(x[0]) + '</div><div class="v">' + (w || esc(v).replace(/\n/g, "<br>")) + '</div></div>' : ""; }).join("");
   if (!rows) return "";
-  return '<section class="lens lens-' + r + '"><h3>' + (r === "gen" ? bugSVG("sage").replace('class="bug"', 'class="bug lensbug"') : '') + esc(L[0]) + '</h3>' + rows + '</section>';
+  return '<section class="lens lens-' + r + '"><h3>' + esc(L[0]) + '</h3>' + rows + '</section>';
 }
 function dexView(d) {
   var by = {}; DX.forEach(function (row) { by[row[0]] = row; });
@@ -4276,6 +4277,26 @@ var MSCORE = { "new": 0, learning: 0.25, familiar: 0.5, proficient: 0.75, master
 var Prog = { d: blankProg(), db: null, uid: null, synced: false, saving: false, dirty: false };
 function blankProg() { return { earned: 0, spent: 0, owned: [], avatar: "starter", avatarTs: 0, drugs: {}, calc: {}, qcat: {}, xp: 0, days: {}, streak: 0, best: 0, lastDaily: "", dailyCount: 0, ach: {}, answered: 0, chal: {} }; }
 (function () { var l = store("progress"); if (l && l.drugs) Prog.d = Object.assign(blankProg(), l); })();
+/* The Hive is gone and so is its progress (owner, Dec 5 2026: "Delete everyone's Hive progress"). One time per account: every Hive-only record is
+   removed from the saved progress and from what syncs, and Prog.d.hiveGone marks it done. Honey was only a view of drug mastery, so mastery, sticks,
+   XP, streaks and answers are not touched. The mark travels with the synced copy (mergeProg), so an older device cannot bring Hive keys back. */
+function hiveClean(o) {
+  var n = 0; if (!o || typeof o !== "object") return 0;
+  Object.keys(o).forEach(function (k) { if (k !== "hiveGone" && /^hive/i.test(k)) { delete o[k]; n++; } });
+  return n;
+}
+function hiveGoneRun() {
+  var n = 0;
+  try {
+    n += hiveClean(Prog.d);
+    var seen = store("hvIntro"); if (seen && typeof seen === "object" && "hive" in seen) { delete seen.hive; store("hvIntro", seen); n++; }
+    ["hiveLow", "hvLow", "hiveOpen", "hvPage"].forEach(function (k) { if (store(k) !== undefined && store(k) !== null) { try { localStorage.removeItem("drugbug:" + k); n++; } catch (e) {} } });
+    if (!Prog.d.hiveGone) { Prog.d.hiveGone = 1; n++; }
+    if (n) store("progress", Prog.d);
+  } catch (e) {}
+  return n;
+}
+hiveGoneRun();
 hapBase();
 /* ---------- Daily login prizes (owner, Nov 5 2026) ----------
    Every different day you open DrugBug counts. Each day has a prize waiting: sticks that grow day by
@@ -4358,6 +4379,7 @@ function mergeProg(remote) {
   if (!remote || !remote.drugs) return;
   try { if (typeof bugSync === "function") bugSync(); } catch (e) {}   /* XP earned here goes to this device's bug before anything changes */
   var L = Prog.d, R = Object.assign(blankProg(), remote);
+  hiveClean(R); if (R.hiveGone) L.hiveGone = 1;   /* Hive progress is deleted for good: a cloud or older-device copy cannot restore it */
   Object.keys(R.drugs).forEach(function (id) { var a = L.drugs[id], b = R.drugs[id]; if (!a || (b.last || 0) > (a.last || 0)) L.drugs[id] = b; });
   Object.keys(R.calc).forEach(function (k) { var a = L.calc[k], b = R.calc[k]; if (!a || b.n > a.n) L.calc[k] = b; });
   L.ctm = L.ctm || {}; Object.keys(R.ctm || {}).forEach(function (k) { var a = L.ctm[k], b = R.ctm[k]; if (!a || b.n > a.n) L.ctm[k] = b; });
@@ -11179,8 +11201,7 @@ if (ALLIED_OFF) ROLES = ROLES.filter(function (r) { return r[0] !== "ah"; });
    Imaging and Hospital Allied Health leave the path picker, the first-run carousel and the main menu; ROLES_ALL keeps them so an old saved
    profile can still be read (coreMigrate below moves it to a track that exists). Their pages are untouched and still open from a link. */
 /* Two more picks that need no level (owner, Dec 3 2026): Everyday Person and Gym Beetle. Any mix of tracks can be ticked; the ones with levels ask once, these never do. */
-ROLES.push(["ep", "Everyday Person", "Everyday medicines, over-the-counter products, vitamins and general health", "grub-eager", "everyday"], ["gr", "Gym Beetle", "Supplements, performance and recovery, electrolytes and fitness compounds", "grub-eager", "evgym"]);
-var ROLES_ALL = ROLES.slice(), CORE_TRACKS = { ph: 1, rn: 1, md: 1, rx: 1, ep: 1, gr: 1 }, NOLEVEL = { ev: 1, ep: 1, gr: 1 };
+var ROLES_ALL = ROLES.slice(), CORE_TRACKS = { ph: 1, rn: 1, md: 1, rx: 1 }, NOLEVEL = { ev: 1 };   /* BugDex is everyone's, not a pick (owner, Dec 5 2026) */
 ROLES = ROLES.filter(function (r) { return CORE_TRACKS[r[0]]; });
 ROLES.forEach(function (r) { if (r[0] === "ph") r[2] = "EMT, Paramedic, Flight Paramedic or Community Paramedic"; if (r[0] === "md") r[2] = "One Medical School track: Step 1, Step 2 CK and Step 3"; if (r[0] === "rx") r[2] = "Pharmacy technician, pharmacy student or pharmacist"; });
 /* AEMT leaves the Prehospital picker; Medical School is one level (the old MS1-MS2, MS3-MS4 and Intern banks, together) */
@@ -11208,6 +11229,10 @@ function coreMigrate() {
   if (P.startLevel) { var n = fix(P.startLevel); if (n !== P.startLevel) { if (n) P.startLevel = n; else delete P.startLevel; ch = true; } }
   try { var ll = store("lastLevel"); if (ll) { var nl = fix(ll); if (nl !== ll) store("lastLevel", nl || ""); } } catch (e) {}
   if (Array.isArray(P.interests)) { var ni = P.interests.filter(function (k) { return CORE_TRACKS[k] === 1; }); if (ni.length !== P.interests.length) { P.interests = ni; ch = true; } }
+  if (P.role === "ep" || P.role === "gr") {   /* Everyday Person and Gym Beetle moved into the BugDex: nothing is lost, they keep the BugDex and any clinical track they also had */
+    var ny = (P.interests || [])[0] || (P.startLevel ? routeOfLevel(P.startLevel) : "");
+    P.role = CORE_TRACKS[ny] === 1 ? ny : "none"; ch = true;
+  }
   if (P.role === "ev" || P.role === "im" || P.role === "ah") {   /* only the paths that were removed */
     var nx = (P.interests || [])[0] || (P.startLevel ? routeOfLevel(P.startLevel) : "");
     P.role = CORE_TRACKS[nx] === 1 ? nx : ""; ch = true;   /* nothing left to land on: the first-run carousel opens, progress untouched */
@@ -11301,7 +11326,7 @@ function obCards() {
    synchronously, and render() picks it up once the path is actually on screen so the level
    transition cannot redraw over it (owner, Nov 4 2026). */
 function startLearnPath(sg) {
-  if (!sg) sg = { ph: "levels", rn: "nlevels", md: "mlevels", im: "ilevels", ah: "alevels", rx: "rxlevels", ev: "beginner", ep: "everyday", gr: "evgym" }[Prog.d.role] || "gen";
+  if (!sg) sg = { ph: "levels", rn: "nlevels", md: "mlevels", im: "ilevels", ah: "alevels", rx: "rxlevels", ev: "beginner", ep: "gen", gr: "gen" }[Prog.d.role] || "gen";
   S.learnGo = 1;
   if (sg === "evgym") { S.evTab = "gym"; S.evq = ""; return go("everyday"); }
   if (sg === "gen" || sg === "everyday" || sg === "beginner") return go(sg);
@@ -11447,9 +11472,9 @@ function quickView() {
   /* the Medical School track is one level now (DB.MLEVELS[0]); use whatever it is called */
   var rows = OB_QUICK.map(function (r) { return r[0] === "md" ? ((DB.MLEVELS || [])[0] ? [r[0], DB.MLEVELS[0].key, r[2], r[3]] : null) : r; }).filter(Boolean);
   return '<div class="gate obgate obquick"><h1>' + (S.obRedo ? "Switch your track" : "What do you do?") + '</h1>' +
-    '<p>Studying for an exam or working in the field, either way. Tap one and you are in. You can change it any time in Settings.</p>' +
+    '<p>Studying for an exam or working in the field, either way. Tap one and you are in. The BugDex is always yours, with every medication, Everyday Health and Gym &amp; Performance. You can change this any time in Settings.</p>' +
     '<div class="qslist">' + rows.map(function (r) { return '<button class="qsbtn" data-obquick="' + r[0] + ':' + r[1] + '"><strong>' + esc(r[2]) + '</strong><span>' + esc(r[3]) + '</span></button>'; }).join("") + '</div>' +
-    '<div class="obfoot"><button class="linkish" data-obskip="1">' + (S.obRedo ? 'Cancel' : 'Skip for now') + '</button></div>' +
+    '<div class="obfoot"><button class="linkish" data-obskip="1">' + (S.obRedo ? 'Cancel' : 'Just the BugDex for now') + '</button></div>' +
     (S.obRedo ? '' : ((S.obKey == null && /[?&]key=1\b/.test(window.__DBQ || "")) ? (S.obKey = 1, '') : '') + '<div class="obkeybox"><button class="linkish" data-obkey="1">' + (S.obKey ? 'Hide' : 'Have a class key from your instructor?') + '</button>' + (S.obKey ? '<p class="muted small">Your class already has its level, so you can skip choosing one.</p>' + clJoinForm("ob") : '') + '</div>') + '</div>';
 }
 function obQuick(route, lv) {
@@ -11476,7 +11501,7 @@ function obView() {
   }
   var n = C.filter(function (c) { return sel[c.code]; }).length;
   return '<div class="gate obgate obspec"><h1>What do you want to study?</h1>' +
-    '<p>Select as many as you want. Drag the turntable, tap a card to tick it, and change any of this later in Settings.</p>' +
+    '<p>Select as many as you want. The BugDex is always yours, with every medication, Everyday Health and Gym &amp; Performance. Change any of this later in Settings.</p>' +
     obWheel(C, i, sel) +
     '<div class="lazynow"><strong>' + esc(cur.name) + '</strong><p class="obblurb">' + esc(cur.blurb) + '</p>' +
       (cur.sub ? '<p class="obsub">' + esc(cur.sub) + '</p>' : '') +
@@ -11484,7 +11509,7 @@ function obView() {
       (sel[cur.code] ? 'Included' : 'Add ' + esc(cur.name)) + '</button></div>' +
     '<div class="obfoot"><button class="btn big" data-obnext="1"' + (n ? '' : ' disabled') + '>' +
       (n ? 'Continue with ' + n + ' selected' : 'Pick at least one') + '</button>' +
-      '<button class="btn ghost" data-obskip="1">' + (S.obRedo ? 'Cancel' : 'Skip for now') + '</button></div>' +
+      '<button class="btn ghost" data-obskip="1">' + (S.obRedo ? 'Cancel' : 'Just the BugDex for now') + '</button></div>' +
     (S.obRedo ? '' : ((S.obKey == null && /[?&]key=1\b/.test(window.__DBQ || "")) ? (S.obKey = 1, '') : '') + '<div class="obkeybox"><button class="linkish" data-obkey="1">' + (S.obKey ? 'Hide' : 'Have a class key from your instructor? Enter it here') + '</button>' + (S.obKey ? '<p class="muted small">Your class already has its level, so you can skip choosing one.</p>' + clJoinForm("ob") : '') + '</div>') + '</div>';
 }
 function obClick(t, a) {
@@ -11594,8 +11619,7 @@ function obFinish(levelKey, fromMode) {
   var done = 0, land = function () {
     if (done) return; done = 1;
     if (redo) { S.setMsg = ""; if (levelKey && levelObj(levelKey)) go("level", { level: levelKey }); else go("home"); return; }   /* changed from Settings: straight there, no tour again */
-    go("home");
-    setTimeout(function () { try { if (typeof tourOpen === "function") tourOpen(true); } catch (e) {} }, 260);
+    go("home");   /* no up-front walkthrough (owner, Dec 5 2026): Hickory introduces the BugDex on the main menu and each area the first time it opens */
   };
   var el = document.querySelector(".lazycard.mid") || document.querySelector(".obgate");
   var fx = (levelKey === "flight" || levelKey === "flightrn") ? "blast"
@@ -13138,7 +13162,7 @@ function settingsView() {
   if (S.setMsg) { c += '<div class="presult good" role="status">' + esc(S.setMsg) + '</div>'; S.setMsg = ""; }
   if (T === "display") c += setSec("display", "Display",
     setRow("Theme", "", setOpts("theme", themePref(), [["dark", "Night Shift Gold"], ["light", "Daylight Clinical"], ["system", "Match my device"]])) +
-    setRow("Look", "The Hive is the new design. Classic is the one from before.", segGrid("Look", [['data-hvlook="hive"', "The Hive", hvOn()], ['data-hvlook="classic"', "Classic", !hvOn()]])) +
+    setRow("Look", "New is the current design. Classic is the one from before.", segGrid("Look", [['data-hvlook="hive"', "New", hvOn()], ['data-hvlook="classic"', "Classic", !hvOn()]])) +
     setRow("Text size", "", setOpts("text", s.text, [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]])) +
     setRow("High contrast", "Darker text and borders.", setTog("contrast", s.contrast, "High contrast")) +
     setRow("Reduce motion", "Turns off card flips, animations and the flashing in level transitions.", setTog("motion", s.motion, "Reduce motion")));
@@ -13165,7 +13189,8 @@ function settingsView() {
       (NATIVE ? setRow("Daily reminder", "A notification once a day to come learn and collect your daily sticks.", setTog("remind", s.remind !== false, "Daily reminder") + (s.remind ? ' <input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time">' : '')) : "") +
       (!NATIVE ? setRow("Daily reminder", "Add a daily reminder to your phone's calendar to come learn and collect your sticks. Pick a time, then open the file it saves.", '<input class="pinput" type="time" data-setsel="remindAt" value="' + esc(s.remindAt || "19:00") + '" aria-label="Reminder time"> <button class="btn small ghost" data-act="remindcal">Add to my calendar</button>') : "") +
       setRow("Weird Drug Wednesday", (NATIVE ? "A strange-but-true drug fact every Wednesday as a notification. " : "A strange-but-true drug fact every Wednesday. ") + "Education only.", setTog("weird", s.weird !== false, "On") + (NATIVE && s.weird !== false ? ' <input class="pinput" type="time" data-setsel="weirdAt" value="' + esc(s.weirdAt || "12:00") + '" aria-label="Weird Drug Wednesday time">' : '') + ' <button class="btn small ghost" data-wdw="show">See this week\'s fact</button>') +
-      '<div class="setrow setutil"><div class="setutilbtns"><button class="btn small ghost" data-wn="open">What’s New</button><button class="btn small ghost" data-tour="again">App tour</button><button class="btn small ghost" data-ota-news="1"' + (news ? '' : ' disabled') + '>Drug updates</button></div>' +
+      setRow("Hickory tips", "Hickory explains each place the first time you open it.", '<button class="btn small ghost" data-act="tipsreset">Show Hickory tips again</button>') +
+      '<div class="setrow setutil"><div class="setutilbtns"><button class="btn small ghost" data-wn="open">What’s New</button><button class="btn small ghost" data-ota-news="1"' + (news ? '' : ' disabled') + '>Drug updates</button></div>' +
       '<span class="muted small">' + esc(news ? "Drug data updated from FDA labeling " + otaDay(OTA.data.ts) + ". DrugBug checks for new drug data each time you open it." : "DrugBug checks for new drug data each time you open it.") + '</span></div>');
   }
   if (T === "sound") c += setSec("sound", "Sound & pronunciation",
@@ -14045,7 +14070,7 @@ function labCards(all, r) {
       var detail = (l.what ? '<p class="muted">' + esc(l.what) + '</p>' : '') + labRow("Critical", l.crit) + labRow("High", l.hi) + labRow("Low", l.lo) + (r === "md" ? labRow("Board pearl", l.pearl) : "");
       var body = !bx ? detail.replace('<p class="muted">', focus + '<p class="muted">') + (l.what ? '' : focus) :
         '<section class="dbox labbox" aria-label="Lab box"><h3>Lab box</h3><div class="dgrid">' + bx.box.map(function (x) { return '<div class="dcell"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div></div>'; }).join("") + '</div></section>' + focus +
-        '<section class="lens lens-gen"><h3>' + bugSVG("sage").replace('class="bug"', 'class="bug lensbug"') + "Professor Sage's notes</h3>" + [["In plain words", bx.plain], ["Remember it", bx.remember], ["Common mistake", bx.mistake]].filter(function (x) { return x[1]; }).map(function (x) { return labRow(x[0], x[1]); }).join("") + '</section>' +
+        '<section class="lens lens-gen"><h3>Plain-language notes</h3>' + [["In plain words", bx.plain], ["Remember it", bx.remember], ["Common mistake", bx.mistake]].filter(function (x) { return x[1]; }).map(function (x) { return labRow(x[0], x[1]); }).join("") + '</section>' +
         '<div class="sheetacts ctacts"><button class="btn small" data-labstudy="' + l.id + '">Study this lab</button>' + ctChip("lab", l.id) + '</div>' +
         '<details class="ctfull"><summary>Full details</summary>' + detail + '</details>';
       return '<details class="labcard"' + (S.labopen === l.id ? ' open' : '') + '><summary><span class="ln">' + esc(l.name) + '</span>' + (bx ? ctChip("lab", l.id) : '') + '<span class="lr">' + esc(l.range) + '</span></summary><div class="lbody">' + body +
@@ -14187,7 +14212,7 @@ function critView(kind) {
       var c = '<article class="ctopic">' + (t.sum ? '<p class="csum">' + esc(t.sum) + '</p>' : '');
       if (bx) {
         c += '<section class="dbox" aria-label="' + boxName + '"><h3>' + boxName + '</h3><div class="dgrid">' + bx.box.map(function (x) { return '<div class="dcell"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div></div>'; }).join("") + '</div></section>';
-        c += '<section class="lens lens-gen"><h3>' + bugSVG("sage").replace('class="bug"', 'class="bug lensbug"') + "Professor Sage's notes</h3>" +
+        c += '<section class="lens lens-gen"><h3>Plain-language notes</h3>' +
           [["In plain words", bx.plain], ["Remember it", bx.remember], ["Common mistake", bx.mistake], [focus, kind === "contrast" ? (bx.dept || bx.flight) : r === "md" ? (bx.wards || bx.flight) : bx.flight]].filter(function (x) { return x[1]; }).map(function (x) { return '<div class="lrow2"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div></div>'; }).join("") + '</section>';
       }
       var nq = critQs(kind).filter(function (q) { return q.topic === t.id; }).length;
@@ -15125,7 +15150,7 @@ var TOUR = tourCards();
 var TR = { i: 0, open: false };
 var trdlg = document.createElement("div"); trdlg.id = "tourdlg"; trdlg.className = "sheet rsheet"; trdlg.hidden = true; document.body.appendChild(trdlg);
 var TOUR_V = 4;   /* Nov 18 2026: Hickory walks you to each place; everyone sees it once */
-function tourDone() { return TR.done || (store("tourV") || 0) >= TOUR_V; }
+function tourDone() { return true; }   /* no up-front walkthrough any more (owner, Dec 5 2026): Hickory explains each place the first time you open it (tipShow) */
 function tourOpen(force) { if (TR.open || (!force && tourDone())) return; if (typeof gtStart === "function") return gtStart();   /* the guided tour replaces the card deck (owner, Nov 18 2026) */ TOUR = tourCards(); TR.open = true; TR.i = 0;   /* the Serious / Seriously fun choice lives in Settings now (owner, Oct 30 2026) */ drawTour(); trdlg.hidden = false; }
 function tourClose() { try { if (typeof voiceStop === "function") voiceStop(); } catch (e) {} TR.done = true; TR.open = false; trdlg.hidden = true; trdlg.innerHTML = ""; store("tourDone", 1); store("tourV", TOUR_V); if (typeof wdwSync === "function") setTimeout(wdwSync, 600); if (typeof remindSync === "function") setTimeout(remindSync, 900); }
 function drawTour() {
@@ -15154,6 +15179,7 @@ document.addEventListener("click", function (e) {
   startLearnPath(pointed ? pointed.getAttribute("data-startlearn") : "");
 });
 function tourMaybe() {
+  return;
   if (tourDone() || !agreeRec() || needRole() || S.view !== "home") return;
   setTimeout(function () { if (!tourDone() && S.view === "home") tourOpen(); }, 500);
 }
@@ -15193,15 +15219,16 @@ var EV_NOTE = "Education only. DrugBug does not tell anyone to use any medicine,
 function evGroup(name) { var g = DB.GROUPS.filter(function (x) { return x.name.indexOf(name) === 0; })[0]; return g ? g.ids.filter(function (id) { return DB.drugs[id]; }) : []; }
 function evView() {
   var t = S.evTab, c = topbar();
-  if (!t) {
+  if (!t) { S.view = "gen"; S.tab = "hub"; return viewLevel(); }   /* Everyday Health has no page of its own any more: its topics are sections of the BugDex (owner, Dec 5 2026) */
+  if (false) {
     c += '<header class="pagehead lvl-gen"><h1>Everyday Health</h1><p>Plain-language health and medicine education for everyone: no medical background needed.</p></header>';
     c += eduNote("<strong>Education only.</strong> Call 911 in an emergency.", esc(EV_NOTE.replace(/^Education only\. /, "")));
     c += '<nav class="hub" aria-label="Everyday Health">' + EVTABS.map(function (x) { return '<button class="hubtile t-ev-' + x[0] + (evLocked(x[0]) ? ' locked' : '') + '" data-evtab="' + x[0] + '"><span class="ht"><strong>' + esc(x[1]) + (evLocked(x[0]) ? ' ' + tierBadge("plus") : '') + '</strong><span>' + esc(x[2]) + '</span></span></button>'; }).join("") + '</nav>';
     return c;
   }
   var T = EVTABS.filter(function (x) { return x[0] === t; })[0] || EVTABS[0];
-  if (t === "gym") c += '<div class="backrow"><button class="backbtn" data-go="home"><span aria-hidden="true">&larr;</span> Home</button></div>';   /* Gym Beetle is its own track: its hub has its own overview, so no Everyday Health header */
-  else c += '<div class="backrow"><button class="backbtn" data-evtab=""><span aria-hidden="true">&larr;</span> Everyday Health</button></div><div class="tabhero evhero"><span class="thic">' + icon({ cabinet: "pillq", sick: "scenarios", normals: "labs", body: "body", peptides: "families", probiotics: "vegc", all: "registry" }[t] || "registry") + '</span><div class="thtx"><h2>' + esc(T[1]) + '</h2><p>' + esc(T[2].replace(/(\.)\s[\s\S]*$/, "$1")) + '</p></div></div>';
+  if (t === "gym") c += '<div class="backrow"><button class="backbtn" data-go="gen"><span aria-hidden="true">&larr;</span> BugDex</button></div>';   /* Gym Beetle is its own track: its hub has its own overview, so no Everyday Health header */
+  else c += '<div class="backrow"><button class="backbtn" data-go="gen"><span aria-hidden="true">&larr;</span> BugDex</button></div><div class="tabhero evhero"><span class="thic">' + icon({ cabinet: "pillq", sick: "scenarios", normals: "labs", body: "body", peptides: "families", probiotics: "vegc", all: "registry" }[t] || "registry") + '</span><div class="thtx"><h2>' + esc(T[1]) + '</h2><p>' + esc(T[2].replace(/(\.)\s[\s\S]*$/, "$1")) + '</p></div></div>';
   if (t === "cabinet") c += evList(["Over-the-Counter Remedies", "Vitamins & Supplements"], "Search the medicine cabinet");
   else if (t === "illicit") c += '' + eduNote("<strong>Education only.</strong> If someone will not wake up or is not breathing, call 911.", "These pages explain effects, risks and overdose signs. They never give instructions for using any drug. Naloxone reverses opioid overdoses.") + evList(["Illicit & Recreational Drugs"], "Search drugs");
   else if (t === "peptides") c += eduNote("<strong>Education only.</strong> NOT FDA APPROVED peptides have no approved use or dose.", "DrugBug is not telling anyone to use them.") + evList(["Peptides"], "Search peptides");
@@ -33641,7 +33668,6 @@ function learnSysRow() {
     return { key: "g:" + g[0], id: g[0], name: g[1], subs: subs, n: all.n, d: all.d };
   }).filter(function (g) { return g.n; });
   if (groups.length < 2) return "";
-  if (typeof hvOn === "function" && hvOn()) { var hvh = hvHive(groups, open); if (hvh) return hvh; }   /* The Hive (owner, Nov 20 2026) */
   var openG = S.lsysOpen && groups.filter(function (g) { return g.id === S.lsysOpen; })[0];
   var out = groups.map(function (g) {
     var pct = Math.round(g.d / g.n * 100), on = openG && openG.id === g.id;
@@ -41438,8 +41464,8 @@ function hvHive(groups, open) {
   }).join("") + '</div></section>';
   return c;
 }
-function hvLead() { S.hvMode = "tile"; var c = ""; try { c = learnSysRow(); } catch (e) {} return /class="hvtile"/.test(c) ? c : ""; }
-function hvPageHtml() { S.hvMode = "page"; var c = ""; try { c = learnSysRow(); } catch (e) {} S.hvMode = "tile"; return /class="hvhive/.test(c) ? c : ""; }
+function hvLead() { return ""; }   /* The Hive (honeycomb) is gone (owner, Dec 5 2026); L.E.A.R.N and Learn by system sit in Study */
+function hvPageHtml() { return ""; }
 /* ---- Scoreboard: the weekly board first, your own numbers under it (owner, Nov 20 2026) ---- */
 function hvBoard() {
   /* Scoreboard (owner, Nov 21 2026): "change the look of 'this week' when you're by yourself. If you join a team make you
@@ -42101,7 +42127,7 @@ function hvMeStats() {
     tile(acc == null ? "--" : acc + "%", "Right overall", n ? ok.toLocaleString() + " of " + n.toLocaleString() : "") +
     tile(adp.length ? adpOk + "/" + adp.length : "--", "Last " + (adp.length || 30) + " answers", adp.length ? Math.round(100 * adpOk / adp.length) + "% right" : "") +
     tile(ids.length, "Drugs studied", cnt.mastered + " mastered") +
-    tile(honey + "%", "Honey", "Across the drugs you have studied") +
+    tile(honey + "%", "Mastery", "Across the drugs you have studied") +
     tile(due, "Due for review", due ? "Ready to quiz again" : "All caught up") +
     tile(achN + "/" + ACH.length, "Achievements", "") +
     tile((P.earned || 0).toLocaleString(), "Sticks earned", sticks().toLocaleString() + " to spend") +
@@ -42134,7 +42160,7 @@ document.addEventListener("click", function (e) {
   if (t) { var el = document.getElementById("hvg" + t.getAttribute("data-hvjump")); if (el) try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (x) { el.scrollIntoView(); } return; }
   t = e.target.closest && e.target.closest("[data-hvgo]"); if (!t) return;
   var k = t.getAttribute("data-hvgo"), lv = store("lastLevel") || (Prog.d && Prog.d.startLevel) || "paramedic";
-  if (k === "menu") go("home"); else if (k === "learn") go("learn"); else if (k === "practice") go("practice"); else if (k === "hive" || k === "hivepage") { if (k === "hive" || S.view !== "level") go("level", { level: lv }); S.hvPage = true; S.tab = "hub"; render(); window.scrollTo(0, 0); }
+  if (k === "menu") go("home"); else if (k === "learn") go("learn"); else if (k === "practice") go("practice"); else if (k === "hive" || k === "hivepage") go("level", { level: lv });
   else if (k === "hub") { S.hvPage = false; render(); window.scrollTo(0, 0); }
   else if (k === "qs") { go("level", { level: lv }); S.tab = "prep"; render(); }
   else if (k === "rush") { go("level", { level: lv }); S.tab = "rush"; render(); }
@@ -42387,7 +42413,6 @@ window.addEventListener("resize", function () { try { e12Draw(); } catch (e) {} 
 function nsHoldOk() { try { return S.view === "level" && ctxKey() === "rn" && typeof nSchoolOn === "function" && nSchoolOn(); } catch (e) { return false; } }
 (function () { if (typeof DB === "undefined" || !DB.Q) return; var GH = [{"lv": "rn", "d": "digoxin", "q": "A patient is due for the morning dose of digoxin. The apical pulse, counted for a full minute, is 52 and irregular. He says his vision looks yellow.", "a": "Hold the dose and notify the provider", "w": ["Give the dose as ordered and recheck the pulse at noon", "Give the dose with food to settle his stomach", "Hold the dose and chart it; no call is needed"], "x": "A pulse under 60 with visual changes suggests digoxin toxicity. The dose is held and the provider is told so a level can be checked.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "digoxin", "q": "A patient with heart failure is due for digoxin. The apical pulse is 68 and regular, potassium is 4.2 mEq/L and she feels well.", "a": "Give the dose as ordered", "w": ["Hold the dose until a digoxin level is back", "Hold the dose because the pulse is under 70", "Give the dose only after a repeat potassium"], "x": "Pulse and potassium are both in range and there are no signs of toxicity, so the dose is given.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "metoprolol", "q": "Metoprolol is due at 0900. The patient's heart rate is 48 and blood pressure is 92/54. He is lightheaded when he sits up.", "a": "Hold the dose and notify the provider", "w": ["Give the dose and have him stay in bed", "Give half the tablet and recheck in an hour", "Hold the dose and give it with the evening dose"], "x": "Symptomatic bradycardia and a low pressure are reasons to hold a beta blocker and call. Splitting or doubling doses is not a nursing decision.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "metoprolol", "q": "Metoprolol is due. The patient's heart rate is 64, blood pressure is 126/78 and he has no complaints.", "a": "Give the dose as ordered", "w": ["Hold the dose because the rate is under 70", "Hold the dose until after breakfast vitals", "Give the dose only if the rate climbs over 80"], "x": "Rate and pressure are within the usual parameters, so the dose is given on time.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "lisinopril", "q": "Lisinopril is due. This morning's potassium is 5.9 mEq/L and creatinine has risen from 1.0 to 1.9 mg/dL since admission.", "a": "Hold the dose and notify the provider", "w": ["Give the dose with a large glass of water", "Give the dose and ask for a low-potassium tray", "Hold the dose and recheck labs in the morning"], "x": "ACE inhibitors raise potassium and can worsen an acute kidney injury. Both findings call for holding the dose and telling the provider now.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "lisinopril", "q": "Lisinopril is due. Blood pressure is 148/88, potassium is 4.4 mEq/L and the patient has had a dry cough for a week that is annoying but mild.", "a": "Give the dose and report the cough to the provider", "w": ["Hold the dose until the cough has resolved", "Hold the dose and request a chest x-ray first", "Give the dose and tell her the cough is unrelated"], "x": "A dry cough is a known ACE inhibitor effect and is worth reporting, but it is not dangerous. Pressure and potassium support giving the dose.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "potassium-chloride", "q": "Oral potassium chloride is scheduled. The morning potassium is 5.6 mEq/L and the patient started spironolactone two days ago.", "a": "Hold the dose and notify the provider", "w": ["Give the dose because it was ordered daily", "Give the dose with food to slow absorption", "Hold the dose and give it tomorrow instead"], "x": "The potassium is already high and a potassium-sparing diuretic was added. Giving more potassium could cause a dangerous rhythm.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "furosemide", "q": "IV furosemide is due. Potassium is 2.9 mEq/L and the monitor shows new flattened T waves with occasional PVCs.", "a": "Hold the dose and notify the provider", "w": ["Give the dose slowly over several minutes", "Give the dose and encourage a banana", "Hold the dose until the urine output falls"], "x": "Loop diuretics waste potassium. A potassium of 2.9 with ECG changes needs replacement before more diuretic.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "furosemide", "q": "Furosemide is due for a patient with heart failure. She has crackles halfway up, 2+ ankle edema, potassium of 4.1 mEq/L and a blood pressure of 134/82.", "a": "Give the dose as ordered", "w": ["Hold the dose until the crackles clear", "Hold the dose until potassium is over 4.5", "Give the dose only after a fluid bolus"], "x": "She is fluid overloaded with a normal potassium and an adequate pressure, which is what the diuretic is for.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "insulin-lispro", "q": "Mealtime rapid-acting insulin is due. The glucose is 62 mg/dL and the patient is shaky and sweating.", "a": "Hold the dose and treat the low glucose first", "w": ["Give the dose because the tray has arrived", "Give half the dose and recheck after eating", "Hold the dose and recheck at the next meal"], "x": "A symptomatic glucose of 62 is treated first. Rapid-acting insulin now would drive it lower.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "insulin-glargine", "q": "Bedtime long-acting basal insulin is due for a patient with type 1 diabetes who is NPO after midnight for surgery. Glucose is 148 mg/dL. There is no order about the basal dose.", "a": "Clarify the basal dose with the provider before bedtime", "w": ["Hold the dose because he will not be eating", "Give the full dose without checking with anyone", "Hold the dose and give it after the surgery"], "x": "Type 1 diabetes needs basal insulin even when fasting, often at a reduced dose. With no order, the nurse clarifies and does not skip it.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "warfarin", "q": "The evening dose of warfarin is due. Today's INR is 5.1 and the patient's gums bled when she brushed her teeth.", "a": "Hold the dose and notify the provider", "w": ["Give the dose and use a soft toothbrush", "Give the dose and recheck the INR in a week", "Hold the dose and resume it at the next INR"], "x": "An INR over 5 with bleeding is above range. The dose is held and the provider decides on reversal and when to restart.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "warfarin", "q": "Warfarin is due for a patient with a mechanical mitral valve. Today's INR is 2.8 and he has no bleeding.", "a": "Give the dose as ordered", "w": ["Hold the dose because the INR is over 2.5", "Hold the dose until tomorrow's INR is back", "Give the dose only with a vitamin K tablet"], "x": "A mechanical mitral valve usually targets an INR of 2.5 to 3.5, so 2.8 is in range.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "heparin", "q": "A heparin infusion is running. The platelet count has fallen from 240,000 to 96,000 over five days and the patient's calf is newly swollen and painful.", "a": "Stop the infusion per protocol and notify the provider", "w": ["Continue the infusion and elevate the leg", "Continue the infusion and recheck platelets in two days", "Slow the infusion by half and reassess the calf"], "x": "A platelet drop of more than half with a new clot suggests heparin-induced thrombocytopenia. Heparin is stopped and the provider called right away.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "enoxaparin", "q": "Subcutaneous enoxaparin is due at 0800. The patient had an epidural catheter removed at 0700.", "a": "Hold the dose and clarify the timing with the provider", "w": ["Give the dose in the abdomen as usual", "Give the dose in the arm, away from the back", "Hold the dose until the dressing is dry"], "x": "Anticoagulants given too soon after epidural removal risk a spinal hematoma. The timing has to be confirmed.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "morphine", "q": "A patient asks for the next dose of IV morphine. He is hard to rouse, his respiratory rate is 8 and his oxygen saturation is 88% on room air.", "a": "Hold the dose, support his breathing and notify the provider", "w": ["Give the dose because his pain score was high", "Give a smaller dose and raise the head of the bed", "Hold the dose and offer it again in thirty minutes"], "x": "Sedation with a rate of 8 is opioid-induced respiratory depression. No more opioid is given and he needs airway support and the provider.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "morphine", "q": "A postoperative patient rates her pain 8 out of 10. She is alert, her respiratory rate is 16 and her saturation is 97%. Her last dose of IV morphine was four hours ago and it is ordered every three hours as needed.", "a": "Give the dose as ordered", "w": ["Hold the dose until her pain reaches 10", "Hold the dose because opioids were given today", "Give the dose only after a provider reassessment"], "x": "She is alert with normal breathing and the interval has passed. Undertreated pain slows recovery.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "metformin", "q": "Metformin is due this morning. The patient is scheduled for a CT with IV contrast at noon and his eGFR is 38.", "a": "Hold the dose and confirm the plan with the provider", "w": ["Give the dose with extra water before the scan", "Give the dose after the scan when he returns", "Hold the dose and restart it at dinner tonight"], "x": "The drug label advises holding metformin at or before IV contrast when the eGFR is between 30 and 60, because of the risk of lactic acidosis, and restarting it once kidney function is rechecked and stable.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "lithium", "q": "Lithium is due. The patient has a coarse hand tremor, vomiting and slurred speech. Yesterday's lithium level was 1.9 mEq/L.", "a": "Hold the dose and notify the provider", "w": ["Give the dose with food to ease the nausea", "Give the dose and encourage more fluids", "Hold the dose and recheck a level next week"], "x": "A level of 1.9 with coarse tremor, vomiting and slurred speech is lithium toxicity.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "amlodipine", "q": "Amlodipine is due. Blood pressure is 84/50 and the patient says the room is spinning when she stands.", "a": "Hold the dose and notify the provider", "w": ["Give the dose and keep her on bed rest", "Give the dose and offer extra oral fluids", "Hold the dose and give it at bedtime instead"], "x": "Symptomatic hypotension is a reason to hold an antihypertensive and call for parameters.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "carvedilol", "q": "Carvedilol is due for a patient with heart failure. Heart rate is 58, blood pressure is 104/62, he is alert and has no dizziness. The order has no hold parameters.", "a": "Clarify hold parameters with the provider before giving", "w": ["Hold the dose because the rate is under 60", "Give the dose because he has no symptoms", "Give half the dose to stay on the safe side"], "x": "A borderline rate with no written parameters is a clarification, not a guess in either direction.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "levothyroxine", "q": "Levothyroxine is due at 0600. The patient is NPO for a morning procedure and the order says NPO except medications with sips of water.", "a": "Give the dose with a sip of water", "w": ["Hold the dose because she is NPO", "Hold the dose and give it after lunch", "Give the dose with her breakfast tray"], "x": "The order allows medications with sips. Levothyroxine is taken on an empty stomach, which fits.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "vancomycin", "q": "IV vancomycin is due. The trough drawn thirty minutes ago is 28 mcg/mL and creatinine has risen from 0.9 to 1.8 mg/dL.", "a": "Hold the dose and notify the provider", "w": ["Give the dose over a longer infusion time", "Give the dose and repeat the trough tomorrow", "Hold the dose and restart it after two days"], "x": "A trough of 28 with a rising creatinine means the drug is accumulating and injuring the kidneys. The provider or pharmacist adjusts the regimen.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "gentamicin", "q": "Gentamicin is due. The patient reports new ringing in her ears and her urine output has been 15 mL per hour for the past four hours.", "a": "Hold the dose and notify the provider", "w": ["Give the dose and increase her oral fluids", "Give the dose and recheck her hearing later", "Hold the dose until her urine output recovers"], "x": "Tinnitus and falling urine output are signs of ototoxicity and nephrotoxicity from an aminoglycoside.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "phenytoin", "q": "IV phenytoin is due. The patient's level is 26 mcg/mL and he has nystagmus, slurred speech and an unsteady gait.", "a": "Hold the dose and notify the provider", "w": ["Give the dose more slowly than usual", "Give the dose and keep the bed rails up", "Hold the dose and give it by mouth instead"], "x": "A level of 26 with nystagmus, slurred speech and ataxia is phenytoin toxicity.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "magnesium-sulfate", "q": "A magnesium sulfate infusion is running for preeclampsia. Her deep tendon reflexes are absent, respiratory rate is 10 and urine output is 20 mL in the past hour.", "a": "Stop the infusion per protocol and notify the provider", "w": ["Continue the infusion and recheck reflexes hourly", "Slow the infusion and encourage oral fluids", "Continue the infusion because seizures are the risk"], "x": "Absent reflexes, slow breathing and low urine output are signs of magnesium toxicity. The infusion is stopped and calcium gluconate should be at hand.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "nitroglycerin", "q": "Sublingual nitroglycerin is ordered for chest pain. The patient tells you he took sildenafil a few hours ago.", "a": "Hold the dose and notify the provider", "w": ["Give the dose and recheck pressure in five minutes", "Give the dose while he is lying flat", "Hold the dose and give aspirin a second time"], "x": "A nitrate with a recent PDE-5 inhibitor can cause a severe, prolonged drop in blood pressure.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "clopidogrel", "q": "Clopidogrel is due this morning. The patient has a coronary stent placed three weeks ago and is scheduled for an elective dental cleaning tomorrow. The dental office told her to skip it.", "a": "Give the dose and tell the provider about the dental advice", "w": ["Hold the dose as the dental office advised", "Hold the dose for a week around the cleaning", "Give the dose and cancel the dental cleaning"], "x": "Stopping an antiplatelet weeks after a stent risks stent thrombosis. The prescriber, not the dental office, decides.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "prednisone", "q": "A patient on long-term prednisone is nauseated and wants to skip today's dose until she feels better.", "a": "Give the dose and report the nausea to the provider", "w": ["Hold the dose until the nausea has passed", "Hold the dose and restart at a lower amount", "Give a double dose tomorrow to make up for it"], "x": "Long-term steroids must not be stopped suddenly because of adrenal suppression. The nausea is reported and a different route can be ordered if needed.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "spironolactone", "q": "Spironolactone is due. Potassium is 4.3 mEq/L, creatinine is stable and blood pressure is 128/76.", "a": "Give the dose as ordered", "w": ["Hold the dose because it raises potassium", "Hold the dose until potassium is under 4.0", "Give the dose with a potassium supplement"], "x": "Potassium and kidney function are normal, so the dose is given. A supplement on top of a potassium-sparing diuretic would be the risk.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "ketorolac", "q": "IV ketorolac is due for postoperative pain. Creatinine has risen from 0.8 to 1.7 mg/dL and urine output has been low since surgery.", "a": "Hold the dose and notify the provider", "w": ["Give the dose and encourage oral fluids", "Give the dose because pain control comes first", "Hold the dose and substitute ibuprofen by mouth"], "x": "NSAIDs reduce blood flow to the kidneys. With an acute kidney injury the dose is held and another analgesic requested. Ibuprofen carries the same risk.", "cat": "hold", "ns": 1}, {"lv": "rn", "d": "atenolol", "q": "Atenolol is due. The patient with asthma is wheezing and using her rescue inhaler more than usual. Heart rate is 72 and blood pressure is 132/80.", "a": "Hold the dose and notify the provider", "w": ["Give the dose because the vital signs are fine", "Give the dose after her next inhaler treatment", "Hold the dose and restart it when wheezing stops"], "x": "Beta blockers can worsen bronchospasm. New wheezing in a patient with asthma is reported before the dose is given, even with normal vital signs.", "cat": "hold", "ns": 1}];
   if (DB.Q.some(function (q) { return q.ns; })) return; var n = DB.Q.length; GH.forEach(function (q, k) { q.i = n + k; DB.Q.push(q); }); })();
-function hvIntroPending(k) { try { var seen = store("hvIntro") || {}; return !seen[k] && hvOn() && tourDone() && agreeRec(); } catch (e) { return false; } }
 /* ===== Overlay file (Nov 20 2026): ov.js carries the rewritten wrong answers for the question banks, the Bug Rush call
    rewrites (answer lengths, missing information) and the organ-by-organ explanations. It loads right after start and is
    applied over the unchanged data files, so the originals stay as they were and the layer can be dropped by removing it. */
@@ -42422,55 +42447,91 @@ organHTML = function (b) {
   return w ? h.replace(/<\/div>$/, '<span class="organwhy"><b>Why:</b> ' + esc(w) + '</span></div>') : h;
 };
 
-/* ===== The tour for the Hive look (owner, Nov 20 2026) =====
-   "Have Hickory keep it simple and only go through a few things at first. But when you click on things like the bug rush
-   have him explain it first." The first-run tour is four short stops. Each main place (Bug Rush, the Hive, Questions,
-   the Terrarium, the Scoreboard) gets its own one-time explanation the first time you open it. */
-TOUR_V = 5;   /* everyone sees the short tour once in the new layout */
-var gtSteps0 = gtSteps;
-gtSteps = function () {
-  if (!hvOn()) return gtSteps0();
-  var fun = typeof funOn !== "function" || funOn(), L0 = gtSteps0(), H = function (h, p) { return fun ? h : p; };
-  var path = L0[1]; path.x = H("This here's your path. Tap it and pick your level.", "This is your path. Tap it and pick your level.");
-  return [
-    { t: H("Well, howdy there", "Welcome to DrugBug"), x: H("Name's Hickory. Three quick things and I'll get outta your way.", "Three quick things and you are set."), btn: H("Let's go", "Start") },
-    path,
-    { sel: "#hvnav", t: H("Gettin' around", "Getting around"), x: H("This bar goes with ya everywhere. Home, Learn, Practice, your Terrarium and the Ranks. Learn has every lookup tool and Practice has every drill. I'll explain each one the first time ya open it.", "This bar is on every screen: Home, Learn, Practice, Terrarium and Ranks. Learn holds every lookup tool and Practice every drill. Each one is explained the first time you open it."), btn: H("Got it", "Next") },
-    { pre: function () { if (S.view !== "home") go("home"); }, t: H("One more thing", "For study only"), x: H("This here's for learnin', not for takin' care of real patients. Out there, follow your protocols and your medical director. In here, mess up all ya want. That's the point.", "DrugBug is for learning, not patient care. Follow your protocols, instructors and medical direction."), btn: H("Got it", "Done") }
-  ];
-};
+/* ===== Hickory's first-visit tips (owner, Dec 5 2026) =====
+   "Get rid of Hickory's initial introduction of everything. Just have him introduce what the BugDex is when you actually get into the main menu.
+   ... When you click on any of the tabs at the bottom, if it's your first time in it, have Hickory explain it. Make that be true for clicking on stuff
+   inside the tab too, like the questions."
+   There is no walkthrough any more. One small helper, tipShow(key), shows one short, dismissible bubble the first time an area opens. It never covers
+   the screen or blocks a tap, and what has been shown is remembered in store("hvIntro") (Settings > Show Hickory tips again clears it).
+   Same copy bank as before, shortened. Keys: bugdex (the main menu), study, rush, terr, score, then qs, exam, board, drugq, weak, cards, calls, anatomy, games. */
 var HV_INTRO = {
-  rush: ["Bug Rush", "This here's Bug Rush. Calls come at ya back to back, and the clock starts the second the question shows. The sicker the patient, the less time ya get. Watch the monitor, it moves with what ya pick. Miss somethin' and I'll show ya why at the handoff.", "Calls come back to back and the timer starts as soon as the question shows. Sicker patients give you less time. The monitor reacts to your choices, and missed parts are reviewed at handoff."],
-  hive: ["The Hive", "This is the Hive. Every cell's a drug in your level. Answer right and the cell fills with honey. Tap a cell to read up on it, or hit Low on honey to see what needs work.", "Every cell is a drug in your level. Right answers fill it with honey. Tap a cell to open the drug, or use Low on honey to see what needs work."],
-  qs: ["Questions", "Questions live here. Pick a deck, pick a length, and go. Real medics and nurses check 'em. See one that looks off? Tap Report a problem.", "Pick a deck and a length to start. Clinicians check the questions. Use Report a problem if one looks wrong."],
-  terr: ["The Terrarium", "This is where your bugs live. Tap one to use it, hold one down to read its story. Ya earn sticks for every question, and sticks get ya bugs, hats and music. And keep your eyes peeled: now and then a little critter peeks in from the edge of the screen. Catch it and it rides along with your bug.", "Your bugs live here. Tap one to use it, hold to read about it. You earn sticks for answering questions and spend them on bugs, outfits and music. Watch the edges of the screen: now and then something peeks in, and you can catch it."],
-  store: ["The Bug Store", "This here's the Bug Store. Sticks buy bugs. Some are common, some are rare, and a few ain't for sale at all: ya win those by doin' somethin' strange. Hold a bug down to read its story and stats before ya spend. Short on sticks? Tap the counter up top.", "Sticks buy bugs here. Some are common, some rare, and a few secret ones are won, not bought. Hold a bug to read its story and stats. The sticks counter at the top is where you get more."],
-  score: ["The Scoreboard", "Here's the Scoreboard. Join your hospital, agency or school and score for 'em. Got a class code? Put it in under Classes and you're on your class board. Your own numbers are underneath.", "Join your hospital, agency or school to score for it. A class code puts you on your class board. Your own stats are below."]
+  bugdex: ["The BugDex", "Howdy, I'm Hickory. This here's the BugDex, every drug in the book. Everybody gets it. Down below ya'll find Everyday Health and Gym & Performance too.", "The BugDex has every medication, plus Everyday Health and Gym & Performance further down. Everyone has it."],
+  study: ["Study", "Everything for learnin' lives here: today's 5-min DrugBug, questions, games and every lookup tool. Start at the top and work down.", "Everything for studying is here: today's 5-minute set, questions, games and every lookup tool, in order."],
+  rush: ["Bug Rush", "Calls come at ya back to back and the clock starts when the question shows. Sicker patients give ya less time. The monitor moves with what ya pick, and I'll show ya what ya missed at the handoff.", "Calls come back to back and the timer starts when the question shows. Sicker patients give you less time. The monitor reacts to your choices, and missed parts are reviewed at handoff."],
+  qs: ["Questions", "Pick a deck, pick a length, and go. Real medics and nurses check 'em. See one that looks off? Tap Report a problem.", "Pick a deck and a length to start. Clinicians check the questions. Use Report a problem if one looks wrong."],
+  exam: ["Exam mode", "Exam mode holds the answers till the end, just like test day. Practice shows each one as ya go.", "Exam mode holds the answers until the end, like test day. Practice mode shows each answer as you go."],
+  board: ["Board exam prep", "These are exam-style questions, vignettes and all, written like the real test for your path.", "Board exam prep: exam-style questions written like the real test for your path."],
+  drugq: ["Drug questions", "Short, sharp questions on the drugs: doses, actions, uses and side effects.", "Drug questions: short questions on doses, actions, uses and side effects."],
+  weak: ["Weak spots", "Anything ya missed comes back here till it sticks. Little and often does the trick.", "Weak spots brings back what you missed until it sticks."],
+  cards: ["Flashcards", "Flip, think, then check. Sort 'em as ya go and the hard ones come round more.", "Flip, think, then check. Sort as you go and the hard ones come back more often."],
+  calls: ["Critical Calls", "Stroke, STEMI, sepsis, trauma. A call unfolds and ya make the choices.", "Critical Calls: a call unfolds and you make the choices."],
+  anatomy: ["Anatomy", "Tap the body to see every organ and body part and what it does.", "Tap the body to see every organ and body part and what it does."],
+  games: ["Brain Games", "Crosswords, scrambles and memory match on drug names. Easy way to make 'em stick.", "Crosswords, scrambles and memory match on drug names."],
+  terr: ["The Terrarium", "This is where your bugs live. Tap one to use it, hold one down to read its story. Sticks from questions buy bugs, hats and music.", "Your bugs live here. Tap one to use it, hold to read about it. Sticks from questions buy bugs, outfits and music."],
+  store: ["The Bug Store", "Sticks buy bugs. Some are common, some rare, and a few ya win by doin' somethin' strange. Hold a bug to read its story before ya spend.", "Sticks buy bugs. Some are common, some rare, and a few are won, not bought. Hold a bug to read its story."],
+  score: ["The Scoreboard", "Join your hospital, agency or school and score for 'em. A class code puts ya on your class board. Your own numbers are underneath.", "Join your hospital, agency or school to score for it. A class code puts you on your class board. Your own stats are below."]
 };
+var TIP = { sig: "", k: "" };
+var TIP_MAIN = ["bugdex", "study", "rush", "terr", "store", "score", "qs"];   /* an old guided tour that was finished counts as "seen" for these */
+function tipSeenMap() { var m = store("hvIntro"); return m && typeof m === "object" ? m : {}; }
+/* people who already finished the old tour have used the main places: no tips for those (judgment call: sub-areas still get theirs once) */
+function tipLegacy() {
+  try {
+    if (store("tipsInit")) return;
+    store("tipsInit", 1);
+    if (store("tourDone") || (store("tourV") || 0) >= 4) { var m = tipSeenMap(); TIP_MAIN.forEach(function (k) { m[k] = 1; }); store("hvIntro", m); }
+  } catch (e) {}
+}
+function tipsReset() { try { store("tipsInit", 1); store("hvIntro", {}); TIP.k = ""; var o = document.getElementById("hvintro"); if (o) o.remove(); } catch (e) {} }
+function tipSig() { return S.view + "/" + (S.tab || "") + "/" + (S.nr ? "q" : ""); }
+function tipOk() { try { return hvOn() && !!agreeRec() && !needOnboard() && !needDisc() && !GT.on && !S.sheet && !(typeof sheet !== "undefined" && sheet && !sheet.hidden); } catch (e) { return false; } }
+function hvIntroPending(k) { try { return !tipSeenMap()[k] && tipOk(); } catch (e) { return false; } }
+function tipShow(k) {
+  try {
+    tipLegacy();
+    var I = HV_INTRO[k]; if (!I || tipSeenMap()[k] || !tipOk()) return false;
+    var old = document.getElementById("hvintro"); if (old) old.remove();
+    var fun = typeof funOn !== "function" || funOn(), w = document.createElement("div"); w.id = "hvintro"; w.className = "hktip"; w.setAttribute("data-k", k); w.setAttribute("role", "status");
+    w.innerHTML = (fun && typeof learnBugSVG === "function" ? '<div class="hkbug" aria-hidden="true">' + learnBugSVG() + '</div>' : '') +
+      '<div class="hktx"><strong>' + esc(I[0]) + '</strong><p>' + esc(fun ? I[1] : I[2]) + '</p></div><button class="btn small" data-hvintro="' + k + '">' + (fun ? "Got it" : "OK") + '</button>';
+    document.body.appendChild(w); TIP.k = k; TIP.sig = tipSig();
+    if (k !== "rush") { var m = tipSeenMap(); m[k] = 1; store("hvIntro", m); }   /* shown once, even if it is never dismissed; Bug Rush waits for its Got it so the clock starts fresh */
+    return true;
+  } catch (e) { return false; }
+}
+function tipClose(k) {
+  var w = document.getElementById("hvintro"); if (w) w.remove(); TIP.k = "";
+  if (k) { var m = tipSeenMap(); m[k] = 1; store("hvIntro", m); }
+  if (k === "rush") { try { decStop(); render(); } catch (x) {} }   /* a fresh clock for the first call */
+}
+/* the area on screen right now, if it has one */
 function hvIntroKey() {
+  if (S.view === "home") return "bugdex";
   if (S.view === "terrarium") return S.shopF === "bugs" ? "store" : "terr"; if (S.view === "stats") return "score";
-  if (S.view === "level") { if (S.tab === "rush") return "rush"; if (S.tab === "prep") return "qs"; if (S.tab === "hub" && S.hvPage) return "hive"; }
+  if (S.view === "level") {
+    if (S.nr && S.nr.kind === "weak") return "weak";
+    if (S.tab === "rush") return "rush"; if (S.tab === "prep") return "qs";
+    if (S.tab === "cards" || S.tab === "calls" || S.tab === "anatomy" || S.tab === "games") return S.tab;
+    if (!S.tab || S.tab === "hub") return "study";
+  }
   return "";
 }
 function hvIntro() {
   try {
-    var old = document.getElementById("hvintro"), k = hvIntroKey(), seen = store("hvIntro") || {};
-    if (!k || seen[k] || !hvOn() || GT.on || !tourDone() || !agreeRec()) { if (old && old.getAttribute("data-k") !== k) old.remove(); return; }
+    tipLegacy();
+    var old = document.getElementById("hvintro");
+    if (old && old.getAttribute("data-k") !== "rush" && TIP.sig !== tipSig()) { old.remove(); old = null; TIP.k = ""; }   /* the screen changed: the bubble goes with it */
+    if (old && !tipOk()) { old.remove(); return; }
     if (old) return;
-    var I = HV_INTRO[k], fun = typeof funOn !== "function" || funOn(), w = document.createElement("div"); w.id = "hvintro"; w.setAttribute("data-k", k);
-    w.innerHTML = '<div class="gtdim"></div><div class="gtbub mid" role="dialog" aria-label="' + esc(I[0]) + '">' + (fun && typeof learnBugSVG === "function" ? '<div class="gthick">' + learnBugSVG() + '</div>' : '') +
-      '<div class="gttx"><strong>' + esc(I[0]) + '</strong><p>' + esc(fun ? I[1] : I[2]) + '</p><div class="gtbtns"><button class="btn small" data-hvintro="' + k + '">' + (fun ? "Got it" : "OK") + '</button></div></div></div>';
-    document.body.appendChild(w);
-    
+    var k = hvIntroKey(); if (k) tipShow(k);
   } catch (e) {}
 }
 window.addEventListener("click", function (e) {
-  var b = e.target && e.target.closest ? e.target.closest("[data-hvintro]") : null, w = document.getElementById("hvintro");
-  if (!w) return;
-  if (!b) { if (w.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } return; }
-  e.preventDefault(); e.stopPropagation();
-  var seen = store("hvIntro") || {}; seen[b.getAttribute("data-hvintro")] = 1; store("hvIntro", seen); w.remove();
-  if (b.getAttribute("data-hvintro") === "rush") { try { decStop(); render(); } catch (x) {} }   /* a fresh clock for the first call */
+  var b = e.target && e.target.closest ? e.target.closest("[data-hvintro]") : null;
+  if (b) { e.preventDefault(); e.stopPropagation(); tipClose(b.getAttribute("data-hvintro")); return; }
+  var t = e.target && e.target.closest ? e.target.closest('[data-nrmode="exam"],[data-nrkind],[data-act="weakgo"]') : null; if (!t) return;
+  var k = t.getAttribute("data-nrmode") === "exam" ? "exam" : t.getAttribute("data-nrkind") === "reg" ? "board" : t.getAttribute("data-nrkind") === "drug" ? "drugq" : t.getAttribute("data-act") === "weakgo" ? "weak" : "";
+  if (k) setTimeout(function () { tipShow(k); }, 90);   /* after the tap has done its work, so the bubble belongs to the screen the person lands on */
 }, true);
 var introRender0 = render;
 render = function () { var r = introRender0.apply(this, arguments); hvIntro(); return r; };
@@ -44814,7 +44875,7 @@ function db5Css() {
   Object.keys(DB5_VARS).forEach(function (k) { c += 'html.hive:root[data-dbpal="' + k + '"],html.hive:root[data-dbpal="' + k + '"][data-theme]{' + db5Vars(DB5_VARS[k]) + '}'; });
   c += '#hvnav[data-db5] button{flex:1;min-width:0}html.hive #hvnav[data-db5] .hvmenu{color:var(--hv-navi)}html.hive #hvnav[data-db5] .hvmenu[aria-current]{color:var(--hv-hnx)}' +
     'html[data-dbpal="ecg"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#22D3EE,#06B6D4 55%,#059669);color:#022C33}html[data-dbpal="bio"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#A78BFA,#7C3AED 55%,#0D9488);color:#fff}html[data-dbpal="day"] #hvnav[data-db5] .hvhex{background:linear-gradient(160deg,#3B82F6,#2563EB 55%,#1E40AF);color:#fff}' +
-    'html[data-db5sec="learn"] .dstrip,html[data-db5sec="learn"] .dailymini,html[data-db5sec="practice"] .dstrip,html[data-db5sec="practice"] .dailymini{display:none}' +
+    'html[data-db5sec="study"] .dstrip,html[data-db5sec="study"] .dailymini{display:none}' +
     '.db5h{margin:4px 0 2px}.db5h h2{margin:0;font-size:24px}.db5h p{margin:2px 0 0;color:var(--muted);font-size:14px}' +
     '.db5jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}' +
     '.db5jump button{text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}' +
@@ -44861,30 +44922,77 @@ document.addEventListener("click", function (e) {
   if (k === "home") { go("home"); return; }   /* Home is always the full Main Menu: search, your track, BugDex, daily quiz and every card (owner, Dec 3 2026) */
   if (k === "terr") { go("terrarium"); return; }
   if (k === "ranks") { go("stats"); return; }
-  if (S.view !== "level") go("level", { level: db5Lv() });
-  S.db5 = k; S.tab = "hub"; S.hvPage = false; render(); window.scrollTo(0, 0);
+  if (k === "rush") { db5Rush(); return; }
+  go("level", { level: db5Lv(), db5: "study" });   /* Learn and Practice became one tab, Study (owner, Dec 5 2026); old data-db5go values land here too */
 });
+/* Bug Rush opens directly (owner, Dec 5 2026): the tab where Learn used to be. A level without a Rush pool falls back to Study. */
+function db5Rush() {
+  var lv = db5Lv(); go("level", { level: lv, db5: "study" });
+  var has = false; try { has = tabList().some(function (t) { return t[0] === "rush"; }); } catch (e) {}
+  if (has) { S.tab = "rush"; render(); window.scrollTo(0, 0); }
+}
 
-/* the hub, split by tab: same tiles, same order, same code; only which section shows changes */
+/* ===== Study (owner, Dec 5 2026): Learn and Practice are one tab. Same tiles, same code, grouped in one clear order:
+   start or continue, Questions, Games, Learn tools, Compete, then your track. ===== */
+var STUDY_GROUPS = [
+  ["Questions", ["qs"]],
+  ["Games", ["rush", "games", "scene", "vlab", "nbug"]],
+  ["Learn tools", ["cards", "calls", "registry", "guide", "diseases", "anatomy", "families", "conds", "micro", "illicit", "units", "body", "alts", "contrast", "labs", "blood", "hemo", "flightp", "flt_ref"]],
+  ["Your field", ["ft0", "ft1", "ft2", "ft3", "ft4", "ft5", "ft6", "ft7", "ft8", "ft9"]],
+  ["Plants, foods and supplements", ["plants", "herbc", "fungc", "nutc", "vegc", "fruitc", "vitc"]],
+  ["Yours", ["myclass", "protocols", "mylist", "progress", "shop"]]
+];
+function studyStart() {
+  var wn = 0; try { wn = weakPool().length; } catch (e) {}
+  return '<h3 class="hubgh">Start</h3><div class="hv2list stlist">' + homeToday2().replace('class="hv2today"', 'class="hv2today stdaily"') +
+    (wn ? hvCard("", "Weak spots", "Questions you missed and drugs under 70%. Drill " + Math.min(wn, 20) + " now.", 'data-act="weakgo"', '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/></svg>') : '') + '</div>';
+}
+function studyCompete() {
+  return '<h3 class="hubgh">Compete</h3><div class="hv2list stlist">' + hvCard("", "Scoreboard", "Top Players, National and your team this week.", 'data-hvgo="stats"', '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>') + '</div>';
+}
+function studyTrack() {
+  var lv = hvLevelKey(), lo = levelObj(lv), rc = routeOfLevel(lv), view = HV_START_VIEW[rc] || "levels";
+  var h = '<h3 class="hubgh">Your track</h3><div class="hv2list stlist">' + hvCard("", lo ? lo.name : "Your level", "Studying now. Tap to change your level.", 'data-go="' + view + '"', FPATH_ICO[rc] ? '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + FPATH_ICO[rc] + '</svg>' : '');
+  try { homeMine().forEach(function (r) { if (r[0] === rc || r[0] === "ep" || r[0] === "gr") return; h += hvCard("", r[2], hvFirstSentence(r[3]), 'data-go="' + r[1] + '"', FPATH_ICO[r[0]] ? '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + FPATH_ICO[r[0]] + '</svg>' : ''); }); } catch (e) {}
+  return h + '</div>';
+}
+/* The BugDex now holds Everyday Health and Gym & Performance (owner, Dec 5 2026): the same pages, opened from here */
+function bugdexMore() {
+  var tile = function (k, name, desc, ic) { return '<button class="hubtile t-ev-' + k + '" data-bdev="' + k + '">' + icon(ic) + '<span class="ht"><strong>' + esc(name) + '</strong><span>' + esc(desc) + '</span></span></button>'; };
+  var ico = { cabinet: "pillq", sick: "scenarios", normals: "labs", body: "body", peptides: "families", probiotics: "vegc", gym: "registry" };
+  var ev = EVTABS.filter(function (x) { return x[0] !== "all" && x[0] !== "gym"; }).map(function (x) { return tile(x[0], x[1], x[2].replace(/(\.)\s[\s\S]*$/, "$1"), ico[x[0]] || "registry"); }).join("");
+  var gy = EVTABS.filter(function (x) { return x[0] === "gym"; })[0];
+  var cats = GYM_CATS.map(function (x) { return evGroup(x[0]).length ? '<button class="hubtile t-ev-gym" data-bdgym="' + esc(x[0]) + '">' + icon("registry") + '<span class="ht"><strong>' + esc(x[1]) + '</strong><span>' + esc(x[2]) + '</span></span></button>' : ""; }).join("");
+  return '<h3 class="hubgh" id="bdev">Everyday Health</h3><div class="hub hubg">' + ev + '</div>' +
+    '<h3 class="hubgh" id="bdgym">Gym &amp; Performance</h3><div class="hub hubg">' + tile("gym", "Overview", "Supplements, pre-workout, peptides, steroids, electrolytes and recovery, with quizzes and flashcards.", "registry") + cats + '</div>';
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-bdev],[data-bdgym]"); if (!t) return;
+  e.preventDefault();
+  if (t.hasAttribute("data-bdgym")) return go("everyday", { evTab: "gym", gymCat: t.getAttribute("data-bdgym"), evq: "" });
+  go("everyday", { evTab: t.getAttribute("data-bdev"), evq: "" });
+});
 var db5Hub0 = hubView;
 hubView = function () {
+  if (hvOn() && S.view === "gen") { var gh = db5Hub0.apply(this, arguments); return gh.replace(/<\/nav>$/, bugdexMore() + '</nav>'); }
   if (!hvOn() || S.view !== "level") return db5Hub0.apply(this, arguments);
-  var sec = S.db5 || "home";
-  var T0 = tabList, H0 = hvLead, LT0 = learnTile, LS0 = learnSysRow, A0 = homeAgencyCard, R0 = rnDeptChip, out = "";
+  var T0 = tabList, H0 = hvLead, LT0 = learnTile, LS0 = learnSysRow, A0 = homeAgencyCard, R0 = rnDeptChip, G0 = HUB_GROUPS, out = "", fld = isF(S.level);
   var none = function () { return ""; };
   try {
-    if (sec !== "home") { hvLead = none; learnTile = none; learnSysRow = none; homeAgencyCard = none; rnDeptChip = function () { return typeof specPill === "function" ? specPill(S.level) : ""; }; }   /* Learn and Practice keep the specialty pill (Nov 29 2026) */
-    tabList = function () {
-      var L = T0.apply(this, arguments) || [];
-      if (sec === "home") return [];
-      return L.filter(function (t) { var p = DB5_PRACTICE.indexOf(t[0]) >= 0; return sec === "practice" ? p : !p; });
-    };
+    hvLead = none; homeAgencyCard = none; rnDeptChip = function () { return typeof specPill === "function" ? specPill(S.level) : ""; };
+    learnTile = none; learnSysRow = none;
+    if (!fld) HUB_GROUPS = STUDY_GROUPS;
     out = db5Hub0.apply(this, arguments);
-  } finally { tabList = T0; hvLead = H0; learnTile = LT0; learnSysRow = LS0; homeAgencyCard = A0; rnDeptChip = R0; }
-  if (sec === "learn") return '<div class="db5h"><h2>Learn</h2><p>Medications, conditions, anatomy, the Great Bug, your protocols and your list.</p></div>' + out;
-  if (sec === "practice") return '<div class="db5h"><h2>Practice</h2><p>Questions, Critical Calls, Bug Rush, flashcards and games.</p></div>' + out;
-  return out + '<div class="db5jump"><button type="button" data-db5go="learn"><b>Learn</b><span>Medications, Disease Lab, Anatomy, Protocols, Favorites</span></button><button type="button" data-db5go="practice"><b>Practice</b><span>Questions, Critical Calls, Bug Rush, Flashcards, Brain Games</span></button></div>' +
-    '<button type="button" class="db5path" data-hvgo="menu">Switch path or field &rsaquo;</button>';
+  } finally { tabList = T0; hvLead = H0; learnTile = LT0; learnSysRow = LS0; homeAgencyCard = A0; rnDeptChip = R0; HUB_GROUPS = G0; }
+  var lrn = ""; if (!fld) { try { lrn = LT0() + LS0(); } catch (e) {} }   /* L.E.A.R.N and Learn by system open the Learn tools section */
+  if (lrn) out = out.replace('<h3 class="hubgh">Learn tools</h3>', '<h3 class="hubgh">Learn tools</h3>' + lrn);
+  var cut = out.indexOf('<h3 class="hubgh">Yours</h3>'), comp = studyCompete(), tr = studyTrack();
+  if (fld) out = out.replace('<nav class="hub2" aria-label="Sections">', '<nav class="hub2" aria-label="Sections">' + studyStart());
+  else out = out.replace('<nav class="hub2" aria-label="Sections">', '<nav class="hub2" aria-label="Sections">' + studyStart());
+  cut = out.indexOf('<h3 class="hubgh">Yours</h3>');
+  out = cut >= 0 ? out.slice(0, cut) + comp + out.slice(cut) : out.replace(/<\/nav>$/, comp + '</nav>');
+  out = out.replace(/<\/nav>$/, tr + '</nav>');
+  return '<div class="db5h"><h2>Study</h2><p>Questions, games and every lookup tool, in one place.</p></div>' + out;
 };
 
 
@@ -44935,7 +45043,8 @@ function db5Streak() {
    Search stays in the header, Menu is "Switch path" on Home) */
 var DB5_IC = {
   home: '<path d="M12 3 3 10.500V21h6.500v-6h5v6H21V10.500z"/>',
-  learn: '<path d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2zm2 14v2h10v-2zm2-10v2h6V7z"/>',
+  study: '<path d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2zm2 14v2h10v-2zm2-10v2h6V7z"/>',
+  rush: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
   practice: '<path fill-rule="evenodd" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 2.500a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/><circle cx="12" cy="12" r="3.800"/>',   /* the target: a ring with a solid center, as in the App Store screenshot (owner, Dec 3 2026) */
   terr: '<path d="M9 3l1.500 2h3L15 3l1.500 1-1.300 1.800A5 5 0 0 1 17 9h3v2h-3v2h3v2h-3a5 5 0 0 1-10 0H4v-2h3v-2H4V9h3a5 5 0 0 1 1.800-3.200L7.500 4z"/>',
   ranks: '<path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/>'
@@ -44945,9 +45054,8 @@ function db5Cur() {
   if (S.view === "stats") return "ranks";
   if (S.view === "home") return "home";
   if (S.view !== "level") return "";
-  if (S.tab && S.tab !== "hub") return DB5_PRACTICE.indexOf(S.tab) >= 0 || S.tab === "prep" ? "practice" : "learn";
-  if (S.hvPage) return "home";
-  return S.db5 || "home";
+  if (S.tab === "rush") return "rush";
+  return "study";
 }
 hvNav = function () {
   var n = document.getElementById("hvnav");
@@ -44956,12 +45064,12 @@ hvNav = function () {
   if (!n) { n = document.createElement("nav"); n.id = "hvnav"; n.setAttribute("aria-label", "Main"); document.body.appendChild(n); }
   if (!n.hasAttribute("data-db5")) {
     n.setAttribute("data-db5", "1");
-    n.innerHTML = [["home", "Home"], ["learn", "Learn"], ["practice", "Practice"], ["terr", "Terrarium"], ["ranks", "Ranks"]].map(function (x) {
+    n.innerHTML = [["home", "Home"], ["rush", "Bug Rush"], ["study", "Study"], ["terr", "Terrarium"], ["ranks", "Ranks"]].map(function (x) {
       /* five equal buttons, no raised middle one: the bottom bar of 1.2.8 (owner, Dec 3 2026: "the confusing layout") */
       return '<button data-db5go="' + x[0] + '">' + hvIc(DB5_IC[x[0]]) + x[1] + '</button>';
     }).join("");
   }
-  var sec = S.view === "level" && (!S.tab || S.tab === "hub") && !S.hvPage ? (S.db5 || "home") : "";
+  var sec = S.view === "level" && (!S.tab || S.tab === "hub") && !S.hvPage ? "study" : "";
   if (sec) document.documentElement.setAttribute("data-db5sec", sec); else document.documentElement.removeAttribute("data-db5sec");
   var cur = db5Cur();
   Array.prototype.forEach.call(n.children, function (b) { if (b.getAttribute("data-db5go") === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -45289,7 +45397,7 @@ function rmTarget(q) {
 }
 function rmBtn(q) {
   var t = null; try { t = rmTarget(q); } catch (e) {} if (!t) return "";
-  return '<button type="button" class="btn small ghost rmgo" data-readabout="' + esc(qid(q)) + '">Read about ' + esc(t.name) + ' in Learn &rarr;</button>';
+  return '<button type="button" class="btn small ghost rmgo" data-readabout="' + esc(qid(q)) + '">Read about ' + esc(t.name) + ' in Study &rarr;</button>';
 }
 function rmPool(t, skipId) {
   return qkBase().filter(function (q) {
@@ -45368,29 +45476,29 @@ var GYM_CATS = [["Sports, Brain & Wellness Supplements", "Sports and brain", "Cr
 function gymIds() { var out = [], seen = {}; GYM_CATS.forEach(function (c) { evGroup(c[0]).forEach(function (id) { if (!seen[id]) { seen[id] = 1; out.push(id); } }); }); return out; }
 function gymHub() {
   var ids = gymIds(), c = eduNote("<strong>Education only.</strong> Steroids and research peptides carry real risks.", "DrugBug is not telling anyone to use anything. Ask your doctor or pharmacist before starting a supplement.");
-  c += '<section class="gymov"><span class="gymart" aria-hidden="true">' + gymBeetleSVG() + '</span><div><h2>Gym Beetle</h2><p>Supplements, performance and recovery, explained plainly: what each one is, what the evidence says, and what can go wrong. ' + ids.length + ' medicines and supplements.</p></div></section>';
+  c += '<section class="gymov"><span class="gymart" aria-hidden="true">' + gymBeetleSVG() + '</span><div><h2>Gym &amp; Performance</h2><p>Supplements, performance and recovery, explained plainly: what each one is, what the evidence says, and what can go wrong. ' + ids.length + ' medicines and supplements.</p></div></section>';
   c += '<h3 class="homegh">Browse by category</h3><div class="gymcats">' + GYM_CATS.map(function (x) { var n = evGroup(x[0]).length; return n ? '<button class="gymcat" data-gymcat="' + esc(x[0]) + '"><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span><em>' + n + '</em></button>' : ""; }).join("") + '</div>';
   c += '<h3 class="homegh">Practice</h3><div class="gymcats two"><button class="gymcat" data-gymq="10"><b>Quick quiz</b><span>10 questions on these medicines and supplements.</span></button><button class="gymcat" data-gymq="25"><b>Longer quiz</b><span>25 questions' + (typeof isPro === "function" && !isPro() ? ' (Pro)' : '') + '.</span></button></div>';
-  c += '<h3 class="homegh">Study tools</h3><div class="gymcats two"><button class="gymcat" data-gymfc="1"><b>Flashcards</b><span>Flip through every Gym Beetle medicine.</span></button><button class="gymcat" data-gymcat="*"><b>Search everything</b><span>One list with search for all ' + ids.length + '.</span></button></div>';
+  c += '<h3 class="homegh">Study tools</h3><div class="gymcats two"><button class="gymcat" data-gymfc="1"><b>Flashcards</b><span>Flip through every Gym &amp; Performance medicine.</span></button><button class="gymcat" data-gymcat="*"><b>Search everything</b><span>One list with search for all ' + ids.length + '.</span></button></div>';
   return c;
 }
 function gymList() {
-  var all = S.gymCat === "*", names = all ? GYM_CATS.map(function (x) { return x[0]; }) : [S.gymCat], t = all ? "All of Gym Beetle" : (GYM_CATS.filter(function (x) { return x[0] === S.gymCat; })[0] || [0, S.gymCat])[1];
-  return '<div class="backrow"><button class="backbtn" data-gymhub="1"><span aria-hidden="true">&larr;</span> Gym Beetle</button></div><h2 class="gymlt">' + esc(t) + '</h2>' + evList(names, "Search " + t.toLowerCase());
+  var all = S.gymCat === "*", names = all ? GYM_CATS.map(function (x) { return x[0]; }) : [S.gymCat], t = all ? "All of Gym & Performance" : (GYM_CATS.filter(function (x) { return x[0] === S.gymCat; })[0] || [0, S.gymCat])[1];
+  return '<div class="backrow"><button class="backbtn" data-gymhub="1"><span aria-hidden="true">&larr;</span> Gym &amp; Performance</button></div><h2 class="gymlt">' + esc(t) + '</h2>' + evList(names, "Search " + t.toLowerCase());
 }
 document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("[data-gymcat],[data-gymhub],[data-gymq],[data-gymfc]"); if (!t) return;
   if (t.hasAttribute("data-gymcat")) { S.gymCat = t.getAttribute("data-gymcat"); S.evq = ""; render(); return window.scrollTo(0, 0); }
   if (t.hasAttribute("data-gymhub")) { S.gymCat = null; S.evq = ""; render(); return window.scrollTo(0, 0); }
   if (t.hasAttribute("data-gymfc")) {
-    var ids = gymIds().filter(function (id) { return !drugLocked(id); }); if (!ids.length) { openPaywall("Gym Beetle flashcards", "plus"); return; }
+    var ids = gymIds().filter(function (id) { return !drugLocked(id); }); if (!ids.length) { openPaywall("Gym & Performance flashcards", "plus"); return; }
     go("level", { level: "gen" }); S.tab = "cards"; S.fc = { mode: "basics", deck: shuffle(ids), i: 0, flipped: false }; render(); return window.scrollTo(0, 0);
   }
   if (t.hasAttribute("data-gymq")) {
     var n = +t.getAttribute("data-gymq"); if (n > 10 && !isPro()) { openPaywall("Longer practice quizzes", "pro"); return; }
     var set = {}; gymIds().forEach(function (id) { set[id] = 1; });
     QK.all = true; QK.base = null; var pool = qkBase().filter(function (q) { return q.d && set[q.d] && !q.t; }); QK.all = false; QK.base = null;
-    if (!pool.length) { openPaywall("Gym Beetle questions", "plus"); return; }
+    if (!pool.length) { openPaywall("Gym & Performance questions", "plus"); return; }
     if (tasteGate()) return;
     go("level", { level: "gen" }); S.tab = "prep"; var st = nrState(); st.kind = "drug"; st.mode = "practice"; nrStart(shuffle(pool).slice(0, n)); render(); window.scrollTo(0, 0);
   }
